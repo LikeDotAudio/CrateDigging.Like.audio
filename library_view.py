@@ -531,12 +531,15 @@ def api_artwork_scan():
 
 @bp.route("/api/cover")
 def api_cover():
-    """Serve a .COVER.jpg sidecar (only those, only under the music roots)."""
+    """Serve a .COVER.jpg sidecar or scan image (under music roots or scans)."""
     from flask import abort, send_file
     import cover_art_worker
     p = os.path.realpath(request.args.get("path", ""))
-    if not p.endswith(".COVER.jpg") or not any(p.startswith(os.path.realpath(r) + os.sep) for r in cover_art_worker.ROOTS):
+    is_cover = p.endswith(".COVER.jpg")
+    is_scan = p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and ("/scans/" in p or "/record collection/" in p)
+    if not (is_cover or is_scan):
         abort(404)
     if not os.path.exists(p):
         abort(404)
-    return send_file(p, mimetype="image/jpeg")
+    mime = "image/png" if p.lower().endswith(".png") else "image/webp" if p.lower().endswith(".webp") else "image/jpeg"
+    return send_file(p, mimetype=mime)

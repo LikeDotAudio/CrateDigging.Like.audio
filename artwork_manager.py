@@ -20,10 +20,12 @@ from PIL import Image
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "cover_artwork.db")
+SCANS_DIR = os.path.join(BASE_DIR, "scans")
 ROOTS = [
     "/home/anthony/Music/SORTED LIBRARY",
     "/home/anthony/Music/itunes and wav files",
-    "/home/anthony/Music/ONLINE PLAYLISTS/downloads"
+    "/home/anthony/Music/ONLINE PLAYLISTS/downloads",
+    SCANS_DIR
 ]
 
 COLOR_FAMILIES = [
@@ -169,11 +171,34 @@ def analyze_image_color(cover_path: str) -> Optional[Dict[str, Any]]:
 
 def extract_metadata_for_cover(cover_path: str) -> Dict[str, str]:
     """
-    Extracts Artist, Album, and Song Title associated with a cover file.
+    Extracts Artist, Album, and Song Title associated with a cover or scan file.
     """
     folder = os.path.dirname(cover_path)
     base = os.path.basename(cover_path)
     
+    # Handle files inside scans/ directory
+    if "/scans/" in cover_path:
+        rel = os.path.relpath(cover_path, SCANS_DIR)
+        parts = rel.split(os.sep)
+        sub = parts[0] if parts else "inbox"
+        cover_type = f"scan_{sub}"
+        if sub == "shelves" and len(parts) >= 2:
+            artist = "Vinyl Record Collection"
+            album = parts[1]
+            song_title = base
+        else:
+            artist = "Physical Media Scan"
+            album = sub.capitalize()
+            song_title = os.path.splitext(base)[0]
+        return {
+            "cover_type": cover_type,
+            "artist": artist,
+            "album": album,
+            "song_title": song_title,
+            "folder_path": folder,
+            "audio_file": ""
+        }
+
     artist = "Unknown Artist"
     album = os.path.basename(folder)
     song_title = ""
@@ -249,7 +274,7 @@ def extract_metadata_for_cover(cover_path: str) -> Dict[str, str]:
 
 def index_all_covers(force: bool = False) -> Dict[str, int]:
     """
-    Finds all .COVER.jpg files on disk and populates cover_artwork.db with dominant colors.
+    Finds all .COVER.jpg files and scan images on disk and populates cover_artwork.db with dominant colors.
     """
     init_db()
     existing_paths = set()
@@ -260,10 +285,16 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
     found_covers = []
     for root in ROOTS:
         if os.path.exists(root):
-            for r, _, files in os.walk(root):
+            is_scans = ("scans" in root)
+            for r, _, files in os.walk(root, followlinks=True):
                 for f in files:
-                    if f.endswith(".COVER.jpg"):
-                        found_covers.append(os.path.join(r, f))
+                    ext = os.path.splitext(f)[1].lower()
+                    if is_scans:
+                        if ext in (".jpg", ".jpeg", ".png", ".webp") and not f.startswith("."):
+                            found_covers.append(os.path.join(r, f))
+                    else:
+                        if f.endswith(".COVER.jpg"):
+                            found_covers.append(os.path.join(r, f))
                         
     indexed = 0
     updated = 0
@@ -343,6 +374,8 @@ def get_covers(
         if cover_type in ("album", "song"):
             where_clauses.append("cover_type = ?")
             params.append(cover_type)
+        elif cover_type == "scans":
+            where_clauses.append("cover_type LIKE 'scan_%'")
             
         if color_family and color_family.lower() != "all":
             where_clauses.append("LOWER(color_family) = LOWER(?)")
