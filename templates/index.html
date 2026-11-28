@@ -4125,7 +4125,7 @@ Select a song from the library list on the left to read and inspect its full lyr
         }
 
         let currentReaderItem = null;
-        let readerMode = 'plain';
+        let readerMode = 'prompter';
         let lyricsSearchTimeout = null;
 
         function debounceLyricsSearch() {
@@ -4184,7 +4184,6 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
-        let readerMode = 'prompter';
         let parsedLrcLines = [];
         let prompterPlaybackSpeed = 1.0;
         let prompterVirtualTimer = null;
