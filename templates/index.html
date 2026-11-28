@@ -6957,14 +6957,22 @@ Select a song from the library list on the left to read and inspect its full lyr
                     box.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
                             <div>
-                                <div style="font-weight: 700; color: #4ade80; font-size: 0.85rem;">💎 Local Digital Master Found</div>
+                                <div style="font-weight: 700; color: #4ade80; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem;">
+                                    <span>💎 Local Digital Master Found</span>
+                                    <span class="status-tag status-both" style="font-size: 0.65rem; text-transform: uppercase;">${escapeHtml(m.format || 'AUDIO')}</span>
+                                </div>
                                 <div style="font-size: 0.72rem; color: #a1a1aa; font-family: var(--font-mono); margin-top: 0.15rem; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(m.path)}">
                                     ${escapeHtml(m.path)}
                                 </div>
                             </div>
-                            <button class="btn btn-primary btn-sm" onclick="playAudioTrack('${escapeHtml(m.stream_url)}', '${escapeHtml(m.title)}', '${escapeHtml(m.artist)}', '')" style="background: rgb(244, 144, 44); border: none; color: #000; font-weight: 700; padding: 0.25rem 0.75rem; box-shadow: 0 0 10px rgba(244, 144, 44, 0.4);">
-                                ▶ Play Digital Master
-                            </button>
+                            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                <button class="btn btn-primary btn-sm" onclick="playAudioTrack('${escapeHtml(m.stream_url)}', '${escapeHtml(m.title)}', '${escapeHtml(m.artist)}', '')" style="background: rgb(244, 144, 44); border: none; color: #000; font-weight: 700; padding: 0.25rem 0.75rem; box-shadow: 0 0 10px rgba(244, 144, 44, 0.4);">
+                                    ▶ Play Digital Master
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="downloadFromYouTube('${escapeHtml(artist)}', '${escapeHtml(title)}', '${escapeHtml(title)}', this)" title="Download another copy from YouTube Music" style="font-size: 0.68rem; color: #a1a1aa;">
+                                    ⬇ Re-Get YT
+                                </button>
+                            </div>
                         </div>
                     `;
                 } else {
@@ -6976,19 +6984,75 @@ Select a song from the library list on the left to read and inspect its full lyr
                     }
                     const sUrl = (data.remote_stream && data.remote_stream.search_url) ? data.remote_stream.search_url : '#';
                     box.innerHTML = `
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
-                            <div style="font-size: 0.78rem; color: #a1a1aa;">
-                                Undigitized vinyl record. Not yet found on local disk.
+                        <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <div style="font-size: 0.78rem; color: #a1a1aa;">
+                                    Undigitized vinyl record. Not yet found on local disk.
+                                </div>
+                                <a href="${sUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size: 0.68rem; color: #a1a1aa; border-color: #27272a; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                    Search YT Music ↗
+                                </a>
                             </div>
-                            <a href="${sUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); display: inline-flex; align-items: center; gap: 0.35rem;">
-                                🎧 Search on YouTube Music ↗
-                            </a>
+                            <div style="margin-top: 0.15rem;">
+                                <button class="btn btn-primary btn-sm" id="btnRvGetYoutube" onclick="downloadFromYouTube('${escapeHtml(artist)}', '${escapeHtml(title)}', '${escapeHtml(title)}', this)" style="background: rgb(244, 144, 44); border: none; color: #000; font-weight: 700; padding: 0.35rem 0.85rem; box-shadow: 0 0 12px rgba(244, 144, 44, 0.4); display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem;">
+                                    <span>⬇ Get digital track downloaded from YouTube Music</span>
+                                </button>
+                            </div>
                         </div>
                     `;
                 }
             } catch (e) {
                 console.warn('Error loading digital copy:', e);
                 box.innerHTML = '<span style="color: #f87171; font-size: 0.75rem;">Error querying digital copy.</span>';
+            }
+        }
+
+        async function downloadFromYouTube(artist, title, album, btnEl) {
+            const origText = btnEl ? btnEl.innerHTML : (document.getElementById('btnRvGetYoutube') ? document.getElementById('btnRvGetYoutube').innerHTML : '');
+            const targetBtn = btnEl || document.getElementById('btnRvGetYoutube');
+            if (targetBtn) {
+                targetBtn.disabled = true;
+                targetBtn.innerHTML = '⏳ Downloading from YouTube Music...';
+            }
+            showShelfToast(`⏳ Downloading "${title}" from YouTube Music...`);
+
+            try {
+                const res = await fetch('/api/records/download_from_youtube', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ artist: artist || '', title: title || '', album: album || '' })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    showShelfToast(`✅ Downloaded "${title}"! Starting playback...`);
+                    if (targetBtn) {
+                        targetBtn.disabled = false;
+                        targetBtn.innerHTML = '✓ Downloaded!';
+                    }
+                    // Auto play newly downloaded master
+                    if (data.stream_url) {
+                        playAudioTrack(data.stream_url, data.title, data.artist, '');
+                    }
+                    // Refresh digital copy card & tracklist
+                    if (rv.rec) {
+                        loadRvDigitalCopy(rv.rec.artist, rv.rec.title);
+                        loadRvTracklist(rv.rec.artist, rv.rec.title, rv.rec.catalog_number);
+                    }
+                } else {
+                    showShelfToast(`❌ Download failed: ${data.message || 'Error'}`);
+                    if (targetBtn) {
+                        targetBtn.disabled = false;
+                        targetBtn.innerHTML = origText || '⬇ Get digital track downloaded from YouTube Music';
+                    }
+                }
+            } catch (e) {
+                console.error('Error downloading track:', e);
+                showShelfToast('❌ Network error downloading track.');
+                if (targetBtn) {
+                    targetBtn.disabled = false;
+                    targetBtn.innerHTML = origText || '⬇ Get digital track downloaded from YouTube Music';
+                }
             }
         }
 
@@ -7010,17 +7074,28 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (srcEl) srcEl.textContent = `Source: ${data.source ? data.source.toUpperCase() : 'DB'}`;
 
                 if (tracks.length === 0) {
-                    container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8rem;">No track index indexed yet for this release.</div>';
+                    container.innerHTML = `
+                        <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; align-items: center;">
+                            <span>No track index indexed yet for this release.</span>
+                            <button class="btn btn-secondary btn-sm" onclick="downloadFromYouTube('${escapeHtml(artist)}', '${escapeHtml(title)}', '${escapeHtml(title)}', this)" style="color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); font-size: 0.72rem;">
+                                ⬇ Get digital track downloaded from YouTube Music
+                            </button>
+                        </div>
+                    `;
                     return;
                 }
 
                 container.innerHTML = tracks.map((tr, idx) => {
                     const dur = tr.duration_str ? `<span style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a;">${tr.duration_str}</span>` : '';
-                    const playBtn = tr.local_audio ? `
+                    const playOrDlBtn = tr.local_audio ? `
                         <button class="btn btn-secondary btn-sm" style="font-size: 0.65rem; padding: 0.15rem 0.4rem; color: #4ade80; border-color: rgba(74, 222, 128, 0.4);" onclick="playAudioTrack('${escapeHtml(tr.local_audio.stream_url)}', '${escapeHtml(tr.title)}', '${escapeHtml(tr.artist || artist)}', '')" title="Play local digital track">
                             ▶ Play
                         </button>
-                    ` : '';
+                    ` : `
+                        <button class="btn btn-secondary btn-sm" style="font-size: 0.65rem; padding: 0.15rem 0.45rem; color: #a1a1aa; border-color: #27272a;" onclick="downloadFromYouTube('${escapeHtml(tr.artist || artist)}', '${escapeHtml(tr.title)}', '${escapeHtml(title)}', this)" title="Get digital track downloaded from YouTube Music">
+                            ⬇ Get from YT
+                        </button>
+                    `;
 
                     return `
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.55rem; background: #08080a; border: 1px solid #1a1a20; border-radius: 6px; font-size: 0.78rem;">
@@ -7030,7 +7105,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                                 ${dur}
                             </div>
                             <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
-                                ${playBtn}
+                                ${playOrDlBtn}
                                 <button class="btn btn-primary btn-sm" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); font-weight: 700;" onclick="breakoutTrackToLyrics('${escapeHtml(tr.title)}', '${escapeHtml(tr.artist || artist)}', '${escapeHtml(title)}')" title="Break out into synchronized Teleprompter & Lyrics">
                                     🎙️ Lyrics
                                 </button>

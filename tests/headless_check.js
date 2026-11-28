@@ -82,21 +82,32 @@ async function runHeadlessAudit() {
         console.log(`📌 Spines detected: ${spineFound.count}, Clicked first spine: ${spineFound.clicked}`);
 
         if (spineFound.clicked) {
-            await new Promise(r => setTimeout(r, 1200));
-            // Check modal visibility
+            await new Promise(r => setTimeout(r, 1400));
+            // Check modal visibility & Get digital track button
             const modalState = await page.evaluate(() => {
                 const modal = document.getElementById('recordViewerModal');
                 const title = document.getElementById('rvTitle');
                 const tracklistCard = document.getElementById('rvTracklistCard');
+                const getYtBtn = document.getElementById('btnRvGetYoutube');
                 return {
                     visible: modal && modal.style.display === 'flex',
                     title: title ? title.textContent : null,
-                    tracklistPresent: !!tracklistCard
+                    tracklistPresent: !!tracklistCard,
+                    hasGetFromYoutubeButton: !!getYtBtn
                 };
             });
             console.log('👁️ Record Viewer Modal state:', modalState);
 
-            // Test Edit Fields toggle
+            // Test Digital Copy resolution for Queens of the Stone Age
+            const qtsaState = await page.evaluate(async () => {
+                await window.loadRvDigitalCopy('Queens of the Stone Age', '...Like Clockwork');
+                const btn = document.getElementById('btnRvGetYoutube');
+                return {
+                    hasButton: !!btn,
+                    buttonText: btn ? btn.textContent.trim() : null
+                };
+            });
+            console.log('🎸 Queens of the Stone Age Digital Copy card:', qtsaState);
             await page.evaluate(() => window.toggleEditFields());
             const formOpen = await page.evaluate(() => {
                 const form = document.getElementById('rvFormContainer');

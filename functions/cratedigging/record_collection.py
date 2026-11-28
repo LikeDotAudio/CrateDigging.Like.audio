@@ -743,8 +743,10 @@ def find_record_digital_copy():
                 SELECT song_title, artist_name, album_name, hdd_path, format, duration_seconds
                 FROM cratedigging.local_files
                 WHERE hdd_path IS NOT NULL
+                  AND (hdd_path NOT LIKE 'record collection/%%' AND hdd_path ~* '\\.(mp3|m4a|flac|wav|aif|aiff|ogg|wma)$')
                   AND (LOWER(album_name) = LOWER(%s) OR album_name ILIKE %s OR LOWER(song_title) = LOWER(%s))
                   AND (artist_name ILIKE %s OR %s = '')
+                ORDER BY (CASE WHEN LOWER(format) IN ('flac', 'wav', 'aif', 'aiff') THEN 1 ELSE 2 END)
                 LIMIT 1;
             """, (clean_title, f"%{clean_title}%", clean_title, f"%{clean_artist}%", clean_artist))
             row = cur.fetchone()
@@ -791,3 +793,111 @@ def find_record_digital_copy():
         "local_match": local_match,
         "remote_stream": remote_stream
     })
+
+
+@records_bp.route("/api/records/download_from_youtube", methods=["POST", "GET"])
+def download_record_from_youtube():
+    """
+    Downloads digital audio track from YouTube Music for a given artist & title.
+    Saves MP3 with metadata and album art into YouTube Music Downloads library,
+    and updates database.
+    """
+    import urllib.parse
+    import subprocess
+    from functions.online.playlist_downloader import get_ytdlp_cmd, write_sidecar, write_album_sidecar, DOWNLOADS_DIR
+
+    if request.method == "POST":
+        data = request.get_json(silent=True) or request.form
+        artist = (data.get("artist") or "").strip()
+        title = (data.get("title") or "").strip()
+        album = (data.get("album") or "").strip()
+    else:
+        artist = request.args.get("artist", "").strip()
+        title = request.args.get("title", "").strip()
+        album = request.args.get("album", "").strip()
+
+    if not title:
+        return jsonify({"status": "error", "message": "Song title or album title is required"}), 400
+
+    clean_artist = artist.replace("?", "").strip()
+    clean_title = title.replace("?", "").strip()
+    clean_album = album.replace("?", "").strip() or clean_title
+
+    # Target download folder
+    folder_name = clean_artist or "Downloaded Singles"
+    clean_folder = "".join(c for c in folder_name if c.isalnum() or c in " ._-").strip() or "Downloaded Singles"
+    target_dir = os.path.join(DOWNLOADS_DIR, clean_folder)
+    os.makedirs(target_dir, exist_ok=True)
+
+    query = f"ytsearch1:{clean_artist} {clean_title}" if clean_artist else f"ytsearch1:{clean_title}"
+    out_template = os.path.join(target_dir, "%(artist,creator,uploader)s - %(album,playlist_title)s - %(title)s.%(ext)s")
+    archive_file = os.path.join(target_dir, ".download_archive.txt")
+
+    before_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
+
+    cmd = get_ytdlp_cmd() + [
+        "--extract-audio",
+        "--audio-format", "mp3",
+        "--audio-quality", "0",
+        "--add-metadata",
+        "--embed-thumbnail",
+        "-o", out_template,
+        query
+    ]
+
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
+        after_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
+        new_files = [os.path.join(target_dir, f) for f in (after_files - before_files) if f.endswith(".mp3")]
+
+        downloaded_file = None
+        if new_files:
+            downloaded_file = new_files[0]
+        else:
+            # Check most recent mp3 in folder
+            recent = [os.path.join(target_dir, f) for f in after_files if f.endswith(".mp3")]
+            if recent:
+                recent.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+                downloaded_file = recent[0]
+
+        if not downloaded_file or not os.path.exists(downloaded_file):
+            return jsonify({
+                "status": "error",
+                "message": f"Download failed: {proc.stderr[:300] if proc.stderr else 'No file produced'}"
+            }), 500
+
+        # Generate companion sidecars
+        try:
+            write_sidecar(downloaded_file, generate_lyrics=True)
+            write_album_sidecar(target_dir)
+        except Exception:
+            pass
+
+        # Register in PostgreSQL cratedigging.local_files
+        rel_path = os.path.relpath(downloaded_file, config.PROJECT_ROOT) if downloaded_file.startswith(config.PROJECT_ROOT) else downloaded_file
+        try:
+            from functions.db_pg import get_db_cursor
+            with get_db_cursor() as cur:
+                cur.execute("""
+                    INSERT INTO cratedigging.local_files
+                        (song_title, artist_name, album_name, hdd_path, format, created_at, updated_at)
+                    VALUES (%s, %s, %s, %s, 'mp3', NOW(), NOW())
+                    ON CONFLICT DO NOTHING;
+                """, (clean_title, clean_artist, clean_album, rel_path))
+        except Exception:
+            pass
+
+        stream_url = f"/api/audio/stream?path={urllib.parse.quote(rel_path)}&title={urllib.parse.quote(clean_title)}&artist={urllib.parse.quote(clean_artist)}"
+
+        return jsonify({
+            "status": "success",
+            "message": f"Successfully downloaded '{clean_title}' from YouTube Music!",
+            "file_path": rel_path,
+            "stream_url": stream_url,
+            "title": clean_title,
+            "artist": clean_artist,
+            "album": clean_album
+        })
+    except Exception as e:
+        logger.error(f"Error downloading from YouTube Music: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
