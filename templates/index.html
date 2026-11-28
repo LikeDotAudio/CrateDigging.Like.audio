@@ -129,14 +129,79 @@
             font-size: 0.75rem;
         }
 
-        /* Tabs */
+        /* Function Filter Bar & Clusters */
+        .function-filter-bar {
+            display: flex;
+            gap: 0.4rem;
+            padding: 0.4rem 2rem;
+            background-color: #0b1120;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            overflow-x: auto;
+            align-items: center;
+        }
+
+        .function-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.65rem;
+            border-radius: 14px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .function-pill:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .function-pill.active {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: var(--accent-blue);
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
         .tabs-nav {
             display: flex;
-            gap: 0.5rem;
-            padding: 0.75rem 2rem;
+            gap: 0.75rem;
+            padding: 0.65rem 2rem;
             background-color: var(--bg-secondary);
             border-bottom: 1px solid var(--border-color);
             flex-wrap: wrap;
+            align-items: stretch;
+        }
+
+        .function-cluster {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 0.2rem 0.35rem;
+            gap: 0.3rem;
+            flex-wrap: nowrap;
+        }
+
+        .function-cluster-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.25rem 0.45rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
         }
 
         .tab-btn {
@@ -836,58 +901,106 @@
         </div>
     </header>
 
+    <!-- FUNCTION FILTER BAR -->
+    <div class="function-filter-bar">
+        <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-right: 0.25rem;">Functions:</span>
+        <button class="function-pill active" data-fn="all" onclick="filterFunctionGroup('all')">🌟 All Functions</button>
+        <button class="function-pill" data-fn="library" onclick="filterFunctionGroup('library')">📚 Library (67k)</button>
+        <button class="function-pill" data-fn="cratedigging" onclick="filterFunctionGroup('cratedigging')">📦 Crate Digging & Artwork</button>
+        <button class="function-pill" data-fn="storage" onclick="filterFunctionGroup('storage')">☁️ Cloud & Disk Comparison</button>
+        <button class="function-pill" data-fn="enrichment" onclick="filterFunctionGroup('enrichment')">✨ Metadata & Lyrics</button>
+        <button class="function-pill" data-fn="online" onclick="filterFunctionGroup('online')">🌐 Online Playlists</button>
+        <button class="function-pill" data-fn="pipeline" onclick="filterFunctionGroup('pipeline')">⚙️ Mover & Queue</button>
+        <button class="function-pill" data-fn="spoken" onclick="filterFunctionGroup('spoken')">🎧 Audiobooks</button>
+    </div>
+
+    <!-- FUNCTIONALLY SORTED NAVIGATION CLUSTERS -->
     <div class="tabs-nav">
-        <button class="tab-btn active" onclick="switchTab('all')">
-            🎵 All Songs <span class="badge-count" id="countAll">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('albums')">
-            💿 All Albums <span class="badge-count" id="countAlbums">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('artwork')">
-            🎨 Album Artwork <span class="badge-count" id="countArtworkBadge">483</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('artists')">
-            🎤 All Artists <span class="badge-count" id="countArtists">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('playlists')">
-            ☁️ Online Playlists <span class="badge-count" id="countPlaylistsBadge">27</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('lyrics')">
-            📝 Lyrics Library <span class="badge-count" id="countLyricsBadge">0</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('records')">
-            📦 Record Collection <span class="badge-count" id="countRecordsBadge">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('queue')">
-            ⚙️ Work Queue & Mover <span class="badge-count" id="countQueue">0</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('discoveries')">
-            🔍 Live Found & Sidecars <span class="badge-count" id="countFoundBadge">0</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('only_gdrive')">
-            Cloud Only <span class="badge-count" id="countGDrive">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('only_hdd')">
-            Local HDD Only <span class="badge-count" id="countHDD">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('in_both')">
-            In Both (Doubles) <span class="badge-count" id="countBoth">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('exact_matches')">
-            Exact Bit-for-Bit <span class="badge-count" id="countExact">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('duplicates')">
-            Internal Dups <span class="badge-count" id="countDups">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('audiobooks')">
-            Audiobooks <span class="badge-count" id="countAudiobooks">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('audible')">
-            Audible <span class="badge-count" id="countAudible">...</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('musicbrainz')">
-            MusicBrainz Tool
-        </button>
+        <!-- Function 1: Core Library Explorer -->
+        <div class="function-cluster" data-fn="library">
+            <span class="function-cluster-title" style="color: var(--accent-blue);">📚 Library</span>
+            <button class="tab-btn active" onclick="switchTab('all')">
+                🎵 All Songs <span class="badge-count" id="countAll">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('albums')">
+                💿 All Albums <span class="badge-count" id="countAlbums">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('artists')">
+                🎤 All Artists <span class="badge-count" id="countArtists">...</span>
+            </button>
+        </div>
+
+        <!-- Function 2: Physical Crate Digging, Shelves & Artwork -->
+        <div class="function-cluster" data-fn="cratedigging">
+            <span class="function-cluster-title" style="color: #f472b6;">📦 Crate Digging</span>
+            <button class="tab-btn" onclick="switchTab('artwork')">
+                🎨 Album Artwork <span class="badge-count" id="countArtworkBadge">588</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('records')">
+                📦 Record Shelves <span class="badge-count" id="countRecordsBadge">...</span>
+            </button>
+        </div>
+
+        <!-- Function 3: Online Streaming Downloader -->
+        <div class="function-cluster" data-fn="online">
+            <span class="function-cluster-title" style="color: #38bdf8;">🌐 Online</span>
+            <button class="tab-btn" onclick="switchTab('playlists')">
+                ☁️ YouTube Music <span class="badge-count" id="countPlaylistsBadge">27</span>
+            </button>
+        </div>
+
+        <!-- Function 4: Metadata, Sidecars & Lyrics Enrichment -->
+        <div class="function-cluster" data-fn="enrichment">
+            <span class="function-cluster-title" style="color: var(--accent-green);">✨ Enrichment</span>
+            <button class="tab-btn" onclick="switchTab('lyrics')">
+                📝 Lyrics Library <span class="badge-count" id="countLyricsBadge">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('discoveries')">
+                🔍 Live Found & Sidecars <span class="badge-count" id="countFoundBadge">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('musicbrainz')">
+                🧠 MusicBrainz Tool
+            </button>
+        </div>
+
+        <!-- Function 5: Google Drive vs Local HDD Deltas -->
+        <div class="function-cluster" data-fn="storage">
+            <span class="function-cluster-title" style="color: var(--accent-orange);">☁️ Storage & Deltas</span>
+            <button class="tab-btn" onclick="switchTab('in_both')">
+                ⇄ In Both <span class="badge-count" id="countBoth">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('only_gdrive')">
+                Cloud Only <span class="badge-count" id="countGDrive">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('only_hdd')">
+                HDD Only <span class="badge-count" id="countHDD">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('exact_matches')">
+                🎯 Exact <span class="badge-count" id="countExact">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('duplicates')">
+                📑 Dups <span class="badge-count" id="countDups">...</span>
+            </button>
+        </div>
+
+        <!-- Function 6: Background Pipeline & Mover -->
+        <div class="function-cluster" data-fn="pipeline">
+            <span class="function-cluster-title" style="color: #a78bfa;">⚙️ Pipeline</span>
+            <button class="tab-btn" onclick="switchTab('queue')">
+                ⚙️ Work Queue & Mover <span class="badge-count" id="countQueue">0</span>
+            </button>
+        </div>
+
+        <!-- Function 7: Spoken Word & Audiobooks -->
+        <div class="function-cluster" data-fn="spoken">
+            <span class="function-cluster-title" style="color: #fbbf24;">🎧 Spoken</span>
+            <button class="tab-btn" onclick="switchTab('audible')">
+                Audible <span class="badge-count" id="countAudible">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('audiobooks')">
+                Audiobook Files <span class="badge-count" id="countAudiobooks">...</span>
+            </button>
+        </div>
     </div>
 
     <main class="main-content">
@@ -1854,7 +1967,9 @@ Select a song from the library list on the left to read and inspect its full lyr
             pollCrawlerStatus();
             loadDiscoveriesData();
             pollLiveActivity();
+            pollCoverWorker();
             setInterval(pollLiveActivity, 2000);
+            setInterval(pollCoverWorker, 2000);
             setInterval(() => {
                 pollBatchStatus();
                 pollCrawlerStatus();
@@ -2039,6 +2154,46 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
+        const TAB_TO_FN_MAP = {
+            'all': 'library',
+            'albums': 'library',
+            'artists': 'library',
+            'artwork': 'cratedigging',
+            'records': 'cratedigging',
+            'playlists': 'online',
+            'lyrics': 'enrichment',
+            'discoveries': 'enrichment',
+            'musicbrainz': 'enrichment',
+            'in_both': 'storage',
+            'only_gdrive': 'storage',
+            'only_hdd': 'storage',
+            'exact_matches': 'storage',
+            'duplicates': 'storage',
+            'queue': 'pipeline',
+            'audible': 'spoken',
+            'audiobooks': 'spoken'
+        };
+
+        function filterFunctionGroup(fnGroup) {
+            document.querySelectorAll('.function-pill').forEach(pill => {
+                pill.classList.toggle('active', pill.getAttribute('data-fn') === fnGroup);
+            });
+            document.querySelectorAll('.function-cluster').forEach(cluster => {
+                if (fnGroup === 'all' || cluster.getAttribute('data-fn') === fnGroup) {
+                    cluster.style.display = 'flex';
+                } else {
+                    cluster.style.display = 'none';
+                }
+            });
+            if (fnGroup !== 'all' && TAB_TO_FN_MAP[currentTab] !== fnGroup) {
+                const targetCluster = document.querySelector(`.function-cluster[data-fn="${fnGroup}"]`);
+                if (targetCluster) {
+                    const firstBtn = targetCluster.querySelector('.tab-btn');
+                    if (firstBtn) firstBtn.click();
+                }
+            }
+        }
+
         function switchTab(tab, btnEl) {
             currentTab = tab;
             currentPage = 1;
@@ -2047,6 +2202,12 @@ Select a song from the library list on the left to read and inspect its full lyr
             const activeBtn = btnEl || (window.event && window.event.target && window.event.target.closest && window.event.target.closest('.tab-btn'))
                 || document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`);
             if (activeBtn) activeBtn.classList.add('active');
+
+            const activePill = document.querySelector('.function-pill.active');
+            const activeFilter = activePill ? activePill.getAttribute('data-fn') : 'all';
+            if (activeFilter !== 'all' && TAB_TO_FN_MAP[tab] && TAB_TO_FN_MAP[tab] !== activeFilter) {
+                filterFunctionGroup('all');
+            }
             // Shareable URL for the record collection tab: /records
             const wantPath = (tab === 'records') ? '/records' : '/';
             if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
