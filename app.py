@@ -986,8 +986,64 @@ def trigger_cbc_import():
     data = request.json or {}
     csv_p = data.get('csv_path') or "/home/anthony/GoogleDrive/combined_playlogs.csv"
     max_rec = data.get('max_records')
-    started = cbc_playlogs.start_import_background(csv_p, max_rec)
+    show = data.get('show_name')
+    station = data.get('station')
+    cancon = data.get('is_cancon')
+    started = cbc_playlogs.start_import_background(csv_p, max_rec, default_show=show, default_station=station, is_cancon=cancon)
     return jsonify({"started": started, "status": cbc_playlogs.IMPORT_STATUS})
+
+@app.route('/api/playlogs/preview_csv', methods=['POST'])
+def preview_playlog_csv():
+    target_path = None
+    if 'file' in request.files:
+        f = request.files['file']
+        if f.filename:
+            save_path = os.path.join('/tmp', f'upload_{int(time.time())}_{f.filename}')
+            f.save(save_path)
+            target_path = save_path
+    elif request.json and request.json.get('file_path'):
+        target_path = request.json.get('file_path')
+
+    if not target_path or not os.path.exists(target_path):
+        return jsonify({"success": False, "error": "No valid file or file_path provided"}), 400
+
+    res = cbc_playlogs.preview_csv_file(target_path)
+    res['file_path'] = target_path
+    return jsonify(res)
+
+@app.route('/api/playlogs/import_csv', methods=['POST'])
+def import_playlog_csv():
+    target_path = None
+    show_name = None
+    station = None
+    is_cancon = None
+
+    if 'file' in request.files:
+        f = request.files['file']
+        show_name = request.form.get('show_name') or "CBC Radio 3"
+        station = request.form.get('station') or "CBC_R3"
+        is_cancon = request.form.get('is_cancon', 'true').lower() in ('true', '1', 'yes')
+        if f.filename:
+            save_path = os.path.join('/tmp', f'upload_{int(time.time())}_{f.filename}')
+            f.save(save_path)
+            target_path = save_path
+    else:
+        data = request.json or {}
+        target_path = data.get('file_path')
+        show_name = data.get('show_name') or "CBC Radio 3"
+        station = data.get('station') or "CBC_R3"
+        is_cancon = data.get('is_cancon', True)
+
+    if not target_path or not os.path.exists(target_path):
+        return jsonify({"success": False, "error": f"File not found: {target_path}"}), 400
+
+    res = cbc_playlogs.import_csv_file(
+        csv_path=target_path,
+        default_show=show_name,
+        default_station=station,
+        is_cancon=is_cancon
+    )
+    return jsonify(res)
 
 @app.route('/api/cbc_playlogs/import_status')
 def get_cbc_import_status():
@@ -1190,115 +1246,97 @@ def increment_play_count():
         app.logger.warning(f"Error updating play count: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/cbc_playlogs/track/<int:track_id>')
+def get_single_cbc_track(track_id):
+    tr = cbc_playlogs.get_playlog_track(track_id)
+    if not tr:
+        return jsonify({"success": False, "error": "Track not found"}), 404
+    return jsonify({"success": True, "track": tr})
+
+STREAM_CACHE = {}
+
 @app.route('/api/audio/stream')
 def stream_audio():
     """
-    Streams a local audio file with HTTP Range support (206 Partial Content) 
-    for instant HTML5 playback and seeking, or falls back to direct YouTube streaming.
+    Streams local audio file with HTTP Range support (206 Partial Content) 
+    for instant HTML5 playback and seeking, or falls back to direct YouTube streaming with zero-hang caching.
     """
     from flask import request, send_file, abort, redirect
-    import mimetypes, urllib.parse
+    import mimetypes, urllib.parse, time, subprocess
 
     raw_path = request.args.get('path', '')
     path = urllib.parse.unquote(raw_path) if raw_path else ''
+    artist = request.args.get('artist', '').strip()
+    title = request.args.get('title', '').strip()
+    video_id = request.args.get('video_id', '').strip()
+    track_id = request.args.get('id', '').strip()
 
-    # Fallback resolution if video_id or title is passed instead of direct path
-    if not path or not os.path.exists(path):
-        video_id = request.args.get('video_id', '')
-        title = request.args.get('title', '').strip().lower()
-        pl_title = request.args.get('playlist', '').strip()
+    target_file = None
+    if path and os.path.exists(path):
+        target_file = path
+    else:
+        # Fast DB check for local file without freezing on disk walks
+        from functions.db_pg import get_connection
+        try:
+            with get_connection() as conn:
+                with conn.cursor() as cur:
+                    if track_id and track_id.isdigit():
+                        cur.execute("SELECT local_path, video_id FROM cratedigging.cbc_playlogs WHERE id = %s;", (int(track_id),))
+                        row = cur.fetchone()
+                        if row:
+                            if row[0] and os.path.exists(row[0]):
+                                target_file = row[0]
+                            if row[1] and not video_id:
+                                video_id = row[1]
+                    if not target_file and (artist or title):
+                        cur.execute("SELECT local_path FROM cratedigging.cbc_playlogs WHERE artist ILIKE %s AND song_title ILIKE %s AND local_path IS NOT NULL LIMIT 1;", (artist, title))
+                        row = cur.fetchone()
+                        if row and row[0] and os.path.exists(row[0]):
+                            target_file = row[0]
+        except Exception as e:
+            app.logger.warning(f"Error querying DB for track: {e}")
 
-        # If video_id is given but title is not, resolve title from playlist metadata
-        if video_id and not title and os.path.exists(playlist_downloader.METADATA_DIR):
-            for mf in os.listdir(playlist_downloader.METADATA_DIR):
-                if mf.endswith('.json'):
-                    try:
-                        with open(os.path.join(playlist_downloader.METADATA_DIR, mf), 'r', encoding='utf-8') as mfh:
-                            md = json.load(mfh)
-                            for tr in md.get('tracks', []):
-                                if tr.get('id') == video_id:
-                                    title = (tr.get('title') or '').strip().lower()
-                                    break
-                        if title:
-                            break
-                    except Exception:
-                        pass
+    # If local file is available, stream with Range support
+    if target_file and os.path.exists(target_file):
+        real_path = os.path.realpath(target_file)
+        if not real_path.startswith('/home/anthony/Music'):
+            return jsonify({"error": "Forbidden: Path outside music library"}), 403
 
-        search_roots = [
-            os.path.join(playlist_downloader.DOWNLOADS_DIR, pl_title) if pl_title else "",
-            playlist_downloader.DOWNLOADS_DIR,
-            "/home/anthony/Music/CBC Playlogs",
-            "/home/anthony/Music/ONLINE PLAYLISTS/downloads",
-            "/home/anthony/Music/SORTED LIBRARY",
-            "/home/anthony/Music/itunes and wav files"
-        ]
-        found = False
-        for root in search_roots:
-            if not root or not os.path.exists(root):
-                continue
-            for r, _, files in os.walk(root):
-                for f in files:
-                    fl = f.lower()
-                    if f.lower().endswith(('.mp3', '.m4a', '.opus', '.wav', '.flac', '.aac', '.ogg', '.wma')):
-                        if (video_id and video_id in f) or (title and title in fl):
-                            path = os.path.join(r, f)
-                            found = True
-                            break
-                    elif video_id and f.endswith('.json'):
-                        try:
-                            with open(os.path.join(r, f), 'r', encoding='utf-8') as jf:
-                                jd = json.load(jf)
-                                if jd.get('id') == video_id or jd.get('video_id') == video_id:
-                                    cand = os.path.join(r, f[:-5]) if f.endswith('.mp3.json') else os.path.join(r, os.path.splitext(f)[0] + '.mp3')
-                                    if os.path.exists(cand):
-                                        path = cand
-                                        found = True
-                                        break
-                        except Exception:
-                            pass
-                if found:
-                    break
-            if found:
-                break
+        mime, _ = mimetypes.guess_type(real_path)
+        if not mime:
+            ext = os.path.splitext(real_path)[1].lower()
+            mime = ('audio/mpeg' if ext == '.mp3' else
+                    'audio/mp4' if ext in ('.m4a', '.mp4') else
+                    'audio/wav' if ext == '.wav' else
+                    'audio/flac' if ext == '.flac' else
+                    'audio/ogg' if ext in ('.ogg', '.opus') else
+                    'application/octet-stream')
 
-    if not path or not os.path.exists(path):
-        # Fallback to direct YouTube stream if video_id or artist/title is present
-        video_id = request.args.get('video_id', '')
-        artist = request.args.get('artist', '').strip()
-        track_title = request.args.get('title', '').strip()
-        if not video_id and (artist or track_title):
-            video_id = cbc_playlogs.search_youtube_video_id(artist, track_title)
+        return send_file(real_path, mimetype=mime, conditional=True)
 
-        if video_id:
-            try:
-                import subprocess
-                cmd = playlist_downloader.get_ytdlp_cmd() + ['-f', 'bestaudio/best', '-g', f'https://www.youtube.com/watch?v={video_id}']
-                res = subprocess.run(cmd, capture_output=True, text=True, timeout=12)
-                if res.returncode == 0 and res.stdout.strip():
-                    stream_url = res.stdout.strip().splitlines()[0]
-                    return redirect(stream_url, code=302)
-            except Exception as e:
-                app.logger.warning(f"Error resolving remote audio stream for {video_id}: {e}")
+    # Remote streaming fallback (YouTube Music / Web Audio)
+    cache_key = f"{artist}:{title}:{video_id}".lower()
+    if cache_key in STREAM_CACHE and STREAM_CACHE[cache_key]['expire'] > time.time():
+        return redirect(STREAM_CACHE[cache_key]['url'], code=302)
 
-        return jsonify({"error": "Audio file not found on disk"}), 404
+    if not video_id and (artist or title):
+        video_id = cbc_playlogs.search_youtube_video_id(artist, title)
 
-    real_path = os.path.realpath(path)
-    # Security restriction: must be inside /home/anthony/Music
-    if not real_path.startswith('/home/anthony/Music'):
-        return jsonify({"error": "Forbidden: Path outside music library"}), 403
+    if video_id:
+        try:
+            cmd = playlist_downloader.get_ytdlp_cmd() + ['-f', 'bestaudio/best', '-g', f'https://www.youtube.com/watch?v={video_id}']
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=12)
+            if res.returncode == 0 and res.stdout.strip():
+                stream_url = res.stdout.strip().splitlines()[0]
+                STREAM_CACHE[cache_key] = {
+                    'url': stream_url,
+                    'expire': time.time() + 1800 # 30 min cache
+                }
+                return redirect(stream_url, code=302)
+        except Exception as e:
+            app.logger.warning(f"Error resolving remote audio stream for {video_id}: {e}")
 
-    # Guess mimetype
-    mime, _ = mimetypes.guess_type(real_path)
-    if not mime:
-        ext = os.path.splitext(real_path)[1].lower()
-        mime = ('audio/mpeg' if ext == '.mp3' else
-                'audio/mp4' if ext in ('.m4a', '.mp4') else
-                'audio/wav' if ext == '.wav' else
-                'audio/flac' if ext == '.flac' else
-                'audio/ogg' if ext in ('.ogg', '.opus') else
-                'application/octet-stream')
-
-    return send_file(real_path, mimetype=mime, conditional=True)
+    return jsonify({"error": "Audio stream could not be resolved"}), 404
 
 # Record Collection tab: routes live in record_collection.py
 from record_collection import records_bp

@@ -46,7 +46,10 @@ SHOWS_CONFIG = {
     "Drive": {"id": "259", "color": "#3b82f6", "icon": "🚗"},
     "Nightstream": {"id": "284", "color": "#8b5cf6", "icon": "🌙"},
     "After Dark": {"id": "1051", "color": "#ec4899", "icon": "🌌"},
-    "Indie88": {"id": "indie88", "color": "#38bdf8", "icon": "🎸"}
+    "Indie88": {"id": "indie88", "color": "#38bdf8", "icon": "🎸"},
+    "CBC Radio 3": {"id": "r3", "color": "#06b6d4", "icon": "🍁"},
+    "CBC Radio 3 Classic": {"id": "r3_classic", "color": "#06b6d4", "icon": "🍁"},
+    "SIRIUS-R3-CLASSIC": {"id": "r3_classic", "color": "#06b6d4", "icon": "🍁"}
 }
 
 IMPORT_STATUS = {
@@ -140,9 +143,51 @@ def parse_play_date(raw_date_str: str) -> Optional[date]:
     return None
 
 
-def import_csv_file(csv_path: str, max_records: Optional[int] = None) -> Dict[str, Any]:
+def find_column(fieldnames, candidates):
+    if not fieldnames:
+        return None
+    fn_map = {f.strip().lower(): f for f in fieldnames}
+    for c in candidates:
+        if c.strip().lower() in fn_map:
+            return fn_map[c.strip().lower()]
+    return None
+
+def parse_flexible_date(d_str: str) -> Optional[date]:
+    if not d_str:
+        return None
+    d_str = str(d_str).strip()
+    if len(d_str) == 8 and d_str.isdigit():
+        try:
+            return datetime.strptime(d_str, "%Y%m%d").date()
+        except ValueError:
+            pass
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y/%m/%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(d_str[:19], fmt).date()
+        except ValueError:
+            pass
+    return None
+
+def get_season_for_date(d: Optional[date]) -> Optional[str]:
+    if not d:
+        return None
+    m = d.month
+    if m in (12, 1, 2): return "Winter"
+    if m in (3, 4, 5): return "Spring"
+    if m in (6, 7, 8): return "Summer"
+    return "Fall"
+
+
+def import_csv_file(
+    csv_path: str,
+    max_records: Optional[int] = None,
+    default_show: Optional[str] = None,
+    default_station: Optional[str] = None,
+    is_cancon: Optional[bool] = None
+) -> Dict[str, Any]:
     """
-    Imports CBC playlogs from a CSV file into cratedigging.cbc_playlogs using high-speed batching.
+    Imports radio/CBC playlogs from any CSV file into cratedigging.cbc_playlogs
+    using flexible column mapping and high-speed ON CONFLICT safe batching.
     """
     global IMPORT_STATUS
     if not os.path.exists(csv_path):
@@ -161,32 +206,105 @@ def import_csv_file(csv_path: str, max_records: Optional[int] = None) -> Dict[st
     try:
         total_inserted = 0
         batch = []
-        batch_size = 5000
+        batch_size = 2000
 
-        with open(csv_path, mode="r", encoding="utf-8", errors="replace") as f:
+        with open(csv_path, mode="r", encoding="utf-8-sig", errors="replace") as f:
             reader = csv.DictReader(f)
-            for row in reader:
-                show = (row.get("Show") or "CBC Music").strip()
-                d_raw = (row.get("Date Played") or "").strip()
-                p_date = parse_play_date(d_raw)
-                h_played = (row.get("Hour Played") or "").strip()
-                title = (row.get("Song Title") or row.get("title") or "").strip()
-                artist = (row.get("Artist") or row.get("artist") or "").strip()
-                album = (row.get("Album") or row.get("album") or "").strip()
+            fieldnames = reader.fieldnames or []
 
-                if not title or not artist:
+            art_col = find_column(fieldnames, ["Artist", "artist", "ARTIST", "Band", "Performer"])
+            tit_col = find_column(fieldnames, ["Song", "Song Title", "song", "title", "Title", "Track", "Track Name"])
+            alb_col = find_column(fieldnames, ["Album", "album", "Record", "Release"])
+            date_col = find_column(fieldnames, ["Date", "Date Played", "date", "play_date", "Broadcast Date", "Timestamp"])
+            hour_col = find_column(fieldnames, ["Time", "Hour Played", "time", "hour"])
+            show_col = find_column(fieldnames, ["Channel", "Show", "channel", "show", "Station"])
+            label_col = find_column(fieldnames, ["Label", "label", "Record Label"])
+            cat_col = find_column(fieldnames, ["Catalog#", "Catalog", "catalog_no", "cat#"])
+            isrc_col = find_column(fieldnames, ["ISRC", "isrc"])
+            dur_col = find_column(fieldnames, ["Duration", "duration", "Length", "length"])
+            dir_lic_col = find_column(fieldnames, ["Direct_License", "direct_license"])
+            rad_txt_col = find_column(fieldnames, ["Radio_Text", "radio_text"])
+            chan_col = find_column(fieldnames, ["Channel", "channel"])
+
+            if not art_col or not tit_col:
+                return {
+                    "success": False,
+                    "error": f"Could not detect Artist and Title columns in CSV. Found headers: {fieldnames}"
+                }
+
+            for row in reader:
+                artist = (row.get(art_col) or "").strip()
+                title = (row.get(tit_col) or "").strip()
+                album = (row.get(alb_col) or "").strip() if alb_col else ""
+                d_raw = (row.get(date_col) or "").strip() if date_col else ""
+                h_played = (row.get(hour_col) or "").strip() if hour_col else ""
+
+                label = (row.get(label_col) or "").strip() if label_col else ""
+                catalog_no = (row.get(cat_col) or "").strip() if cat_col else ""
+                isrc = (row.get(isrc_col) or "").strip() if isrc_col else ""
+                duration = (row.get(dur_col) or "").strip() if dur_col else ""
+                direct_license = (row.get(dir_lic_col) or "").strip() if dir_lic_col else ""
+                radio_text = (row.get(rad_txt_col) or "").strip() if rad_txt_col else ""
+                channel = (row.get(chan_col) or "").strip() if chan_col else ""
+
+                if not artist or not title:
                     continue
 
-                batch.append((show, p_date, d_raw, h_played, title, artist, album))
+                p_date = parse_flexible_date(d_raw)
+                py = p_date.year if p_date else None
+                pm = p_date.month if p_date else None
+                sea = get_season_for_date(p_date)
+
+                # Show name and station resolution
+                show = default_show or (row.get(show_col) if show_col else None) or "CBC Music"
+                show = show.strip()
+                if not default_station:
+                    if "R3" in show or "Radio 3" in show:
+                        station = "CBC_R3"
+                    elif "Indie88" in show or "88.1" in show:
+                        station = "INDIE88"
+                    elif "CBC" in show:
+                        station = "CBC"
+                    else:
+                        station = "RADIO"
+                else:
+                    station = default_station
+
+                # CanCon resolution
+                cancon_val = is_cancon if is_cancon is not None else (
+                    True if (station in ("CBC", "CBC_R3") or is_canadian_artist(artist)) else False
+                )
+                mapl_status = "MAPL" if cancon_val else None
+
+                # Full row preserved in raw_json
+                raw_json_str = json.dumps(row)
+
+                batch.append((
+                    show, p_date, d_raw, h_played, title, artist, album,
+                    station, py, pm, sea, cancon_val, mapl_status, raw_json_str,
+                    label, catalog_no, isrc, duration, direct_license, radio_text, channel
+                ))
                 IMPORT_STATUS["processed_rows"] += 1
 
                 if len(batch) >= batch_size:
                     with get_db_cursor() as cur:
                         execute_values(cur, """
                             INSERT INTO cratedigging.cbc_playlogs 
-                            (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                            (show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
+                             station, play_year, play_month, season, is_cancon, mapl_status, raw_json,
+                             label, catalog_no, isrc, duration, direct_license, radio_text, channel)
                             VALUES %s
-                            ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+                            ON CONFLICT (show_name, play_date, hour_played, song_title, artist) 
+                            DO UPDATE SET 
+                                label = EXCLUDED.label,
+                                catalog_no = EXCLUDED.catalog_no,
+                                isrc = EXCLUDED.isrc,
+                                duration = EXCLUDED.duration,
+                                direct_license = EXCLUDED.direct_license,
+                                radio_text = EXCLUDED.radio_text,
+                                channel = EXCLUDED.channel,
+                                raw_json = EXCLUDED.raw_json,
+                                album = CASE WHEN cratedigging.cbc_playlogs.album IS NULL OR cratedigging.cbc_playlogs.album = '' THEN EXCLUDED.album ELSE cratedigging.cbc_playlogs.album END;
                         """, batch)
                     total_inserted += len(batch)
                     IMPORT_STATUS["inserted_count"] = total_inserted
@@ -199,9 +317,21 @@ def import_csv_file(csv_path: str, max_records: Optional[int] = None) -> Dict[st
                 with get_db_cursor() as cur:
                     execute_values(cur, """
                         INSERT INTO cratedigging.cbc_playlogs 
-                        (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                        (show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
+                         station, play_year, play_month, season, is_cancon, mapl_status, raw_json,
+                         label, catalog_no, isrc, duration, direct_license, radio_text, channel)
                         VALUES %s
-                        ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+                        ON CONFLICT (show_name, play_date, hour_played, song_title, artist) 
+                        DO UPDATE SET 
+                            label = EXCLUDED.label,
+                            catalog_no = EXCLUDED.catalog_no,
+                            isrc = EXCLUDED.isrc,
+                            duration = EXCLUDED.duration,
+                            direct_license = EXCLUDED.direct_license,
+                            radio_text = EXCLUDED.radio_text,
+                            channel = EXCLUDED.channel,
+                            raw_json = EXCLUDED.raw_json,
+                            album = CASE WHEN cratedigging.cbc_playlogs.album IS NULL OR cratedigging.cbc_playlogs.album = '' THEN EXCLUDED.album ELSE cratedigging.cbc_playlogs.album END;
                     """, batch)
                 total_inserted += len(batch)
                 IMPORT_STATUS["inserted_count"] = total_inserted
@@ -211,22 +341,82 @@ def import_csv_file(csv_path: str, max_records: Optional[int] = None) -> Dict[st
             "success": True,
             "processed": IMPORT_STATUS["processed_rows"],
             "inserted": total_inserted,
-            "file": csv_path
+            "file": csv_path,
+            "show_name": default_show or "CBC Radio 3"
         }
     except Exception as e:
-        logger.error(f"Error importing CBC CSV {csv_path}: {e}")
+        logger.error(f"Error importing playlog CSV {csv_path}: {e}")
         IMPORT_STATUS["error"] = str(e)
         return {"success": False, "error": str(e)}
     finally:
         IMPORT_STATUS["running"] = False
 
 
-def start_import_background(csv_path: str = "/home/anthony/GoogleDrive/combined_playlogs.csv", max_records: Optional[int] = None) -> bool:
-    """Launches CBC CSV import in a background thread."""
+def preview_csv_file(csv_path: str, max_rows: int = 5) -> Dict[str, Any]:
+    """
+    Inspects and previews a CSV file, returning header mappings, sample rows, and total row count.
+    """
+    if not os.path.exists(csv_path):
+        return {"success": False, "error": f"File not found: {csv_path}"}
+    try:
+        with open(csv_path, mode="r", encoding="utf-8-sig", errors="replace") as f:
+            reader = csv.DictReader(f)
+            fieldnames = reader.fieldnames or []
+            art_col = find_column(fieldnames, ["Artist", "artist", "ARTIST", "Band", "Performer"])
+            tit_col = find_column(fieldnames, ["Song", "Song Title", "song", "title", "Title", "Track", "Track Name"])
+            alb_col = find_column(fieldnames, ["Album", "album", "Record", "Release"])
+            date_col = find_column(fieldnames, ["Date", "Date Played", "date", "play_date", "Broadcast Date", "Timestamp"])
+            hour_col = find_column(fieldnames, ["Time", "Hour Played", "time", "hour"])
+            show_col = find_column(fieldnames, ["Channel", "Show", "channel", "show", "Station"])
+
+            sample_rows = []
+            total_count = 0
+            for row in reader:
+                total_count += 1
+                if len(sample_rows) < max_rows:
+                    sample_rows.append({
+                        "artist": (row.get(art_col) or "").strip() if art_col else "",
+                        "title": (row.get(tit_col) or "").strip() if tit_col else "",
+                        "album": (row.get(alb_col) or "").strip() if alb_col else "",
+                        "date": (row.get(date_col) or "").strip() if date_col else "",
+                        "time": (row.get(hour_col) or "").strip() if hour_col else "",
+                        "show": (row.get(show_col) or "").strip() if show_col else ""
+                    })
+            return {
+                "success": True,
+                "fieldnames": fieldnames,
+                "mapping": {
+                    "artist": art_col,
+                    "title": tit_col,
+                    "album": alb_col,
+                    "date": date_col,
+                    "time": hour_col,
+                    "show": show_col
+                },
+                "sample_rows": sample_rows,
+                "total_estimated": total_count,
+                "suggested_show": "CBC Radio 3" if any("R3" in str(x) for x in (fieldnames, sample_rows)) else "Radio Broadcast"
+            }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+def start_import_background(
+    csv_path: str = "/home/anthony/GoogleDrive/combined_playlogs.csv",
+    max_records: Optional[int] = None,
+    default_show: Optional[str] = None,
+    default_station: Optional[str] = None,
+    is_cancon: Optional[bool] = None
+) -> bool:
+    """Launches playlog CSV import in a background thread."""
     global IMPORT_STATUS
     if IMPORT_STATUS.get("running"):
         return False
-    t = threading.Thread(target=import_csv_file, args=(csv_path, max_records), daemon=True)
+    t = threading.Thread(
+        target=import_csv_file,
+        args=(csv_path, max_records, default_show, default_station, is_cancon),
+        daemon=True
+    )
     t.start()
     return True
 
@@ -513,10 +703,18 @@ def query_playlog_tracks(
                 "download_status": r.get("download_status") or "Not downloaded",
                 "local_path": r.get("local_path"),
                 "has_local_file": bool(r.get("local_path") and os.path.exists(r["local_path"])),
+                "label": r.get("label") or "",
+                "catalog_no": r.get("catalog_no") or "",
+                "isrc": r.get("isrc") or "",
+                "duration": r.get("duration") or "",
+                "direct_license": r.get("direct_license") or "",
+                "radio_text": r.get("radio_text") or "",
+                "channel": r.get("channel") or "",
+                "raw_json": r.get("raw_json"),
                 "stream_url": (
                     f"/api/audio/stream?path={urllib.parse.quote(r['local_path'])}&title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}"
                     if (r.get("local_path") and os.path.exists(r["local_path"]))
-                    else f"/api/audio/stream?title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}" + (f"&video_id={r['video_id']}" if r.get("video_id") else "")
+                    else f"/api/audio/stream?id={r['id']}&title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}" + (f"&video_id={r['video_id']}" if r.get("video_id") else "")
                 ),
                 "cover_url": cover_url
             })
@@ -531,6 +729,63 @@ def query_playlog_tracks(
     except Exception as e:
         logger.error(f"Error querying playlog tracks: {e}")
         return {"success": False, "error": str(e), "tracks": [], "total": 0}
+
+
+def get_playlog_track(track_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Returns full metadata for a single playlog track to power the Card per Track inspector view.
+    """
+    import urllib.parse
+    init_cbc_playlogs_table()
+    rows = query_all("SELECT * FROM cratedigging.cbc_playlogs WHERE id = %s LIMIT 1;", (track_id,), as_dict=True)
+    if not rows:
+        return None
+    r = rows[0]
+    cfg = SHOWS_CONFIG.get(r["show_name"], {"color": "#f4902c", "icon": "📻"})
+    clean_art = r["artist"] or "Unknown Artist"
+    clean_alb = r["album"] or ""
+    clean_tit = r["song_title"] or ""
+    if r.get("cover_url") and str(r["cover_url"]).startswith("http"):
+        cover_url = r["cover_url"]
+    else:
+        cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&title={urllib.parse.quote(clean_tit)}&album={urllib.parse.quote(clean_alb)}"
+
+    return {
+        "id": r["id"],
+        "show_name": r["show_name"],
+        "show_color": cfg.get("color", "#f4902c"),
+        "show_icon": cfg.get("icon", "📻"),
+        "play_date": str(r["play_date"]) if r.get("play_date") else (r.get("date_played_raw") or "-"),
+        "hour_played": r["hour_played"] or "",
+        "song_title": clean_tit,
+        "artist": clean_art,
+        "album": clean_alb,
+        "label": r.get("label") or "",
+        "catalog_no": r.get("catalog_no") or "",
+        "isrc": r.get("isrc") or "",
+        "duration": r.get("duration") or "",
+        "direct_license": r.get("direct_license") or "",
+        "radio_text": r.get("radio_text") or "",
+        "channel": r.get("channel") or "",
+        "station": r.get("station") or "",
+        "composers": r.get("composers") or "",
+        "is_cancon": bool(r.get("is_cancon")),
+        "mapl_status": r.get("mapl_status") or "MAPL",
+        "season": r.get("season") or "",
+        "play_year": r.get("play_year") or "",
+        "play_month": r.get("play_month") or "",
+        "video_id": r.get("video_id"),
+        "download_status": r.get("download_status") or "Not downloaded",
+        "local_path": r.get("local_path"),
+        "has_local_file": bool(r.get("local_path") and os.path.exists(r["local_path"])),
+        "cover_url": cover_url,
+        "raw_json": r.get("raw_json"),
+        "stream_url": (
+            f"/api/audio/stream?path={urllib.parse.quote(r['local_path'])}&title={urllib.parse.quote(clean_tit)}&artist={urllib.parse.quote(clean_art)}"
+            if (r.get("local_path") and os.path.exists(r["local_path"]))
+            else f"/api/audio/stream?id={r['id']}&title={urllib.parse.quote(clean_tit)}&artist={urllib.parse.quote(clean_art)}" + (f"&video_id={r['video_id']}" if r.get("video_id") else "")
+        )
+    }
 
 
 def search_youtube_video_id(artist: str, title: str) -> Optional[str]:

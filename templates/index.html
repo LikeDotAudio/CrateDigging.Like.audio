@@ -2980,6 +2980,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
                             <button class="btn btn-sm station-tab-btn" id="btnStationAll" onclick="setPlaylogsStation('ALL')" style="font-weight: 700; background: rgba(244, 144, 44, 0.25); border: 1px solid #f4902c; color: #f4902c; cursor: pointer;">📻 All Broadcasts (373k)</button>
                             <button class="btn btn-sm station-tab-btn" id="btnStationCbc" onclick="setPlaylogsStation('CBC')" style="font-weight: 700; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; cursor: pointer;">🍁 CBC Music (371k)</button>
+                            <button class="btn btn-sm station-tab-btn" id="btnStationCbcR3" onclick="setPlaylogsStation('CBC_R3')" style="font-weight: 700; background: rgba(6, 182, 212, 0.1); border: 1px solid #06b6d4; color: #06b6d4; cursor: pointer;">🍁 CBC Radio 3 (398)</button>
                             <button class="btn btn-sm station-tab-btn" id="btnStationIndie88" onclick="setPlaylogsStation('INDIE88')" style="font-weight: 700; background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; color: #38bdf8; cursor: pointer;">🎸 Indie88 (88.1 FM)</button>
                             <span class="status-tag" id="cbcArchiveTag" style="background: rgba(244, 144, 44, 0.2); border: 1px solid #f4902c; color: #f4902c; font-size: 0.75rem;">Connected</span>
                             <span class="status-tag" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.72rem;">✓ Isolated from Crawler</span>
@@ -2988,10 +2989,13 @@ Select a song from the library list on the left to read and inspect its full lyr
                             <span>📻 Radio Playlogs & Stream Archive</span>
                         </h2>
                         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;" id="playlogsHeaderSubtitle">
-                            Curated radio stream archives across broadcast projects (CBC Music, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.
+                            Curated radio stream archives across broadcast projects (CBC Music, CBC Radio 3, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.
                         </p>
                     </div>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #06b6d4, #0891b2); font-weight: bold; border: none; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.25);" onclick="openManualCsvModal()" title="Import any external playlog / playlist CSV">
+                            📥 Manual CSV Import
+                        </button>
                         <button class="btn btn-secondary btn-sm" id="btnPlaylogsRipLive" onclick="triggerPlaylogsRipLive()">
                             🔄 Rip Today's Live Playlog
                         </button>
@@ -3117,18 +3121,20 @@ Select a song from the library list on the left to read and inspect its full lyr
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th style="width: 50px;">Art</th>
-                                <th style="width: 155px;">Crate / Show</th>
-                                <th style="width: 160px;">Date & Season</th>
-                                <th>Song Title (Click to Play)</th>
-                                <th>Artist & Composers (Click to Filter)</th>
-                                <th>Album (Click to Filter)</th>
-                                <th style="width: 120px;">Status</th>
-                                <th style="text-align: right; width: 260px;">Actions</th>
+                                <th style="width: 48px;">Art</th>
+                                <th style="width: 145px;">Crate / Show</th>
+                                <th style="width: 140px;">Date & Season</th>
+                                <th>Song Title (Click for Card)</th>
+                                <th>Artist & Composers</th>
+                                <th>Album</th>
+                                <th style="width: 130px;">Label / Cat#</th>
+                                <th style="width: 75px;">Duration</th>
+                                <th style="width: 105px;">Status</th>
+                                <th style="text-align: right; width: 285px;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="cbcTracksTableBody">
-                            <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading broadcast playlogs...</td></tr>
+                            <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading broadcast playlogs...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -4497,7 +4503,11 @@ Select a song from the library list on the left to read and inspect its full lyr
 
         document.addEventListener('DOMContentLoaded', () => {
             fetchSummary();
-            if (window.location.pathname.replace(/\/+$/, '') !== '/records') loadTabData();
+            if (window.location.hash && window.location.hash.startsWith('#/')) {
+                handleUrlHashRouting();
+            } else if (window.location.pathname.replace(/\/+$/, '') !== '/records') {
+                loadTabData();
+            }
             fetchQueueData();
             pollWorkerStatus();
             pollCrawlerStatus();
@@ -4757,13 +4767,96 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
+        // ==============================================================================
+        // Deep-Link & URL Hash Routing Engine (Tab, Station Filter, Selected Track Card)
+        // ==============================================================================
+        let isRoutingFromHash = false;
+
+        function updateAppUrl(tab, params = {}) {
+            if (isRoutingFromHash) return;
+            const targetTab = tab || currentTab || 'all';
+            let hash = `#/tab/${targetTab}`;
+            const p = new URLSearchParams();
+            if (params.station) p.set('station', params.station);
+            if (params.track) p.set('track', params.track);
+            if (params.search) p.set('search', params.search);
+            const qs = p.toString();
+            if (qs) hash += `?${qs}`;
+
+            const wantPath = (targetTab === 'records') ? '/records' : (targetTab === 'record_store') ? '/record_store' : (targetTab === 'analytics') ? '/analytics' : (targetTab === 'timeline') ? '/timeline' : '/';
+            if (window.location.hash !== hash || (window.location.pathname !== wantPath && wantPath !== '/')) {
+                history.replaceState(null, '', wantPath + hash);
+            }
+        }
+
+        async function handleUrlHashRouting() {
+            const rawHash = window.location.hash || '';
+            if (!rawHash.startsWith('#/')) {
+                const path = window.location.pathname.replace(/\/+$/, '');
+                if (path === '/records') switchTab('records', null, false);
+                else if (path === '/record_store') switchTab('record_store', null, false);
+                else if (path === '/analytics') switchTab('analytics', null, false);
+                else if (path === '/timeline') switchTab('timeline', null, false);
+                return;
+            }
+
+            isRoutingFromHash = true;
+            try {
+                const fullHash = rawHash.slice(2);
+                const [pathPart, queryPart] = fullHash.split('?');
+                const searchParams = new URLSearchParams(queryPart || '');
+
+                let targetTab = 'all';
+                let directTrackId = null;
+
+                if (pathPart.startsWith('tab/')) {
+                    targetTab = pathPart.slice(4);
+                } else if (pathPart.startsWith('track/')) {
+                    directTrackId = pathPart.slice(6);
+                    targetTab = 'cbc_playlogs';
+                }
+
+                const stationParam = searchParams.get('station');
+                const trackParam = searchParams.get('track') || directTrackId;
+
+                // Apply station filter FIRST if on playlogs so query uses the right station
+                if (targetTab === 'cbc_playlogs' && stationParam && typeof setPlaylogsStation === 'function') {
+                    if (activePlaylogsStation !== stationParam) {
+                        setPlaylogsStation(stationParam, false);
+                    }
+                }
+
+                // Switch to target tab
+                if (targetTab && targetTab !== currentTab) {
+                    switchTab(targetTab, null, false);
+                }
+
+                // If track is in hash, open its Card immediately
+                if (trackParam && typeof openTrackCard === 'function') {
+                    openTrackCard(trackParam, false);
+                }
+            } finally {
+                setTimeout(() => { isRoutingFromHash = false; }, 250);
+            }
+        }
+
+        window.addEventListener('hashchange', handleUrlHashRouting);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const tc = document.getElementById('trackCardModal');
+                if (tc && tc.style.display !== 'none') closeTrackCard();
+                const mc = document.getElementById('manualCsvImportModal');
+                if (mc && mc.style.display !== 'none') closeManualCsvModal();
+            }
+        });
+
         let previousTabBeforeLyrics = 'all';
 
         function returnFromLyrics() {
             switchTab(previousTabBeforeLyrics || 'all');
         }
 
-        function switchTab(tab, btnEl) {
+        function switchTab(tab, btnEl, updateUrl = true) {
             if (tab === 'lyrics' && currentTab && currentTab !== 'lyrics') {
                 previousTabBeforeLyrics = currentTab;
                 const tabRetEl = document.getElementById('returnFromLyricsTabName');
@@ -4819,9 +4912,13 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (activeFilter !== 'all' && TAB_TO_FN_MAP[tab] && TAB_TO_FN_MAP[tab] !== activeFilter) {
                 filterFunctionGroup('all');
             }
-            // Shareable URL for the record collection tab: /records, record store: /record_store, analytics: /analytics, timeline: /timeline
-            const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : (tab === 'timeline') ? '/timeline' : '/';
-            if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
+
+            if (updateUrl && typeof updateAppUrl === 'function') {
+                updateAppUrl(tab, { station: (tab === 'cbc_playlogs' ? activePlaylogsStation : undefined) });
+            } else {
+                const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : (tab === 'timeline') ? '/timeline' : '/';
+                if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + (window.location.search || '') + (window.location.hash || ''));
+            }
 
             document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'cbc_playlogs' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline' && tab !== 'thumbs_up_bin') ? 'block' : 'none';
             document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
@@ -6408,9 +6505,9 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <tr data-id="${t.id}">
                     <td style="max-width: 220px;">
                         <div style="display: flex; align-items: center; gap: 0.55rem;">
-                            <img src="${covUrl}" style="width: 28px; height: 28px; border-radius: 4px; object-fit: cover; flex-shrink: 0; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='">
+                            <img src="${covUrl}" style="width: 28px; height: 28px; border-radius: 4px; object-fit: cover; flex-shrink: 0; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='" onclick="startPlaybackFromTable(${t.id})" title="Click to play">
                             <div style="min-width: 0;">
-                                <strong class="line-clamp-2" title="${esc(t['Song Title'])}">${esc(t['Song Title'])}</strong>
+                                <strong class="line-clamp-2" style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.4);" onclick="startPlaybackFromTable(${t.id})" title="${esc(t['Song Title'])} • Click to play">${esc(t['Song Title'])}</strong>
                                 ${t['Show Name'] ? `<span style="display:inline-block; font-size: 10px; color: #f4902c; background: rgba(244,144,44,0.15); border: 1px solid rgba(244,144,44,0.3); border-radius: 3px; padding: 0 4px; margin-top: 2px;">📻 ${esc(t['Show Name'])}</span>` : ''}
                             </div>
                         </div>
@@ -6425,11 +6522,9 @@ Select a song from the library list on the left to read and inspect its full lyr
                     <td><div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">${flags}</div></td>
                     <td>
                         <div style="display: flex; gap: 0.3rem; align-items: center;">
-                            ${(where === 'Local Only' || where === 'In Both' || where === 'In Both Collections' || t['HDD Path']) ? `
-                                <button class="btn btn-sm btn-primary" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background: #10b981; border-color: #059669; font-weight: 600;"
-                                        onclick="startPlaybackFromTable(${t.id})"
-                                        title="Play song and queue library list">▶ Play</button>
-                            ` : ''}
+                            <button class="btn btn-sm btn-primary" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background: #10b981; border-color: #059669; font-weight: 600;"
+                                    onclick="startPlaybackFromTable(${t.id})"
+                                    title="Play song and queue library list">▶ Play</button>
                             <button class="btn btn-secondary btn-sm" data-id="${t.id}" onclick="openModal(lastItems.find(r => r.id == this.dataset.id))">Inspect</button>
                             <button class="btn btn-secondary btn-sm" data-a="${esc(t['Artist'])}" data-t="${esc(t['Song Title'])}" onclick="inlineMBLookup(this.dataset.a, this.dataset.t)">MB Lookup</button>
                             <button class="btn btn-secondary btn-sm" data-a="${esc(t['Artist'])}" data-t="${esc(t['Song Title'])}" data-al="${esc(t['Album'])}" onclick="viewLyrics(this.dataset.a, this.dataset.t, this.dataset.al)" title="Fetch / view lyrics">&sung; Lyrics</button>
@@ -6441,7 +6536,7 @@ Select a song from the library list on the left to read and inspect its full lyr
         function startPlaybackFromTable(trackId) {
             const idx = (lastItems || []).findIndex(r => r.id == trackId);
             if (idx < 0) return;
-            const q = (lastItems || []).filter(r => r['HDD Path'] || r['Status'] === 'Local Only' || r['Status'] === 'In Both' || r['Status'] === 'In Both Collections').map(r => ({
+            const q = (lastItems || []).map(r => ({
                 id: r.id,
                 title: r['Song Title'],
                 artist: r['Artist'],
@@ -6449,8 +6544,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 cover_url: `/api/cover?artist=${encodeURIComponent(r['Artist'] || '')}&album=${encodeURIComponent(r['Album'] || '')}`,
                 stream_url: `/api/audio/stream?path=${encodeURIComponent(r['HDD Path'] || '')}&title=${encodeURIComponent(r['Song Title'] || '')}&artist=${encodeURIComponent(r['Artist'] || '')}`
             }));
-            const qIdx = q.findIndex(r => r.id == trackId);
-            startPlaybackQueue(q, qIdx >= 0 ? qIdx : 0);
+            startPlaybackQueue(q, idx);
         }
 
         function groupRow(g, byAlbum) {
@@ -11256,17 +11350,21 @@ Select a song from the library list on the left to read and inspect its full lyr
         let cbcBatchPollTimer = null;
         let activePlaylogsStation = 'CBC';
 
-        function setPlaylogsStation(st) {
+        function setPlaylogsStation(st, updateUrl = true) {
             activePlaylogsStation = st;
+            if (updateUrl && typeof updateAppUrl === 'function') {
+                updateAppUrl('cbc_playlogs', { station: st });
+            }
             const btnAll = document.getElementById('btnStationAll');
             const btnCbc = document.getElementById('btnStationCbc');
+            const btnR3 = document.getElementById('btnStationCbcR3');
             const btnIndie = document.getElementById('btnStationIndie88');
             const headerTitle = document.getElementById('playlogsHeaderTitle');
             const headerSub = document.getElementById('playlogsHeaderSubtitle');
             const targetDirLabel = document.getElementById('cbcTargetDirectoriesLabel');
 
             const resetBtns = () => {
-                [btnAll, btnCbc, btnIndie].forEach(b => {
+                [btnAll, btnCbc, btnR3, btnIndie].forEach(b => {
                     if (b) {
                         b.style.background = 'rgba(255, 255, 255, 0.05)';
                         b.style.borderColor = 'rgba(255, 255, 255, 0.15)';
@@ -11287,6 +11385,17 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (targetDirLabel) targetDirLabel.textContent = '/home/anthony/Music/Indie88 Playlogs';
                 const showSelect = document.getElementById('cbcFilterShow');
                 if (showSelect) showSelect.value = 'Indie88';
+            } else if (st === 'CBC_R3') {
+                if (btnR3) {
+                    btnR3.style.background = 'rgba(6, 182, 212, 0.25)';
+                    btnR3.style.borderColor = '#06b6d4';
+                    btnR3.style.color = '#06b6d4';
+                }
+                if (headerTitle) headerTitle.innerHTML = '<span>🍁 CBC Radio 3 (SiriusXM R3-CLASSIC) Playlogs & Archive</span>';
+                if (headerSub) headerSub.innerHTML = 'Curated Canadian indie music playlog archive from CBC Radio 3 (SiriusXM Channel 162). Pure Canadian independent recordings (CanCon / MAPL compliant).';
+                if (targetDirLabel) targetDirLabel.textContent = '/home/anthony/Music/CBC Playlogs/CBC Radio 3';
+                const showSelect = document.getElementById('cbcFilterShow');
+                if (showSelect) showSelect.value = 'CBC Radio 3';
             } else if (st === 'CBC') {
                 if (btnCbc) {
                     btnCbc.style.background = 'rgba(244, 144, 44, 0.25)';
@@ -11297,7 +11406,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (headerSub) headerSub.innerHTML = 'Curated radio playlogs extracted from CBC Listen API across Mornings, Drive, Nightstream, and After Dark.';
                 if (targetDirLabel) targetDirLabel.textContent = '/home/anthony/Music/CBC Playlogs';
                 const showSelect = document.getElementById('cbcFilterShow');
-                if (showSelect && showSelect.value === 'Indie88') showSelect.value = 'all';
+                if (showSelect && (showSelect.value === 'Indie88' || showSelect.value === 'CBC Radio 3')) showSelect.value = 'all';
             } else {
                 if (btnAll) {
                     btnAll.style.background = 'rgba(244, 144, 44, 0.25)';
@@ -11305,12 +11414,336 @@ Select a song from the library list on the left to read and inspect its full lyr
                     btnAll.style.color = '#f4902c';
                 }
                 if (headerTitle) headerTitle.innerHTML = '<span>📻 Radio Playlogs & Stream Archive</span>';
-                if (headerSub) headerSub.innerHTML = 'Curated radio stream archives across broadcast projects (CBC Music, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.';
+                if (headerSub) headerSub.innerHTML = 'Curated radio stream archives across broadcast projects (CBC Music, CBC Radio 3, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.';
                 if (targetDirLabel) targetDirLabel.textContent = '/Music/CBC Playlogs • /Music/Indie88 Playlogs';
                 const showSelect = document.getElementById('cbcFilterShow');
                 if (showSelect) showSelect.value = 'all';
             }
             loadCbcPlaylogTracks(1);
+        }
+
+        function openManualCsvModal() {
+            const m = document.getElementById('manualCsvImportModal');
+            if (m) m.style.display = 'flex';
+        }
+
+        function closeManualCsvModal() {
+            const m = document.getElementById('manualCsvImportModal');
+            if (m) m.style.display = 'none';
+        }
+
+        // ==========================================
+        // Track Card Modal & Shareable Inspector
+        // ==========================================
+        let activeTrackCardData = null;
+
+        async function openTrackCard(trackId, updateUrl = true) {
+            const m = document.getElementById('trackCardModal');
+            if (!m) return;
+            m.style.display = 'flex';
+
+            if (updateUrl && typeof updateAppUrl === 'function') {
+                updateAppUrl(currentTab || 'cbc_playlogs', {
+                    station: (currentTab === 'cbc_playlogs' ? activePlaylogsStation : undefined),
+                    track: trackId
+                });
+            }
+
+            // Loading state
+            document.getElementById('tcTitle').textContent = 'Loading broadcast track...';
+            document.getElementById('tcArtist').textContent = '';
+            document.getElementById('tcAlbumYear').textContent = '';
+            document.getElementById('tcTrackIdBadge').textContent = `Track ID: ${trackId}`;
+
+            const shareUrl = `${window.location.origin}/#/track/${trackId}`;
+            const shareInput = document.getElementById('tcShareUrlInput');
+            if (shareInput) shareInput.value = shareUrl;
+
+            try {
+                const res = await fetch(`/api/cbc_playlogs/track/${trackId}`);
+                const data = await res.json();
+                if (!data.success || !data.track) {
+                    document.getElementById('tcTitle').textContent = 'Track Not Found';
+                    return;
+                }
+                const tr = data.track;
+                activeTrackCardData = tr;
+
+                document.getElementById('tcTitle').textContent = tr.song_title || 'Untitled';
+                document.getElementById('tcArtist').textContent = tr.artist || 'Unknown Artist';
+                document.getElementById('tcAlbumYear').textContent = `${tr.album || 'Unknown Album'}${tr.play_year ? ' (' + tr.play_year + ')' : ''}`;
+
+                const badge = document.getElementById('tcShowBadge');
+                if (badge) {
+                    badge.textContent = `📦 CRATE: ${tr.show_name || 'Broadcast'}`;
+                    badge.style.background = (tr.show_color || '#f4902c') + '25';
+                    badge.style.borderColor = tr.show_color || '#f4902c';
+                    badge.style.color = tr.show_color || '#f4902c';
+                }
+
+                const mapl = document.getElementById('tcMaplBadge');
+                if (mapl) mapl.style.display = tr.is_cancon ? 'inline-flex' : 'none';
+
+                const img = document.getElementById('tcCoverImg');
+                if (img) img.src = tr.cover_url || `/api/cover?artist=${encodeURIComponent(tr.artist)}&album=${encodeURIComponent(tr.album || '')}`;
+
+                document.getElementById('tcLabel').textContent = tr.label || '—';
+                document.getElementById('tcCatalogNo').textContent = tr.catalog_no || '—';
+                document.getElementById('tcIsrc').textContent = tr.isrc || '—';
+                document.getElementById('tcDuration').textContent = tr.duration || '—';
+                document.getElementById('tcChannel').textContent = tr.channel || tr.station || tr.show_name || '—';
+                document.getElementById('tcAirDateTime').textContent = `${tr.play_date || '—'} • ${tr.hour_played || '—'} ${tr.season ? '• ' + tr.season : ''}`;
+                document.getElementById('tcDirectLicense').textContent = tr.direct_license || '—';
+                document.getElementById('tcRadioText').textContent = tr.radio_text || '—';
+
+                const isDownloaded = tr.download_status === 'Downloaded' || tr.has_local_file;
+                const stEl = document.getElementById('tcStorageStatus');
+                if (stEl) {
+                    stEl.innerHTML = isDownloaded 
+                        ? `<span style="color: #34d399;">✓ Local MP3 on Disk (${escapeHtml(tr.local_path || '')})</span>`
+                        : `<span style="color: #38bdf8;">☁️ Cloud Stream available via YouTube Music</span>`;
+                }
+
+                const rawEl = document.getElementById('tcRawJson');
+                if (rawEl) {
+                    rawEl.textContent = JSON.stringify(tr.raw_json || tr, null, 2);
+                }
+
+                const btnDl = document.getElementById('tcBtnDownload');
+                if (btnDl) {
+                    btnDl.innerHTML = isDownloaded ? '✓ Saved' : '⬇ Download';
+                    btnDl.style.color = isDownloaded ? '#34d399' : '';
+                }
+            } catch (e) {
+                console.error("Error loading track card:", e);
+                document.getElementById('tcTitle').textContent = 'Error Loading Track';
+            }
+        }
+
+        function closeTrackCard() {
+            const m = document.getElementById('trackCardModal');
+            if (m) m.style.display = 'none';
+            activeTrackCardData = null;
+            if (typeof updateAppUrl === 'function') {
+                updateAppUrl(currentTab || 'cbc_playlogs', {
+                    station: (currentTab === 'cbc_playlogs' ? activePlaylogsStation : undefined)
+                });
+            }
+        }
+
+        function copyTrackShareLink() {
+            const shareInput = document.getElementById('tcShareUrlInput');
+            if (!shareInput) return;
+            shareInput.select();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareInput.value).then(() => {
+                    showToast('📋 Copied Track Card link to clipboard!');
+                }).catch(() => {
+                    showToast('📋 Link: ' + shareInput.value);
+                });
+            } else {
+                showToast('📋 Link: ' + shareInput.value);
+            }
+        }
+
+        function playCurrentTrackCard() {
+            if (!activeTrackCardData) return;
+            const singleTrack = {
+                id: activeTrackCardData.id,
+                title: activeTrackCardData.song_title,
+                artist: activeTrackCardData.artist,
+                album: activeTrackCardData.album,
+                cover_url: activeTrackCardData.cover_url,
+                stream_url: activeTrackCardData.stream_url
+            };
+            startPlaybackQueue([singleTrack], 0);
+            showToast(`▶ Playing: ${activeTrackCardData.artist} - ${activeTrackCardData.song_title}`);
+        }
+
+        function queueCurrentTrackCard() {
+            if (!activeTrackCardData) return;
+            const item = {
+                id: activeTrackCardData.id,
+                title: activeTrackCardData.song_title,
+                artist: activeTrackCardData.artist,
+                album: activeTrackCardData.album,
+                cover_url: activeTrackCardData.cover_url,
+                stream_url: activeTrackCardData.stream_url
+            };
+            if (!playbackQueue) playbackQueue = [];
+            playbackQueue.push(item);
+            renderRackDiscsQueue();
+            showToast(`➕ Added "${activeTrackCardData.song_title}" to playback queue!`);
+        }
+
+        function crateCurrentTrackCard() {
+            if (!activeTrackCardData) return;
+            addCbcTrackToCrate(
+                activeTrackCardData.id,
+                activeTrackCardData.song_title,
+                activeTrackCardData.artist,
+                activeTrackCardData.album || '',
+                activeTrackCardData.show_name || ''
+            );
+        }
+
+        function downloadCurrentTrackCard() {
+            if (!activeTrackCardData) return;
+            downloadCbcTrack(activeTrackCardData.id);
+        }
+
+        function lyricsCurrentTrackCard() {
+            if (!activeTrackCardData) return;
+            breakoutTrackToLyrics(
+                activeTrackCardData.song_title,
+                activeTrackCardData.artist,
+                activeTrackCardData.album || ''
+            );
+        }
+
+        function handleCsvFileSelected() {
+            const fi = document.getElementById('csvFileUploadInput');
+            if (fi && fi.files.length > 0) {
+                previewManualCsv();
+            }
+        }
+
+        async function previewManualCsv() {
+            const filePath = document.getElementById('csvFilePathInput').value.trim();
+            const fileInput = document.getElementById('csvFileUploadInput');
+            const previewCard = document.getElementById('csvPreviewCard');
+            const btn = document.getElementById('btnPreviewCsv');
+
+            if (btn) btn.textContent = 'Scanning...';
+            try {
+                let res;
+                if (fileInput && fileInput.files.length > 0) {
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    res = await fetch('/api/playlogs/preview_csv', { method: 'POST', body: formData });
+                } else {
+                    res = await fetch('/api/playlogs/preview_csv', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ file_path: filePath })
+                    });
+                }
+                const data = await res.json();
+                if (!data.success) {
+                    alert('Preview error: ' + (data.error || 'Failed to inspect CSV'));
+                    return;
+                }
+
+                if (previewCard) previewCard.style.display = 'block';
+                const cBadge = document.getElementById('csvPreviewCountBadge');
+                if (cBadge) cBadge.textContent = `~${Number(data.total_estimated || 0).toLocaleString()} rows`;
+
+                const m = data.mapping || {};
+                const mapTxt = document.getElementById('csvPreviewMappingText');
+                if (mapTxt) {
+                    mapTxt.textContent = `Mapped: Artist:[${m.artist || '?'}] | Song:[${m.title || '?'}] | Album:[${m.album || '?'}] | Date:[${m.date || '?'}] | Time:[${m.time || '?'}] | Show:[${m.show || '?'}]`;
+                }
+
+                const tbody = document.getElementById('csvPreviewTableBody');
+                if (tbody) {
+                    tbody.innerHTML = (data.sample_rows || []).map(r => `
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                            <td style="padding: 0.25rem 0.4rem; color: #38bdf8;">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td>
+                            <td style="padding: 0.25rem 0.4rem; font-weight: 600; color: #f8fafc;">${escapeHtml(r.artist)}</td>
+                            <td style="padding: 0.25rem 0.4rem; color: #cbd5e1;">${escapeHtml(r.title)}</td>
+                            <td style="padding: 0.25rem 0.4rem; color: var(--text-muted);">${escapeHtml(r.album)}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                if (data.suggested_show && !document.getElementById('csvShowNameInput').value) {
+                    document.getElementById('csvShowNameInput').value = data.suggested_show;
+                }
+            } catch (e) {
+                alert('Failed to preview CSV: ' + e);
+            } finally {
+                if (btn) btn.textContent = '🔍 Preview & Inspect';
+            }
+        }
+
+        async function executeManualCsvImport() {
+            const filePath = document.getElementById('csvFilePathInput').value.trim();
+            const fileInput = document.getElementById('csvFileUploadInput');
+            const showName = document.getElementById('csvShowNameInput').value.trim() || 'CBC Radio 3';
+            const station = document.getElementById('csvStationSelect').value;
+            const isCanCon = document.getElementById('csvCanConCheckbox').checked;
+            const btn = document.getElementById('btnExecuteCsvImport');
+            const statusMsg = document.getElementById('csvImportStatusMsg');
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Importing Playlogs...';
+            }
+            if (statusMsg) {
+                statusMsg.style.display = 'block';
+                statusMsg.style.background = 'rgba(6, 182, 212, 0.15)';
+                statusMsg.style.color = '#06b6d4';
+                statusMsg.style.border = '1px solid #06b6d4';
+                statusMsg.textContent = `Importing ${showName} into cratedigging.cbc_playlogs...`;
+            }
+
+            try {
+                let res;
+                if (fileInput && fileInput.files.length > 0) {
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('show_name', showName);
+                    formData.append('station', station);
+                    formData.append('is_cancon', isCanCon ? 'true' : 'false');
+                    res = await fetch('/api/playlogs/import_csv', { method: 'POST', body: formData });
+                } else {
+                    res = await fetch('/api/playlogs/import_csv', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            file_path: filePath,
+                            show_name: showName,
+                            station: station,
+                            is_cancon: isCanCon
+                        })
+                    });
+                }
+                const data = await res.json();
+                if (!data.success) {
+                    if (statusMsg) {
+                        statusMsg.style.background = 'rgba(239, 68, 68, 0.15)';
+                        statusMsg.style.color = '#ef4444';
+                        statusMsg.style.border = '1px solid #ef4444';
+                        statusMsg.textContent = 'Error: ' + (data.error || 'Import failed');
+                    }
+                    return;
+                }
+
+                if (statusMsg) {
+                    statusMsg.style.background = 'rgba(16, 185, 129, 0.15)';
+                    statusMsg.style.color = '#10b981';
+                    statusMsg.style.border = '1px solid #10b981';
+                    statusMsg.textContent = `✅ Successfully imported ${Number(data.inserted || 0).toLocaleString()} tracks for "${showName}" (${Number(data.processed || 0).toLocaleString()} rows processed)!`;
+                }
+
+                setTimeout(() => {
+                    closeManualCsvModal();
+                    loadCbcPlaylogsSummary();
+                    setPlaylogsStation(station === 'CBC_R3' ? 'CBC_R3' : 'ALL');
+                }, 1500);
+            } catch (e) {
+                if (statusMsg) {
+                    statusMsg.style.background = 'rgba(239, 68, 68, 0.15)';
+                    statusMsg.style.color = '#ef4444';
+                    statusMsg.style.border = '1px solid #ef4444';
+                    statusMsg.textContent = 'Import exception: ' + e;
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 Execute Playlog Import';
+                }
+            }
         }
 
         async function triggerPlaylogsRipLive() {
@@ -11369,6 +11802,29 @@ Select a song from the library list on the left to read and inspect its full lyr
                     }
                 }).catch(() => {});
 
+                // Update CBC Radio 3 count badge if present
+                const r3Show = (data.shows || []).find(s => s.show_name === 'CBC Radio 3');
+                const r3Btn = document.getElementById('btnStationCbcR3');
+                if (r3Btn && r3Show) {
+                    r3Btn.textContent = `🍁 CBC Radio 3 (${r3Show.total_tracks})`;
+                }
+
+                // Dynamically populate cbcFilterShow dropdown options if new shows exist
+                const showSelect = document.getElementById('cbcFilterShow');
+                if (showSelect && data.shows) {
+                    const currentVal = showSelect.value;
+                    const existingOptions = new Set(Array.from(showSelect.options).map(o => o.value));
+                    data.shows.forEach(s => {
+                        if (!existingOptions.has(s.show_name)) {
+                            const opt = document.createElement('option');
+                            opt.value = s.show_name;
+                            opt.textContent = `${s.icon} ${s.show_name} (${Number(s.total_tracks).toLocaleString()})`;
+                            showSelect.appendChild(opt);
+                        }
+                    });
+                    showSelect.value = currentVal;
+                }
+
                 const mTotal = document.getElementById('cbcMetricTotalTracks');
                 if (mTotal) mTotal.textContent = Number(data.total_tracks).toLocaleString();
                 const mShows = document.getElementById('cbcMetricTotalShows');
@@ -11419,7 +11875,7 @@ Select a song from the library list on the left to read and inspect its full lyr
         async function loadCbcPlaylogTracks(page = 1) {
             cbcCurrentPage = page;
             const tbody = document.getElementById('cbcTracksTableBody');
-            if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading broadcast playlogs (Page ${page})...</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading broadcast playlogs (Page ${page})...</td></tr>`;
 
             const show = document.getElementById('cbcFilterShow') ? document.getElementById('cbcFilterShow').value : 'all';
             const season = document.getElementById('cbcFilterSeason') ? document.getElementById('cbcFilterSeason').value : 'all';
@@ -11447,7 +11903,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const res = await fetch(`/api/cbc_playlogs/tracks?${params.toString()}`);
                 const data = await res.json();
                 if (!data.success) {
-                    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error: ${escapeHtml(data.error || 'Failed to load tracks')}</td></tr>`;
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error: ${escapeHtml(data.error || 'Failed to load tracks')}</td></tr>`;
                     return;
                 }
 
@@ -11466,7 +11922,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                 if (!tbody) return;
                 if (!data.tracks || data.tracks.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No CBC playlog tracks found matching criteria.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 2rem;">No CBC playlog tracks found matching criteria.</td></tr>`;
                     return;
                 }
 
@@ -11499,11 +11955,11 @@ Select a song from the library list on the left to read and inspect its full lyr
                             </td>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 0.4rem;">
-                                    <strong style="color: #f8fafc; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.4); transition: color 0.15s;" 
-                                            onmouseover="this.style.color='rgb(244, 144, 44)'" 
+                                    <strong style="color: #f8fafc; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(6, 182, 212, 0.4); transition: color 0.15s;" 
+                                            onmouseover="this.style.color='#38bdf8'" 
                                             onmouseout="this.style.color='#f8fafc'" 
-                                            onclick="${playAction}" 
-                                            title="Click to play song immediately">
+                                            onclick="openTrackCard(${t.id})" 
+                                            title="Click to open Track Card with full broadcast metadata">
                                         ${escapeHtml(t.song_title)}
                                     </strong>
                                     ${maplBadge}
@@ -11529,6 +11985,13 @@ Select a song from the library list on the left to read and inspect its full lyr
                                 </span>
                             </td>
                             <td>
+                                ${t.label ? `<div style="font-size:0.78rem; font-weight:600; color:#e2e8f0; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</div>` : '<span style="color:var(--text-muted); font-size:0.75rem;">-</span>'}
+                                ${t.catalog_no ? `<div style="font-size:0.68rem; color:var(--text-muted); font-family:var(--font-mono); max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(t.catalog_no)}">${escapeHtml(t.catalog_no)}</div>` : ''}
+                            </td>
+                            <td style="font-family: var(--font-mono); font-size: 0.75rem; color: #a1a1aa;">
+                                ${escapeHtml(t.duration || '-')}
+                            </td>
+                            <td>
                                 ${statusHtml}
                             </td>
                             <td style="text-align: right;">
@@ -11537,7 +12000,10 @@ Select a song from the library list on the left to read and inspect its full lyr
                                         ▶ Play
                                     </button>
                                     <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08); font-weight: 600;" onclick="addCbcTrackToQueueFromList(${idx})" title="Add to current player queue without stopping active song">
-                                        ➕ Add to Player
+                                        ➕ Add
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem; color: #06b6d4; border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.08); font-weight: 600;" onclick="openTrackCard(${t.id})" title="Open Track Card with full broadcast metadata">
+                                        🎴 Card
                                     </button>
                                     ${isDownloaded ? `
                                         <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; background: #0c1a14; border-color: #059669; color: #34d399; cursor: pointer;" onclick="${playAction}" title="Track is saved on disk. Click to play offline MP3">
@@ -11545,11 +12011,11 @@ Select a song from the library list on the left to read and inspect its full lyr
                                         </button>
                                     ` : `
                                         <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="downloadCbcTrack(${t.id})" title="Download offline MP3 to library & Google Drive">
-                                            ⬇ Get MP3
+                                            ⬇ MP3
                                         </button>
                                     `}
                                     <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.35);" onclick="addCbcTrackToCrate(${t.id}, '${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}', '${escapeHtml(t.show_name)}')" title="Add track to Crate Digging Bin">
-                                        📦 Crate
+                                        📦
                                     </button>
                                     <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}')" title="Breakout to Lyrics Prompter Overlay">
                                         📝
@@ -11562,7 +12028,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             } catch (err) {
                 console.error("Error loading CBC playlog tracks:", err);
-                if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Network error fetching CBC tracks.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Network error fetching CBC tracks.</td></tr>`;
             }
         }
 
@@ -11865,6 +12331,214 @@ Select a song from the library list on the left to read and inspect its full lyr
         </div>
         <div id="shcSpineText" style="margin-top: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
     </div>
+    <!-- Manual Playlog CSV Import Modal -->
+    <div id="manualCsvImportModal" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 100000; align-items: center; justify-content: center;">
+        <div style="background: #0d0f15; border: 1px solid #06b6d4; border-radius: 10px; width: 660px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
+            <div style="padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; background: rgba(6, 182, 212, 0.08);">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.25rem;">📥</span>
+                    <strong style="color: #06b6d4; font-size: 1.05rem;">Manual Radio Playlog & Playlist CSV Import</strong>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="closeManualCsvModal()" style="padding: 0.15rem 0.5rem; font-size: 0.8rem;">✕ Close</button>
+            </div>
+            
+            <div style="padding: 1.25rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1rem;">
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0; line-height: 1.4;">
+                    Import any broadcast playlog or custom playlist CSV (SiriusXM / CBC Radio 3, CBC Music, Indie88, or custom stations). Column headers are automatically resolved, deduplicated with <code style="color: #06b6d4;">ON CONFLICT DO NOTHING</code>, and safely isolated in PostgreSQL without data feedback loops.
+                </p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Show / Playlist Name:</label>
+                        <input type="text" id="csvShowNameInput" class="search-input" value="CBC Radio 3" placeholder="e.g. CBC Radio 3, The Strombo Show" style="width: 100%; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Station / Project Key:</label>
+                        <select id="csvStationSelect" class="search-input" style="width: 100%; box-sizing: border-box;">
+                            <option value="CBC_R3">🍁 CBC Radio 3 (CBC_R3)</option>
+                            <option value="CBC">🍁 CBC Music (CBC)</option>
+                            <option value="INDIE88">🎸 Indie88 (INDIE88)</option>
+                            <option value="RADIO">📻 Custom Radio (RADIO)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Server File Path or Local Path:</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="csvFilePathInput" class="search-input" value="/home/anthony/Downloads/3P_C_RADIO-CANADA_SIRIUS-R3-CLASSIC_20180605000004.csv" placeholder="/path/to/playlog.csv" style="flex: 1;">
+                        <button class="btn btn-secondary btn-sm" onclick="previewManualCsv()" id="btnPreviewCsv">🔍 Preview & Inspect</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Or Upload File from Browser:</label>
+                    <input type="file" id="csvFileUploadInput" accept=".csv" class="search-input" style="width: 100%; box-sizing: border-box; padding: 0.35rem;" onchange="handleCsvFileSelected()">
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="csvCanConCheckbox" checked style="accent-color: #06b6d4; width: 16px; height: 16px;">
+                    <label for="csvCanConCheckbox" style="font-size: 0.78rem; color: #cbd5e1; cursor: pointer;">
+                        🍁 Flag songs as Canadian Content (CanCon / MAPL compliant)
+                    </label>
+                </div>
+
+                <!-- Preview Card -->
+                <div id="csvPreviewCard" style="display: none; background: rgba(0,0,0,0.35); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 6px; padding: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong style="color: #06b6d4; font-size: 0.8rem;">Detected Schema & Sample Rows:</strong>
+                        <span id="csvPreviewCountBadge" class="status-tag" style="background: rgba(6,182,212,0.15); color: #06b6d4; border: 1px solid #06b6d4; font-size: 0.7rem;">0 rows</span>
+                    </div>
+                    <div id="csvPreviewMappingText" style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.5rem; font-family: var(--font-mono);"></div>
+                    <div style="max-height: 160px; overflow-y: auto;">
+                        <table style="width: 100%; font-size: 0.72rem; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                                    <th style="padding: 0.2rem 0.4rem;">Date / Time</th>
+                                    <th style="padding: 0.2rem 0.4rem;">Artist</th>
+                                    <th style="padding: 0.2rem 0.4rem;">Song Title</th>
+                                    <th style="padding: 0.2rem 0.4rem;">Album</th>
+                                </tr>
+                            </thead>
+                            <tbody id="csvPreviewTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Import Status Feedback -->
+                <div id="csvImportStatusMsg" style="display: none; padding: 0.6rem 0.85rem; border-radius: 6px; font-size: 0.8rem;"></div>
+            </div>
+
+            <div style="padding: 0.75rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); background: #08090d; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" onclick="closeManualCsvModal()">Cancel</button>
+                <button class="btn btn-primary btn-sm" id="btnExecuteCsvImport" onclick="executeManualCsvImport()" style="background: linear-gradient(135deg, #06b6d4, #0891b2); border: none; font-weight: bold; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);">
+                    🚀 Execute Playlog Import
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Track Card Modal (Card Per Track & Deep-Link Inspector) -->
+    <div id="trackCardModal" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 100000; align-items: center; justify-content: center; padding: 1.5rem;">
+        <div style="background: #090a10; border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 12px; width: 840px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,0.95), 0 0 25px rgba(6, 182, 212, 0.15);">
+            <!-- Header Bar -->
+            <div style="padding: 0.85rem 1.4rem; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; background: rgba(6, 182, 212, 0.06);">
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <span style="font-size: 1.25rem;">🎴</span>
+                    <strong style="color: #06b6d4; font-size: 1.05rem; letter-spacing: 0.5px;">Track Card & Broadcast Inspector</strong>
+                    <span id="tcShowBadge" class="status-tag" style="background: rgba(244, 144, 44, 0.2); border: 1px solid #f4902c; color: #f4902c; font-size: 0.72rem; font-weight: 700;">-</span>
+                    <span id="tcMaplBadge" class="status-tag" style="display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; font-size: 0.72rem; font-weight: 700;">🍁 MAPL / CanCon</span>
+                </div>
+                <button class="close-btn" onclick="closeTrackCard()" style="font-size: 1.6rem; color: #94a3b8; cursor: pointer; background: transparent; border: none;" title="Close Track Card (Esc)">&times;</button>
+            </div>
+
+            <!-- Body Stage (Scrollable) -->
+            <div style="padding: 1.4rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.25rem;">
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                    <!-- Left: Large Cover Art + Quick Actions + Share URL -->
+                    <div style="flex: 0 0 240px; display: flex; flex-direction: column; gap: 0.85rem;">
+                        <img id="tcCoverImg" src="/api/cover?path=" style="width: 240px; height: 240px; border-radius: 8px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 8px 24px rgba(0,0,0,0.6);" alt="Cover" onerror="this.onerror=null; this.src='/api/cover?path=';">
+                        
+                        <!-- Shareable URL Box -->
+                        <div style="background: rgba(15, 17, 26, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.5rem 0.65rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                            <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Shareable Track URL</div>
+                            <div style="display: flex; gap: 0.35rem; align-items: center;">
+                                <input type="text" id="tcShareUrlInput" readonly style="flex: 1; min-width: 0; background: #050507; border: 1px solid rgba(255,255,255,0.08); color: #38bdf8; font-size: 0.72rem; padding: 0.25rem 0.4rem; border-radius: 4px; font-family: var(--font-mono);">
+                                <button class="btn btn-secondary btn-sm" onclick="copyTrackShareLink()" style="font-size: 0.72rem; padding: 0.25rem 0.5rem;" title="Copy shareable link to clipboard">📋 Copy</button>
+                            </div>
+                        </div>
+
+                        <!-- Direct Playback & Queue Buttons -->
+                        <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                            <button id="tcBtnPlay" class="btn btn-primary" onclick="playCurrentTrackCard()" style="background: linear-gradient(135deg, #f4902c, #d97706); color: #000; font-weight: bold; border: none; padding: 0.45rem 0.75rem; box-shadow: 0 2px 10px rgba(244, 144, 44, 0.35);">
+                                ▶ Play Now
+                            </button>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
+                                <button class="btn btn-secondary btn-sm" onclick="queueCurrentTrackCard()" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08); font-weight: 600;">
+                                    ➕ Add Queue
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="crateCurrentTrackCard()" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08); font-weight: 600;">
+                                    📦 Crate
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
+                                <button id="tcBtnDownload" class="btn btn-secondary btn-sm" onclick="downloadCurrentTrackCard()">
+                                    ⬇ Download
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="lyricsCurrentTrackCard()">
+                                    📝 Lyrics
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Metadata & Broadcast Field Grid -->
+                    <div style="flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 1rem;">
+                        <div>
+                            <div id="tcTitle" style="font-size: 1.45rem; font-weight: 800; color: #f8fafc; line-height: 1.25; word-break: break-word;">-</div>
+                            <div id="tcArtist" style="font-size: 1.05rem; font-weight: 600; color: #38bdf8; margin-top: 0.35rem; cursor: pointer;" onclick="filterCbcByArtist(this.textContent)" title="Filter CBC tracks by this artist">-</div>
+                            <div id="tcAlbumYear" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">-</div>
+                        </div>
+
+                        <!-- 2-Column Element Grid -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.65rem; background: rgba(15, 17, 26, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 0.85rem;">
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Record Label</div>
+                                <div id="tcLabel" style="font-size: 0.82rem; font-weight: 600; color: #f1f5f9; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Catalog Number</div>
+                                <div id="tcCatalogNo" style="font-size: 0.82rem; font-weight: 600; color: #f1f5f9; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">ISRC Code</div>
+                                <div id="tcIsrc" style="font-size: 0.82rem; font-weight: 600; color: #f1f5f9; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Duration</div>
+                                <div id="tcDuration" style="font-size: 0.82rem; font-weight: 600; color: #f1f5f9; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Station / Channel</div>
+                                <div id="tcChannel" style="font-size: 0.82rem; font-weight: 600; color: #06b6d4;">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Broadcast Air Date & Time</div>
+                                <div id="tcAirDateTime" style="font-size: 0.82rem; font-weight: 600; color: #f1f5f9;">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Direct License</div>
+                                <div id="tcDirectLicense" style="font-size: 0.82rem; font-weight: 600; color: #a1a1aa; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Radio Text Broadcast</div>
+                                <div id="tcRadioText" style="font-size: 0.82rem; font-weight: 600; color: #a1a1aa; font-family: var(--font-mono);">-</div>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Storage / Offline Status</div>
+                                <div id="tcStorageStatus" style="font-size: 0.82rem; font-weight: 600; color: #4ade80;">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw Ingestion JSON / Broadcast Elements Inspector -->
+                <details style="background: rgba(8, 9, 14, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 0.85rem;">
+                    <summary style="font-size: 0.78rem; font-weight: 700; color: #06b6d4; cursor: pointer; user-select: none;">
+                        🔍 Raw Broadcast Elements & Ingestion Data (Inspect All CSV / API Fields)
+                    </summary>
+                    <pre id="tcRawJson" style="margin-top: 0.65rem; font-size: 0.72rem; color: #94a3b8; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow-y: auto; background: #030305; padding: 0.65rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);"></pre>
+                </details>
+            </div>
+
+            <!-- Footer Bar -->
+            <div style="padding: 0.75rem 1.4rem; border-top: 1px solid rgba(255,255,255,0.08); background: #050608; display: flex; justify-content: space-between; align-items: center;">
+                <div id="tcTrackIdBadge" style="font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono);">Track ID: -</div>
+                <button class="btn btn-secondary btn-sm" onclick="closeTrackCard()">Close Card</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Fullscreen Theater Teleprompter Modal (Cinema / Rehearsal Prompter Stage) -->
     <div id="teleprompterModal" style="display: none; position: fixed; inset: 0; z-index: 100000; background: #030305; flex-direction: column; justify-content: space-between;">
         <!-- Theater Stage Navigation Bar -->
