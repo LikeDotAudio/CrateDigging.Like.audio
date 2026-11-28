@@ -517,13 +517,25 @@ def api_covers_stop():
 @bp.route("/api/artwork/list")
 def api_artwork_list():
     import artwork_manager
-    page = int(request.args.get("page", 1))
-    limit = int(request.args.get("limit", 48))
+    try:
+        page = int(request.args.get("page", 1))
+    except (ValueError, TypeError):
+        page = 1
+    raw_limit = request.args.get("limit", "48")
+    if raw_limit in ("all", "-1", "0"):
+        limit = "all"
+    else:
+        try:
+            limit = int(raw_limit)
+        except (ValueError, TypeError):
+            limit = 48
     search = request.args.get("search", "")
     sort_by = request.args.get("sort_by", "artist")
     sort_dir = request.args.get("sort_dir", "asc")
     color_family = request.args.get("color_family", "")
     cover_type = request.args.get("cover_type", "all")
+    raw_group = request.args.get("group_by_album", "true")
+    group_by_album = str(raw_group).lower() in ("true", "1", "yes")
     
     data = artwork_manager.get_covers(
         page=page,
@@ -532,7 +544,8 @@ def api_artwork_list():
         sort_by=sort_by,
         sort_dir=sort_dir,
         color_family=color_family,
-        cover_type=cover_type
+        cover_type=cover_type,
+        group_by_album=group_by_album
     )
     return jsonify(data)
 

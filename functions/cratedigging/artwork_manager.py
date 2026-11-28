@@ -376,17 +376,31 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
 
 def get_covers(
     page: int = 1,
-    limit: int = 48,
+    limit: Any = 48,
     search: str = "",
     sort_by: str = "artist",
     sort_dir: str = "asc",
     color_family: str = "",
-    cover_type: str = "all"
+    cover_type: str = "all",
+    group_by_album: bool = True
 ) -> Dict[str, Any]:
     """
-    Query cover artwork with filters and multi-mode sorting (artist, album, song, colour).
+    Query cover artwork with filters, grouping, and multi-mode sorting (artist, album, song, colour, tracks).
+    When group_by_album is True, repeating album covers across songs are collapsed into a single album card.
     """
     init_db()
+
+    # Normalize limit
+    is_all = False
+    if limit in ("all", "-1", -1, None, 0):
+        is_all = True
+        actual_limit = None
+    else:
+        try:
+            actual_limit = max(1, int(limit))
+        except (ValueError, TypeError):
+            actual_limit = 48
+
     with get_db() as conn:
         where_clauses = []
         params = []
@@ -415,9 +429,10 @@ def get_covers(
             order_clause = f"album COLLATE NOCASE {dir_clean}, artist COLLATE NOCASE ASC"
         elif sort_by == "song":
             order_clause = f"song_title COLLATE NOCASE {dir_clean}, artist COLLATE NOCASE ASC"
-        elif sort_by == "colour" or sort_by == "color":
+        elif sort_by == "tracks":
+            order_clause = f"track_count {dir_clean}, artist COLLATE NOCASE ASC, album COLLATE NOCASE ASC"
+        elif sort_by in ("colour", "color"):
             # Color sorting: Chroma order (hue spectrum) -> saturation -> brightness
-            # Groups chromatic colors in a rainbow progression, with monochromes (Black/Gray/White) placed at the end or start
             if dir_clean == "ASC":
                 order_clause = """
                     CASE 
@@ -444,46 +459,132 @@ def get_covers(
             order_clause = f"updated_at {dir_clean}"
         else: # Default: artist
             order_clause = f"artist COLLATE NOCASE {dir_clean}, album COLLATE NOCASE ASC"
-            
-        # Count total
-        count_sql = f"SELECT COUNT(*) as total FROM cover_artwork {where_str}"
-        total = conn.execute(count_sql, params).fetchone()["total"]
-        
-        # Paginated items
-        offset = (page - 1) * limit
-        sql = f"""
-            SELECT * FROM cover_artwork
-            {where_str}
-            ORDER BY {order_clause}
-            LIMIT ? OFFSET ?
+
+        group_expr = """
+            CASE 
+                WHEN album IS NOT NULL AND TRIM(album) != '' AND TRIM(LOWER(album)) != 'unknown album' 
+                    THEN LOWER(TRIM(artist)) || '|||' || LOWER(TRIM(album))
+                ELSE cover_path
+            END
         """
-        rows = conn.execute(sql, params + [limit, offset]).fetchall()
+            
+        if group_by_album:
+            # Total count of grouped albums
+            count_sql = f"SELECT COUNT(*) as total FROM (SELECT 1 FROM cover_artwork {where_str} GROUP BY {group_expr})"
+            total = conn.execute(count_sql, params).fetchone()["total"]
+
+            query_params = list(params)
+            limit_clause = ""
+            if not is_all and actual_limit:
+                offset = (max(1, page) - 1) * actual_limit
+                limit_clause = "LIMIT ? OFFSET ?"
+                query_params.extend([actual_limit, offset])
+
+            sql = f"""
+                SELECT 
+                    MIN(id) as id,
+                    CASE WHEN SUM(CASE WHEN cover_type = 'album' THEN 1 ELSE 0 END) > 0 THEN 'album' ELSE MAX(cover_type) END as cover_type,
+                    artist,
+                    album,
+                    COALESCE(
+                        MAX(CASE WHEN cover_type = 'album' THEN cover_path ELSE NULL END),
+                        MIN(cover_path)
+                    ) as cover_path,
+                    MAX(file_size) as file_size,
+                    MAX(width) as width,
+                    MAX(height) as height,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN dominant_hex ELSE NULL END), MAX(dominant_hex)) as dominant_hex,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN rgb_r ELSE NULL END), MAX(rgb_r)) as rgb_r,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN rgb_g ELSE NULL END), MAX(rgb_g)) as rgb_g,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN rgb_b ELSE NULL END), MAX(rgb_b)) as rgb_b,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN hue ELSE NULL END), MAX(hue)) as hue,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN saturation ELSE NULL END), MAX(saturation)) as saturation,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN brightness ELSE NULL END), MAX(brightness)) as brightness,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN color_family ELSE NULL END), MAX(color_family)) as color_family,
+                    COALESCE(MAX(CASE WHEN cover_type = 'album' THEN palette_json ELSE NULL END), MAX(palette_json)) as palette_json,
+                    COUNT(*) as track_count,
+                    GROUP_CONCAT(NULLIF(song_title, ''), ' ||| ') as song_titles,
+                    MAX(updated_at) as updated_at
+                FROM cover_artwork
+                {where_str}
+                GROUP BY {group_expr}
+                ORDER BY {order_clause}
+                {limit_clause}
+            """
+            rows = conn.execute(sql, query_params).fetchall()
+        else:
+            # Individual tracks / covers
+            count_sql = f"SELECT COUNT(*) as total FROM cover_artwork {where_str}"
+            total = conn.execute(count_sql, params).fetchone()["total"]
+
+            query_params = list(params)
+            limit_clause = ""
+            if not is_all and actual_limit:
+                offset = (max(1, page) - 1) * actual_limit
+                limit_clause = "LIMIT ? OFFSET ?"
+                query_params.extend([actual_limit, offset])
+
+            sql = f"""
+                SELECT *, 1 as track_count, song_title as song_titles
+                FROM cover_artwork
+                {where_str}
+                ORDER BY {order_clause}
+                {limit_clause}
+            """
+            rows = conn.execute(sql, query_params).fetchall()
         
         items = []
         for r in rows:
             d = dict(r)
             d["palette"] = json.loads(d.get("palette_json") or "[]")
             d["cover_url"] = f"/api/cover?path={r['cover_path']}"
+            raw_titles = d.get("song_titles") or ""
+            d["songs_list"] = [s.strip() for s in raw_titles.split(" ||| ") if s.strip()] if raw_titles else []
             items.append(d)
             
         # Color distribution summary
         color_counts = {}
-        for fam_row in conn.execute("SELECT color_family, COUNT(*) as c FROM cover_artwork GROUP BY color_family ORDER BY c DESC"):
-            if fam_row["color_family"]:
-                color_counts[fam_row["color_family"]] = fam_row["c"]
+        if group_by_album:
+            color_query = f"""
+                SELECT color_family, COUNT(*) as c FROM (
+                    SELECT 
+                        COALESCE(MAX(CASE WHEN cover_type = 'album' THEN color_family ELSE NULL END), MAX(color_family)) as color_family
+                    FROM cover_artwork
+                    GROUP BY {group_expr}
+                )
+                WHERE color_family IS NOT NULL AND color_family != ''
+                GROUP BY color_family
+                ORDER BY c DESC
+            """
+        else:
+            color_query = """
+                SELECT color_family, COUNT(*) as c 
+                FROM cover_artwork 
+                WHERE color_family IS NOT NULL AND color_family != ''
+                GROUP BY color_family 
+                ORDER BY c DESC
+            """
+        for fam_row in conn.execute(color_query):
+            color_counts[fam_row["color_family"]] = fam_row["c"]
                 
-        total_albums = conn.execute("SELECT COUNT(*) as c FROM cover_artwork WHERE cover_type='album'").fetchone()["c"]
+        total_albums = conn.execute(f"SELECT COUNT(*) as c FROM (SELECT 1 FROM cover_artwork GROUP BY {group_expr})").fetchone()["c"]
         total_songs = conn.execute("SELECT COUNT(*) as c FROM cover_artwork WHERE cover_type='song'").fetchone()["c"]
+        total_raw_covers = conn.execute("SELECT COUNT(*) as c FROM cover_artwork").fetchone()["c"]
         
+        pages = 1 if (is_all or not actual_limit) else max(1, (total + actual_limit - 1) // actual_limit)
+
         return {
             "items": items,
             "total": total,
-            "page": page,
-            "limit": limit,
-            "pages": max(1, (total + limit - 1) // limit),
+            "page": 1 if is_all else page,
+            "limit": "all" if is_all else actual_limit,
+            "pages": pages,
+            "is_all": is_all,
+            "grouped": group_by_album,
             "color_counts": color_counts,
             "total_album_covers": total_albums,
-            "total_song_covers": total_songs
+            "total_song_covers": total_songs,
+            "total_raw_covers": total_raw_covers
         }
 
 if __name__ == "__main__":
