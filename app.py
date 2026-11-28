@@ -1152,6 +1152,17 @@ def download_genre_playlist_m3u_endpoint(genre_id):
         app.logger.error(f"Error downloading M3U for {genre_id}: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/analytics/comprehensive')
+def get_comprehensive_analytics():
+    """Returns multi-dimensional dataset analytics: Vinyl -> Hi-Res -> Digital, spatial, and chronological."""
+    from functions.library.collection_analytics import get_comprehensive_stats
+    try:
+        data = get_comprehensive_stats()
+        return jsonify({"status": "ok", "analytics": data})
+    except Exception as e:
+        app.logger.error(f"Error computing comprehensive analytics: {e}")
+        return jsonify({"status": "error", "error": str(e)}), 500
+
 @app.route('/api/download/<file_type>')
 def download_file(file_type):
     if file_type == 'excel':
