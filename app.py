@@ -637,6 +637,88 @@ def get_lyrics_library():
     res = lyrics_service.list_cached_lyrics(search, page, limit)
     return jsonify(res)
 
+@app.route('/api/lyrics/audio_match')
+def lyrics_audio_match():
+    """Finds matching local audio file or downloaded playlist MP3 for synced teleprompter playback."""
+    from functions.db_pg import get_db_cursor
+    import urllib.parse
+    artist = request.args.get('artist', '').strip()
+    title = request.args.get('title', '').strip()
+    album = request.args.get('album', '').strip()
+    if not title:
+        return jsonify({"found": False, "error": "Title required"}), 400
+
+    def resolve_audio_path(p):
+        if not p:
+            return None
+        if os.path.exists(p):
+            return p
+        search_roots = [
+            "/home/anthony/Music/SORTED LIBRARY",
+            "/home/anthony/Music/itunes and wav files",
+            "/media/anthony/ANTON_2TB/AudioArchive",
+            "/home/anthony/Music/ONLINE PLAYLISTS/downloads"
+        ]
+        for root in search_roots:
+            cand = os.path.join(root, p)
+            if os.path.exists(cand):
+                return cand
+        return p  # return path as registered
+
+    match = None
+    try:
+        with get_db_cursor(dict_cursor=True) as cur:
+            # 1. Search cratedigging.local_files
+            cur.execute("""
+                SELECT song_title, artist_name, album_name, hdd_path, format, duration_seconds
+                FROM cratedigging.local_files
+                WHERE hdd_path IS NOT NULL
+                  AND (LOWER(song_title) = LOWER(%s) OR song_title ILIKE %s)
+                  AND (artist_name ILIKE %s OR %s = '')
+                ORDER BY (LOWER(song_title) = LOWER(%s)) DESC, duration_seconds DESC NULLS LAST
+                LIMIT 1;
+            """, (title, f"%{title}%", f"%{artist}%", artist, title))
+            row = cur.fetchone()
+            if row and row['hdd_path']:
+                resolved = resolve_audio_path(row['hdd_path'])
+                match = {
+                    "source": "local_files",
+                    "title": row['song_title'] or title,
+                    "artist": row['artist_name'] or artist,
+                    "album": row['album_name'] or album,
+                    "path": resolved,
+                    "format": row['format'],
+                    "duration": row['duration_seconds'],
+                    "stream_url": f"/api/audio/stream?path={urllib.parse.quote(resolved)}&title={urllib.parse.quote(row['song_title'] or title)}&artist={urllib.parse.quote(row['artist_name'] or artist)}"
+                }
+
+            # 2. Search downloaded online playlist MP3s
+            if not match:
+                cur.execute("""
+                    SELECT track_title, artist_name, local_mp3_path
+                    FROM cratedigging.online_playlist_tracks
+                    WHERE downloaded = TRUE AND local_mp3_path IS NOT NULL
+                      AND (LOWER(track_title) = LOWER(%s) OR track_title ILIKE %s)
+                    LIMIT 1;
+                """, (title, f"%{title}%"))
+                p_row = cur.fetchone()
+                if p_row and p_row['local_mp3_path']:
+                    resolved_p = resolve_audio_path(p_row['local_mp3_path'])
+                    match = {
+                        "source": "online_playlists",
+                        "title": p_row['track_title'] or title,
+                        "artist": p_row['artist_name'] or artist,
+                        "path": resolved_p,
+                        "format": "mp3",
+                        "stream_url": f"/api/audio/stream?path={urllib.parse.quote(resolved_p)}&title={urllib.parse.quote(p_row['track_title'] or title)}&artist={urllib.parse.quote(p_row['artist_name'] or artist)}"
+                    }
+    except Exception as e:
+        print(f"Error matching audio for lyrics: {e}")
+
+    if match:
+        return jsonify({"found": True, "match": match})
+    return jsonify({"found": False, "message": "No local audio file mapped yet"})
+
 @app.route('/api/live_activity')
 def get_live_activity():
     import mb_library_crawler
@@ -933,6 +1015,14 @@ app.register_blueprint(records_bp)
 # Record Store 3D Visualizer tab: routes live in functions/cratedigging/record_store_api.py
 from functions.cratedigging.record_store_api import record_store_bp
 app.register_blueprint(record_store_bp)
+
+# Vinyl Exclusives (Undigitized Physical Vinyl Collection)
+from functions.library.vinyl_exclusives import vinyl_exclusives_bp
+app.register_blueprint(vinyl_exclusives_bp)
+
+# Dual-Pass Vinyl Metadata Augmenter (Pass 1: Z->A, Pass 2: A->Z)
+from functions.cratedigging.record_augmenter import record_augmenter_bp
+app.register_blueprint(record_augmenter_bp)
 
 @app.route('/api/cover')
 def api_cover():

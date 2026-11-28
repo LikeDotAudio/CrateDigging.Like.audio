@@ -212,7 +212,7 @@
             min-height: 0;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 0.65rem 1rem 3.5rem 1rem; /* room for bottom player bar */
+            padding: 0.65rem 1rem 4.5rem 1rem; /* room for 2-row footer and player bar */
         }
 
         .content-scroll-stage::-webkit-scrollbar {
@@ -601,6 +601,41 @@
             padding: 0.75rem;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.25);
             transition: opacity 0.15s ease;
+        }
+        /* Live Synchronized Teleprompter Player Styling */
+        .prompter-line {
+            padding: 0.7rem 1.25rem;
+            margin: 0.4rem auto;
+            max-width: 90%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            color: rgba(226, 232, 240, 0.5);
+            font-size: 1.15rem;
+            line-height: 1.5;
+            text-align: center;
+            user-select: none;
+            font-weight: 500;
+        }
+        .prompter-line:hover {
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-1px);
+        }
+        .prompter-line.active {
+            color: #38bdf8;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-shadow: 0 0 16px rgba(56, 189, 248, 0.8), 0 0 35px rgba(16, 185, 129, 0.45);
+            transform: scale(1.06);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        }
+        .prompter-line.past {
+            color: rgba(148, 163, 184, 0.28);
+            font-size: 1.0rem;
+            transform: scale(0.97);
         }
         .spine-text {
             position: absolute; inset: 4px 0;
@@ -1440,6 +1475,10 @@
                         <span class="btn-label">💎 Pristine Mothers</span>
                         <span class="badge-count" id="countPristineBadge">66k</span>
                     </button>
+                    <button class="tab-btn sidebar-btn" onclick="switchTab('vinyl_exclusives')">
+                        <span class="btn-label">📀 Vinyl Exclusives</span>
+                        <span class="badge-count" id="countVinylExclusivesBadge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">803</span>
+                    </button>
                     <button class="tab-btn sidebar-btn" onclick="switchTab('timeline')">
                         <span class="btn-label">⏳ Timeline & Delta</span>
                     </button>
@@ -1573,19 +1612,29 @@
         <div class="main-content-viewport">
             <!-- Micro-Header Bar: only 38px tall -->
             <header class="micro-header-bar">
-                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; flex-shrink: 0;">
                     <span id="microGroupTitle" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">📚 Core Library</span>
                     <span style="color: rgba(255,255,255,0.2);">/</span>
                     <strong id="microTabTitle" style="color: #38bdf8; font-weight: 700;">🎵 All Songs</strong>
                 </div>
 
-                <!-- Micro Quick Telemetry -->
-                <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.73rem; color: var(--text-secondary); font-family: var(--font-mono);">
+                <!-- Complete Library Telemetry in Header -->
+                <div class="header-telemetry-cluster" style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); overflow-x: auto; white-space: nowrap;">
                     <span>Total: <strong style="color: #f8fafc;" id="microTotalRecords">79,188</strong></span>
                     <span style="color: rgba(255,255,255,0.2);">&bull;</span>
                     <span>Vinyl: <strong style="color: #fbbf24;" id="microTotalVinyl">952</strong></span>
                     <span style="color: rgba(255,255,255,0.2);">&bull;</span>
                     <span>Local: <strong style="color: #4ade80;" id="microTotalLocal">68,353</strong></span>
+                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                    <span title="Total in Google Drive Cloud Backup">GDrive: <strong style="color: var(--accent-blue);" id="kpiGDrive">55,124</strong></span>
+                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                    <span title="Total on Local HDD">HDD: <strong style="color: var(--accent-orange);" id="kpiHDD">33,890</strong></span>
+                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                    <span title="Present in Both Collections">In Both: <strong style="color: var(--accent-green);" id="kpiBoth">8,308</strong></span>
+                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                    <span title="Exact Identical Name and Size">Identical: <strong style="color: #a78bfa;" id="kpiExact">13,350</strong></span>
+                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                    <span title="Unique Artists Across All Collections">Artists: <strong style="color: #f472b6;" id="kpiArtists">3,129</strong></span>
                 </div>
             </header>
 
@@ -2264,20 +2313,49 @@
                         </table>
                     </div>
 
-                    <!-- Right: Interactive Lyrics Reader Pane -->
-                    <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                    <!-- Right: Interactive Lyrics Reader & Live Teleprompter Stage -->
+                    <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.15rem; display: flex; flex-direction: column;">
+                        <!-- Header: Title, Artist & View Modes -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
                             <div>
-                                <h3 id="readerTitle" style="font-size: 1.1rem; color: var(--accent-green); font-weight: 600;">Select a Song</h3>
-                                <div id="readerArtist" style="font-size: 0.8rem; color: var(--text-secondary);">-</div>
+                                <h3 id="readerTitle" style="font-size: 1.1rem; color: var(--accent-green); font-weight: 600; margin: 0;">Select a Song</h3>
+                                <div id="readerArtist" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">-</div>
                             </div>
-                            <div style="display: flex; gap: 0.35rem;">
-                                <button class="btn btn-primary btn-sm" id="btnReaderPlain" onclick="setReaderMode('plain')">Plain Text</button>
-                                <button class="btn btn-secondary btn-sm" id="btnReaderSynced" onclick="setReaderMode('synced')">LRC Timed</button>
+                            <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+                                <button class="btn btn-secondary btn-sm" id="btnReaderPlain" onclick="setReaderMode('plain')">Plain Text</button>
+                                <button class="btn btn-secondary btn-sm" id="btnReaderSynced" onclick="setReaderMode('synced')">LRC Raw</button>
+                                <button class="btn btn-primary btn-sm" id="btnReaderPrompter" style="background: linear-gradient(135deg, #0284c7, #10b981); border: none; font-weight: 700; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.35rem;" onclick="setReaderMode('prompter')">
+                                    <span>🎙️ Teleprompter</span>
+                                </button>
                             </div>
                         </div>
+
+                        <!-- Teleprompter Controls Bar (Active in 'prompter' mode) -->
+                        <div id="prompterControlsBar" style="display: none; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 0.45rem 0.75rem; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <button class="btn btn-primary btn-sm" id="btnPrompterPlay" style="padding: 0.2rem 0.65rem; font-weight: 700; background: #10b981; border-color: #059669;" onclick="togglePrompterPlay()">▶ Play & Sync</button>
+                                <span id="prompterTimecode" style="font-family: var(--font-mono); font-size: 0.75rem; color: #38bdf8;">0:00 / 0:00</span>
+                                <span id="prompterAudioBadge" class="status-tag status-both" style="font-size: 0.65rem; padding: 0.08rem 0.35rem;">Checking Audio...</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.45rem;">
+                                <label style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; cursor: pointer;">
+                                    <input type="checkbox" id="prompterAutoCenter" checked style="accent-color: #38bdf8;"> Auto-Center
+                                </label>
+                                <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" id="btnPrompterSpeed" title="Teleprompter scroll speed" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">1.0x</button>
+                                <button class="btn btn-secondary btn-sm" onclick="openTheaterPrompter()" title="Launch full-screen teleprompter stage" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);">⛶ Theater Stage</button>
+                            </div>
+                        </div>
+
+                        <!-- Raw Text Container (Plain Text or Raw LRC) -->
                         <div id="readerContent" style="flex: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; color: #f8fafc; font-family: var(--font-sans); white-space: pre-wrap; padding: 0.75rem; background: #0b1120; border-radius: 6px; border: 1px solid var(--border-color); max-height: 460px;">
 Select a song from the library list on the left to read and inspect its full lyrics here.
+                        </div>
+
+                        <!-- Live Teleprompter Stage Viewport (Smooth Scrolling, Apple/Spotify Lyrics Style) -->
+                        <div id="prompterStage" style="display: none; flex: 1; overflow-y: auto; padding: 2rem 0.85rem 4rem 0.85rem; background: radial-gradient(circle at center, #0b1528 0%, #030712 100%); border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4); max-height: 460px; scroll-behavior: smooth; position: relative;">
+                            <div id="prompterLinesContainer">
+                                <div style="text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 3rem 1rem;">Select a song with synchronized lyrics to launch the teleprompter.</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2740,6 +2818,108 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
 
+        <!-- Vinyl Exclusives Section (Physical Vinyl Records NOT in Digital Library) -->
+        <div id="vinylExclusivesSection" style="display: none;">
+            <div class="mb-panel" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: #fbbf24; margin: 0;">
+                            <span>📀 Undigitized Physical Vinyl Collection</span>
+                            <span class="status-tag status-both" id="veHeaderBadge" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">803 Exclusives</span>
+                        </h2>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 950px;">
+                            <strong>Analog Exclusives & Acoustic Delta:</strong> Physical 12" LP vinyl albums in your Tower (Shelves 01–08) and Credenza (Shelves 09–16) that have <strong>no digital counterpart</strong> on disk or cloud. These represent unique pressings, rare regional Canadian masterings (Quality Records, GRT, London Records), and analog warmth waiting to be needle-dropped or archived.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <a href="/api/vinyl_exclusives/export_csv" class="btn btn-secondary btn-sm" download="vinyl_exclusives_manifest.csv" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                            📥 Download Needle-Drop Manifest (.csv)
+                        </a>
+                        <button class="btn btn-primary btn-sm" onclick="loadVinylExclusives()" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700;">
+                            &#8635; Refresh Exclusives
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Telemetry Cards -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Undigitized Vinyl</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #fbbf24;" id="veMetricExclusives">803</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Physical Vinyl</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #f8fafc;" id="veMetricTotal">952</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Digitized / In Library</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #4ade80;" id="veMetricDigitized">149</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Needle-Drop Studio Hours</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="veMetricHours">~602 hrs</div>
+                    </div>
+                </div>
+
+                <!-- Controls: Shelf Filter & Search -->
+                <div class="controls-row" style="margin-bottom: 1rem; padding: 0.65rem 1rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <div class="search-box" style="flex: 1; min-width: 250px;">
+                        <span class="search-icon">&telrec;</span>
+                        <input type="text" id="veSearchInput" class="search-input" placeholder="Search exclusive vinyl by album, artist, label..." oninput="debounceVeSearch()">
+                    </div>
+                    <select id="veShelfFilter" class="select-filter" onchange="applyVeFilters()" style="width: 170px;">
+                        <option value="all">All Shelves (01–16)</option>
+                        <option value="Shelf 01">Shelf 01 (Tower 1A)</option>
+                        <option value="Shelf 02">Shelf 02 (Tower 1B)</option>
+                        <option value="Shelf 03">Shelf 03 (Tower 2A)</option>
+                        <option value="Shelf 04">Shelf 04 (Tower 2B)</option>
+                        <option value="Shelf 05">Shelf 05 (Tower 3A)</option>
+                        <option value="Shelf 06">Shelf 06 (Tower 3B)</option>
+                        <option value="Shelf 07">Shelf 07 (Tower 4A)</option>
+                        <option value="Shelf 08">Shelf 08 (Tower 4B)</option>
+                        <option value="Shelf 09">Shelf 09 (Credenza Top 1)</option>
+                        <option value="Shelf 10">Shelf 10 (Credenza Top 2)</option>
+                        <option value="Shelf 11">Shelf 11 (Credenza Top 3)</option>
+                        <option value="Shelf 12">Shelf 12 (Credenza Top 4)</option>
+                        <option value="Shelf 13">Shelf 13 (Credenza Bottom 1)</option>
+                        <option value="Shelf 14">Shelf 14 (Credenza Bottom 2)</option>
+                        <option value="Shelf 15">Shelf 15 (Credenza Bottom 3)</option>
+                        <option value="Shelf 16">Shelf 16 (Credenza Bottom 4)</option>
+                    </select>
+                    <span id="veCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Showing 803 records</span>
+                </div>
+
+                <!-- Table View -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Artwork</th>
+                                <th>Physical Shelf & Slot</th>
+                                <th>Album Title & Tracks</th>
+                                <th>Artist</th>
+                                <th>Digitize Priority</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="veTableBody">
+                            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading undigitized physical vinyl...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+                    <span id="vePageInfo">Showing page 1</span>
+                    <div style="display: flex; gap: 0.4rem;">
+                        <button class="btn btn-secondary btn-sm" id="btnVePrev" onclick="stepVePage(-1)">&larr; Prev</button>
+                        <span id="vePageIndicator" style="padding: 0.2rem 0.5rem; font-family: var(--font-mono);">Page 1</span>
+                        <button class="btn btn-secondary btn-sm" id="btnVeNext" onclick="stepVePage(1)">Next &rarr;</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Section: Comprehensive Collection Analytics (Vinyl to Hi-Res) -->
         <div id="analyticsSection" style="display: none;">
             <div class="mb-panel" style="margin-bottom: 1.5rem;">
@@ -3149,51 +3329,67 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
 
-        <!-- Live work in progress: one thin row -->
-        <div class="ft-row">
-            <span class="ft-live" title="Updating live every 2s"><span class="ft-dot"></span>LIVE</span>
+        <!-- Live work in progress: Two spacious rows (no crowded squishing or overlapping) -->
+        <!-- Row 1: High-Speed Ingestion & Pipeline Engines -->
+        <div class="ft-row" style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0.3rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto;">
+            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                <span class="ft-live" title="Workers Live Polling"><span class="ft-dot"></span>LIVE</span>
 
-            <div class="ft-cell" style="flex: 1 1 420px;">
-                <span class="ft-label" style="color: var(--accent-blue);" title="MusicBrainz crawler (1 req/sec)">Crawler</span>
-                <span id="liveCrawlerBadge" class="status-tag status-both ft-tag">Active</span>
-                <span id="liveCrawlerTrack" class="ft-track">Idle</span>
-                <span class="progress-bar-bg" style="display: inline-block; width: 90px; height: 4px; margin: 0; flex: 0 0 auto;">
-                    <span class="progress-bar-fill" id="liveCrawlerBar" style="display: block; height: 100%; width: 0%;"></span>
-                </span>
-                <span id="liveCrawlerCounts" class="ft-muted">0 / 62,521</span>
-                <span id="liveCrawlerRate" class="ft-muted">Rate: ~52 req/min</span>
+                <!-- Crawler Engine -->
+                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
+                    <span class="ft-label" style="color: var(--accent-blue);" title="MusicBrainz crawler (1 req/sec)">Crawler</span>
+                    <span id="liveCrawlerBadge" class="status-tag status-both ft-tag">Active</span>
+                    <span id="liveCrawlerTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
+                    <span class="progress-bar-bg" style="display: inline-block; width: 75px; height: 4px; margin: 0; flex: 0 0 auto;">
+                        <span class="progress-bar-fill" id="liveCrawlerBar" style="display: block; height: 100%; width: 0%;"></span>
+                    </span>
+                    <span id="liveCrawlerCounts" class="ft-muted">0 / 62,521</span>
+                    <span id="liveCrawlerRate" class="ft-muted" style="font-size: 0.68rem;">Rate: ~52 req/min</span>
+                </div>
+
+                <span style="color: rgba(255,255,255,0.15);">&bull;</span>
+
+                <!-- Mover Engine -->
+                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
+                    <span class="ft-label" style="color: var(--accent-green);" title="Drive mover & tagging pipeline">Mover</span>
+                    <span id="liveWorkerBadge" class="status-tag status-both ft-tag">Active</span>
+                    <span id="liveWorkerTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
+                    <span class="status-tag ft-tag" id="stepTag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">Tag</span>
+                    <span class="status-tag ft-tag" id="stepUpload" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">Upload</span>
+                    <span class="status-tag ft-tag" id="stepVerify" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">Verify</span>
+                    <span class="status-tag ft-tag" id="stepDelete" style="background: rgba(248, 113, 113, 0.15); color: #f87171;">Delete</span>
+                    <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
+                </div>
             </div>
-
-            <div class="ft-cell" style="flex: 1 1 420px;">
-                <span class="ft-label" style="color: var(--accent-green);" title="Drive mover & tagging pipeline (confirmed moved = gone)">Mover</span>
-                <span id="liveWorkerBadge" class="status-tag status-both ft-tag">Active</span>
-                <span id="liveWorkerTrack" class="ft-track">Idle</span>
-                <span class="status-tag ft-tag" id="stepTag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">Tag</span>
-                <span class="status-tag ft-tag" id="stepUpload" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">Upload</span>
-                <span class="status-tag ft-tag" id="stepVerify" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">Verify</span>
-                <span class="status-tag ft-tag" id="stepDelete" style="background: rgba(248, 113, 113, 0.15); color: #f87171;">Delete</span>
-                <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
-            </div>
-
-            <div class="ft-cell" style="flex: 1 1 440px; display: flex; align-items: center; gap: 0.4rem; overflow: hidden;">
-                <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
-                <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
-                <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.55rem; font-size: 0.7rem; font-weight: bold; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
-                <button class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.55rem; font-size: 0.7rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
-                <span id="liveCoverTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
-                <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
-            </div>
-
-            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
         </div>
 
-        <!-- KPI summary: compact inline stats -->
-        <div class="ft-row ft-kpis">
-            <span title="Total in Cloud Backup">Google Drive <b id="kpiGDrive" style="color: var(--accent-blue);">-</b></span>
-            <span title="Total on Local Disk">Local HDD <b id="kpiHDD" style="color: var(--accent-orange);">-</b></span>
-            <span title="Identified by Song Match">In Both <b id="kpiBoth" style="color: var(--accent-green);">-</b></span>
-            <span title="Same Name & Byte Size">Exact Identical <b id="kpiExact" style="color: #a78bfa;">-</b></span>
-            <span title="Across All Collections">Unique Artists <b id="kpiArtists" style="color: #f472b6;">-</b></span>
+        <!-- Row 2: Media Enrichment Engines & Console Controls -->
+        <div class="ft-row" style="padding: 0.3rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto;">
+            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                <!-- Artwork Engine -->
+                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
+                    <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
+                    <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
+                    <button class="btn btn-primary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; font-weight: bold; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
+                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
+                    <span id="liveCoverTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
+                    <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
+                </div>
+
+                <span style="color: rgba(255,255,255,0.15);">&bull;</span>
+
+                <!-- Physical Vinyl Augmentation Engine (Dual Pass: Z->A, A->Z) -->
+                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
+                    <span class="ft-label" style="color: #fbbf24; cursor: pointer; flex-shrink: 0;" onclick="switchTab('records')" title="Dual-Pass Vinyl Metadata Enrichment">Vinyl Augmenter</span>
+                    <span id="liveAugmenterBadge" class="status-tag status-both ft-tag" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); flex-shrink: 0;">Dual-Pass</span>
+                    <span id="liveAugmenterStatus" class="ft-track" style="color: #cbd5e1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Pass 1: Z→A &bull; Pass 2: A→Z</span>
+                    <span id="liveAugmenterCounts" class="ft-muted" style="color: #38bdf8; font-weight: 600; flex-shrink: 0;">661 / 952 (69%)</span>
+                    <button class="btn btn-secondary btn-sm" style="padding: 0.12rem 0.45rem; font-size: 0.66rem; flex-shrink: 0;" onclick="triggerAugmenterRun()" title="Trigger next pass of physical record enrichment">⚡ Enrich Now</button>
+                </div>
+            </div>
+
+            <!-- Console Log Window Trigger -->
+            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; white-space: nowrap; flex-shrink: 0;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
         </div>
     </footer>
 
@@ -3734,6 +3930,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 'artwork': { group: '✨ Enrichment', title: '🎨 Album Artwork' },
                 'records': { group: '📦 Crate Digging', title: '📦 Record Shelves' },
                 'pristine': { group: '📦 Crate Digging', title: '💎 Pristine Mothers' },
+                'vinyl_exclusives': { group: '📦 Crate Digging', title: '📀 Vinyl Exclusives' },
                 'timeline': { group: '📦 Crate Digging', title: '⏳ Timeline & Delta' },
                 'analytics': { group: '📦 Crate Digging', title: '📊 Stats: Vinyl to Hi-Res' },
                 'all': { group: '📚 Core Library', title: '🎵 All Songs' },
@@ -3768,10 +3965,12 @@ Select a song from the library list on the left to read and inspect its full lyr
             const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : (tab === 'timeline') ? '/timeline' : '/';
             if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
 
-            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'analytics' && tab !== 'timeline') ? 'block' : 'none';
+            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline') ? 'block' : 'none';
             document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
             document.getElementById('recordsSection').style.display = (tab === 'records') ? 'block' : 'none';
             document.getElementById('pristineSection').style.display = (tab === 'pristine') ? 'block' : 'none';
+            const veEl = document.getElementById('vinylExclusivesSection');
+            if (veEl) veEl.style.display = (tab === 'vinyl_exclusives') ? 'block' : 'none';
             const analyticsEl = document.getElementById('analyticsSection');
             if (analyticsEl) analyticsEl.style.display = (tab === 'analytics') ? 'block' : 'none';
             const timelineEl = document.getElementById('timelineSection');
@@ -3792,6 +3991,8 @@ Select a song from the library list on the left to read and inspect its full lyr
             } else if (tab === 'pristine') {
                 loadPristineSummary();
                 loadPristineCatalog(1);
+            } else if (tab === 'vinyl_exclusives') {
+                loadVinylExclusives();
             } else if (tab === 'record_store') {
                 if (window.initRecordStoreView) window.initRecordStoreView();
             } else if (tab === 'queue') {
@@ -3878,22 +4079,118 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
-        function readLyricsInPane(item) {
+        let readerMode = 'prompter';
+        let parsedLrcLines = [];
+        let prompterPlaybackSpeed = 1.0;
+        let prompterVirtualTimer = null;
+        let prompterVirtualTime = 0;
+        let isPrompterVirtualPlaying = false;
+
+        function parseLrc(lrcText) {
+            if (!lrcText) return [];
+            const lines = lrcText.split('\n');
+            const result = [];
+            const timeRegex = /\[(\d{1,2}):(\d{1,2}(?:\.\d+)?)\](.*)/;
+
+            for (const line of lines) {
+                const match = line.match(timeRegex);
+                if (match) {
+                    const minutes = parseInt(match[1], 10);
+                    const seconds = parseFloat(match[2]);
+                    const text = (match[3] || '').trim();
+                    if (text) {
+                        result.push({
+                            time: (minutes * 60) + seconds,
+                            text: text
+                        });
+                    }
+                }
+            }
+            return result.sort((a, b) => a.time - b.time);
+        }
+
+        async function readLyricsInPane(item) {
             currentReaderItem = item;
             document.getElementById('readerTitle').textContent = item.title;
             document.getElementById('readerArtist').textContent = `${item.artist}${item.album ? ' • ' + item.album : ''}`;
-            updateReaderContent();
+
+            // Check if synced lyrics exist
+            if (item.synced_lyrics) {
+                parsedLrcLines = parseLrc(item.synced_lyrics);
+            } else if (item.plain_lyrics) {
+                // Generate evenly spaced pseudo-timed lines for plain lyrics so prompter still works!
+                const rawLines = item.plain_lyrics.split('\n').map(l => l.trim()).filter(Boolean);
+                parsedLrcLines = rawLines.map((txt, idx) => ({ time: idx * 4.5, text: txt }));
+            } else {
+                parsedLrcLines = [];
+            }
+
+            // Look up local audio match asynchronously
+            const audioBadge = document.getElementById('prompterAudioBadge');
+            if (audioBadge) {
+                audioBadge.textContent = 'Scanning audio library...';
+                audioBadge.className = 'status-tag ft-tag';
+            }
+
+            try {
+                const res = await fetch(`/api/lyrics/audio_match?title=${encodeURIComponent(item.title)}&artist=${encodeURIComponent(item.artist || '')}&album=${encodeURIComponent(item.album || '')}`);
+                const data = await res.json();
+                if (data.found && data.match) {
+                    currentReaderItem.audioMatch = data.match;
+                    if (audioBadge) {
+                        audioBadge.textContent = `✓ Local Master: ${data.match.format ? data.match.format.toUpperCase() : 'Audio'}`;
+                        audioBadge.className = 'status-tag status-both ft-tag';
+                        audioBadge.title = `Mapped to file: ${data.match.path}`;
+                    }
+                } else {
+                    currentReaderItem.audioMatch = null;
+                    if (audioBadge) {
+                        audioBadge.textContent = '🎙️ Auto-Prompter Mode';
+                        audioBadge.className = 'status-tag ft-tag';
+                        audioBadge.title = 'No exact local audio file matched; auto-prompter active';
+                    }
+                }
+            } catch (e) {
+                console.warn('Audio match check note:', e);
+            }
+
+            // Default to 'prompter' mode if any lyrics exist
+            if (parsedLrcLines.length > 0) {
+                setReaderMode('prompter');
+            } else {
+                setReaderMode('plain');
+            }
         }
 
         function setReaderMode(mode) {
             readerMode = mode;
-            document.getElementById('btnReaderPlain').className = (mode === 'plain') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
-            document.getElementById('btnReaderSynced').className = (mode === 'synced') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
-            updateReaderContent();
+            const btnPlain = document.getElementById('btnReaderPlain');
+            const btnSynced = document.getElementById('btnReaderSynced');
+            const btnPrompter = document.getElementById('btnReaderPrompter');
+            const ctrlBar = document.getElementById('prompterControlsBar');
+            const rawPane = document.getElementById('readerContent');
+            const prompterStage = document.getElementById('prompterStage');
+
+            if (btnPlain) btnPlain.className = (mode === 'plain') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+            if (btnSynced) btnSynced.className = (mode === 'synced') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+            if (btnPrompter) btnPrompter.className = (mode === 'prompter') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+
+            if (mode === 'prompter') {
+                if (ctrlBar) ctrlBar.style.display = 'flex';
+                if (prompterStage) prompterStage.style.display = 'block';
+                if (rawPane) rawPane.style.display = 'none';
+                renderPrompterLines();
+            } else {
+                if (ctrlBar) ctrlBar.style.display = 'none';
+                if (prompterStage) prompterStage.style.display = 'none';
+                if (rawPane) rawPane.style.display = 'block';
+                updateReaderContent();
+            }
         }
 
         function updateReaderContent() {
             const pane = document.getElementById('readerContent');
+            if (!pane) return;
             if (!currentReaderItem) {
                 pane.textContent = 'Select a song from the library list on the left to read and inspect its full lyrics here.';
                 return;
@@ -3905,6 +4202,377 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
             pane.scrollTop = 0;
         }
+
+        function renderPrompterLines() {
+            const container = document.getElementById('prompterLinesContainer');
+            const thContainer = document.getElementById('thPrompterLinesContainer');
+            if (!container) return;
+
+            if (!parsedLrcLines || parsedLrcLines.length === 0) {
+                const emptyMsg = '<div style="text-align: center; color: var(--text-muted); font-size: 0.95rem; padding: 4rem 1rem;">No lyrics available to prompt for this song.</div>';
+                container.innerHTML = emptyMsg;
+                if (thContainer) thContainer.innerHTML = emptyMsg;
+                return;
+            }
+
+            const html = parsedLrcLines.map((line, idx) => {
+                const min = Math.floor(line.time / 60);
+                const sec = Math.floor(line.time % 60).toString().padStart(2, '0');
+                return `
+                    <div class="prompter-line" id="pLine-${idx}" data-idx="${idx}" data-time="${line.time}" onclick="seekToPrompterLine(${line.time}, ${idx})" title="Click to seek audio to ${min}:${sec}">
+                        ${escapeHtml(line.text)}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+            if (thContainer) thContainer.innerHTML = html;
+
+            // Highlight first line
+            updatePrompterSync(0);
+        }
+
+        function formatTimecode(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updatePrompterSync(currentTime) {
+            if (!parsedLrcLines || parsedLrcLines.length === 0) return;
+
+            // Format timecode
+            const duration = (globalAudioElement && !isNaN(globalAudioElement.duration) && globalAudioElement.duration > 0)
+                ? globalAudioElement.duration
+                : (parsedLrcLines[parsedLrcLines.length - 1].time + 15);
+
+            const tcStr = `${formatTimecode(currentTime)} / ${formatTimecode(duration)}`;
+            const tcEl = document.getElementById('prompterTimecode');
+            const thTcEl = document.getElementById('thPrompterTime');
+            if (tcEl) tcEl.textContent = tcStr;
+            if (thTcEl) thTcEl.textContent = tcStr;
+
+            // Find active line index
+            let activeIdx = 0;
+            for (let i = 0; i < parsedLrcLines.length; i++) {
+                if (parsedLrcLines[i].time <= currentTime + 0.15) {
+                    activeIdx = i;
+                } else {
+                    break;
+                }
+            }
+
+            // Update classes
+            for (let i = 0; i < parsedLrcLines.length; i++) {
+                const el = document.getElementById(`pLine-${i}`);
+                if (el) {
+                    if (i === activeIdx) {
+                        el.className = 'prompter-line active';
+                    } else if (i < activeIdx) {
+                        el.className = 'prompter-line past';
+                    } else {
+                        el.className = 'prompter-line';
+                    }
+                }
+            }
+
+            // Smooth Auto-Center scroll
+            const autoCenter = document.getElementById('prompterAutoCenter');
+            if (!autoCenter || autoCenter.checked) {
+                const activeEl = document.getElementById(`pLine-${activeIdx}`);
+                const stage = document.getElementById('prompterStage');
+                if (activeEl && stage) {
+                    const stageHeight = stage.clientHeight;
+                    const lineTop = activeEl.offsetTop;
+                    const lineHeight = activeEl.clientHeight;
+                    const targetScroll = lineTop - (stageHeight / 2) + (lineHeight / 2);
+                    stage.scrollTo({ top: Math.max(0, targetScroll), behavior: 'smooth' });
+                }
+
+                // Also scroll theater stage if open
+                const thStage = document.getElementById('thPrompterViewport');
+                if (activeEl && thStage && thStage.offsetParent !== null) {
+                    const thTarget = lineTop - (thStage.clientHeight / 2) + (lineHeight / 2);
+                    thStage.scrollTo({ top: Math.max(0, thTarget), behavior: 'smooth' });
+                }
+            }
+        }
+
+        function seekToPrompterLine(seconds, idx) {
+            if (globalAudioElement && currentReaderItem && currentReaderItem.audioMatch) {
+                globalAudioElement.currentTime = seconds;
+                if (globalAudioElement.paused) {
+                    globalAudioElement.play().catch(() => {});
+                }
+            } else {
+                prompterVirtualTime = seconds;
+                updatePrompterSync(prompterVirtualTime);
+            }
+        }
+
+        function togglePrompterPlay() {
+            const btn = document.getElementById('btnPrompterPlay');
+            const thBtn = document.getElementById('thPrompterPlayBtn');
+
+            if (currentReaderItem && currentReaderItem.audioMatch) {
+                // Local Audio playback
+                if (!globalAudioElement.src || !globalAudioElement.src.includes(encodeURIComponent(currentReaderItem.audioMatch.path))) {
+                    playAudioTrack(
+                        currentReaderItem.audioMatch.stream_url,
+                        currentReaderItem.title,
+                        currentReaderItem.artist,
+                        ''
+                    );
+                    if (btn) btn.innerHTML = '⏸ Pause';
+                    if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                } else if (globalAudioElement.paused) {
+                    globalAudioElement.play();
+                    if (btn) btn.innerHTML = '⏸ Pause';
+                    if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                } else {
+                    globalAudioElement.pause();
+                    if (btn) btn.innerHTML = '▶ Play & Sync';
+                    if (thBtn) thBtn.innerHTML = '▶ Play & Sync';
+                }
+            } else {
+                // Autonomous Virtual Teleprompter Timer
+                if (isPrompterVirtualPlaying) {
+                    clearInterval(prompterVirtualTimer);
+                    isPrompterVirtualPlaying = false;
+                    if (btn) btn.innerHTML = '▶ Start Prompter';
+                    if (thBtn) thBtn.innerHTML = '▶ Start Prompter';
+                } else {
+                    isPrompterVirtualPlaying = true;
+                    if (btn) btn.innerHTML = '⏸ Pause';
+                    if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                    prompterVirtualTimer = setInterval(() => {
+                        prompterVirtualTime += 0.25 * prompterPlaybackSpeed;
+                        updatePrompterSync(prompterVirtualTime);
+                        if (parsedLrcLines.length && prompterVirtualTime > parsedLrcLines[parsedLrcLines.length - 1].time + 20) {
+                            prompterVirtualTime = 0;
+                        }
+                    }, 250);
+                }
+            }
+        }
+
+        function cyclePrompterSpeed() {
+            const speeds = [0.8, 1.0, 1.2, 1.5];
+            let idx = speeds.indexOf(prompterPlaybackSpeed);
+            prompterPlaybackSpeed = speeds[(idx + 1) % speeds.length];
+            const btn = document.getElementById('btnPrompterSpeed');
+            if (btn) btn.textContent = `${prompterPlaybackSpeed}x`;
+            if (globalAudioElement) globalAudioElement.playbackRate = prompterPlaybackSpeed;
+        }
+
+        function openTheaterPrompter() {
+            const modal = document.getElementById('teleprompterModal');
+            if (!modal) return;
+            const t = document.getElementById('thPrompterTitle');
+            const a = document.getElementById('thPrompterArtist');
+            if (t && currentReaderItem) t.textContent = currentReaderItem.title || 'Teleprompter Stage';
+            if (a && currentReaderItem) a.textContent = `${currentReaderItem.artist || ''}${currentReaderItem.album ? ' • ' + currentReaderItem.album : ''}`;
+
+            modal.style.display = 'flex';
+            renderPrompterLines();
+        }
+
+        function closeTheaterPrompter() {
+            const modal = document.getElementById('teleprompterModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        // Global Audio Sync Hook for Teleprompter
+        window.addEventListener('DOMContentLoaded', () => {
+            const audioEl = document.getElementById('globalAudioElement');
+            if (audioEl) {
+                audioEl.addEventListener('timeupdate', () => {
+                    if (readerMode === 'prompter') {
+                        updatePrompterSync(audioEl.currentTime);
+                    }
+                });
+                audioEl.addEventListener('play', () => {
+                    const btn = document.getElementById('btnPrompterPlay');
+                    const thBtn = document.getElementById('thPrompterPlayBtn');
+                    if (btn) btn.innerHTML = '⏸ Pause';
+                    if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                });
+                audioEl.addEventListener('pause', () => {
+                    const btn = document.getElementById('btnPrompterPlay');
+                    const thBtn = document.getElementById('thPrompterPlayBtn');
+                    if (btn) btn.innerHTML = '▶ Play & Sync';
+                    if (thBtn) thBtn.innerHTML = '▶ Play & Sync';
+                });
+            }
+        });
+
+        // =========================================================================
+        // VINYL EXCLUSIVES ENGINE (Undigitized Physical Vinyl Collection)
+        // =========================================================================
+        let vePage = 1;
+        let veLimit = 50;
+        let veSearchTimeout = null;
+
+        async function loadVinylExclusives() {
+            const tbody = document.getElementById('veTableBody');
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading Undigitized Physical Vinyl Collection...</td></tr>`;
+            }
+
+            // 1. Fetch Stats & Narrative Telemetry
+            try {
+                const sRes = await fetch('/api/vinyl_exclusives/stats');
+                const sData = await sRes.json();
+                if (sData.status === 'success') {
+                    document.getElementById('veHeaderBadge').textContent = `${(sData.vinyl_only_exclusives || 803).toLocaleString()} Exclusives (${sData.exclusives_percentage}%)`;
+                    document.getElementById('veMetricExclusives').textContent = (sData.vinyl_only_exclusives || 803).toLocaleString();
+                    document.getElementById('veMetricTotal').textContent = (sData.total_physical_vinyl || 952).toLocaleString();
+                    document.getElementById('veMetricDigitized').textContent = (sData.digitized_physical_records || 149).toLocaleString();
+                    document.getElementById('veMetricHours').textContent = `~${sData.needle_drop_runtime_est_hours || 602} hrs`;
+                }
+            } catch (e) {
+                console.warn('Error fetching vinyl exclusives stats:', e);
+            }
+
+            // 2. Fetch Paginated Records
+            const shelf = document.getElementById('veShelfFilter') ? document.getElementById('veShelfFilter').value : 'all';
+            const search = document.getElementById('veSearchInput') ? document.getElementById('veSearchInput').value.trim() : '';
+
+            try {
+                const res = await fetch(`/api/vinyl_exclusives/items?shelf=${encodeURIComponent(shelf)}&search=${encodeURIComponent(search)}&page=${vePage}&limit=${veLimit}`);
+                const data = await res.json();
+                if (!tbody) return;
+
+                const items = data.items || [];
+                const total = data.total || 0;
+
+                document.getElementById('veCountDisplay').textContent = `Showing ${items.length} of ${total.toLocaleString()} records`;
+                document.getElementById('vePageInfo').textContent = `Showing ${(vePage - 1) * veLimit + 1} to ${Math.min(vePage * veLimit, total)} of ${total.toLocaleString()} records`;
+                document.getElementById('vePageIndicator').textContent = `Page ${vePage} of ${data.total_pages || 1}`;
+                document.getElementById('btnVePrev').disabled = (vePage <= 1);
+                document.getElementById('btnVeNext').disabled = (vePage >= (data.total_pages || 1));
+
+                if (items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">No undigitized records match the selected shelf or search query.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map(it => {
+                    const prioColor = it.priority === 'High' ? '#22c55e' : (it.priority === 'Needs Inspection' ? '#ef4444' : '#f59e0b');
+                    return `
+                        <tr>
+                            <td>
+                                <img src="${it.cover_url}" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15);" alt="Album Sleeve" onerror="this.onerror=null; this.src='/api/record_store/sleeve_art?title=Vinyl&artist=Album';">
+                            </td>
+                            <td>
+                                <a href="javascript:void(0)" onclick="jumpToShelfSlot('${escapeHtml(it.shelf_id)}', ${it.position})"
+                                   class="provenance-tag vinyl-win clickable-shelf-link"
+                                   title="Click to jump directly to physical shelf cubby and slot">
+                                    <span>📀</span>
+                                    <span style="text-decoration: underline; text-underline-offset: 2px;">${escapeHtml(it.shelf_id)}, Slot ${it.position} ↗</span>
+                                </a>
+                            </td>
+                            <td>
+                                <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">${escapeHtml(it.album || it.song_title)}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.15rem;">Track: ${escapeHtml(it.song_title)}</div>
+                            </td>
+                            <td>
+                                <span style="font-weight: 600; color: #38bdf8; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4);" onclick="filterByArtist('${escapeHtml(it.artist)}')" title="Click to view artist in library">
+                                    ${escapeHtml(it.artist)}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-tag" style="border: 1px solid ${prioColor}; color: ${prioColor}; background: rgba(0,0,0,0.3); font-size: 0.72rem; padding: 0.12rem 0.45rem;">
+                                    ${it.priority}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+                                    <button class="btn btn-secondary btn-sm" onclick="jumpToShelfSlot('${escapeHtml(it.shelf_id)}', ${it.position})" title="Navigate to physical cubby">
+                                        📍 Locate
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Error loading vinyl exclusives:', e);
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #f87171; padding: 2rem;">Error loading vinyl exclusives.</td></tr>`;
+            }
+        }
+
+        function debounceVeSearch() {
+            if (veSearchTimeout) clearTimeout(veSearchTimeout);
+            veSearchTimeout = setTimeout(() => {
+                vePage = 1;
+                loadVinylExclusives();
+            }, 300);
+        }
+
+        function applyVeFilters() {
+            vePage = 1;
+            loadVinylExclusives();
+        }
+
+        function stepVePage(delta) {
+            vePage = Math.max(1, vePage + delta);
+            loadVinylExclusives();
+        }
+
+        // =========================================================================
+        // DUAL-PASS VINYL METADATA AUGMENTER TELEMETRY
+        // =========================================================================
+        async function pollAugmenterStatus() {
+            try {
+                const res = await fetch('/api/records/augmentation_status');
+                const data = await res.json();
+                if (data.status === 'success' && data.state) {
+                    const st = data.state;
+                    const b = document.getElementById('liveAugmenterBadge');
+                    const txt = document.getElementById('liveAugmenterStatus');
+                    const counts = document.getElementById('liveAugmenterCounts');
+
+                    if (st.running) {
+                        if (b) {
+                            b.textContent = 'Enriching...';
+                            b.className = 'status-tag status-both ft-tag';
+                        }
+                        if (txt) {
+                            const p1 = st.pass1_mb_z_to_a.current_record ? `Z→A: ${st.pass1_mb_z_to_a.current_record}` : '';
+                            const p2 = st.pass2_discogs_a_to_z.current_record ? `A→Z: ${st.pass2_discogs_a_to_z.current_record}` : '';
+                            txt.textContent = [p1, p2].filter(Boolean).join(' | ') || 'Dual-pass traversing...';
+                        }
+                    } else {
+                        if (b) {
+                            b.textContent = 'Dual-Pass';
+                            b.className = 'status-tag status-both ft-tag';
+                        }
+                    }
+                    if (counts) {
+                        counts.textContent = `${st.total_enriched || 661} / ${st.total_records || 952} (${Math.round((st.total_enriched || 661)/(st.total_records || 952)*100)}%)`;
+                    }
+                }
+            } catch (e) {
+                // silent
+            }
+        }
+
+        async function triggerAugmenterRun() {
+            try {
+                const res = await fetch('/api/records/start_augmenter', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showShelfToast('⚡ Dual-pass vinyl augmenter active (Pass 1: Z→A, Pass 2: A→Z)');
+                    pollAugmenterStatus();
+                }
+            } catch (e) {
+                alert('Error starting vinyl metadata augmenter');
+            }
+        }
+
+        // Poll augmenter status every 5 seconds
+        setInterval(pollAugmenterStatus, 5000);
 
         async function fetchCustomLyrics() {
             const artist = document.getElementById('lyricsQuickArtist').value.trim();
@@ -8347,6 +9015,26 @@ Select a song from the library list on the left to read and inspect its full lyr
             <span id="shcConf" style="text-transform: capitalize;">-</span>
         </div>
         <div id="shcSpineText" style="margin-top: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+    </div>
+    <!-- Fullscreen Theater Teleprompter Modal (Cinema / Rehearsal Prompter Stage) -->
+    <div id="teleprompterModal" style="display: none; position: fixed; inset: 0; z-index: 100000; background: #030712; flex-direction: column; justify-content: space-between;">
+        <!-- Theater Stage Navigation Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 2rem; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.35); flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <div id="thPrompterTitle" style="font-size: 1.25rem; font-weight: 700; color: #38bdf8;">Teleprompter Stage</div>
+                <div id="thPrompterArtist" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">-</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <span id="thPrompterTime" style="font-family: var(--font-mono); font-size: 1.1rem; color: #fbbf24; font-weight: 700;">0:00 / 0:00</span>
+                <button class="btn btn-primary" onclick="togglePrompterPlay()" id="thPrompterPlayBtn" style="padding: 0.35rem 1.1rem; font-weight: 700; background: #10b981; border: none; box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);">▶ Play & Sync</button>
+                <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" style="font-size: 0.75rem;">Speed</button>
+                <button class="close-btn" onclick="closeTheaterPrompter()" style="font-size: 1.6rem; color: #f87171;" title="Exit Theater Stage">&times;</button>
+            </div>
+        </div>
+        <!-- Theater Canvas (Centered Teleprompter with Glowing Active Lyrics) -->
+        <div id="thPrompterViewport" style="flex: 1; overflow-y: auto; padding: 12vh 2rem 35vh 2rem; text-align: center; scroll-behavior: smooth; background: radial-gradient(circle at center, #0f1d38 0%, #030712 100%);">
+            <div id="thPrompterLinesContainer" style="max-width: 960px; margin: 0 auto;"></div>
+        </div>
     </div>
     <div id="shelfToast"></div>
 </body>
