@@ -557,20 +557,7 @@ def api_artwork_scan():
     return jsonify(res)
 
 
-@bp.route("/api/cover")
-def api_cover():
-    """Serve a .COVER.jpg sidecar or scan image (under music roots or scans)."""
-    from flask import abort, send_file
-    import cover_art_worker
-    p = os.path.realpath(request.args.get("path", ""))
-    is_cover = p.endswith(".COVER.jpg") or p.endswith(".Album.Cover.jpg")
-    is_scan = p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and ("/scans/" in p or "/record collection/" in p)
-    if not (is_cover or is_scan):
-        abort(404)
-    if not os.path.exists(p):
-        abort(404)
-    mime = "image/png" if p.lower().endswith(".png") else "image/webp" if p.lower().endswith(".webp") else "image/jpeg"
-    return send_file(p, mimetype=mime)
+# /api/cover route is served directly by app.py from PostgreSQL BYTEA with disk fallback.
 
 
 @bp.route("/api/datasets/baseline")

@@ -24,6 +24,7 @@ import colorsys
 import io
 import time
 import subprocess
+import psycopg2
 from collections import Counter
 from typing import Dict, List, Any, Optional
 from PIL import Image
@@ -57,6 +58,7 @@ def init_db():
                     CREATE TABLE IF NOT EXISTS cratedigging.cover_artwork (
                         id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
                         local_file_id UUID,
+                        album_id INT,
                         release_id INT,
                         cover_path TEXT UNIQUE NOT NULL,
                         cover_type VARCHAR(50) DEFAULT 'album',
@@ -77,12 +79,21 @@ def init_db():
                         brightness REAL,
                         color_family VARCHAR(50),
                         palette JSONB,
+                        image_blob BYTEA,
+                        mime_type VARCHAR(50) DEFAULT 'image/jpeg',
                         indexed_at TIMESTAMPTZ DEFAULT NOW()
                     );
+                    ALTER TABLE cratedigging.cover_artwork ADD COLUMN IF NOT EXISTS image_blob BYTEA;
+                    ALTER TABLE cratedigging.cover_artwork ADD COLUMN IF NOT EXISTS album_id INT;
+                    ALTER TABLE cratedigging.cover_artwork ADD COLUMN IF NOT EXISTS release_id INT;
+                    ALTER TABLE cratedigging.cover_artwork ADD COLUMN IF NOT EXISTS mime_type VARCHAR(50) DEFAULT 'image/jpeg';
                     CREATE INDEX IF NOT EXISTS idx_ca_artist ON cratedigging.cover_artwork(artist);
                     CREATE INDEX IF NOT EXISTS idx_ca_album ON cratedigging.cover_artwork(album);
                     CREATE INDEX IF NOT EXISTS idx_ca_color_family ON cratedigging.cover_artwork(color_family);
                     CREATE INDEX IF NOT EXISTS idx_ca_hue ON cratedigging.cover_artwork(hue);
+                    CREATE INDEX IF NOT EXISTS idx_ca_cover_path ON cratedigging.cover_artwork(cover_path);
+                    CREATE INDEX IF NOT EXISTS idx_ca_album_id ON cratedigging.cover_artwork(album_id);
+                    CREATE INDEX IF NOT EXISTS idx_ca_release_id ON cratedigging.cover_artwork(release_id);
                 """)
             return
         except Exception as e:
@@ -329,14 +340,26 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
                         continue
                     meta = extract_metadata_for_cover(cp)
 
+                    # Read binary image blob and mime type
+                    blob_bytes = None
+                    mime_type = "image/jpeg"
+                    if os.path.exists(cp):
+                        try:
+                            with open(cp, "rb") as bf:
+                                blob_bytes = bf.read()
+                            ext = os.path.splitext(cp)[1].lower()
+                            mime_type = "image/png" if ext == ".png" else "image/webp" if ext == ".webp" else "image/gif" if ext == ".gif" else "image/jpeg"
+                        except Exception:
+                            pass
+
                     cur.execute("""
                         INSERT INTO cratedigging.cover_artwork (
                             cover_type, artist, album, song_title, folder_path, audio_file,
                             cover_path, file_size_bytes, width, height, dominant_hex,
                             rgb_r, rgb_g, rgb_b, hue, saturation, brightness,
-                            color_family, palette, indexed_at
+                            color_family, palette, image_blob, mime_type, indexed_at
                         ) VALUES (
-                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW()
+                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW()
                         ) ON CONFLICT (cover_path) DO UPDATE SET
                             artist = EXCLUDED.artist,
                             album = EXCLUDED.album,
@@ -355,6 +378,8 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
                             brightness = EXCLUDED.brightness,
                             color_family = EXCLUDED.color_family,
                             palette = EXCLUDED.palette,
+                            image_blob = COALESCE(EXCLUDED.image_blob, cratedigging.cover_artwork.image_blob),
+                            mime_type = EXCLUDED.mime_type,
                             indexed_at = NOW()
                     """, (
                         meta["cover_type"], meta["artist"], meta["album"], meta["song_title"],
@@ -362,7 +387,9 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
                         color_data["width"], color_data["height"], color_data["dominant_hex"],
                         color_data["r"], color_data["g"], color_data["b"], color_data["hue"],
                         color_data["saturation"], color_data["brightness"], color_data["color_family"],
-                        json.dumps(color_data["palette"])
+                        json.dumps(color_data["palette"]),
+                        psycopg2.Binary(blob_bytes) if blob_bytes else None,
+                        mime_type
                     ))
 
                     # Update local_files table with cover path

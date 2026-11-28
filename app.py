@@ -925,6 +925,228 @@ def stream_audio():
 from record_collection import records_bp
 app.register_blueprint(records_bp)
 
+# Record Store 3D Visualizer tab: routes live in functions/cratedigging/record_store_api.py
+from functions.cratedigging.record_store_api import record_store_bp
+app.register_blueprint(record_store_bp)
+
+@app.route('/api/cover')
+def api_cover():
+    """
+    Serve cover artwork directly from PostgreSQL BYTEA blob with disk file fallback.
+    Accepts ?path=..., ?id=..., or ?album_id=...
+    """
+    import io
+    import uuid
+    from flask import request, abort, send_file, make_response
+
+    raw_path = request.args.get('path', '').strip()
+    raw_id = request.args.get('id', '').strip()
+    raw_album_id = request.args.get('album_id', '').strip()
+
+    valid_uuid = None
+    target_id = raw_id or (raw_path if '-' in raw_path and len(raw_path) == 36 else None)
+    if target_id:
+        try:
+            valid_uuid = str(uuid.UUID(target_id))
+        except ValueError:
+            valid_uuid = None
+
+    # 1. Query PostgreSQL BYTEA
+    try:
+        from functions.db_pg import get_db_cursor
+        with get_db_cursor(commit=False) as cur:
+            row = None
+            if raw_album_id and raw_album_id.isdigit():
+                cur.execute(
+                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE album_id = %s AND image_blob IS NOT NULL LIMIT 1",
+                    (int(raw_album_id),)
+                )
+                row = cur.fetchone()
+
+            if not row and (raw_path or valid_uuid):
+                cur.execute(
+                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE cover_path = %s OR id = %s::uuid LIMIT 1",
+                    (raw_path, valid_uuid)
+                )
+                row = cur.fetchone()
+
+            if not row and raw_path:
+                real_p = os.path.realpath(raw_path)
+                cur.execute(
+                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE cover_path = %s LIMIT 1",
+                    (real_p,)
+                )
+                row = cur.fetchone()
+                if not row:
+                    folder = os.path.dirname(real_p)
+                    cur.execute(
+                        "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE folder_path = %s AND image_blob IS NOT NULL LIMIT 1",
+                        (folder,)
+                    )
+                    row = cur.fetchone()
+
+            if row and row[0]:
+                blob_data = bytes(row[0])
+                mime = row[1] or 'image/jpeg'
+                resp = make_response(send_file(
+                    io.BytesIO(blob_data),
+                    mimetype=mime,
+                    as_attachment=False
+                ))
+                resp.headers['Content-Type'] = mime
+                resp.headers['Cache-Control'] = 'public, max-age=86400'
+                resp.headers['X-Cover-Source'] = 'PostgreSQL-BYTEA'
+                return resp
+    except Exception as e:
+        app.logger.warning(f"Error querying cover blob from PostgreSQL: {e}")
+
+    # 2. Fallback to disk file if blob is not yet present
+    if raw_path:
+        real_p = os.path.realpath(raw_path)
+        is_cover = real_p.endswith('.COVER.jpg') or real_p.endswith('.Album.Cover.jpg')
+        is_scan = real_p.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) and ('/scans/' in real_p or '/record collection/' in real_p)
+        if (is_cover or is_scan) and os.path.exists(real_p):
+            mime = 'image/png' if real_p.lower().endswith('.png') else 'image/webp' if real_p.lower().endswith('.webp') else 'image/jpeg'
+            resp = make_response(send_file(real_p, mimetype=mime))
+            resp.headers['Content-Type'] = mime
+            resp.headers['Cache-Control'] = 'public, max-age=86400'
+            resp.headers['X-Cover-Source'] = 'Disk-Fallback'
+            return resp
+
+    abort(404)
+
+# ==============================================================================
+# Pristine Mother Copy & Audio Provenance API Endpoints
+# ==============================================================================
+import functions.library.pristine_mother_copy as pristine_engine
+
+@app.route('/api/pristine/summary')
+def get_pristine_summary():
+    """Returns catalog metrics, physical vinyl wins, and fidelity format distribution."""
+    try:
+        summary = pristine_engine.get_pristine_summary()
+        return jsonify(summary)
+    except Exception as e:
+        app.logger.error(f"Error fetching pristine summary: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pristine/catalog')
+def get_pristine_catalog():
+    """Returns paginated, searchable, filterable list of pristine mother copies."""
+    page = request.args.get('page', 1, type=int)
+    limit = request.args.get('limit', 50, type=int)
+    filter_mode = request.args.get('filter_mode') or request.args.get('filter', 'all')
+    search = request.args.get('search', '').strip()
+
+    try:
+        catalog = pristine_engine.get_pristine_catalog(
+            page=page,
+            limit=limit,
+            filter_mode=filter_mode,
+            search=search
+        )
+        return jsonify(catalog)
+    except Exception as e:
+        app.logger.error(f"Error fetching pristine catalog: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pristine/analyze', methods=['POST'])
+def trigger_pristine_analyze():
+    """Triggers background resolution run for all works across physical & digital collections."""
+    try:
+        limit = request.args.get('limit', type=int)
+        started, msg = pristine_engine.trigger_background_analysis(limit=limit)
+        return jsonify({
+            "status": "started" if started else "already_running",
+            "message": msg
+        })
+    except Exception as e:
+        app.logger.error(f"Error triggering pristine analysis: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pristine/analyze/status')
+def get_pristine_analyze_status():
+    """Returns real-time status/progress of background pristine catalog resolution."""
+    return jsonify(pristine_engine.get_analysis_status())
+
+# ==============================================================================
+# Auto-Generated Genre Cloud & Local Playlists API Endpoints
+# ==============================================================================
+import re
+from functions.online import genre_playlist_creator
+
+@app.route('/api/genre_playlists')
+def get_genre_playlists():
+    try:
+        playlists = genre_playlist_creator.get_all_genre_playlists()
+        return jsonify({
+            "playlists": playlists,
+            "total": len(playlists),
+            "status": genre_playlist_creator.GENERATION_STATUS
+        })
+    except Exception as e:
+        app.logger.error(f"Error fetching genre playlists: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/genre_playlists/generate', methods=['POST'])
+def generate_genre_playlists_endpoint():
+    try:
+        if genre_playlist_creator.GENERATION_STATUS.get("running"):
+            return jsonify({
+                "status": "already_running",
+                "message": "Genre playlist generation is already running.",
+                "generation_status": genre_playlist_creator.GENERATION_STATUS
+            })
+        started = genre_playlist_creator.start_background_scan()
+        return jsonify({
+            "status": "started" if started else "already_running",
+            "message": "Background genre playlist generation started.",
+            "generation_status": genre_playlist_creator.GENERATION_STATUS
+        })
+    except Exception as e:
+        app.logger.error(f"Error starting genre playlist generation: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/genre_playlists/status')
+def get_genre_playlists_status():
+    return jsonify(genre_playlist_creator.GENERATION_STATUS)
+
+@app.route('/api/genre_playlists/<genre_id>/tracks')
+def get_genre_playlist_tracks_endpoint(genre_id):
+    try:
+        tracks = genre_playlist_creator.get_genre_playlist_tracks(genre_id)
+        return jsonify({
+            "genre_id": genre_id,
+            "tracks": tracks,
+            "total": len(tracks)
+        })
+    except Exception as e:
+        app.logger.error(f"Error fetching genre tracks for {genre_id}: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/genre_playlists/<genre_id>/download_m3u')
+def download_genre_playlist_m3u_endpoint(genre_id):
+    try:
+        row = genre_playlist_creator.query_one(
+            "SELECT id, genre_name, playlist_m3u_path FROM cratedigging.genre_playlists WHERE id = %s OR lower(genre_name) = lower(%s) LIMIT 1;",
+            (genre_id, genre_id), as_dict=True
+        )
+        m3u_path = row.get("playlist_m3u_path") if row else None
+        genre_name = row.get("genre_name") if row else genre_id
+        
+        if not m3u_path or not os.path.exists(m3u_path):
+            cand = os.path.join(genre_playlist_creator.GENRE_PLAYLISTS_DIR, f"{genre_id}.m3u")
+            if os.path.exists(cand):
+                m3u_path = cand
+            else:
+                return jsonify({"error": f"M3U playlist not found for {genre_id}"}), 404
+
+        clean_name = re.sub(r'[^a-zA-Z0-9_\-]+', '_', genre_name)
+        return send_file(m3u_path, as_attachment=True, download_name=f"{clean_name}.m3u", mimetype="audio/x-mpegurl")
+    except Exception as e:
+        app.logger.error(f"Error downloading M3U for {genre_id}: {e}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/download/<file_type>')
 def download_file(file_type):
     if file_type == 'excel':

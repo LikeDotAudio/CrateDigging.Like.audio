@@ -717,6 +717,83 @@
             padding: 1.5rem;
         }
 
+        /* Pristine Mother Copies & Provenance UI */
+        .pristine-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.75rem;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            user-select: none;
+        }
+        .pristine-chip:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .pristine-chip.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .provenance-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            letter-spacing: 0.2px;
+        }
+        .provenance-tag.vinyl-win {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fbbf24;
+        }
+        .fidelity-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+        }
+        .fidelity-tag.lossless {
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #38bdf8;
+        }
+        .fidelity-tag.high-mp3 {
+            background: rgba(74, 222, 128, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #4ade80;
+        }
+        .fidelity-tag.cloud {
+            background: rgba(192, 132, 252, 0.18);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: #c084fc;
+        }
+        .fidelity-tag.stream {
+            background: rgba(251, 146, 60, 0.18);
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            color: #fb923c;
+        }
+        .fidelity-tag.vinyl-only {
+            background: rgba(148, 163, 184, 0.15);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #cbd5e1;
+        }
+
         .modal-card {
             background-color: var(--bg-secondary);
             border: 1px solid var(--border-color);
@@ -892,7 +969,157 @@
             color: #fff;
             font-weight: 600;
         }
+
+        /* Record Store 3D View Styles */
+        #recordStoreSection {
+            margin-bottom: 2rem;
+        }
+        .store-header-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+        .store-stat-pill {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.4rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+        }
+        .store-stat-num {
+            font-weight: 700;
+            color: var(--accent-orange);
+            font-family: var(--font-mono);
+        }
+        .store-control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+            background: var(--bg-card);
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .store-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            align-items: center;
+        }
+        .store-filter-pill {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .store-filter-pill:hover {
+            border-color: var(--accent-orange);
+            color: var(--text-primary);
+        }
+        .store-filter-pill.active {
+            background: rgba(251, 146, 60, 0.15);
+            border-color: var(--accent-orange);
+            color: #fff;
+            font-weight: 600;
+        }
+        .store-filter-pill .badge-pill {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-family: var(--font-mono);
+        }
+        .store-layout-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 390px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 1100px) {
+            .store-layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .store-viewport-wrap {
+            position: relative;
+            background: #0a0f1d;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        #recordStore3dCanvasContainer {
+            width: 100%;
+            height: 620px;
+            display: block;
+            cursor: grab;
+        }
+        #recordStore3dCanvasContainer:active {
+            cursor: grabbing;
+        }
+        .store-canvas-overlay {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            z-index: 5;
+        }
+        .store-floating-flip-bar {
+            position: absolute;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 0.6rem 1.25rem;
+            border-radius: 30px;
+            border: 1px solid rgba(251, 146, 60, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+        .store-inspector-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
     </style>
+    <!-- Three.js & Tactile Record Store 3D Visualizer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="/static/js/record_store_3d.js"></script>
 </head>
 <body>
 
@@ -944,11 +1171,17 @@
         <!-- Function 2: Physical Crate Digging, Shelves & Artwork -->
         <div class="function-cluster" data-fn="cratedigging">
             <span class="function-cluster-title" style="color: #f472b6;">📦 Crate Digging</span>
+            <button class="tab-btn" onclick="switchTab('record_store')">
+                🛒 Record Store 3D <span class="badge-count" id="countStoreCratesBadge">13 Crates</span>
+            </button>
             <button class="tab-btn" onclick="switchTab('artwork')">
                 🎨 Album Artwork <span class="badge-count" id="countArtworkBadge">588</span>
             </button>
             <button class="tab-btn" onclick="switchTab('records')">
                 📦 Record Shelves <span class="badge-count" id="countRecordsBadge">...</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('pristine')">
+                💎 Pristine Mother Copies <span class="badge-count" id="countPristineBadge">...</span>
             </button>
         </div>
 
@@ -957,6 +1190,9 @@
             <span class="function-cluster-title" style="color: #38bdf8;">🌐 Online</span>
             <button class="tab-btn" onclick="switchTab('playlists')">
                 ☁️ YouTube Music <span class="badge-count" id="countPlaylistsBadge">27</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('genre_playlists')">
+                🎧 Genre Crates <span class="badge-count" id="countGenrePlaylistsBadge">16</span>
             </button>
         </div>
 
@@ -1333,6 +1569,178 @@
             </div>
         </div>
 
+        <!-- 3D RECORD STORE & MILK CRATE FLIP-BIN VISUALIZER -->
+        <div id="recordStoreSection" style="display: none;">
+            <!-- Header Banner with Live Stats -->
+            <div class="store-header-banner">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700; color: #fb923c; display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem;">
+                        🛒 3D Record Store & Tactile Milk Crate Flip-Bins
+                        <span class="status-tag status-both" style="font-size: 0.75rem; background: rgba(251, 146, 60, 0.2); border-color: #fb923c; color: #fed7aa;">PostgreSQL NGS Live</span>
+                    </h2>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; max-width: 780px;">
+                        Interactive 3D record store flip-bins with 13"&times;13" milk crate geometry, procedural diamond lattice sidewalls,
+                        forward-fanning 12" LP jackets, and manila index tabs. Flip through rows of genres, physical vinyl, and digital archives!
+                    </p>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+                    <div class="store-stat-pill">
+                        <span style="color: var(--text-secondary);">Total Records:</span>
+                        <span class="store-stat-num" id="storeTotalRecords">79,180</span>
+                    </div>
+                    <div class="store-stat-pill">
+                        <span style="color: var(--text-secondary);">Crates:</span>
+                        <span class="store-stat-num" id="storeTotalCrates">13</span>
+                    </div>
+                    <div class="store-stat-pill">
+                        <span style="color: var(--text-secondary);">Physical Vinyl:</span>
+                        <span class="store-stat-num" id="storePhysicalCount" style="color: #f472b6;">952</span>
+                    </div>
+                    <div class="store-stat-pill">
+                        <span style="color: var(--text-secondary);">Local Archive:</span>
+                        <span class="store-stat-num" id="storeDigitalCount" style="color: #38bdf8;">68,353</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Bar (Filter Pills, Sort Modes, Actions) -->
+            <div class="store-control-bar">
+                <div class="store-filter-group" id="storeZoneFilters">
+                    <!-- Dynamically populated zone filter buttons -->
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-secondary);">
+                        <label for="storeSortSelect">Sort:</label>
+                        <select id="storeSortSelect" style="background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.8rem; cursor: pointer;">
+                            <option value="STORE_BAY_ORDER">Store Bay Order (1-13)</option>
+                            <option value="RECORD_COUNT_DESC">Record Count (High to Low)</option>
+                            <option value="GENRE">Genre Name / A-Z</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="storeResetCamBtn" title="Reset Camera View">
+                        🎥 Reset Camera
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="storeBackToCounterBtn" style="display: none;" title="Back to All Store Crates">
+                        ↩ Back to Store Counter
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Viewport & Crate Inspector Layout -->
+            <div class="store-layout-grid">
+                <!-- Left 3D Canvas Viewport -->
+                <div class="store-viewport-wrap">
+                    <div id="recordStore3dCanvasContainer"></div>
+
+                    <!-- Overlay Controls / Quick Guide -->
+                    <div class="store-canvas-overlay" id="storeGuideOverlay">
+                        <span>💡 <strong>Click</strong> crate to inspect • <strong>Drag</strong> to Orbit • <strong>Scroll</strong> to Zoom • <strong>Dig Inside</strong> to flip sleeves</span>
+                    </div>
+
+                    <!-- In-Crate Genre Rows Switcher (shown in Digging Mode) -->
+                    <div id="storeGenreRowSelector" style="display: none; position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 10; flex-wrap: wrap; gap: 0.4rem; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(251, 146, 60, 0.3); align-items: center;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #fb923c; margin-right: 0.4rem;">GENRE ROWS:</span>
+                        <div id="storeGenreChipsContainer" style="display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;"></div>
+                    </div>
+
+                    <!-- Floating Flip-through Controls (shown in Digging Mode) -->
+                    <div class="store-floating-flip-bar" id="storeFlipControls">
+                        <button class="btn btn-secondary btn-sm" id="storeFlipPrevBtn" style="border-radius: 20px; padding: 0.35rem 0.85rem;">
+                            ⏮ Flip Back
+                        </button>
+                        <span id="storeSleeveProgress" style="font-family: var(--font-mono); font-size: 0.82rem; color: #fb923c; font-weight: 600; min-width: 110px; text-align: center;">
+                            Sleeve 1 of 24
+                        </span>
+                        <button class="btn btn-secondary btn-sm" id="storeFlipNextBtn" style="border-radius: 20px; padding: 0.35rem 0.85rem;">
+                            Flip Forward ⏭
+                        </button>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 0.3rem;">[←] [→] keys</span>
+                    </div>
+                </div>
+
+                <!-- Right Crate & Active Sleeve Inspector Card -->
+                <div class="store-inspector-card">
+                    <!-- Selected Crate Details -->
+                    <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem;">
+                            <h3 id="storeInspectorTitle" style="font-size: 1.15rem; font-weight: 700; color: #f8fafc;">
+                                Tower Vinyl Bin (Shelves 01-08)
+                            </h3>
+                            <span id="storeInspectorBadge" class="status-tag" style="background: rgba(185, 28, 28, 0.2); color: #f87171; border: 1px solid #b91c1c; font-size: 0.72rem;">
+                                PHYSICAL_VINYL
+                            </span>
+                        </div>
+                        <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.6rem;">
+                            <span id="storeInspectorCount" style="font-size: 1.5rem; font-weight: 800; font-family: var(--font-mono); color: #fb923c;">
+                                421
+                            </span>
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">records in crate</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: auto;" id="storeInspectorRange">
+                                Shelves 01-08
+                            </span>
+                        </div>
+                        <p id="storeInspectorNotes" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.75rem;">
+                            Vertical Tower shelving (2x4 array). Pristine 12" LPs & Gatefolds.
+                        </p>
+                        
+                        <!-- Dominant Color Swatches -->
+                        <div style="margin-bottom: 0.85rem;">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 0.35rem;">
+                                Dominant Artwork Palette:
+                            </span>
+                            <div id="storeInspectorPalette" style="display: flex; gap: 0.4rem;">
+                                <!-- Swatches inserted here -->
+                            </div>
+                        </div>
+
+                        <!-- Dig Inside Action Button -->
+                        <button class="btn btn-primary" id="storeDigInBtn" style="width: 100%; justify-content: center; font-weight: 600; padding: 0.65rem 1rem;">
+                            📦 Dig Inside Crate & Flip Sleeves
+                        </button>
+                    </div>
+
+                    <!-- Active Sleeve Drill-Down Card -->
+                    <div id="storeSleeveDetails" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                            <span style="font-size: 0.75rem; font-weight: 700; color: #fb923c; text-transform: uppercase; letter-spacing: 0.5px;">
+                                Currently Inspected Record
+                            </span>
+                            <span id="storeSleeveLoadingSpinner" style="display: none; font-size: 0.72rem; color: var(--accent-blue);">
+                                ⏳ Loading...
+                            </span>
+                        </div>
+                        <div style="display: flex; gap: 0.85rem; align-items: flex-start; margin-bottom: 0.75rem;">
+                            <img id="storeSleeveArtwork" src="" alt="Album Cover" style="width: 88px; height: 88px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.5); flex-shrink: 0;" />
+                            <div style="min-width: 0;">
+                                <div id="storeSleeveTitle" style="font-weight: 700; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    Super Trouper
+                                </div>
+                                <div id="storeSleeveArtist" style="font-size: 0.85rem; color: #38bdf8; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ABBA
+                                </div>
+                                <div id="storeSleeveAlbum" style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.15rem;">
+                                    Super Trouper [Remastered]
+                                </div>
+                                <div id="storeSleeveCatalog" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.25rem;">
+                                    Shelf 01 • Pos 12
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(15, 23, 42, 0.5); border-radius: 6px; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); font-size: 0.78rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+                                <span style="color: var(--text-muted);">Format:</span>
+                                <span id="storeSleeveFormat" style="color: #cbd5e1; font-weight: 500;">12" Vinyl LP 33⅓ RPM</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-muted);">Tactile Action:</span>
+                                <span style="color: #4ade80; font-weight: 500;">Forward Tilt (Fanned)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Record Collection Panel (reads every record collection/Shelf NN/shelf.json) -->
         <div id="recordsSection" style="display: none;">
             <div class="mb-panel" style="margin-bottom: 1.5rem;">
@@ -1596,6 +2004,74 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
 
+        <!-- Function: Auto-Generated Genre Crates & Cloud Playlists Section -->
+        <div id="genrePlaylistsSection" style="display: none;">
+            <div class="mb-panel" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: #38bdf8;">
+                            <span>🎧 Auto-Generated Genre Crates & Cloud Playlists</span>
+                            <span class="status-tag status-both" id="genrePlaylistsCountBadge">16 Crates</span>
+                        </h2>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; max-width: 900px;">
+                            Smart playlists automatically aggregated across your local lossless/MP3 files, MusicBrainz metadata tags, and YouTube Music cloud storage.
+                            Each crate automatically produces a downloadable <code>.m3u</code> playlist and companion <code>.json</code> manifest in <code>/home/anthony/Music/GENRE PLAYLISTS/</code>.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="triggerGenerateGenrePlaylists()">
+                            ⚡ Generate All Genre Playlists
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="loadGenrePlaylistsData()">
+                            &#8635; Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Banner for Generation -->
+                <div id="genreGenerateStatusBanner" style="display: none; background: rgba(30, 41, 59, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <span class="status-tag status-both" id="genreStatusPill" style="font-size: 0.75rem; animation: pulse 1.5s infinite;">● SCANNING</span>
+                            <span id="genreStatusMessage" style="font-weight: 500; color: #f8fafc; font-size: 0.88rem;">Scanning library and generating genre crates...</span>
+                        </div>
+                        <span id="genreStatusTime" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">-</span>
+                    </div>
+                </div>
+
+                <!-- Metrics Summary Bar -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Genre Crates</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="genreMetricCrates">16</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Tracks</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-green);" id="genreMetricTotalTracks">0</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Local Library Files</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #60a5fa;" id="genreMetricLocalTracks">0</div>
+                    </div>
+                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Cloud / Online Streams</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: #c084fc;" id="genreMetricCloudTracks">0</div>
+                    </div>
+                </div>
+
+                <!-- Search / Filter Bar -->
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="genreCratesSearchInput" class="search-input" style="flex: 1; min-width: 250px;" placeholder="Filter genre crates by genre name or sample artist..." oninput="filterGenreCrates()">
+                    <span id="genreCratesFilterCount" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Showing 16 crates</span>
+                </div>
+
+                <!-- Genre Crates Cards Grid -->
+                <div id="genreCratesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                    <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2rem;">Loading genre crates...</div>
+                </div>
+            </div>
+        </div>
+
         <!-- ALBUM ARTWORK & DOMINANT COLOR TAB -->
         <div id="artworkSection" style="display: none;">
             <div class="mb-panel">
@@ -1722,6 +2198,172 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <span id="artworkPageIndicator" style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-secondary); padding: 0 0.5rem;">Page 1 of 1</span>
                         <button class="btn btn-secondary btn-sm" id="btnArtworkNext" onclick="artworkNextPage()">Next</button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function 8: Pristine Clean / Mother Copy Resolver Panel -->
+        <div id="pristineSection" style="display: none;">
+            <div class="mb-panel" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: #38bdf8;">
+                            <span>💎 Pristine Clean & Mother Copy Resolver</span>
+                            <span class="status-tag status-both" id="pristineHeaderBadge">Engine Ready</span>
+                        </h2>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 850px;">
+                            <strong>Deterministic Audio Provenance:</strong> Evaluates all versions across physical vinyl on Shelves 01–16, local lossless masters (FLAC/WAV/AIFF), 320k high-fidelity MP3s, Google Drive cloud copies, and YouTube Music streams. <strong>Physical records always win</strong> provenance champion, paired with the designated <strong>Pristine Mother Copy</strong> representing the best digital audio fidelity.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <button class="btn btn-primary" id="btnRunPristineAnalysis" onclick="triggerPristineAnalysis()">
+                            <span id="pristineAnalyzeIcon">⚡</span> <span id="pristineAnalyzeText">Run Full Resolver</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Progress Banner (visible while running) -->
+                <div id="pristineProgressBarWrap" style="display: none; margin-bottom: 1.25rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 0.85rem 1rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.4rem;">
+                        <span id="pristineProgressStage" style="color: #38bdf8; font-weight: 600;">Resolving Provenance & Mother Copies...</span>
+                        <span id="pristineProgressPct" style="font-family: var(--font-mono); color: var(--text-primary);">0%</span>
+                    </div>
+                    <div class="progress-bar-bg" style="height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; overflow: hidden;">
+                        <div id="pristineProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width 0.3s;"></div>
+                    </div>
+                </div>
+
+                <!-- 4 Summary Metric KPI Cards -->
+                <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #f59e0b; background: rgba(30, 41, 59, 0.8);">
+                        <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Physical Vinyl Wins</span>
+                            <span style="font-size: 1.1rem;">📀</span>
+                        </div>
+                        <div class="kpi-val" id="kpiPristineVinyl" style="font-size: 1.6rem; color: #fbbf24; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);">Provenance Champion (Shelves 01–16)</div>
+                    </div>
+
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #38bdf8; background: rgba(30, 41, 59, 0.8);">
+                        <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Lossless Mother Copies</span>
+                            <span style="font-size: 1.1rem;">💎</span>
+                        </div>
+                        <div class="kpi-val" id="kpiPristineLossless" style="font-size: 1.6rem; color: #38bdf8; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);">FLAC / WAV / AIFF Masters</div>
+                    </div>
+
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #4ade80; background: rgba(30, 41, 59, 0.8);">
+                        <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>320k High-Fidelity</span>
+                            <span style="font-size: 1.1rem;">🚀</span>
+                        </div>
+                        <div class="kpi-val" id="kpiPristine320k" style="font-size: 1.6rem; color: #4ade80; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);">320 kbps High-Bitrate MP3s</div>
+                    </div>
+
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #c084fc; background: rgba(30, 41, 59, 0.8);">
+                        <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Total Unique Works</span>
+                            <span style="font-size: 1.1rem;">📚</span>
+                        </div>
+                        <div class="kpi-val" id="kpiPristineTotal" style="font-size: 1.6rem; color: #c084fc; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);" id="kpiPristineMultiDups">Across all collections</div>
+                    </div>
+                </div>
+
+                <!-- Controls & Filter Chips Bar -->
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; background: rgba(15, 23, 42, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <!-- Filter Chips Row -->
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Filter:</span>
+                        <button class="pristine-chip active" data-filter="all" onclick="setPristineFilter('all')">All Works</button>
+                        <button class="pristine-chip" data-filter="vinyl" onclick="setPristineFilter('vinyl')">📀 With Physical Vinyl</button>
+                        <button class="pristine-chip" data-filter="lossless" onclick="setPristineFilter('lossless')">💎 Lossless Mother Only</button>
+                        <button class="pristine-chip" data-filter="320k" onclick="setPristineFilter('320k')">🚀 320k High-Fidelity</button>
+                        <button class="pristine-chip" data-filter="multi_copy" onclick="setPristineFilter('multi_copy')">📑 Multi-Copy Duplicates</button>
+                        <button class="pristine-chip" data-filter="cloud" onclick="setPristineFilter('cloud')">☁️ Cloud Masters</button>
+                    </div>
+
+                    <!-- Search and pagination limit row -->
+                    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                        <div class="search-box" style="flex: 1; min-width: 250px;">
+                            <span class="search-icon">&telrec;</span>
+                            <input type="text" id="pristineSearchInput" class="search-input" placeholder="Search artist, song, album, shelf ID, format..." oninput="debouncePristineSearch()">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Per page:</span>
+                            <select id="pristineLimitSelect" class="select-filter" onchange="changePristineLimit(this.value)">
+                                <option value="25">25</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="loadPristineCatalog(1)">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Pristine Catalog Data Table -->
+                <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: rgba(15, 23, 42, 0.9);">
+                                <th style="width: 175px;">Provenance Champion</th>
+                                <th>Artist & Song Title</th>
+                                <th>Album</th>
+                                <th style="width: 210px;">Designated Mother Copy</th>
+                                <th style="width: 110px; text-align: center;">Copies Found</th>
+                                <th style="width: 190px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pristineTableBody">
+                            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading Pristine Mother Copies...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="pagination-bar" style="margin-top: 1rem;">
+                    <div id="pristinePageInfo" style="font-size: 0.85rem; color: var(--text-secondary);">Showing 0 to 0 of 0 works</div>
+                    <div class="pagination-btns">
+                        <button class="btn btn-secondary btn-sm" id="btnPristinePrev" onclick="changePristinePage(-1)">&larr; Previous</button>
+                        <span id="pristinePageIndicator" style="font-family: var(--font-mono); font-size: 0.8rem; margin: 0 0.5rem; color: var(--text-primary);">Page 1</span>
+                        <button class="btn btn-secondary btn-sm" id="btnPristineNext" onclick="changePristinePage(1)">Next &rarr;</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Found Copies & Comparison Modal -->
+        <div id="pristineModal" class="modal-overlay">
+            <div class="modal-card" style="max-width: 820px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <h3 id="pristineModalTitle" style="font-size: 1.15rem; color: #38bdf8;">Track Comparison</h3>
+                        </div>
+                        <div id="pristineModalArtistAlbum" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">Artist — Album</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="closePristineModal()">&times; Close</button>
+                </div>
+
+                <!-- Provenance Winner Card -->
+                <div id="pristineModalProvenanceCard" style="margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08);">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Mother Copy Card -->
+                <div id="pristineModalMotherCard" style="margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08);">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Breakdown of All Discovered Copies -->
+                <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>📑 All Discovered Versions & Sources (<span id="pristineModalCopiesCount">0</span>)</span>
+                </h4>
+                <div id="pristineModalCopiesList" style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <!-- Dynamically populated copies list -->
                 </div>
             </div>
         </div>
@@ -2052,6 +2694,53 @@ Select a song from the library list on the left to read and inspect its full lyr
         </div>
     </div>
 
+    <!-- Modal for Genre Crate Tracklist & Direct Audio Playback -->
+    <div class="modal-overlay" id="genreTracksModal" style="display: none;" onclick="if(event.target === this) closeGenreTracksModal()">
+        <div class="modal-card" style="max-width: 1050px; width: 95vw; max-height: 90vh; display: flex; flex-direction: column; background: #0f172a; border: 1px solid #0284c7; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+            <div class="modal-header" style="flex-shrink: 0; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 2rem;" id="genreModalIcon">🎧</span>
+                    <div>
+                        <h3 id="genreModalTitle" style="font-size: 1.25rem; color: #38bdf8; margin: 0; font-weight: 700;">Genre Crate Tracks</h3>
+                        <div id="genreModalSubtitle" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">0 tracks (0 local, 0 cloud)</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <a id="genreModalM3uBtn" class="btn btn-secondary btn-sm" href="#" download style="display: inline-flex; align-items: center; gap: 0.35rem; color: #38bdf8; border-color: #0284c7; font-weight: 600;">
+                        📥 Download .m3u
+                    </a>
+                    <button class="close-btn" onclick="closeGenreTracksModal()">&times;</button>
+                </div>
+            </div>
+
+            <!-- Search inside Modal -->
+            <div style="padding: 0.75rem 0; flex-shrink: 0; display: flex; gap: 0.75rem; align-items: center;">
+                <input type="text" id="genreTracksSearchInput" class="search-input" style="flex: 1;" placeholder="Search tracks within this genre crate..." oninput="filterGenreTracks()">
+                <span id="genreTracksMatchCount" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap;">0 tracks</span>
+            </div>
+
+            <!-- Tracks Table -->
+            <div style="flex: 1; overflow-y: auto; margin-top: 0.25rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="position: sticky; top: 0; background: var(--bg-surface); z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.3);">
+                            <th style="width: 50px; text-align: center;">Play</th>
+                            <th style="width: 50px; text-align: center;">Art</th>
+                            <th>Title</th>
+                            <th>Artist</th>
+                            <th>Album / Source</th>
+                            <th style="width: 80px; text-align: center;">Duration</th>
+                            <th style="width: 95px; text-align: center;">Source</th>
+                        </tr>
+                    </thead>
+                    <tbody id="genreTracksTableBody">
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Select a crate to view tracks...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentTab = 'all';
         let currentPage = 1;
@@ -2258,9 +2947,12 @@ Select a song from the library list on the left to read and inspect its full lyr
             'all': 'library',
             'albums': 'library',
             'artists': 'library',
+            'record_store': 'cratedigging',
             'artwork': 'cratedigging',
             'records': 'cratedigging',
+            'pristine': 'cratedigging',
             'playlists': 'online',
+            'genre_playlists': 'online',
             'lyrics': 'enrichment',
             'discoveries': 'enrichment',
             'musicbrainz': 'enrichment',
@@ -2308,21 +3000,29 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (activeFilter !== 'all' && TAB_TO_FN_MAP[tab] && TAB_TO_FN_MAP[tab] !== activeFilter) {
                 filterFunctionGroup('all');
             }
-            // Shareable URL for the record collection tab: /records
-            const wantPath = (tab === 'records') ? '/records' : '/';
+            // Shareable URL for the record collection tab: /records, record store: /record_store
+            const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : '/';
             if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
 
-            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'artwork') ? 'block' : 'none';
+            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine') ? 'block' : 'none';
+            document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
             document.getElementById('recordsSection').style.display = (tab === 'records') ? 'block' : 'none';
+            document.getElementById('pristineSection').style.display = (tab === 'pristine') ? 'block' : 'none';
             document.getElementById('mbSection').style.display = (tab === 'musicbrainz') ? 'block' : 'none';
             document.getElementById('queueSection').style.display = (tab === 'queue') ? 'block' : 'none';
             document.getElementById('discoveriesSection').style.display = (tab === 'discoveries') ? 'block' : 'none';
             document.getElementById('lyricsSection').style.display = (tab === 'lyrics') ? 'block' : 'none';
             document.getElementById('playlistsSection').style.display = (tab === 'playlists') ? 'block' : 'none';
+            document.getElementById('genrePlaylistsSection').style.display = (tab === 'genre_playlists') ? 'block' : 'none';
             document.getElementById('artworkSection').style.display = (tab === 'artwork') ? 'block' : 'none';
             document.getElementById('alphaRail').style.display = (document.getElementById('tableSection').style.display === 'block') ? 'flex' : 'none';
 
-            if (tab === 'queue') {
+            if (tab === 'pristine') {
+                loadPristineSummary();
+                loadPristineCatalog(1);
+            } else if (tab === 'record_store') {
+                if (window.initRecordStoreView) window.initRecordStoreView();
+            } else if (tab === 'queue') {
                 fetchQueueData();
                 pollWorkerStatus();
             } else if (tab === 'discoveries') {
@@ -2335,6 +3035,8 @@ Select a song from the library list on the left to read and inspect its full lyr
                 loadRecords();
             } else if (tab === 'playlists') {
                 loadPlaylistsData();
+            } else if (tab === 'genre_playlists') {
+                loadGenrePlaylistsData();
             } else if (tab === 'artwork') {
                 loadArtworkData();
             } else if (tab !== 'musicbrainz') {
@@ -4358,6 +5060,11 @@ Select a song from the library list on the left to read and inspect its full lyr
             window.addEventListener('DOMContentLoaded', () => switchTab('records'));
             if (document.readyState !== 'loading') switchTab('records');
         }
+        // Opened at /record_store -> start on the 3D Record Store Visualizer tab
+        if (window.location.pathname.replace(/\/+$/, '') === '/record_store') {
+            window.addEventListener('DOMContentLoaded', () => switchTab('record_store'));
+            if (document.readyState !== 'loading') switchTab('record_store');
+        }
         fetch('/api/records?search=__no_match__').then(r => r.json()).then(d => {
             const b = document.getElementById('countRecordsBadge');
             if (b) b.textContent = (d.total_records || 0).toLocaleString();
@@ -5106,6 +5813,835 @@ Select a song from the library list on the left to read and inspect its full lyr
                 }
             } catch (e) {}
         }
+
+        // ==============================================================================
+        // Pristine Clean & Mother Copy Resolver Client Logic
+        // ==============================================================================
+        let pristinePage = 1;
+        let pristineLimit = 50;
+        let pristineFilter = 'all';
+        let pristineSearch = '';
+        let pristineSearchTimeout = null;
+        let pristineAnalysisPollTimer = null;
+        let pristineItemsCache = [];
+
+        async function loadPristineSummary() {
+            try {
+                const res = await fetch('/api/pristine/summary');
+                const data = await res.json();
+                const m = data.metrics || {};
+
+                const elVinyl = document.getElementById('kpiPristineVinyl');
+                if (elVinyl) elVinyl.textContent = (m.vinyl_wins || 0).toLocaleString();
+
+                const elLossless = document.getElementById('kpiPristineLossless');
+                if (elLossless) elLossless.textContent = (m.lossless_mothers || 0).toLocaleString();
+
+                const el320k = document.getElementById('kpiPristine320k');
+                if (el320k) el320k.textContent = (m.bitrate_320_count || m.high_mp3_mothers || 0).toLocaleString();
+
+                const elTotal = document.getElementById('kpiPristineTotal');
+                if (elTotal) elTotal.textContent = (m.total_works || 0).toLocaleString();
+
+                const elBadge = document.getElementById('countPristineBadge');
+                if (elBadge) {
+                    const total = m.total_works || 0;
+                    elBadge.textContent = total >= 1000 ? `${(total / 1000).toFixed(1)}k` : total.toLocaleString();
+                }
+
+                const elMulti = document.getElementById('kpiPristineMultiDups');
+                if (elMulti) {
+                    elMulti.textContent = `${(m.multi_copy_count || 0).toLocaleString()} multi-copy works resolved`;
+                }
+
+                const elHeaderBadge = document.getElementById('pristineHeaderBadge');
+                if (elHeaderBadge) {
+                    elHeaderBadge.textContent = `${(m.total_works || 0).toLocaleString()} Works Cataloged`;
+                }
+            } catch (e) {
+                console.error("Error loading pristine summary:", e);
+            }
+        }
+
+        async function loadPristineCatalog(page = 1) {
+            pristinePage = page;
+            const tbody = document.getElementById('pristineTableBody');
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading Pristine Mother Copies...</td></tr>`;
+            }
+
+            try {
+                const url = `/api/pristine/catalog?page=${pristinePage}&limit=${pristineLimit}&filter_mode=${pristineFilter}&search=${encodeURIComponent(pristineSearch)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                pristineItemsCache = data.items || [];
+
+                if (!tbody) return;
+
+                if (pristineItemsCache.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">No works match the selected filters.</td></tr>`;
+                    document.getElementById('pristinePageInfo').textContent = "Showing 0 to 0 of 0 works";
+                    document.getElementById('pristinePageIndicator').textContent = "Page 1 of 1";
+                    document.getElementById('btnPristinePrev').disabled = true;
+                    document.getElementById('btnPristineNext').disabled = true;
+                    return;
+                }
+
+                tbody.innerHTML = pristineItemsCache.map((item, idx) => {
+                    // Provenance Champion badge
+                    let vinylBadge = `<span style="color: var(--text-muted); font-size: 0.8rem;">—</span>`;
+                    if (item.has_physical_vinyl) {
+                        vinylBadge = `
+                            <span class="provenance-tag vinyl-win" title="Physical Record on ${escapeHtml(item.vinyl_shelf_id)}, Slot ${item.vinyl_position}">
+                                <span>📀</span>
+                                <span>${escapeHtml(item.vinyl_shelf_id || 'Shelf')}, Slot ${item.vinyl_position || 1}</span>
+                            </span>
+                        `;
+                    }
+
+                    // Designated Mother Copy fidelity badge
+                    let motherBadge = '';
+                    const src = item.mother_copy_source || '';
+                    const fmt = (item.mother_copy_format || '').toUpperCase();
+                    const br = item.mother_copy_bitrate ? `${item.mother_copy_bitrate}k` : '';
+
+                    if (src === 'LOCAL_LOSSLESS') {
+                        motherBadge = `<span class="fidelity-tag lossless" title="Lossless Audio Master (${fmt} ${br})">💎 ${fmt} ${br || 'Lossless'}</span>`;
+                    } else if (src === 'LOCAL_HIGH_MP3') {
+                        if (item.mother_copy_bitrate >= 320) {
+                            motherBadge = `<span class="fidelity-tag high-mp3" title="320 kbps High-Bitrate Master">🚀 320k High MP3</span>`;
+                        } else {
+                            motherBadge = `<span class="fidelity-tag high-mp3" title="Local Audio File (${fmt} ${br})">🎵 ${fmt} ${br || '256k'}</span>`;
+                        }
+                    } else if (src === 'GDRIVE_CLOUD') {
+                        motherBadge = `<span class="fidelity-tag cloud" title="Google Drive Cloud Copy">☁️ GDrive ${fmt}</span>`;
+                    } else if (src === 'ONLINE_STREAM') {
+                        motherBadge = `<span class="fidelity-tag stream" title="Online YouTube Stream">🌐 Stream</span>`;
+                    } else if (src === 'PHYSICAL_VINYL_ONLY') {
+                        motherBadge = `<span class="fidelity-tag vinyl-only" title="Physical vinyl only (not yet digitized)">📀 Vinyl Only</span>`;
+                    } else {
+                        motherBadge = `<span class="fidelity-tag" style="background: rgba(255,255,255,0.06); color: var(--text-secondary);">${fmt || 'Unknown'}</span>`;
+                    }
+
+                    // Total copies badge
+                    const copiesCount = item.total_copies_found || 1;
+                    const copiesBadge = copiesCount > 1
+                        ? `<span class="status-tag status-both" style="font-size: 0.72rem; padding: 0.15rem 0.5rem; font-weight: 600;">${copiesCount} Copies</span>`
+                        : `<span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">1 Copy</span>`;
+
+                    // Play button if playable local file
+                    const isPlayable = (src === 'LOCAL_LOSSLESS' || src === 'LOCAL_HIGH_MP3') && item.mother_copy_path;
+                    const isCloud = (src === 'GDRIVE_CLOUD');
+                    const isStream = (src === 'ONLINE_STREAM') && item.mother_copy_path;
+
+                    let playBtn = '';
+                    if (isPlayable) {
+                        playBtn = `
+                            <button class="btn btn-sm btn-primary" style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: #059669; border-color: #047857; font-weight: 600;"
+                                    onclick="playPristineTrack('${item.id}')" title="Play Designated Pristine Mother Copy">
+                                ▶ Play
+                            </button>
+                        `;
+                    } else if (isStream) {
+                        playBtn = `
+                            <button class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.2rem 0.5rem; color: #fb923c;"
+                                    onclick="window.open('${escapeHtml(item.mother_copy_path)}', '_blank')" title="Listen on YouTube Music">
+                                🌐 Open
+                            </button>
+                        `;
+                    } else if (isCloud) {
+                        playBtn = `
+                            <span style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);" title="Cloud File on Google Drive">☁️ Cloud</span>
+                        `;
+                    } else {
+                        playBtn = `
+                            <span style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">📀 Vinyl</span>
+                        `;
+                    }
+
+                    return `
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td>${vinylBadge}</td>
+                            <td>
+                                <div style="font-weight: 600; color: #f8fafc; font-size: 0.88rem;">${escapeHtml(item.canonical_title)}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.1rem;">${escapeHtml(item.canonical_artist)}</div>
+                            </td>
+                            <td>
+                                <div style="font-size: 0.82rem; color: var(--text-secondary); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(item.canonical_album)}">
+                                    ${escapeHtml(item.canonical_album || 'Unknown Album')}
+                                </div>
+                            </td>
+                            <td>${motherBadge}</td>
+                            <td style="text-align: center;">${copiesBadge}</td>
+                            <td>
+                                <div style="display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center;">
+                                    ${playBtn}
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.7rem; padding: 0.2rem 0.55rem;"
+                                            onclick="openPristineModal('${item.id}')" title="Inspect all found versions and compare provenance">
+                                        📋 Compare (${copiesCount})
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Update pagination controls
+                const start = (data.page - 1) * data.limit + 1;
+                const end = Math.min(data.page * data.limit, data.total);
+                document.getElementById('pristinePageInfo').textContent = `Showing ${start.toLocaleString()} to ${end.toLocaleString()} of ${data.total.toLocaleString()} works`;
+                document.getElementById('pristinePageIndicator').textContent = `Page ${data.page} of ${data.pages}`;
+                document.getElementById('btnPristinePrev').disabled = (data.page <= 1);
+                document.getElementById('btnPristineNext').disabled = (data.page >= data.pages);
+
+            } catch (e) {
+                console.error("Error loading pristine catalog:", e);
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-red); padding: 2rem;">Error loading catalog data: ${escapeHtml(e.message)}</td></tr>`;
+                }
+            }
+        }
+
+        function setPristineFilter(filter) {
+            pristineFilter = filter;
+            document.querySelectorAll('.pristine-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.getAttribute('data-filter') === filter);
+            });
+            loadPristineCatalog(1);
+        }
+
+        function debouncePristineSearch() {
+            clearTimeout(pristineSearchTimeout);
+            pristineSearchTimeout = setTimeout(() => {
+                pristineSearch = document.getElementById('pristineSearchInput').value.trim();
+                loadPristineCatalog(1);
+            }, 300);
+        }
+
+        function changePristineLimit(lim) {
+            pristineLimit = parseInt(lim) || 50;
+            loadPristineCatalog(1);
+        }
+
+        function changePristinePage(delta) {
+            const newPage = pristinePage + delta;
+            if (newPage >= 1) {
+                loadPristineCatalog(newPage);
+            }
+        }
+
+        function playPristineTrack(itemId) {
+            const item = pristineItemsCache.find(x => x.id === itemId);
+            if (!item || !item.mother_copy_path) {
+                alert("No local audio file path available for this track.");
+                return;
+            }
+            const streamUrl = `/api/audio/stream?path=${encodeURIComponent(item.mother_copy_path)}&title=${encodeURIComponent(item.canonical_title)}&artist=${encodeURIComponent(item.canonical_artist)}`;
+            playAudioTrack(streamUrl, item.canonical_title, item.canonical_artist);
+        }
+
+        function openPristineModal(itemId) {
+            const item = pristineItemsCache.find(x => x.id === itemId);
+            if (!item) return;
+
+            document.getElementById('pristineModalTitle').textContent = item.canonical_title;
+            document.getElementById('pristineModalArtistAlbum').textContent = `${item.canonical_artist} — ${item.canonical_album || 'Unknown Album'}`;
+
+            // 1. Provenance Champion Card
+            const provCard = document.getElementById('pristineModalProvenanceCard');
+            if (item.has_physical_vinyl) {
+                provCard.style.display = 'block';
+                provCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <strong style="color: #fbbf24; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>👑 Provenance Champion</span>
+                            <span class="status-tag status-both" style="font-size: 0.68rem;">Physical Vinyl Record</span>
+                        </strong>
+                        <span style="font-family: var(--font-mono); font-size: 0.8rem; color: #fbbf24; font-weight: 700;">
+                            ${escapeHtml(item.vinyl_shelf_id)}, Slot ${item.vinyl_position}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4;">
+                        Physical record verified on shelf location. In accordance with the audio provenance rule, <strong>physical records always win</strong> permanent collector status.
+                    </div>
+                `;
+            } else {
+                provCard.style.display = 'block';
+                provCard.style.borderColor = 'rgba(255,255,255,0.1)';
+                provCard.style.background = 'rgba(255,255,255,0.02)';
+                provCard.innerHTML = `
+                    <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                        <span>📦</span>
+                        <span>No physical vinyl record detected for this work on Shelves 01–16.</span>
+                    </div>
+                `;
+            }
+
+            // 2. Designated Mother Copy Card
+            const motherCard = document.getElementById('pristineModalMotherCard');
+            const src = item.mother_copy_source;
+            const fmt = (item.mother_copy_format || '').toUpperCase();
+            const br = item.mother_copy_bitrate ? `${item.mother_copy_bitrate} kbps` : 'Bitrate N/A';
+            const size = item.mother_copy_size_mb ? `${item.mother_copy_size_mb} MB` : '';
+
+            motherCard.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <strong style="color: #38bdf8; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                        <span>💎 Pristine Mother Copy ("The Master")</span>
+                        <span class="status-tag status-both" style="font-size: 0.68rem;">Highest Audio Fidelity</span>
+                    </strong>
+                    <span style="font-family: var(--font-mono); font-size: 0.8rem; color: #38bdf8; font-weight: 700;">
+                        ${fmt} • ${br} ${size ? '• ' + size : ''}
+                    </span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); word-break: break-all; margin-bottom: 0.5rem; font-family: var(--font-mono); background: rgba(0,0,0,0.3); padding: 0.35rem 0.6rem; border-radius: 4px;">
+                    ${escapeHtml(item.mother_copy_path || 'Location N/A')}
+                </div>
+                ${(src === 'LOCAL_LOSSLESS' || src === 'LOCAL_HIGH_MP3') && item.mother_copy_path ? `
+                    <button class="btn btn-sm btn-primary" style="font-size: 0.72rem; padding: 0.25rem 0.75rem; background: #059669; border-color: #047857; font-weight: 600;"
+                            onclick="playPristineTrack('${item.id}')">
+                        ▶ Play This Mother Copy
+                    </button>
+                ` : ''}
+            `;
+
+            // 3. Breakdown of all discovered copies
+            const copies = item.copies_breakdown || [];
+            document.getElementById('pristineModalCopiesCount').textContent = copies.length;
+            const copiesList = document.getElementById('pristineModalCopiesList');
+
+            if (copies.length === 0) {
+                copiesList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.8rem;">No version breakdown recorded.</div>`;
+            } else {
+                copiesList.innerHTML = copies.map((c, i) => {
+                    const isMother = c.is_mother;
+                    const isWinner = c.provenance_winner;
+                    const cType = c.source_type || 'DIGITAL';
+                    const cFmt = (c.format || '').toUpperCase();
+                    const cBr = c.bitrate ? `${c.bitrate} kbps` : '';
+                    const cSize = c.size_mb ? `${c.size_mb} MB` : '';
+                    const pathDisplay = c.full_path || c.path || c.spine_text || c.url || c.description || '';
+
+                    let borderStyle = '1px solid rgba(255,255,255,0.08)';
+                    let bgStyle = 'rgba(255,255,255,0.02)';
+                    if (isMother) {
+                        borderStyle = '1px solid rgba(56, 189, 248, 0.4)';
+                        bgStyle = 'rgba(56, 189, 248, 0.06)';
+                    } else if (isWinner) {
+                        borderStyle = '1px solid rgba(245, 158, 11, 0.4)';
+                        bgStyle = 'rgba(245, 158, 11, 0.06)';
+                    }
+
+                    return `
+                        <div style="padding: 0.65rem 0.85rem; border-radius: 6px; border: ${borderStyle}; background: ${bgStyle};">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <strong style="font-size: 0.82rem; color: #f8fafc;">${escapeHtml(c.description || cType)}</strong>
+                                    ${isMother ? '<span class="status-tag status-both" style="font-size: 0.65rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8;">💎 WINNING MOTHER</span>' : ''}
+                                    ${isWinner ? '<span class="status-tag status-both" style="font-size: 0.65rem; background: rgba(245, 158, 11, 0.2); color: #fbbf24;">👑 PROVENANCE CHAMPION</span>' : ''}
+                                </div>
+                                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);">
+                                    ${cFmt} ${cBr ? '• ' + cBr : ''} ${cSize ? '• ' + cSize : ''}
+                                </span>
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); word-break: break-all;">
+                                ${escapeHtml(pathDisplay)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('pristineModal').style.display = 'flex';
+        }
+
+        function closePristineModal() {
+            document.getElementById('pristineModal').style.display = 'none';
+        }
+
+        async function triggerPristineAnalysis() {
+            const btn = document.getElementById('btnRunPristineAnalysis');
+            const icon = document.getElementById('pristineAnalyzeIcon');
+            const text = document.getElementById('pristineAnalyzeText');
+            const progressWrap = document.getElementById('pristineProgressBarWrap');
+
+            btn.disabled = true;
+            icon.textContent = '⏳';
+            text.textContent = 'Analyzing Catalog...';
+            progressWrap.style.display = 'block';
+
+            try {
+                const res = await fetch('/api/pristine/analyze', { method: 'POST' });
+                const data = await res.json();
+                console.log("Pristine analyze trigger:", data);
+
+                if (pristineAnalysisPollTimer) clearInterval(pristineAnalysisPollTimer);
+                pristineAnalysisPollTimer = setInterval(pollPristineAnalysis, 1000);
+            } catch (e) {
+                alert("Error triggering analysis: " + e.message);
+                btn.disabled = false;
+                icon.textContent = '⚡';
+                text.textContent = 'Run Full Resolver';
+                progressWrap.style.display = 'none';
+            }
+        }
+
+        async function pollPristineAnalysis() {
+            try {
+                const res = await fetch('/api/pristine/analyze/status');
+                const data = await res.json();
+
+                const bar = document.getElementById('pristineProgressBar');
+                const pct = document.getElementById('pristineProgressPct');
+                const stage = document.getElementById('pristineProgressStage');
+
+                if (bar) bar.style.width = `${data.progress || 0}%`;
+                if (pct) pct.textContent = `${data.progress || 0}%`;
+                if (stage) stage.textContent = data.current_stage || 'Processing...';
+
+                if (!data.running) {
+                    clearInterval(pristineAnalysisPollTimer);
+                    pristineAnalysisPollTimer = null;
+
+                    const btn = document.getElementById('btnRunPristineAnalysis');
+                    const icon = document.getElementById('pristineAnalyzeIcon');
+                    const text = document.getElementById('pristineAnalyzeText');
+                    const progressWrap = document.getElementById('pristineProgressBarWrap');
+
+                    btn.disabled = false;
+                    icon.textContent = '⚡';
+                    text.textContent = 'Run Full Resolver';
+                    setTimeout(() => { progressWrap.style.display = 'none'; }, 2000);
+
+                    // Reload UI with newly resolved catalog
+                    loadPristineSummary();
+                    loadPristineCatalog(1);
+                }
+            } catch (e) {
+                console.error("Error polling pristine status:", e);
+            }
+        }
+
+        // Load Pristine badge count at startup
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPristineSummary();
+        });
+
+        // =====================================================================
+        // Auto-Generated Genre Cloud & Local Playlists JavaScript Controller
+        // =====================================================================
+        let genrePlaylistsCache = [];
+        let genreTracksCache = {};
+        let activeGenreId = null;
+        let activeGenreName = '';
+        let genrePollTimer = null;
+
+        const GENRE_ICON_MAP = {
+            'Spoken/Podcast': '🎙️',
+            'Soundtrack': '🎬',
+            'Classical': '🎻',
+            'Ambient': '🌊',
+            'Hip-Hop': '🎤',
+            'Jazz': '🎷',
+            'Soul/R&B': '🪩',
+            'Blues': '🎸',
+            'Folk/Country': '🌲',
+            'Electronic': '🎛️',
+            'Metal': '⚡',
+            'Punk': '🧷',
+            'Reggae/Ska': '🌴',
+            'World/International': '🌍',
+            'Rock': '🎸',
+            'Pop': '🌟'
+        };
+
+        function getGenreIcon(name) {
+            return GENRE_ICON_MAP[name] || '🎧';
+        }
+
+        function formatDurationMMSS(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        async function loadGenrePlaylistsData() {
+            try {
+                const res = await fetch('/api/genre_playlists');
+                const data = await res.json();
+                const playlists = data.playlists || [];
+                genrePlaylistsCache = playlists;
+
+                // Update summary metrics
+                let totalTracks = 0;
+                let totalLocal = 0;
+                let totalCloud = 0;
+                playlists.forEach(p => {
+                    totalTracks += (p.total_tracks || 0);
+                    totalLocal += (p.local_tracks_count || 0);
+                    totalCloud += (p.cloud_tracks_count || 0);
+                });
+
+                const badge = document.getElementById('countGenrePlaylistsBadge');
+                if (badge) badge.textContent = playlists.length;
+                const headerCount = document.getElementById('genrePlaylistsCountBadge');
+                if (headerCount) headerCount.textContent = `${playlists.length} Crates`;
+
+                const mCrates = document.getElementById('genreMetricCrates');
+                if (mCrates) mCrates.textContent = playlists.length;
+                const mTotal = document.getElementById('genreMetricTotalTracks');
+                if (mTotal) mTotal.textContent = totalTracks.toLocaleString();
+                const mLocal = document.getElementById('genreMetricLocalTracks');
+                if (mLocal) mLocal.textContent = totalLocal.toLocaleString();
+                const mCloud = document.getElementById('genreMetricCloudTracks');
+                if (mCloud) mCloud.textContent = totalCloud.toLocaleString();
+
+                renderGenreCrates(playlists);
+
+                // Check status if background generation running
+                if (data.status && data.status.running) {
+                    showGenreGenerationBanner(data.status);
+                    if (!genrePollTimer) genrePollTimer = setInterval(pollGenreGenerationStatus, 2000);
+                }
+            } catch (err) {
+                console.error("Error loading genre playlists:", err);
+                const grid = document.getElementById('genreCratesGrid');
+                if (grid) grid.innerHTML = `<div style="grid-column: 1 / -1; color: var(--accent-red); padding: 2rem; text-align: center;">Error loading genre playlists: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderGenreCrates(playlists) {
+            const grid = document.getElementById('genreCratesGrid');
+            if (!grid) return;
+
+            if (!playlists || playlists.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 3rem;">No genre crates generated yet. Click "⚡ Generate All Genre Playlists" above!</div>`;
+                return;
+            }
+
+            const filterCount = document.getElementById('genreCratesFilterCount');
+            if (filterCount) filterCount.textContent = `Showing ${playlists.length} crates`;
+
+            grid.innerHTML = playlists.map(p => {
+                const icon = getGenreIcon(p.genre_name);
+                const covers = (p.sample_cover_urls || []).filter(c => !!c);
+                const artists = (p.sample_artists || []).slice(0, 5);
+
+                // Build collage HTML
+                let collageHtml = '';
+                if (covers.length > 0) {
+                    const imgElements = covers.slice(0, 4).map(c => `
+                        <div style="flex: 1 1 45%; min-width: 60px; height: 75px; overflow: hidden; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); background: #0b1120;">
+                            <img src="${escapeHtml(c)}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+                        </div>
+                    `).join('');
+                    collageHtml = `
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 0.75rem 0; height: 80px; overflow: hidden;">
+                            ${imgElements}
+                        </div>
+                    `;
+                } else {
+                    collageHtml = `
+                        <div style="height: 75px; margin: 0.75rem 0; border-radius: 6px; background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9)); display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15);">
+                            <span style="font-size: 2.2rem; opacity: 0.6;">${icon}</span>
+                        </div>
+                    `;
+                }
+
+                // Sample artists pills
+                const artistsHtml = artists.length > 0 
+                    ? artists.map(a => `<span class="status-tag" style="background: rgba(255,255,255,0.06); font-size: 0.7rem; color: #cbd5e1; margin: 2px; padding: 0.15rem 0.45rem; border-radius: 4px;" title="${escapeHtml(a)}">${escapeHtml(a)}</span>`).join('')
+                    : '<span style="font-size: 0.72rem; color: var(--text-muted);">Various Artists</span>';
+
+                return `
+                    <div class="mb-panel" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-color: rgba(56,189,248,0.2); transition: transform 0.15s ease, border-color 0.15s ease;" onmouseenter="this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)';" onmouseleave="this.style.borderColor='rgba(56,189,248,0.2)'; this.style.transform='none';">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 1.4rem;">${icon}</span>
+                                    <div>
+                                        <h3 style="font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin: 0;">${escapeHtml(p.genre_name)}</h3>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">${escapeHtml(p.id)}</div>
+                                    </div>
+                                </div>
+                                <span class="badge-count" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; font-weight: 600; white-space: nowrap;">
+                                    ${(p.total_tracks || 0).toLocaleString()} tracks
+                                </span>
+                            </div>
+
+                            ${collageHtml}
+
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 0.6rem; padding: 0.35rem 0.5rem; background: rgba(15,23,42,0.5); border-radius: 4px; border: 1px solid var(--border-color);">
+                                <span style="color: #60a5fa; font-weight: 500;">💻 ${(p.local_tracks_count || 0).toLocaleString()} Local</span>
+                                <span style="color: #c084fc; font-weight: 500;">☁️ ${(p.cloud_tracks_count || 0).toLocaleString()} Cloud</span>
+                            </div>
+
+                            <div style="margin-bottom: 0.85rem;">
+                                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.25rem;">Key Artists:</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 2px;">
+                                    ${artistsHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;">
+                            <button class="btn btn-primary btn-sm" style="flex: 1; font-weight: 600; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;" onclick="openGenreTracksModal('${escapeHtml(p.id)}', '${escapeHtml(p.genre_name)}')">
+                                ▶️ Play / View
+                            </button>
+                            <a class="btn btn-secondary btn-sm" href="/api/genre_playlists/${encodeURIComponent(p.id)}/download_m3u" download style="font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.25rem;" title="Download M3U Playlist file">
+                                📥 M3U
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterGenreCrates() {
+            const query = (document.getElementById('genreCratesSearchInput') ? document.getElementById('genreCratesSearchInput').value : '').toLowerCase().trim();
+            if (!query) {
+                renderGenreCrates(genrePlaylistsCache);
+                return;
+            }
+            const filtered = genrePlaylistsCache.filter(p => {
+                const matchName = (p.genre_name || '').toLowerCase().includes(query);
+                const matchArtists = (p.sample_artists || []).some(a => (a || '').toLowerCase().includes(query));
+                return matchName || matchArtists;
+            });
+            renderGenreCrates(filtered);
+        }
+
+        async function triggerGenerateGenrePlaylists() {
+            const btn = document.getElementById('btnGenerateGenrePlaylists');
+            if (btn) btn.disabled = true;
+
+            showGenreGenerationBanner({ progress_message: "Starting genre scan and playlist auto-creator...", running: true });
+
+            try {
+                const res = await fetch('/api/genre_playlists/generate', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'started' || data.status === 'already_running') {
+                    if (!genrePollTimer) genrePollTimer = setInterval(pollGenreGenerationStatus, 2000);
+                }
+            } catch (err) {
+                console.error("Error triggering genre playlist generation:", err);
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function pollGenreGenerationStatus() {
+            try {
+                const res = await fetch('/api/genre_playlists/status');
+                const status = await res.json();
+                showGenreGenerationBanner(status);
+
+                if (!status.running) {
+                    clearInterval(genrePollTimer);
+                    genrePollTimer = null;
+                    const btn = document.getElementById('btnGenerateGenrePlaylists');
+                    if (btn) btn.disabled = false;
+
+                    setTimeout(() => {
+                        const banner = document.getElementById('genreGenerateStatusBanner');
+                        if (banner) banner.style.display = 'none';
+                    }, 4000);
+
+                    // Reload genre playlists with fresh data
+                    loadGenrePlaylistsData();
+                }
+            } catch (err) {
+                console.error("Error polling genre generation status:", err);
+            }
+        }
+
+        function showGenreGenerationBanner(status) {
+            const banner = document.getElementById('genreGenerateStatusBanner');
+            if (!banner) return;
+            banner.style.display = 'block';
+
+            const pill = document.getElementById('genreStatusPill');
+            const msg = document.getElementById('genreStatusMessage');
+            const timeSpan = document.getElementById('genreStatusTime');
+
+            if (status.running) {
+                if (pill) {
+                    pill.className = 'status-tag status-both';
+                    pill.textContent = '● GENERATING';
+                }
+                if (msg) msg.textContent = status.progress_message || 'Generating playlists...';
+            } else {
+                if (pill) {
+                    pill.className = status.error ? 'status-tag status-hdd' : 'status-tag status-both';
+                    pill.textContent = status.error ? '✕ ERROR' : '✓ COMPLETE';
+                }
+                if (msg) msg.textContent = status.progress_message || 'Completed generation.';
+            }
+
+            if (timeSpan && status.last_run) {
+                timeSpan.textContent = new Date(status.last_run).toLocaleTimeString();
+            }
+        }
+
+        let currentGenreModalTracks = [];
+
+        async function openGenreTracksModal(genreId, genreName) {
+            activeGenreId = genreId;
+            activeGenreName = genreName;
+
+            const modal = document.getElementById('genreTracksModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+
+            const iconSpan = document.getElementById('genreModalIcon');
+            if (iconSpan) iconSpan.textContent = getGenreIcon(genreName);
+
+            const title = document.getElementById('genreModalTitle');
+            if (title) title.textContent = `${genreName} Crate Tracks`;
+
+            const subtitle = document.getElementById('genreModalSubtitle');
+            if (subtitle) subtitle.textContent = 'Loading tracks...';
+
+            const m3uBtn = document.getElementById('genreModalM3uBtn');
+            if (m3uBtn) {
+                m3uBtn.href = `/api/genre_playlists/${encodeURIComponent(genreId)}/download_m3u`;
+                m3uBtn.setAttribute('download', `${genreId}.m3u`);
+            }
+
+            const searchInput = document.getElementById('genreTracksSearchInput');
+            if (searchInput) searchInput.value = '';
+
+            const tbody = document.getElementById('genreTracksTableBody');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #38bdf8; padding: 2rem;"><span style="animation: pulse 1.5s infinite; display: inline-block;">⏳</span> Loading tracklist for <b>${escapeHtml(genreName)}</b>...</td></tr>`;
+
+            try {
+                if (genreTracksCache[genreId]) {
+                    currentGenreModalTracks = genreTracksCache[genreId];
+                    renderGenreTracks(currentGenreModalTracks);
+                    return;
+                }
+
+                const res = await fetch(`/api/genre_playlists/${encodeURIComponent(genreId)}/tracks`);
+                const data = await res.json();
+                const tracks = data.tracks || [];
+                genreTracksCache[genreId] = tracks;
+                currentGenreModalTracks = tracks;
+                renderGenreTracks(tracks);
+            } catch (err) {
+                console.error("Error loading genre tracks:", err);
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-red); padding: 2rem;">Error: ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function closeGenreTracksModal() {
+            const modal = document.getElementById('genreTracksModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function renderGenreTracks(tracks) {
+            const tbody = document.getElementById('genreTracksTableBody');
+            if (!tbody) return;
+
+            const subtitle = document.getElementById('genreModalSubtitle');
+            if (subtitle) {
+                const localCnt = tracks.filter(t => t.source === 'local').length;
+                const cloudCnt = tracks.length - localCnt;
+                subtitle.textContent = `${tracks.length.toLocaleString()} tracks (${localCnt.toLocaleString()} local files, ${cloudCnt.toLocaleString()} cloud streams)`;
+            }
+
+            const countSpan = document.getElementById('genreTracksMatchCount');
+            if (countSpan) countSpan.textContent = `${tracks.length.toLocaleString()} tracks`;
+
+            if (!tracks || tracks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found in this genre crate.</td></tr>`;
+                return;
+            }
+
+            // Cap rendering to first 400 tracks for instant DOM speed
+            const renderSlice = tracks.slice(0, 400);
+
+            tbody.innerHTML = renderSlice.map(t => {
+                const isLocal = (t.source === 'local');
+                const streamUrl = t.stream_url || '';
+                const title = t.title || 'Untitled Track';
+                const artist = t.artist || 'Unknown Artist';
+                const album = t.album || '';
+                const durStr = formatDurationMMSS(t.duration);
+                const coverUrl = t.cover_url || '';
+
+                const artImg = coverUrl 
+                    ? `<img src="${escapeHtml(coverUrl)}" loading="lazy" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);" onerror="this.style.display='none'">`
+                    : `<span style="font-size: 1.2rem; opacity: 0.6;">🎵</span>`;
+
+                const sourceBadge = isLocal 
+                    ? `<span class="status-tag status-both" style="font-size: 0.68rem; padding: 0.15rem 0.4rem; white-space: nowrap;">💻 Local</span>`
+                    : `<span class="status-tag" style="background: rgba(192,132,252,0.15); color: #c084fc; border: 1px solid rgba(192,132,252,0.3); font-size: 0.68rem; padding: 0.15rem 0.4rem; white-space: nowrap;">☁️ Cloud</span>`;
+
+                return `
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="text-align: center; padding: 0.45rem;">
+                            <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;" onclick="playAudioTrack('${escapeHtml(streamUrl)}', '${escapeHtml(title)}', '${escapeHtml(artist)}', '${escapeHtml(coverUrl)}')">
+                                ▶
+                            </button>
+                        </td>
+                        <td style="text-align: center; padding: 0.45rem;">
+                            ${artImg}
+                        </td>
+                        <td style="padding: 0.45rem; font-weight: 600; color: #f8fafc; font-size: 0.85rem;" title="${escapeHtml(title)}">
+                            ${escapeHtml(title)}
+                        </td>
+                        <td style="padding: 0.45rem; color: #38bdf8; font-size: 0.82rem;" title="${escapeHtml(artist)}">
+                            ${escapeHtml(artist)}
+                        </td>
+                        <td style="padding: 0.45rem; color: var(--text-secondary); font-size: 0.8rem;" title="${escapeHtml(album)}">
+                            ${escapeHtml(album)}
+                        </td>
+                        <td style="text-align: center; padding: 0.45rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">
+                            ${durStr}
+                        </td>
+                        <td style="text-align: center; padding: 0.45rem;">
+                            ${sourceBadge}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (tracks.length > 400) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1rem; font-size: 0.82rem; background: rgba(15,23,42,0.6);">
+                            Showing top 400 of ${tracks.length.toLocaleString()} tracks. Download the .m3u file above for the complete offline playlist!
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function filterGenreTracks() {
+            const query = (document.getElementById('genreTracksSearchInput') ? document.getElementById('genreTracksSearchInput').value : '').toLowerCase().trim();
+            if (!query) {
+                renderGenreTracks(currentGenreModalTracks);
+                return;
+            }
+            const filtered = currentGenreModalTracks.filter(t => {
+                const title = (t.title || '').toLowerCase();
+                const artist = (t.artist || '').toLowerCase();
+                const album = (t.album || '').toLowerCase();
+                return title.includes(query) || artist.includes(query) || album.includes(query);
+            });
+            renderGenreTracks(filtered);
+        }
+
+        // Initialize Genre Crates badge on startup
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/genre_playlists')
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('countGenrePlaylistsBadge');
+                    if (badge && data.total) badge.textContent = data.total;
+                })
+                .catch(e => console.error("Could not fetch genre playlists count:", e));
+        });
 
         function escapeHtml(str) {
             if (!str) return '';
