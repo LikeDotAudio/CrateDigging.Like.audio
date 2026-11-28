@@ -699,23 +699,33 @@ def get_online_playlists():
         m3u_meta = os.path.join(playlist_downloader.METADATA_DIR, f"{clean_title}.m3u")
         dl_dir = os.path.join(playlist_downloader.DOWNLOADS_DIR, clean_title)
 
-        if not os.path.exists(json_meta) and pl['id'] == 'LM':
-            json_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.json")
-            csv_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.csv")
-            m3u_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.m3u")
-            dl_dir = os.path.join(playlist_downloader.DOWNLOADS_DIR, "Liked Music")
-        
+        candidate_dirs = [
+            os.path.join(playlist_downloader.DOWNLOADS_DIR, clean_title),
+            os.path.join(playlist_downloader.DOWNLOADS_DIR, "Liked Music YouTube Music") if pl['id'] == 'LM' else None,
+            os.path.join(playlist_downloader.DOWNLOADS_DIR, "Liked Music") if pl['id'] == 'LM' else None
+        ]
+        mp3_count = 0
+        for cd in candidate_dirs:
+            if cd and os.path.exists(cd):
+                try:
+                    c = len([f for f in os.listdir(cd) if f.endswith('.mp3')])
+                    if c > mp3_count:
+                        mp3_count = c
+                except OSError:
+                    pass
+
+        total_items = pl.get('count', 0) or 0
         pl['exported'] = os.path.exists(json_meta)
         pl['meta_files'] = {
             'json': os.path.exists(json_meta),
             'csv': os.path.exists(csv_meta),
             'm3u': os.path.exists(m3u_meta)
         }
-        mp3_count = 0
-        if os.path.exists(dl_dir):
-            mp3_count = len([f for f in os.listdir(dl_dir) if f.endswith('.mp3')])
-        pl['downloaded'] = mp3_count > 0
         pl['downloaded_count'] = mp3_count
+        pl['is_complete'] = (total_items > 0) and (mp3_count >= total_items)
+        pl['is_partial'] = (mp3_count > 0) and not pl['is_complete']
+        pl['remaining_count'] = max(0, total_items - mp3_count) if total_items else 0
+        pl['downloaded'] = pl['is_complete']
         pl['is_downloading'] = active_downloads.get(pl['id'], {}).get('status') == 'downloading'
     return jsonify({"playlists": playlists, "total": len(playlists)})
 

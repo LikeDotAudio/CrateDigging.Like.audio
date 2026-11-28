@@ -4333,7 +4333,36 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (b) b.textContent = (data.total || 0).toLocaleString();
 
                 if (!tbody) return;
-                tbody.innerHTML = playlistsCache.map(p => `
+                tbody.innerHTML = playlistsCache.map(p => {
+                    const total = p.count || 0;
+                    const done = p.downloaded_count || 0;
+                    const isComplete = total > 0 && done >= total;
+                    const isPartial = done > 0 && !isComplete;
+
+                    let statusTagHtml = '';
+                    if (p.is_downloading) {
+                        statusTagHtml = `<span class="status-tag status-both" style="font-size: 0.7rem; animation: pulse 1.5s infinite;">⏳ Downloading (${done}/${total || '?'})...</span>`;
+                    } else if (isComplete) {
+                        statusTagHtml = `<span class="status-tag status-both" style="font-size: 0.7rem; background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e;">✓ Complete (${done} MP3s + Sidecars)</span>`;
+                    } else if (isPartial) {
+                        const pct = total ? Math.round((done / total) * 100) : 0;
+                        statusTagHtml = `<span class="status-tag" style="font-size: 0.7rem; background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid #eab308;" title="${total - done} tracks remaining">⏳ Partial (${done} / ${total || '?'} MP3s · ${pct}%)</span>`;
+                    } else {
+                        statusTagHtml = `<span style="color: var(--text-muted); font-size: 0.75rem;">Not downloaded</span>`;
+                    }
+
+                    let dlBtnHtml = '';
+                    if (p.is_downloading) {
+                        dlBtnHtml = `<button class="btn btn-secondary btn-sm" style="font-size: 0.75rem; opacity: 0.7;" disabled>⏳ In Progress...</button>`;
+                    } else if (isPartial) {
+                        dlBtnHtml = `<button class="btn btn-primary btn-sm" style="font-size: 0.75rem; background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: 600;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">▶ Continue Download (${total - done} left)</button>`;
+                    } else if (isComplete) {
+                        dlBtnHtml = `<button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">&#8635; Re-sync All</button>`;
+                    } else {
+                        dlBtnHtml = `<button class="btn btn-primary btn-sm" style="font-size: 0.75rem;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">⬇ Download All</button>`;
+                    }
+
+                    return `
                     <tr>
                         <td>
                             <strong style="color: #38bdf8; font-size: 0.9rem;">${escapeHtml(p.title)}</strong>
@@ -4353,11 +4382,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                             ` : '<span style="color: var(--text-muted); font-size: 0.75rem;">Not exported</span>'}
                         </td>
                         <td>
-                            ${p.is_downloading ? `
-                                <span class="status-tag status-both" style="font-size: 0.7rem; animation: pulse 1.5s infinite;">⏳ Downloading MP3s...</span>
-                            ` : (p.downloaded ? `
-                                <span class="status-tag status-both" style="font-size: 0.7rem;">✓ ${p.downloaded_count} MP3s + Sidecars</span>
-                            ` : '<span style="color: var(--text-muted); font-size: 0.75rem;">Not downloaded</span>')}
+                            ${statusTagHtml}
                         </td>
                         <td style="text-align: right;">
                             <div style="display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center;">
@@ -4367,9 +4392,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                                 <button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="exportPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">
                                     Export
                                 </button>
-                                <button class="btn btn-primary btn-sm" style="font-size: 0.75rem;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">
-                                    Download All
-                                </button>
+                                ${dlBtnHtml}
                             </div>
                         </td>
                     </tr>
@@ -4380,7 +4403,8 @@ Select a song from the library list on the left to read and inspect its full lyr
                             </div>
                         </td>
                     </tr>
-                `).join('') || '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No playlists found.</td></tr>';
+                `;
+                }).join('') || '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No playlists found.</td></tr>';
             } catch (e) {
                 if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error loading playlists: ${escapeHtml(e.message)}</td></tr>`;
             }
@@ -4582,7 +4606,13 @@ Select a song from the library list on the left to read and inspect its full lyr
         }
 
         async function downloadPlaylist(pid, title) {
-            if (!confirm(`Start downloading all MP3 audio tracks and generating sidecars for '${title}'?`)) return;
+            const p = (playlistsCache || []).find(x => x.id === pid) || {};
+            const total = p.count || 0;
+            const done = p.downloaded_count || 0;
+            const promptMsg = (done > 0 && total > done)
+                ? `Continue downloading remaining ${total - done} tracks for '${title}'?\n(Already downloaded: ${done} / ${total})`
+                : `Start downloading MP3 audio tracks and generating sidecars for '${title}'?`;
+            if (!confirm(promptMsg)) return;
             try {
                 const res = await fetch('/api/online_playlists/download', {
                     method: 'POST',
