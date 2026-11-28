@@ -38,6 +38,12 @@ from mutagen.mp4 import MP4
 from musicbrainz_enricher import MusicBrainzEnricher
 from sidecar_utility import write_sidecar, write_lyrics_sidecar, write_album_sidecar
 
+try:
+    from functions.db_pg import get_connection, query_all, query_one, execute_query, get_db_cursor
+    PG_AVAILABLE = True
+except Exception:
+    PG_AVAILABLE = False
+
 BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "music_sort_queue.db")
 SORTED_LOCAL_ROOT = "/home/anthony/Music/SORTED LIBRARY"
@@ -45,6 +51,48 @@ GDRIVE_REMOTE = "APK Google Drive:Collections/#Music/APK Music"
 RESOURCE_KEY = "0-YTqRZaSEDDH7CQc8rJlkkQ"
 
 enricher = MusicBrainzEnricher()
+
+def update_pg_pipeline_status(item_id, status, error_message=None, canonical_artist=None, canonical_album=None, canonical_title=None, release_year=None, dest_rel_path=None, size_bytes=None, src_path=None):
+    """Syncs pipeline state directly to PostgreSQL cratedigging.pipeline_queue, local_files, and worker_telemetry."""
+    if not PG_AVAILABLE:
+        return
+    try:
+        with get_db_cursor(commit=True) as cur:
+            cur.execute("""
+                UPDATE cratedigging.pipeline_queue SET
+                    status = %s,
+                    error_message = COALESCE(%s, error_message),
+                    canonical_artist = COALESCE(%s, canonical_artist),
+                    canonical_album = COALESCE(%s, canonical_album),
+                    canonical_title = COALESCE(%s, canonical_title),
+                    release_year = COALESCE(%s, release_year),
+                    dest_rel_path = COALESCE(%s, dest_rel_path),
+                    gdrive_verified_at = CASE WHEN %s = 'VERIFIED_DELETED' THEN NOW() ELSE gdrive_verified_at END,
+                    updated_at = NOW()
+                WHERE id = %s
+            """, (status, error_message, canonical_artist, canonical_album, canonical_title, release_year, dest_rel_path, status, item_id))
+
+            if status == 'VERIFIED_DELETED' and dest_rel_path:
+                sz_mb = round((size_bytes or 0) / (1024 * 1024), 2)
+                cur.execute("""
+                    UPDATE cratedigging.local_files SET
+                        gdrive_path = %s,
+                        gdrive_size_mb = %s,
+                        status = 'GDRIVE_CONFIRMED'
+                    WHERE hdd_path = %s OR (artist_name = %s AND song_title = %s)
+                """, (dest_rel_path, sz_mb, src_path or '', canonical_artist or '', canonical_title or ''))
+
+            cur.execute("""
+                INSERT INTO cratedigging.worker_telemetry (worker_name, pid, status, current_job, last_heartbeat)
+                VALUES ('music_pipeline_worker', %s, %s, %s, NOW())
+                ON CONFLICT (worker_name) DO UPDATE SET
+                    pid = EXCLUDED.pid,
+                    status = EXCLUDED.status,
+                    current_job = EXCLUDED.current_job,
+                    last_heartbeat = NOW()
+            """, (os.getpid(), 'running' if status == 'PROCESSING' else 'idle', json.dumps({"job_id": item_id, "status": status, "title": canonical_title or src_path})))
+    except Exception as e:
+        print(f"    [PostgreSQL Telemetry Warning] {e}")
 
 def sanitize_filename(name: str) -> str:
     if not name:
@@ -161,6 +209,7 @@ def process_single_item(item_id: int) -> bool:
         cur.execute("UPDATE work_queue SET status = 'PROCESSING', updated_at = CURRENT_TIMESTAMP WHERE id = ?", (item_id,))
         conn.commit()
 
+    update_pg_pipeline_status(item_id, 'PROCESSING', src_path=src_path)
     print(f"\n[Job #{item_id}] Processing: {raw_artist} - {raw_title}")
 
     # 1. MusicBrainz Enrichment (Check existing sidecar / cache first to avoid re-querying)
@@ -287,6 +336,12 @@ def process_single_item(item_id: int) -> bool:
         """, (canonical_artist, canonical_album, canonical_title, release_year, rel_dest_path, item_id))
         conn.commit()
 
+    update_pg_pipeline_status(
+        item_id, 'VERIFIED_DELETED',
+        canonical_artist=canonical_artist, canonical_album=canonical_album, canonical_title=canonical_title,
+        release_year=release_year, dest_rel_path=rel_dest_path, size_bytes=file_size, src_path=src_path
+    )
+
     print(f"  -> [SUCCESS] Job #{item_id} fully processed, uploaded, verified, and source deleted.")
     return True
 
@@ -300,10 +355,22 @@ def run_worker_loop(once=False, max_items=None):
 
     processed = 0
     while True:
-        with sqlite3.connect(DB_PATH) as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT id FROM work_queue WHERE status = 'PENDING' ORDER BY id ASC LIMIT 1")
-            row = cur.fetchone()
+        row = None
+        if PG_AVAILABLE:
+            try:
+                with get_db_cursor(commit=False, dict_cursor=True) as cur:
+                    cur.execute("SELECT id FROM cratedigging.pipeline_queue WHERE status = 'PENDING' ORDER BY id ASC LIMIT 1")
+                    r = cur.fetchone()
+                    if r:
+                        row = (r["id"],)
+            except Exception:
+                pass
+
+        if not row:
+            with sqlite3.connect(DB_PATH) as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT id FROM work_queue WHERE status = 'PENDING' ORDER BY id ASC LIMIT 1")
+                row = cur.fetchone()
 
         if row:
             item_id = row[0]

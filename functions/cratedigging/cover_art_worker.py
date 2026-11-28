@@ -286,6 +286,28 @@ def save_state(st):
     with open(tmp, "w") as fh:
         json.dump(st, fh, indent=2)
     os.replace(tmp, STATE_FILE)
+    try:
+        from functions.db_pg import execute_query
+        cur_job = json.dumps({"current_folder": st.get("current", "")})
+        metrics = json.dumps({
+            "total_folders": st.get("total_folders", 0),
+            "done_folders": st.get("done_folders", 0),
+            "album_covers": st.get("album_covers", 0),
+            "song_covers": st.get("song_covers", 0)
+        })
+        status_str = "running" if st.get("running") else "idle"
+        execute_query("""
+            INSERT INTO cratedigging.worker_telemetry (worker_name, pid, status, current_job, last_heartbeat, metrics)
+            VALUES ('cover_art_worker', %s, %s, %s, NOW(), %s)
+            ON CONFLICT (worker_name) DO UPDATE SET
+                pid = EXCLUDED.pid,
+                status = EXCLUDED.status,
+                current_job = EXCLUDED.current_job,
+                last_heartbeat = NOW(),
+                metrics = EXCLUDED.metrics
+        """, (st.get("pid"), status_str, cur_job, metrics))
+    except Exception:
+        pass
 
 
 def run(force=False, network=True):

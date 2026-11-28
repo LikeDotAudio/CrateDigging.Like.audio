@@ -559,11 +559,17 @@ def get_sidecar_content():
 def get_queue():
     import queue_manager
     summary = queue_manager.get_queue_summary()
-    with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
-        conn.row_factory = sqlite3.Row
-        cur = conn.cursor()
-        cur.execute("SELECT * FROM work_queue ORDER BY id DESC LIMIT 50")
-        recent = [dict(r) for r in cur.fetchall()]
+    recent = []
+    try:
+        from functions.db_pg import query_all
+        rows = query_all("SELECT * FROM cratedigging.pipeline_queue ORDER BY id DESC LIMIT 50")
+        recent = [dict(r) for r in rows]
+    except Exception:
+        with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM work_queue ORDER BY id DESC LIMIT 50")
+            recent = [dict(r) for r in cur.fetchall()]
     return jsonify({
         "summary": summary,
         "recent_items": recent
@@ -644,13 +650,19 @@ def get_live_activity():
             worker_running = False
     
     active_worker_job = None
-    with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
-        conn.row_factory = sqlite3.Row
-        cur = conn.cursor()
-        cur.execute("SELECT * FROM work_queue WHERE status = 'PROCESSING' LIMIT 1")
-        row = cur.fetchone()
+    try:
+        from functions.db_pg import query_one
+        row = query_one("SELECT * FROM cratedigging.pipeline_queue WHERE status = 'PROCESSING' LIMIT 1")
         if row:
             active_worker_job = dict(row)
+    except Exception:
+        with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM work_queue WHERE status = 'PROCESSING' LIMIT 1")
+            row = cur.fetchone()
+            if row:
+                active_worker_job = dict(row)
             
     crawler_lines = []
     c_log = os.path.join(APP_DIR, "mb_crawler.log")

@@ -91,6 +91,97 @@ def save_state(state):
             json.dump(state, f, indent=2)
     except Exception:
         pass
+    try:
+        from functions.db_pg import execute_query
+        cur_job = json.dumps({"current_track": state.get("current_track", "")})
+        metrics = json.dumps({
+            "total_songs": state.get("total_songs", 0),
+            "analyzed": state.get("analyzed", 0),
+            "found": state.get("found", 0),
+            "percent": state.get("percent", 0)
+        })
+        status_str = "running" if state.get("running") else "idle"
+        execute_query("""
+            INSERT INTO cratedigging.worker_telemetry (worker_name, pid, status, current_job, last_heartbeat, metrics)
+            VALUES ('mb_library_crawler', %s, %s, %s, NOW(), %s)
+            ON CONFLICT (worker_name) DO UPDATE SET
+                pid = EXCLUDED.pid,
+                status = EXCLUDED.status,
+                current_job = EXCLUDED.current_job,
+                last_heartbeat = NOW(),
+                metrics = EXCLUDED.metrics;
+        """, (state.get("pid"), status_str, cur_job, metrics))
+    except Exception:
+        pass
+
+def sync_result_to_postgres(artist, title, album, res, err):
+    """Contributes enriched metadata directly into PostgreSQL MusicBrainz NGS and CrateDigging tables."""
+    try:
+        from functions.db_pg import get_db_cursor
+        with get_db_cursor(commit=True) as cur:
+            if err is None and res and res.get("found"):
+                c_art = (res.get("artist") or artist).strip()
+                c_alb = (res.get("album") or album).strip()
+                c_tit = (res.get("title") or title).strip()
+                rec_mbid = res.get("recording_mbid")
+                rel_mbid = res.get("release_mbid")
+                raw_year = res.get("release_date") or ""
+                year_val = int(raw_year[:4]) if (raw_year and len(raw_year) >= 4 and raw_year[:4].isdigit()) else None
+
+                # 1. Recording in musicbrainz.recording
+                if rec_mbid:
+                    cur.execute("""
+                        INSERT INTO musicbrainz.recording (gid, name)
+                        VALUES (%s::uuid, %s)
+                        ON CONFLICT (gid) DO UPDATE SET name = EXCLUDED.name;
+                    """, (rec_mbid, c_tit))
+
+                # 2. Release in musicbrainz.release
+                if rel_mbid:
+                    cur.execute("""
+                        INSERT INTO musicbrainz.release (gid, name, date_year)
+                        VALUES (%s::uuid, %s, %s)
+                        ON CONFLICT (gid) DO UPDATE SET
+                            name = EXCLUDED.name,
+                            date_year = COALESCE(EXCLUDED.date_year, musicbrainz.release.date_year);
+                    """, (rel_mbid, c_alb, year_val))
+
+                # 3. Update local_files table
+                if rec_mbid:
+                    cur.execute("""
+                        UPDATE cratedigging.local_files
+                        SET canonical_title = %s,
+                            artist_name = COALESCE(NULLIF(%s, ''), artist_name),
+                            album_name = COALESCE(NULLIF(%s, ''), album_name),
+                            status = 'ENRICHED',
+                            recording_id = (SELECT id FROM musicbrainz.recording WHERE gid = %s::uuid LIMIT 1)
+                        WHERE LOWER(song_title) = LOWER(%s) AND LOWER(artist_name) = LOWER(%s);
+                    """, (c_tit, c_art, c_alb, rec_mbid, title, artist))
+                else:
+                    cur.execute("""
+                        UPDATE cratedigging.local_files
+                        SET canonical_title = %s,
+                            artist_name = COALESCE(NULLIF(%s, ''), artist_name),
+                            album_name = COALESCE(NULLIF(%s, ''), album_name),
+                            status = 'ENRICHED'
+                        WHERE LOWER(song_title) = LOWER(%s) AND LOWER(artist_name) = LOWER(%s);
+                    """, (c_tit, c_art, c_alb, title, artist))
+
+                # 4. Update crawler queue
+                cur.execute("""
+                    UPDATE cratedigging.crawler_queue
+                    SET status = 'completed', processed_at = NOW()
+                    WHERE query_payload->>'artist' = %s AND query_payload->>'title' = %s;
+                """, (artist, title))
+            else:
+                err_msg = str(err) if err else "Not found in MusicBrainz"
+                cur.execute("""
+                    UPDATE cratedigging.crawler_queue
+                    SET status = 'failed', processed_at = NOW(), last_error = %s
+                    WHERE query_payload->>'artist' = %s AND query_payload->>'title' = %s;
+                """, (err_msg, artist, title))
+    except Exception:
+        pass
 
 def get_crawler_status():
     init_analysis_table()
@@ -250,6 +341,9 @@ def run_crawler():
                     VALUES (?, ?, ?, 'ERROR', 0, CURRENT_TIMESTAMP)
                 """, (artist, title, album))
                 conn.commit()
+
+        # Synchronize directly to PostgreSQL MusicBrainz NGS and CrateDigging tables
+        sync_result_to_postgres(artist, title, album, res, err)
 
     current_desc = ""
     try:

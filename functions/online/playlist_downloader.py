@@ -419,6 +419,17 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
         write_sidecar(new_file, generate_lyrics=True)
         write_album_sidecar(target_dir)
 
+        # Update PostgreSQL cratedigging.online_playlist_tracks
+        try:
+            from functions.db_pg import execute_query
+            execute_query("""
+                UPDATE cratedigging.online_playlist_tracks
+                SET downloaded = TRUE, local_path = %s, updated_at = NOW()
+                WHERE video_id = %s OR url LIKE %s
+            """, (new_file, video_id_or_url, f"%{video_id_or_url}%"))
+        except Exception:
+            pass
+
         # Extract embedded artwork to <Artist>.<Album>.Album.Cover.jpg
         try:
             from mutagen import File as MutagenFile
