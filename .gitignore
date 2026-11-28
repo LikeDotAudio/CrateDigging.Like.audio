@@ -35,3 +35,4 @@ browser.json
 # OS artifacts
 .DS_Store
 Thumbs.db
+node_modules/
