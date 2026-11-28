@@ -43,15 +43,20 @@ def load_data():
     with data_lock:
         print("Loading datasets into memory for instant searching...")
         files = {
-            'summary': os.path.join(APP_DIR, "summary_metrics.csv"),
-            'master': os.path.join(APP_DIR, "all_songs_master_library.csv"),
-            'in_both': os.path.join(APP_DIR, "in_both_collections.csv"),
-            'exact_files': os.path.join(APP_DIR, "exact_file_matches.csv"),
-            'only_gdrive': os.path.join(APP_DIR, "only_on_google_drive.csv"),
-            'only_hdd': os.path.join(APP_DIR, "only_on_hdd.csv"),
-            'artists': os.path.join(APP_DIR, "all_artists.csv"),
-            'duplicates': os.path.join(APP_DIR, "internal_duplicates.csv")
+            'summary': os.path.join(APP_DIR, "data", "master", "summary_metrics.csv"),
+            'master': os.path.join(APP_DIR, "data", "master", "all_songs_master_library.csv"),
+            'in_both': os.path.join(APP_DIR, "data", "deltas", "in_both_collections.csv"),
+            'exact_files': os.path.join(APP_DIR, "data", "deltas", "exact_file_matches.csv"),
+            'only_gdrive': os.path.join(APP_DIR, "data", "deltas", "only_on_google_drive.csv"),
+            'only_hdd': os.path.join(APP_DIR, "data", "deltas", "only_on_hdd.csv"),
+            'artists': os.path.join(APP_DIR, "data", "master", "all_artists.csv"),
+            'duplicates': os.path.join(APP_DIR, "data", "deltas", "internal_duplicates.csv")
         }
+        for key, path in files.items():
+            if not os.path.exists(path):
+                fallback = os.path.join(APP_DIR, os.path.basename(path))
+                if os.path.exists(fallback):
+                    path = fallback
         for key, path in files.items():
             if os.path.exists(path):
                 df = pd.read_csv(path).fillna("")
