@@ -58,22 +58,65 @@ python3 "/home/anthony/Music/MUSIC SORT/playlist_downloader.py" --download-all
 
 ---
 
-## 📁 Repository Structure
+## 📁 Repository Structure (Sorted by Function)
+
+The repository is organized by functional domain:
 
 ```
 CrateDigging.Like.audio/
-├── app.py                      # Flask web application & API server
-├── artwork_manager.py          # Dominant color analysis & SQLite cover indexer
-├── cover_art_worker.py         # Recursive cover art extractor (ID3, folders, CAA)
-├── playlist_downloader.py      # YouTube Music playlist downloader & metadata exporter
-├── library_view.py             # High-performance chunked library query engine
-├── sidecar_utility.py          # Primary .json and secondary .lyrics.json generator
-├── record_collection.py        # Physical vinyl shelf and crate-digging viewer
-├── sync_all_to_library.py      # Dataset synchronizer & Excel comparison exporter
+├── app.py                      # Primary Web Application & unified API server
+├── config.py                   # Centralized path registry & package loader
+├── pyproject.toml              # Project specification and metadata
 ├── templates/
-│   └── index.html              # Modern single-page web UI dashboard
-├── cover_artwork.db            # SQLite database with indexed colors & palettes
-└── pyproject.toml              # Project specification and dependencies
+│   └── index.html              # Modern single-page interactive UI dashboard
+├── scans/                      # Crate-digging scans & physical shelf photos vault
+│
+├── functions/                  # 🧩 Application Modules Sorted by Function
+│   ├── library/                # 📚 Core Library Explorer & Master Catalog
+│   │   ├── library_view.py     # High-performance chunked library query engine
+│   │   └── sync_all_to_library.py # Dataset synchronizer & Excel exporter
+│   ├── cratedigging/           # 📦 Crate Digging, Vinyl Shelves & Artwork
+│   │   ├── artwork_manager.py  # Dominant color analysis & SQLite cover indexer
+│   │   ├── cover_art_worker.py # Recursive cover art extractor (ID3, folders, CAA)
+│   │   ├── record_collection.py # Physical vinyl shelf & spine viewer
+│   │   └── record_album_sidecars.py # Vinyl album sidecar generator
+│   ├── enrichment/             # ✨ Metadata Enrichment, Crawler & Lyrics
+│   │   ├── lyrics_service.py   # LRCLIB synced & plain lyrics fetcher
+│   │   ├── mb_library_crawler.py # Rate-limited MusicBrainz catalog crawler
+│   │   ├── mb_rate_limit.py    # Strict 1 req/sec lock guard
+│   │   ├── musicbrainz_enricher.py # MusicBrainz recording & release matcher
+│   │   ├── sidecar_utility.py  # .json & .lyrics.json companion sidecars
+│   │   ├── batch_generate_sidecars.py # Batch processor across disk roots
+│   │   └── update_excel_with_lyrics.py # Excel lyrics enricher
+│   ├── pipeline/               # ⚙️ Mover Pipeline, Queue & Staging
+│   │   ├── music_pipeline_worker.py # Background tagging, moving & verification
+│   │   ├── music_sort_engine.py # Drive delta comparison & match engine
+│   │   ├── queue_manager.py    # SQLite work queue manager
+│   │   ├── stage_archived_files.py # Safe file archiver & staging
+│   │   └── generate_manifest_md.py # Upload manifests & reports
+│   ├── online/                 # 🌐 Online Playlists (Google / YouTube Music)
+│   │   ├── playlist_downloader.py # Standardized MP3 downloader & metadata exporter
+│   │   └── yt_cookies.txt      # Authenticated session cookies
+│   └── spoken/                 # 🎧 Spoken Word & Audiobooks
+│       ├── audible_library.py  # Audible library scraper & matcher
+│       └── audible_seed.tsv    # Audible library catalog export
+│
+├── scripts/                    # 🚀 Management & Daemon Launchers (.sh)
+│   ├── start_web_app.sh        # Start local Flask dashboard (port 8080)
+│   ├── start_mb_crawler.sh     # Launch background MusicBrainz crawler daemon
+│   ├── stop_mb_crawler.sh      # Stop MusicBrainz crawler daemon
+│   ├── start_worker.sh         # Launch background mover pipeline daemon
+│   ├── stop_worker.sh          # Stop background mover pipeline daemon
+│   ├── run_sidecar_daemon.sh   # Run sidecar & lyrics extraction batch
+│   └── run_music_sort.sh       # Run drive comparison engine
+│
+├── data/                       # 💾 Catalogs, Databases & Manifests
+│   ├── master/                 # Unified 67k master library & comparison Excel
+│   ├── deltas/                 # In-both, HDD-only, GDrive-only, exact match CSVs
+│   ├── databases/              # SQLite caches (artwork, MusicBrainz, queue)
+│   └── manifests/              # File manifests, photo regions, seed files
+│
+└── logs/                       # 📋 Runtime logs, daemon PIDs & state trackers
 ```
 
 ---
