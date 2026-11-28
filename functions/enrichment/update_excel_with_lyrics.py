@@ -14,12 +14,21 @@ Appends/Refreshes the 'Lyrics_Library' sheet in Music_Comparison_Library.xlsx
 and exports csv_deltas/Lyrics_Library.csv.
 """
 
-import os
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 import sqlite3
 import pandas as pd
 import openpyxl
 
-APP_DIR = "/home/anthony/Music/MUSIC SORT"
+APP_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(APP_DIR, "musicbrainz_cache.db")
 EXCEL_PATH = os.path.join(APP_DIR, "Music_Comparison_Library.xlsx")
 CSV_PATH = os.path.join(APP_DIR, "csv_deltas", "Lyrics_Library.csv")

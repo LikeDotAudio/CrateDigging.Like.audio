@@ -48,7 +48,9 @@ def init_db(db_path=DB_PATH):
         """)
         conn.commit()
 
-def add_items_from_csv(csv_path="/home/anthony/Music/MUSIC SORT/missing_itunes_songs_to_upload.csv", db_path=DB_PATH):
+def add_items_from_csv(csv_path=None, db_path=DB_PATH):
+    if csv_path is None:
+        csv_path = os.path.join(config.PROJECT_ROOT, "missing_itunes_songs_to_upload.csv")
     init_db(db_path)
     if not os.path.exists(csv_path):
         print(f"Error: CSV {csv_path} does not exist.")

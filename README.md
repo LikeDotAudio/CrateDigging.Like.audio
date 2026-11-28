@@ -33,28 +33,30 @@
 ### 1. Launch Web Dashboard
 ```bash
 # Clear port and start server
-fuser -k 8080/tcp || true
-python3 -u "/home/anthony/Music/MUSIC SORT/app.py"
+fuser -k 33333/tcp || true
+python3 -u "/home/anthony/Music/CrateDigging.Like.audio/app.py"
 ```
-Open **`http://localhost:8080`** in your browser.
+Open **`http://localhost:33333`** in your browser.
 
 ### 2. Run Album Artwork Scanner
 ```bash
 # Run cover extractor on all music roots in background
-python3 -u "/home/anthony/Music/MUSIC SORT/cover_art_worker.py" --run
+python3 -u "/home/anthony/Music/CrateDigging.Like.audio/cover_art_worker.py" --run
 
 # Re-index dominant colors into SQLite database
-python3 "/home/anthony/Music/MUSIC SORT/artwork_manager.py"
+python3 "/home/anthony/Music/CrateDigging.Like.audio/artwork_manager.py"
 ```
 
 ### 3. Download Online Playlists
 ```bash
 # Download Liked Music playlist
-python3 "/home/anthony/Music/MUSIC SORT/playlist_downloader.py" --download LM
+python3 "/home/anthony/Music/CrateDigging.Like.audio/playlist_downloader.py" --download LM
 
 # Download all online playlists in batch
-python3 "/home/anthony/Music/MUSIC SORT/playlist_downloader.py" --download-all
+python3 "/home/anthony/Music/CrateDigging.Like.audio/playlist_downloader.py" --download-all
 ```
+
+> **Note on Deprecation**: `/home/anthony/Music/MUSIC SORT` is deprecated. All tools, scripts, scans, manifests, databases, and assets now reside exclusively inside this repository (`/home/anthony/Music/CrateDigging.Like.audio`).
 
 ---
 

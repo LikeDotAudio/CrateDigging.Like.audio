@@ -15,14 +15,22 @@ Recursively traverses audio folders and creates `<filename>.json` sidecars
 for all audio files, pulling audio properties and MusicBrainz data from cache.
 """
 
-import os
-import sys
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 import time
 import sqlite3
 import json
 from sidecar_utility import write_sidecar, write_lyrics_sidecar, write_album_sidecar, AUDIO_EXTS
 
-DB_PATH = "/home/anthony/Music/MUSIC SORT/musicbrainz_cache.db"
+DB_PATH = os.path.join(config.PROJECT_ROOT, "musicbrainz_cache.db")
 
 def load_mb_cache_index():
     cache_map = {}

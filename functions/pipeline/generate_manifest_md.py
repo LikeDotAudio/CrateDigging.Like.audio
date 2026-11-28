@@ -12,9 +12,9 @@ import config
 import os
 import pandas as pd
 
-CSV_PATH = "/home/anthony/Music/MUSIC SORT/missing_itunes_songs_to_upload.csv"
+CSV_PATH = os.path.join(config.PROJECT_ROOT, "missing_itunes_songs_to_upload.csv")
 OUT_MD_1 = "/home/anthony/Music/list of thigns to go to google drive.md"
-OUT_MD_2 = "/home/anthony/Music/MUSIC SORT/list of things to go to google drive.md"
+OUT_MD_2 = os.path.join(config.PROJECT_ROOT, "list of things to go to google drive.md")
 ARTIFACT_DIR = "/home/anthony/.gemini/antigravity-cli/brain/b18bc4d4-2462-41b2-b930-d4af1d9d755e"
 OUT_MD_3 = os.path.join(ARTIFACT_DIR, "list of thigns to go to google drive.md")
 

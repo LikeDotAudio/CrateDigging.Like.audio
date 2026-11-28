@@ -19,14 +19,23 @@ Merges:
 Rebuilds artists, albums, summary deltas, and updates Music_Comparison_Library.xlsx.
 """
 
-import os
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 import glob
 import json
 import re
 import pandas as pd
 from mutagen import File as MutagenFile
 
-APP_DIR = "/home/anthony/Music/MUSIC SORT"
+APP_DIR = config.PROJECT_ROOT
 MUSIC_DIR = "/home/anthony/Music"
 MASTER_CSV = os.path.join(APP_DIR, "all_songs_master_library.csv")
 EXCEL_PATH = os.path.join(APP_DIR, "Music_Comparison_Library.xlsx")

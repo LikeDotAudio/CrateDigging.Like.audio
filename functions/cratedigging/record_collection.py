@@ -48,15 +48,15 @@ SHELF_ROOM_LAYOUT = {
     "Shelf 07": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 4, "col": 1, "cubby_label": "Tower 4A (Bottom Left - James Taylor & Joel Plaskett)"},
     "Shelf 08": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 4, "col": 2, "cubby_label": "Tower 4B (Bottom Right - Kenny Rogers)"},
 
-    # Unit 2: 4x2 Horizontal Credenza
-    "Shelf 09": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 1, "cubby_label": "Credenza 1A (Top Col 1 - Pop/Rock A-M)"},
-    "Shelf 11": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 2, "cubby_label": "Credenza 1B (Top Col 2 - Queen & Rock)"},
-    "Shelf 13": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 3, "cubby_label": "Credenza 1C (Top Col 3 - Wilburys & Toto)"},
-    "Shelf 15": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 4, "cubby_label": "Credenza 1D (Top Col 4 - Rock T-Z)"},
-    "Shelf 10": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 1, "cubby_label": "Credenza 2A (Bottom Col 1 - Kids & Shows)"},
-    "Shelf 12": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 2, "cubby_label": "Credenza 2B (Bottom Col 2 - Multi-LP Box Sets)"},
-    "Shelf 14": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 3, "cubby_label": "Credenza 2C (Bottom Col 3 - Compilations & DG Classical)"},
-    "Shelf 16": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 4, "cubby_label": "Credenza 2D (Bottom Col 4 - Classical Masters)"},
+    # Unit 2: 4x2 Horizontal Credenza (Top row: 9-12 | Bottom row: 13-16)
+    "Shelf 09": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 1, "cubby_label": "Credenza Top 1 (Shelf 09)"},
+    "Shelf 10": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 2, "cubby_label": "Credenza Top 2 (Shelf 10)"},
+    "Shelf 11": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 3, "cubby_label": "Credenza Top 3 (Shelf 11)"},
+    "Shelf 12": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 4, "cubby_label": "Credenza Top 4 (Shelf 12)"},
+    "Shelf 13": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 1, "cubby_label": "Credenza Bottom 1 (Shelf 13)"},
+    "Shelf 14": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 2, "cubby_label": "Credenza Bottom 2 (Shelf 14)"},
+    "Shelf 15": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 3, "cubby_label": "Credenza Bottom 3 (Shelf 15)"},
+    "Shelf 16": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 4, "cubby_label": "Credenza Bottom 4 (Shelf 16)"},
 }
 
 ROOM_UNITS = [
@@ -80,8 +80,8 @@ ROOM_UNITS = [
         "cols": 4,
         "rows": 2,
         "cubbies": [
-            "Shelf 09", "Shelf 11", "Shelf 13", "Shelf 15",
-            "Shelf 10", "Shelf 12", "Shelf 14", "Shelf 16"
+            "Shelf 09", "Shelf 10", "Shelf 11", "Shelf 12",
+            "Shelf 13", "Shelf 14", "Shelf 15", "Shelf 16"
         ]
     }
 ]

@@ -23,8 +23,16 @@ Supports:
   --purge    : Permanently delete staged folder after final review
 """
 
-import os
-import sys
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 import json
 import shutil
 import time
@@ -32,8 +40,8 @@ import pandas as pd
 
 SOURCE_DIR = "/home/anthony/Music/itunes and wav files"
 STAGING_DIR = "/home/anthony/Music/STAGED FOR DELETION"
-EXACT_MATCHES_CSV = "/home/anthony/Music/MUSIC SORT/exact_file_matches.csv"
-MANIFEST_PATH = "/home/anthony/Music/MUSIC SORT/staged_files_manifest.json"
+EXACT_MATCHES_CSV = os.path.join(config.PROJECT_ROOT, "exact_file_matches.csv")
+MANIFEST_PATH = os.path.join(config.PROJECT_ROOT, "staged_files_manifest.json")
 
 def clean_empty_dirs(root_dir):
     cleaned = 0

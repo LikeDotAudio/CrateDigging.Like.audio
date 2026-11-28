@@ -427,6 +427,6 @@ def run_music_sort(gdrive_json, hdd_json, output_dir):
 if __name__ == '__main__':
     gdrive_file = sys.argv[1] if len(sys.argv) > 1 else '/home/anthony/Music/folder and files.json'
     hdd_file = sys.argv[2] if len(sys.argv) > 2 else '/home/anthony/Music/FROM HDD.json'
-    out_dir = sys.argv[3] if len(sys.argv) > 3 else '/home/anthony/Music/MUSIC SORT'
+    out_dir = sys.argv[3] if len(sys.argv) > 3 else config.PROJECT_ROOT
 
     run_music_sort(gdrive_file, hdd_file, out_dir)

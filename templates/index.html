@@ -346,6 +346,7 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
+            overflow: hidden;
         }
         .cubby-name {
             position: absolute; top: 3px; left: 7px; right: 7px;
@@ -355,10 +356,10 @@
         .cubby-name:hover { color: #fff; text-decoration: underline; }
         .cubby-name .cubby-flag { color: #f87171; font-weight: 700; }
         .cubby-empty { margin: auto; color: #a8957a; font-size: 0.75rem; text-align: center; }
-        .spines { display: flex; align-items: flex-end; gap: 1px; height: 100%; min-width: 0; }
+        .spines { display: flex; align-items: flex-end; gap: 0.5px; height: 100%; width: 100%; min-width: 0; overflow: hidden; }
         .spine {
             flex: var(--w, 1) 1 0;
-            min-width: 2px;
+            min-width: 0;
             height: var(--h, 94%);
             border-radius: 1px 1px 0 0;
             cursor: pointer;
@@ -3903,7 +3904,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const colWrap = document.getElementById('recColsWrap');
                 if (colWrap) colWrap.style.display = 'none';
                 const towerShelves = ['Shelf 01', 'Shelf 02', 'Shelf 03', 'Shelf 04', 'Shelf 05', 'Shelf 06', 'Shelf 07', 'Shelf 08'];
-                const credenzaShelves = ['Shelf 09', 'Shelf 11', 'Shelf 13', 'Shelf 15', 'Shelf 10', 'Shelf 12', 'Shelf 14', 'Shelf 16'];
+                const credenzaShelves = ['Shelf 09', 'Shelf 10', 'Shelf 11', 'Shelf 12', 'Shelf 13', 'Shelf 14', 'Shelf 15', 'Shelf 16'];
 
                 const shelfMap = {};
                 (recordsData.shelves || []).forEach(s => shelfMap[s.folder] = s);
@@ -3919,33 +3920,46 @@ Select a song from the library list on the left to read and inspect its full lyr
                 }).join('');
 
                 wall.innerHTML = `
-                    <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start;">
-                        <!-- Unit 1: Vertical Tower (2x4) -->
-                        <div style="flex: 1 1 360px; max-width: 480px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                                <div>
-                                    <h3 style="font-size: 0.95rem; color: var(--accent-orange); margin: 0; font-weight: 600;">Tower Unit (2×4 Vertical)</h3>
-                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Shelves 01 – 08 · 8 Cubbies (Left: 1,3,5,7 | Right: 2,4,6,8)</span>
+                    <div style="background: radial-gradient(circle at 50% 30%, #261f18 0%, #130f0c 100%); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow-x: auto;">
+                        <div style="--cubby-size: clamp(120px, 9.5vw, 155px); display: flex; gap: 2rem; align-items: flex-end; justify-content: flex-start; min-width: max-content; padding-bottom: 0;">
+                            
+                            <!-- Unit 1: Vertical Tower (2x4) standing on floor -->
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding: 0 0.25rem;">
+                                    <div>
+                                        <h3 style="font-size: 0.9rem; color: var(--accent-orange); margin: 0; font-weight: 600;">Tower Unit (2×4)</h3>
+                                        <span style="font-size: 0.7rem; color: var(--text-muted);">Shelves 01 – 08 · 4 Rows Tall</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="viewRoomPhoto('tower')" title="View real photo of this shelving unit">📷 Photo</button>
                                 </div>
-                                <button class="btn btn-secondary btn-sm" onclick="viewRoomPhoto('tower')" title="View real photo of this shelving unit">📷 View Photo</button>
+                                <div class="shelf-unit" style="padding: 10px; background: #d8c3a0; border-radius: 6px; box-shadow: inset 0 0 0 2px #c2a97f, 0 10px 25px rgba(0,0,0,0.5);">
+                                    <div class="shelf-wall" style="display: grid; grid-template-columns: repeat(2, var(--cubby-size)); gap: 8px;">
+                                        ${towerHTML}
+                                    </div>
+                                </div>
                             </div>
-                            <div class="shelf-wall" style="--cols: 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
-                                ${towerHTML}
+
+                            <!-- Unit 2: Horizontal Credenza (4x2) standing on floor -->
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding: 0 0.25rem;">
+                                    <div>
+                                        <h3 style="font-size: 0.9rem; color: #38bdf8; margin: 0; font-weight: 600;">Credenza Unit (4×2)</h3>
+                                        <span style="font-size: 0.7rem; color: var(--text-muted);">Shelves 09 – 16 · Top: 09–12 | Bottom: 13–16</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="viewRoomPhoto('credenza')" title="View real photo of this shelving unit">📷 Photo</button>
+                                </div>
+                                <div class="shelf-unit" style="padding: 10px; background: #d8c3a0; border-radius: 6px; box-shadow: inset 0 0 0 2px #c2a97f, 0 10px 25px rgba(0,0,0,0.5);">
+                                    <div class="shelf-wall" style="display: grid; grid-template-columns: repeat(4, var(--cubby-size)); gap: 8px;">
+                                        ${credenzaHTML}
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Unit 2: Horizontal Credenza (4x2) -->
-                        <div style="flex: 2 1 650px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                                <div>
-                                    <h3 style="font-size: 0.95rem; color: #38bdf8; margin: 0; font-weight: 600;">Credenza Unit (4×2 Horizontal)</h3>
-                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Shelves 09 – 16 · 8 Cubbies (Top: 9, 11, 13, 15 | Bottom: 10, 12, 14, 16)</span>
-                                </div>
-                                <button class="btn btn-secondary btn-sm" onclick="viewRoomPhoto('credenza')" title="View real photo of this shelving unit">📷 View Photo</button>
-                            </div>
-                            <div class="shelf-wall" style="--cols: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
-                                ${credenzaHTML}
-                            </div>
+                        <!-- Continuous Floor Line underneath both units -->
+                        <div style="min-width: max-content; margin-top: 0; padding-top: 0;">
+                            <div style="height: 14px; background: linear-gradient(180deg, #6d4021 0%, #3e2210 100%); border-radius: 2px 2px 0 0; box-shadow: 0 -2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12);" title="Room Floor (Both Units Stand on the Floor)"></div>
+                            <div style="height: 10px; background: #261408; opacity: 0.9; box-shadow: 0 4px 10px rgba(0,0,0,0.6);"></div>
                         </div>
                     </div>
                 `;
