@@ -1738,13 +1738,13 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
             </div>
 
-            <div class="ft-cell" style="flex: 1 1 380px;">
-                <span class="ft-label" style="color: #f472b6; cursor: pointer;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
-                <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
-                <span id="liveCoverTrack" class="ft-track">Idle</span>
-                <span id="liveCoverCounts" class="ft-muted">-</span>
-                <button class="btn btn-primary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; font-weight: 600;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start Artwork</button>
-                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; display: none;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
+            <div class="ft-cell" style="flex: 1 1 440px; display: flex; align-items: center; gap: 0.4rem; overflow: hidden;">
+                <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
+                <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
+                <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.55rem; font-size: 0.7rem; font-weight: bold; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.55rem; font-size: 0.7rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
+                <span id="liveCoverTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
+                <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
             </div>
 
             <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
@@ -2759,10 +2759,19 @@ Select a song from the library list on the left to read and inspect its full lyr
                     btnTabRun.className = st.running ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
                 }
 
-                document.getElementById('liveCoverTrack').textContent = st.running ? (st.current || '').split('/').slice(-2).join(' / ') : (st.last_updated ? 'Last run ' + st.last_updated : 'Idle');
-                document.getElementById('liveCoverCounts').textContent = st.total_folders
-                    ? `${(st.done_folders || 0).toLocaleString()} / ${st.total_folders.toLocaleString()} folders · ${(st.album_covers_on_disk ?? 0).toLocaleString()} album covers · ${(st.song_covers_on_disk ?? 0).toLocaleString()} song covers · ${(st.no_artwork || 0).toLocaleString()} without art`
-                    : '-';
+                const trackEl = document.getElementById('liveCoverTrack');
+                if (trackEl) {
+                    trackEl.textContent = st.running ? (st.current || '').split('/').slice(-2).join(' / ') : (st.last_updated ? 'Last run ' + st.last_updated : 'Idle');
+                    trackEl.title = st.current || (st.last_updated ? 'Last run ' + st.last_updated : '');
+                }
+                const countsEl = document.getElementById('liveCoverCounts');
+                if (countsEl) {
+                    const totalCovers = (st.album_covers_on_disk || 0) + (st.song_covers_on_disk || 0);
+                    countsEl.textContent = st.total_folders
+                        ? `${(st.done_folders || 0).toLocaleString()} / ${st.total_folders.toLocaleString()} dirs · ${totalCovers.toLocaleString()} covers`
+                        : '-';
+                    countsEl.title = `${st.done_folders || 0} / ${st.total_folders || 0} folders scanned, ${st.album_covers_on_disk || 0} album covers, ${st.song_covers_on_disk || 0} song covers, ${st.no_artwork || 0} without art`;
+                }
 
                 const totalCovers = (st.album_covers_on_disk || 0) + (st.song_covers_on_disk || 0);
                 const artBadge = document.getElementById('countArtworkBadge');
@@ -4325,19 +4334,202 @@ Select a song from the library list on the left to read and inspect its full lyr
                             ` : '<span style="color: var(--text-muted); font-size: 0.75rem;">Not downloaded</span>')}
                         </td>
                         <td style="text-align: right;">
-                            <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
+                            <div style="display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center;">
+                                <button class="btn btn-secondary btn-sm" id="btnToggle_${escapeHtml(p.id)}" style="font-size: 0.75rem; color: #38bdf8; border-color: #0284c7; font-weight: 500;" onclick="togglePlaylistTracks('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">
+                                    👁 View Tracks
+                                </button>
                                 <button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="exportPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">
-                                    Export Tracklist
+                                    Export
                                 </button>
                                 <button class="btn btn-primary btn-sm" style="font-size: 0.75rem;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">
-                                    Download MP3s
+                                    Download All
                                 </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="tracksRow_${escapeHtml(p.id)}" style="display: none; background: #0b1120;">
+                        <td colspan="6" style="padding: 0.75rem 1rem; border-top: 1px dashed #1e293b; border-bottom: 2px solid #0284c7;">
+                            <div id="tracksContainer_${escapeHtml(p.id)}">
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Loading tracks...</div>
                             </div>
                         </td>
                     </tr>
                 `).join('') || '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No playlists found.</td></tr>';
             } catch (e) {
                 if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error loading playlists: ${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        const playlistTracksCache = {};
+
+        async function togglePlaylistTracks(pid, title) {
+            const row = document.getElementById(`tracksRow_${pid}`);
+            const btn = document.getElementById(`btnToggle_${pid}`);
+            if (!row) return;
+
+            if (row.style.display !== 'none') {
+                row.style.display = 'none';
+                if (btn) btn.innerHTML = '👁 View Tracks';
+                return;
+            }
+
+            row.style.display = 'table-row';
+            if (btn) btn.innerHTML = '▲ Hide Tracks';
+
+            const container = document.getElementById(`tracksContainer_${pid}`);
+            if (!container) return;
+
+            if (playlistTracksCache[pid]) {
+                renderPlaylistTracks(pid, title, playlistTracksCache[pid]);
+                return;
+            }
+
+            container.innerHTML = `<div style="color: #38bdf8; font-size: 0.85rem; padding: 0.75rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="display: inline-block; animation: pulse 1.5s infinite;">⏳</span> Loading tracklist for <b>${escapeHtml(title)}</b>...
+            </div>`;
+
+            try {
+                const res = await fetch(`/api/online_playlists/tracks?id=${encodeURIComponent(pid)}&title=${encodeURIComponent(title)}`);
+                const data = await res.json();
+                const tracks = data.tracks || [];
+                playlistTracksCache[pid] = tracks;
+                renderPlaylistTracks(pid, title, tracks);
+            } catch (err) {
+                container.innerHTML = `<div style="color: var(--accent-red); font-size: 0.85rem; padding: 0.5rem 0;">Error loading tracks: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function filterPlaylistTracks(pid, title) {
+            const input = document.getElementById(`trackSearch_${pid}`);
+            const q = (input ? input.value : '').toLowerCase().trim();
+            const tracks = playlistTracksCache[pid] || [];
+            const filtered = q ? tracks.filter(t => (t.title || '').toLowerCase().includes(q) || (t.uploader || '').toLowerCase().includes(q)) : tracks;
+            renderPlaylistTracksTableBody(pid, title, filtered);
+        }
+
+        function renderPlaylistTracks(pid, title, tracks) {
+            const container = document.getElementById(`tracksContainer_${pid}`);
+            if (!container) return;
+
+            container.innerHTML = `
+                <div style="background: rgba(15, 23, 42, 0.95); border: 1px solid #1e293b; border-radius: 8px; padding: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-weight: 700; color: #38bdf8; font-size: 0.95rem;">${escapeHtml(title)} Tracks</span>
+                            <span class="status-tag status-both" style="font-size: 0.75rem;">${tracks.length} items</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">See items in playlist and download 1-by-1 as needed</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="trackSearch_${escapeHtml(pid)}" oninput="filterPlaylistTracks('${escapeHtml(pid)}', '${escapeHtml(title)}')"
+                                placeholder="Search title or artist..." class="search-input" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; width: 220px;">
+                            <button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="refreshPlaylistTracks('${escapeHtml(pid)}', '${escapeHtml(title)}')">&#8635; Reload</button>
+                        </div>
+                    </div>
+                    <div style="max-height: 420px; overflow-y: auto; border: 1px solid #1e293b; border-radius: 6px;">
+                        <table class="data-table" style="margin: 0; font-size: 0.8rem; width: 100%;">
+                            <thead>
+                                <tr style="position: sticky; top: 0; background: #0f172a; z-index: 2;">
+                                    <th style="width: 45px; text-align: center;">#</th>
+                                    <th>Track Title</th>
+                                    <th>Artist / Channel</th>
+                                    <th style="width: 80px;">Duration</th>
+                                    <th style="width: 140px;">Status</th>
+                                    <th style="width: 155px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tracklistTbody_${escapeHtml(pid)}">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            renderPlaylistTracksTableBody(pid, title, tracks);
+        }
+
+        function renderPlaylistTracksTableBody(pid, title, tracks) {
+            const tbody = document.getElementById(`tracklistTbody_${pid}`);
+            if (!tbody) return;
+            if (!tracks || tracks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No tracks match the search.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = tracks.map((t, idx) => `
+                <tr id="trackRow_${escapeHtml(pid)}_${escapeHtml(t.id || idx)}">
+                    <td style="text-align: center; color: var(--text-muted); font-size: 0.75rem;">${idx + 1}</td>
+                    <td>
+                        <strong style="color: #f1f5f9;">${escapeHtml(t.title || 'Untitled')}</strong>
+                        ${t.url ? `<a href="${escapeHtml(t.url)}" target="_blank" style="color: var(--accent-blue); font-size: 0.7rem; margin-left: 0.4rem; text-decoration: none;" title="Open in YouTube">&nearr;</a>` : ''}
+                    </td>
+                    <td style="color: var(--text-secondary);">${escapeHtml(t.uploader || '-')}</td>
+                    <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(t.duration_formatted || (t.duration ? Math.floor(t.duration/60) + ':' + String(t.duration%60).padStart(2, '0') : '-'))}</td>
+                    <td id="trackStatus_${escapeHtml(pid)}_${escapeHtml(t.id || idx)}">
+                        ${t.downloaded ? `
+                            <span class="status-tag status-both" style="font-size: 0.7rem;">✓ Downloaded</span>
+                        ` : `
+                            <span style="color: var(--text-muted); font-size: 0.75rem;">Not downloaded</span>
+                        `}
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-sm ${t.downloaded ? 'btn-secondary' : 'btn-primary'}"
+                                id="btnDlTrack_${escapeHtml(pid)}_${escapeHtml(t.id || idx)}"
+                                style="font-size: 0.72rem; padding: 0.2rem 0.55rem; white-space: nowrap;"
+                                onclick="downloadSingleTrackOneByOne('${escapeHtml(pid)}', '${escapeHtml(title)}', '${escapeHtml(t.id || '')}', '${escapeHtml(t.title || '')}', this, 'trackStatus_${escapeHtml(pid)}_${escapeHtml(t.id || idx)}')">
+                            ${t.downloaded ? '⬇ Re-download' : '⬇ Download MP3'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function refreshPlaylistTracks(pid, title) {
+            delete playlistTracksCache[pid];
+            const row = document.getElementById(`tracksRow_${pid}`);
+            if (row) row.style.display = 'none';
+            togglePlaylistTracks(pid, title);
+        }
+
+        async function downloadSingleTrackOneByOne(pid, plTitle, videoId, trackTitle, btn, statusElId) {
+            if (!videoId) {
+                alert('No video ID found for this track.');
+                return;
+            }
+            const statusEl = document.getElementById(statusElId);
+            const origBtnText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Downloading...';
+            if (statusEl) {
+                statusEl.innerHTML = '<span class="status-tag status-both" style="font-size: 0.7rem; animation: pulse 1.5s infinite;">⏳ Fetching MP3...</span>';
+            }
+
+            try {
+                const res = await fetch('/api/online_playlists/download_track', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: videoId, playlist_title: plTitle })
+                });
+                const data = await res.json();
+                if (data.status === 'downloaded' || data.status === 'already_downloaded') {
+                    btn.className = 'btn btn-sm btn-secondary';
+                    btn.innerHTML = '✓ Downloaded';
+                    btn.disabled = false;
+                    if (statusEl) {
+                        statusEl.innerHTML = '<span class="status-tag status-both" style="font-size: 0.7rem;">✓ Downloaded</span>';
+                    }
+                    if (playlistTracksCache[pid]) {
+                        const tr = playlistTracksCache[pid].find(x => x.id === videoId);
+                        if (tr) tr.downloaded = true;
+                    }
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnText;
+                    if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-red); font-size: 0.75rem;">Failed</span>`;
+                    alert('Download failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btn.innerHTML = origBtnText;
+                if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-red); font-size: 0.75rem;">Error</span>`;
+                alert('Download request failed: ' + e.message);
             }
         }
 

@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 """
 Scan Dataset Manager & Baseline Delta Tracker
 Maintains timestamped drive/cloud scans and computes relative deltas against baseline.
@@ -18,7 +28,6 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-import config
 
 DATASETS_DIR = os.path.join(config.DATA_DIR, "datasets")
 BASELINE_DIR = os.path.join(DATASETS_DIR, "baseline")

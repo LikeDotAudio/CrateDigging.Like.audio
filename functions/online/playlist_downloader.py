@@ -1,5 +1,14 @@
-import config
 #!/usr/bin/env python3
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 """
 Online Playlist Manager & Downloader (Google / YouTube Music)
 Connects with online Google / YouTube accounts via authenticated session,
@@ -301,6 +310,136 @@ def export_all_playlists() -> Dict[str, Any]:
 
     BATCH_STATUS["running"] = False
     return {"total_exported": len(results), "errors": BATCH_STATUS["errors"]}
+
+def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Music") -> Dict[str, Any]:
+    """
+    Downloads a single track as MP3 and generates companion sidecars.
+    """
+    clean_title = "".join(c for c in playlist_title if c.isalnum() or c in " ._-").strip() or "Liked Music"
+    target_dir = os.path.join(DOWNLOADS_DIR, clean_title)
+    os.makedirs(target_dir, exist_ok=True)
+
+    if video_id_or_url.startswith("http"):
+        url = video_id_or_url
+    else:
+        url = f"https://www.youtube.com/watch?v={video_id_or_url}"
+
+    out_template = os.path.join(target_dir, "%(artist,creator,uploader)s - %(album,playlist_title)s - %(title)s.%(ext)s")
+    archive_file = os.path.join(target_dir, ".download_archive.txt")
+
+    cmd = get_ytdlp_cmd() + [
+        "--extract-audio",
+        "--audio-format", "mp3",
+        "--audio-quality", "0",
+        "--add-metadata",
+        "--embed-thumbnail",
+        "--no-overwrites",
+        "--download-archive", archive_file,
+        "-o", out_template,
+        url
+    ]
+
+    print(f"Downloading single track {url} into {target_dir}...")
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    new_file = None
+    for f in list(os.listdir(target_dir)):
+        if f.endswith(".mp3"):
+            old_path = os.path.join(target_dir, f)
+            try:
+                from mutagen.easyid3 import EasyID3
+                tags = EasyID3(old_path)
+                art = (tags.get('artist', [''])[0]).strip() or 'Unknown Artist'
+                alb = (tags.get('album', [''])[0]).strip() or clean_title
+                tit = (tags.get('title', [''])[0]).strip() or os.path.splitext(f)[0]
+                std_name = f"{art} - {alb} - {tit}.mp3"
+                clean_name = "".join(c for c in std_name if c not in '<>:"/\\|?*').strip()
+                if clean_name and clean_name != f:
+                    new_path = os.path.join(target_dir, clean_name)
+                    if not os.path.exists(new_path):
+                        os.rename(old_path, new_path)
+                        for ext in [".json", ".lyrics.json", ".COVER.jpg"]:
+                            if os.path.exists(old_path + ext):
+                                os.rename(old_path + ext, new_path + ext)
+                        old_path = new_path
+                new_file = old_path
+            except Exception as e:
+                pass
+
+    if new_file and os.path.exists(new_file):
+        try:
+            from mutagen.id3 import ID3, COMM
+            id3 = ID3(new_file)
+            id3.add(COMM(encoding=3, lang='eng', desc='', text='ADDED BY MUSIC LIBRARY MANAGER'))
+            id3.save(v2_version=3)
+        except Exception:
+            pass
+        write_sidecar(new_file, generate_lyrics=True)
+        write_album_sidecar(target_dir)
+
+    return {
+        "success": proc.returncode == 0 or (new_file is not None),
+        "file": new_file,
+        "playlist": clean_title,
+        "url": url
+    }
+
+def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "") -> List[Dict[str, Any]]:
+    """
+    Returns tracks for a playlist, using cached JSON metadata if available,
+    annotating whether each track has already been downloaded to disk.
+    """
+    clean_title = "".join(c for c in title if c.isalnum() or c in " ._-").strip() if title else ""
+    candidates = []
+    if clean_title:
+        candidates.append(os.path.join(METADATA_DIR, f"{clean_title}.json"))
+    if playlist_id_or_url == "LM" or "list=LM" in playlist_id_or_url:
+        candidates.append(os.path.join(METADATA_DIR, "Liked Music.json"))
+        candidates.append(os.path.join(METADATA_DIR, "Liked Music (YouTube Music).json"))
+
+    tracks = []
+    target_playlist_name = clean_title or "Liked Music"
+    for c in candidates:
+        if os.path.exists(c):
+            try:
+                with open(c, "r", encoding="utf-8") as f:
+                    d = json.load(f)
+                    tracks = d.get("tracks", [])
+                    target_playlist_name = d.get("playlist_title") or target_playlist_name
+                    if tracks:
+                        break
+            except Exception:
+                pass
+
+    if not tracks:
+        data = get_playlist_tracks(playlist_id_or_url)
+        tracks = data.get("tracks", [])
+        target_playlist_name = data.get("playlist_title") or target_playlist_name
+
+    # Check downloads folder
+    clean_dl_name = "".join(c for c in target_playlist_name if c.isalnum() or c in " ._-").strip()
+    possible_dirs = [
+        os.path.join(DOWNLOADS_DIR, clean_dl_name),
+        os.path.join(DOWNLOADS_DIR, "Liked Music"),
+        os.path.join(DOWNLOADS_DIR, "Liked Music YouTube Music")
+    ]
+    downloaded_files = []
+    for d in possible_dirs:
+        if os.path.exists(d):
+            downloaded_files.extend(os.listdir(d))
+
+    for t in tracks:
+        t_id = t.get("id", "")
+        t_title = (t.get("title") or "").lower()
+        is_dl = False
+        if t_id and any(t_id in f for f in downloaded_files if f.endswith(".mp3")):
+            is_dl = True
+        elif t_title and any(t_title in f.lower() for f in downloaded_files if f.endswith(".mp3")):
+            is_dl = True
+        t["downloaded"] = is_dl
+        t["playlist_title"] = target_playlist_name
+
+    return tracks
 
 def download_all_playlists() -> Dict[str, Any]:
     global BATCH_STATUS

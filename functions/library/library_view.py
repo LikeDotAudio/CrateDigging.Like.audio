@@ -1,3 +1,13 @@
+import os, sys
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.realpath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+import config
 """One dataset behind every library tab.
 
 Every tab (Master Library, Audiobooks, In Both, Exact Bit-for-Bit, Cloud Only,
@@ -8,7 +18,6 @@ lyrics cache, the MusicBrainz crawler results and the vinyl shelves joined on.
 GET /api/library?view=<tab>&search=&status=&category=A,B&exclude_category=
                  &artist=&album=&sort=<column>&dir=asc|desc&page=&limit=
 """
-import config
 import glob
 import json
 import os
@@ -549,7 +558,6 @@ def api_cover():
 @bp.route("/api/datasets/baseline")
 def api_datasets_baseline():
     """Return metadata about the archived baseline scan dataset."""
-    import config
     meta_path = os.path.join(config.BASELINE_DATASET_DIR, "dataset_metadata.json")
     if os.path.exists(meta_path):
         with open(meta_path, "r", encoding="utf-8") as f:
@@ -560,7 +568,6 @@ def api_datasets_baseline():
 @bp.route("/api/datasets/delta")
 def api_datasets_delta():
     """Return the latest scan delta relative to the baseline dataset."""
-    import config
     delta_path = os.path.join(config.DELTAS_DATA_DIR, "latest_scan_delta.json")
     if os.path.exists(delta_path):
         with open(delta_path, "r", encoding="utf-8") as f:

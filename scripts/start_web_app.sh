@@ -9,6 +9,6 @@ else
 fi
 cd "$SCRIPT_DIR"
 
-PORT="${PORT:-8080}"
+PORT="${PORT:-33333}"
 echo "Starting MUSIC SORT Interactive Web App on http://localhost:$PORT ..."
 python3 "$PROJECT_ROOT/app.py"

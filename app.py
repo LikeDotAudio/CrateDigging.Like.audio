@@ -786,6 +786,28 @@ def get_download_status():
         "batch": playlist_downloader.BATCH_STATUS
     })
 
+@app.route('/api/online_playlists/tracks')
+def get_online_playlist_tracks():
+    pid = request.args.get('id', '')
+    title = request.args.get('title', '')
+    if not pid:
+        return jsonify({"error": "Missing playlist id"}), 400
+    tracks = playlist_downloader.get_cached_or_live_playlist_tracks(pid, title)
+    return jsonify({"playlist_id": pid, "tracks": tracks, "total": len(tracks)})
+
+@app.route('/api/online_playlists/download_track', methods=['POST'])
+def download_single_online_track():
+    data = request.json or {}
+    vid = data.get('video_id') or data.get('id')
+    pl_title = data.get('playlist_title') or "Liked Music"
+    if not vid:
+        return jsonify({"error": "Missing video_id"}), 400
+    try:
+        res = playlist_downloader.download_single_track(vid, playlist_title=pl_title)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # Record Collection tab: routes live in record_collection.py
 from record_collection import records_bp
 app.register_blueprint(records_bp)
@@ -802,7 +824,7 @@ def download_file(file_type):
 
 if __name__ == '__main__':
     load_data()
-    port = int(os.environ.get('PORT', 8080))
+    port = int(os.environ.get('PORT', 33333))
     print(f"\n============================================================")
     print(f"CrateDigging.Like.audio — INTERACTIVE MUSIC PLATFORM")
     print(f"Open your browser at: http://localhost:{port}")
