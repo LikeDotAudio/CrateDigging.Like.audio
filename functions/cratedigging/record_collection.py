@@ -21,11 +21,15 @@ import json
 import time
 import threading
 import tempfile
+import logging
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 from flask import Blueprint, request, jsonify, send_file, render_template
 
 APP_DIR = config.PROJECT_ROOT
+BASE_DIR = APP_DIR
 RECORD_COLLECTION_DIR = os.path.join(APP_DIR, "record collection")
 REGION_CACHE_PATH = os.path.join(APP_DIR, "record_photo_regions.json")
 EDIT_LOG_PATH = os.path.join(APP_DIR, "record_edits.log")
@@ -551,3 +555,239 @@ def export_records(fmt):
                         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         headers={"Content-Disposition": f'attachment; filename="record_collection_{stamp}.xlsx"'})
     return jsonify({"error": "format must be csv, json or xlsx"}), 400
+
+
+@records_bp.route("/api/records/tracklist")
+def get_record_tracklist():
+    """
+    Fetches the full track index for a vinyl record.
+    Checks SQLite mb_release_cache, MusicBrainz release recordings, Discogs, and local audio.
+    """
+    import urllib.parse
+    import urllib.request
+    import sqlite3
+
+    artist = request.args.get("artist", "").strip()
+    title = request.args.get("title", "").strip()
+    cat_num = request.args.get("catalog_number", "").strip()
+
+    if not title or title.lower() in ('unknown', 'unknown title', '[no text]'):
+        return jsonify({"tracks": [], "source": "none"})
+
+    clean_artist = artist.replace("?", "").strip()
+    clean_title = title.replace("?", "").strip()
+    tracks = []
+    source = "musicbrainz"
+
+    # 1. Check local SQLite cache first
+    mb_db = os.path.join(BASE_DIR, "musicbrainz_cache.db")
+    try:
+        if os.path.exists(mb_db):
+            with sqlite3.connect(mb_db) as con:
+                c = con.cursor()
+                c.execute("""
+                    CREATE TABLE IF NOT EXISTS album_tracklists (
+                        artist TEXT, album TEXT, tracks_json TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        PRIMARY KEY (artist, album)
+                    );
+                """)
+                c.execute("SELECT tracks_json FROM album_tracklists WHERE LOWER(artist) = LOWER(?) AND LOWER(album) = LOWER(?);", (clean_artist, clean_title))
+                r = c.fetchone()
+                if r and r[0]:
+                    tracks = json.loads(r[0])
+                    source = "cache"
+    except Exception:
+        pass
+
+    # 2. If not in cache, query MusicBrainz Release API
+    if not tracks:
+        try:
+            q_parts = [f'release:"{clean_title}"']
+            if clean_artist and clean_artist.lower() != 'unknown artist':
+                q_parts.append(f'artist:"{clean_artist}"')
+            if cat_num:
+                q_parts.append(f'catno:"{cat_num}"')
+
+            q_str = " AND ".join(q_parts)
+            url = f"https://musicbrainz.org/ws/2/release/?query={urllib.parse.quote(q_str)}&fmt=json&limit=1"
+            headers = {"User-Agent": "CrateDiggingApp/2.0 ( contact@like.audio )", "Accept": "application/json"}
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                rel_data = json.loads(resp.read().decode('utf-8'))
+                releases = rel_data.get("releases", [])
+                if releases:
+                    rel_id = releases[0]["id"]
+                    t_url = f"https://musicbrainz.org/ws/2/release/{rel_id}?inc=recordings&fmt=json"
+                    t_req = urllib.request.Request(t_url, headers=headers)
+                    with urllib.request.urlopen(t_req, timeout=6) as t_resp:
+                        t_data = json.loads(t_resp.read().decode('utf-8'))
+                        for med in t_data.get("media", []):
+                            for tr in med.get("tracks", []):
+                                rec = tr.get("recording", {})
+                                len_ms = tr.get("length") or rec.get("length") or 0
+                                dur_s = round(len_ms / 1000) if len_ms else 0
+                                tracks.append({
+                                    "position": tr.get("position"),
+                                    "title": tr.get("title") or rec.get("title") or f"Track {tr.get('position')}",
+                                    "artist": rec.get("artist-credit", [{}])[0].get("name") if rec.get("artist-credit") else clean_artist,
+                                    "length_sec": dur_s if dur_s else None,
+                                    "duration_str": f"{dur_s // 60}:{dur_s % 60:02d}" if dur_s else None
+                                })
+                    if tracks:
+                        try:
+                            with sqlite3.connect(mb_db) as con:
+                                con.execute("INSERT OR REPLACE INTO album_tracklists (artist, album, tracks_json) VALUES (?, ?, ?);",
+                                            (clean_artist, clean_title, json.dumps(tracks)))
+                        except Exception:
+                            pass
+        except Exception as e:
+            logger.debug(f"Tracklist fetch note: {e}")
+
+    # 3. Fallback to local digital library if MusicBrainz didn't yield tracks
+    if not tracks:
+        try:
+            from functions.db_pg import get_db_cursor
+            with get_db_cursor(dict_cursor=True) as cur:
+                cur.execute("""
+                    SELECT song_title, artist_name, duration_seconds, hdd_path, format
+                    FROM cratedigging.local_files
+                    WHERE (LOWER(album_name) = LOWER(%s) OR album_name ILIKE %s)
+                      AND (hdd_path NOT LIKE 'record collection/%%' OR hdd_path IS NULL)
+                    ORDER BY song_title;
+                """, (clean_title, f"%{clean_title}%"))
+                local_rows = cur.fetchall()
+                if local_rows:
+                    source = "local_library"
+                    for idx, r in enumerate(local_rows, 1):
+                        dur_s = r.get("duration_seconds")
+                        tracks.append({
+                            "position": idx,
+                            "title": r.get("song_title"),
+                            "artist": r.get("artist_name") or clean_artist,
+                            "length_sec": dur_s,
+                            "duration_str": f"{dur_s // 60}:{dur_s % 60:02d}" if dur_s else None,
+                            "local_audio": {
+                                "path": r.get("hdd_path"),
+                                "format": r.get("format"),
+                                "duration": dur_s,
+                                "stream_url": f"/api/audio/stream?path={urllib.parse.quote(r.get('hdd_path') or '')}&title={urllib.parse.quote(r.get('song_title') or '')}&artist={urllib.parse.quote(r.get('artist_name') or clean_artist)}"
+                            } if r.get("hdd_path") else None
+                        })
+        except Exception as e:
+            logger.debug(f"Local files tracklist fallback note: {e}")
+
+    # 4. Check for local audio match & lyrics availability for each track
+    lyrics_db = os.path.join(BASE_DIR, "lyrics_cache.db")
+    has_synced_set = set()
+    try:
+        if os.path.exists(lyrics_db):
+            with sqlite3.connect(lyrics_db) as l_con:
+                l_cur = l_con.cursor()
+                l_cur.execute("SELECT LOWER(TRIM(title)) FROM lyrics WHERE synced_lyrics IS NOT NULL;")
+                has_synced_set = set(r[0] for r in l_cur.fetchall())
+    except Exception:
+        pass
+
+    local_tracks_map = {}
+    try:
+        from functions.db_pg import get_db_cursor
+        with get_db_cursor(dict_cursor=True) as cur:
+            cur.execute("""
+                SELECT song_title, hdd_path, format, duration_seconds
+                FROM cratedigging.local_files
+                WHERE hdd_path IS NOT NULL
+                  AND (LOWER(album_name) = LOWER(%s) OR album_name ILIKE %s);
+            """, (clean_title, f"%{clean_title}%"))
+            for r in cur.fetchall():
+                local_tracks_map[r['song_title'].strip().lower()] = {
+                    "path": r['hdd_path'],
+                    "format": r['format'],
+                    "duration": r['duration_seconds'],
+                    "stream_url": f"/api/audio/stream?path={urllib.parse.quote(r['hdd_path'])}&title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_artist)}"
+                }
+    except Exception:
+        pass
+
+    for t in tracks:
+        t_tit = (t.get("title") or "").strip().lower()
+        t["has_lyrics"] = (t_tit in has_synced_set)
+        t["local_audio"] = local_tracks_map.get(t_tit)
+
+    return jsonify({
+        "status": "success",
+        "artist": clean_artist,
+        "album": clean_title,
+        "tracks": tracks,
+        "total_tracks": len(tracks),
+        "source": source
+    })
+
+
+@records_bp.route("/api/records/find_digital_copy")
+def find_record_digital_copy():
+    """
+    Finds if a physical vinyl record has a local or remote digital copy.
+    """
+    import urllib.parse
+    artist = request.args.get("artist", "").strip()
+    title = request.args.get("title", "").strip()
+
+    clean_artist = artist.replace("?", "").strip()
+    clean_title = title.replace("?", "").strip()
+
+    local_match = None
+    try:
+        from functions.db_pg import get_db_cursor
+        with get_db_cursor(dict_cursor=True) as cur:
+            cur.execute("""
+                SELECT song_title, artist_name, album_name, hdd_path, format, duration_seconds
+                FROM cratedigging.local_files
+                WHERE hdd_path IS NOT NULL
+                  AND (LOWER(album_name) = LOWER(%s) OR album_name ILIKE %s OR LOWER(song_title) = LOWER(%s))
+                  AND (artist_name ILIKE %s OR %s = '')
+                LIMIT 1;
+            """, (clean_title, f"%{clean_title}%", clean_title, f"%{clean_artist}%", clean_artist))
+            row = cur.fetchone()
+            if row:
+                local_match = {
+                    "source": "local_files",
+                    "title": row['song_title'],
+                    "artist": row['artist_name'],
+                    "album": row['album_name'],
+                    "path": row['hdd_path'],
+                    "format": row['format'],
+                    "stream_url": f"/api/audio/stream?path={urllib.parse.quote(row['hdd_path'])}&title={urllib.parse.quote(row['song_title'])}&artist={urllib.parse.quote(row['artist_name'])}"
+                }
+
+            if not local_match:
+                cur.execute("""
+                    SELECT track_title, artist_name, local_mp3_path
+                    FROM cratedigging.online_playlist_tracks
+                    WHERE downloaded = TRUE AND local_mp3_path IS NOT NULL
+                      AND (track_title ILIKE %s OR %s ILIKE ('%%' || track_title || '%%'))
+                    LIMIT 1;
+                """, (f"%{clean_title}%", clean_title))
+                p_row = cur.fetchone()
+                if p_row:
+                    local_match = {
+                        "source": "downloaded_playlist",
+                        "title": p_row['track_title'],
+                        "artist": p_row['artist_name'],
+                        "path": p_row['local_mp3_path'],
+                        "format": "mp3",
+                        "stream_url": f"/api/audio/stream?path={urllib.parse.quote(p_row['local_mp3_path'])}&title={urllib.parse.quote(p_row['track_title'])}&artist={urllib.parse.quote(p_row['artist_name'])}"
+                    }
+    except Exception as e:
+        logger.error(f"Error querying digital copy: {e}")
+
+    remote_stream = {
+        "search_url": f"https://music.youtube.com/search?q={urllib.parse.quote(clean_artist + ' ' + clean_title)}",
+        "service": "YouTube Music"
+    }
+
+    return jsonify({
+        "status": "success",
+        "found_local": bool(local_match),
+        "local_match": local_match,
+        "remote_stream": remote_stream
+    })

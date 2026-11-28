@@ -6,20 +6,31 @@
     <title>CrateDigging.Like.audio — Music Library & Metadata Explorer</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        ::selection {
+            background: rgb(244, 144, 44) !important;
+            color: #000000 !important;
+        }
+        ::-moz-selection {
+            background: rgb(244, 144, 44) !important;
+            color: #000000 !important;
+        }
+
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --bg-hover: #334155;
+            --bg-primary: #050507;
+            --bg-secondary: #0b0b0e;
+            --bg-card: #111116;
+            --bg-hover: #191922;
             --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --accent-blue: #38bdf8;
-            --accent-green: #4ade80;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-orange: rgb(244, 144, 44);
+            --accent-theme: rgb(244, 144, 44);
+            --accent-theme-glow: rgba(244, 144, 44, 0.45);
+            --accent-blue: rgb(244, 144, 44);
+            --accent-green: #22c55e;
             --accent-purple: #c084fc;
-            --accent-orange: #fb923c;
             --accent-red: #f87171;
-            --border-color: #334155;
+            --border-color: #202026;
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
@@ -53,7 +64,7 @@
             min-width: 235px;
             max-width: 235px;
             height: 100vh;
-            background: #090e1a;
+            background: #060608;
             border-right: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
@@ -64,7 +75,7 @@
         .sidebar-header {
             padding: 0.65rem 0.85rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(8, 8, 12, 0.95);
             flex-shrink: 0;
         }
 
@@ -126,9 +137,13 @@
         }
 
         .sidebar-btn.active {
-            color: #fff;
-            background: #2563eb !important;
-            font-weight: 600;
+            color: #000000 !important;
+            background: rgb(244, 144, 44) !important;
+            font-weight: 700;
+        }
+        .sidebar-btn.active .badge-count {
+            background-color: rgba(0, 0, 0, 0.25) !important;
+            color: #000000 !important;
         }
 
         .sidebar-btn .btn-label {
@@ -150,7 +165,7 @@
         .sidebar-footer {
             padding: 0.6rem 0.75rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(10, 10, 14, 0.95);
             flex-shrink: 0;
         }
 
@@ -189,7 +204,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: #0f172a;
+            background: #050507;
             position: relative;
         }
 
@@ -197,8 +212,8 @@
             height: 38px;
             min-height: 38px;
             max-height: 38px;
-            background: rgba(15, 23, 42, 0.96);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(9, 9, 12, 0.98);
+            border-bottom: 1px solid #1f1f26;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -299,11 +314,13 @@
         }
 
         .btn-primary {
-            background-color: #2563eb;
-            color: white;
+            background-color: rgb(244, 144, 44);
+            color: #000000;
+            font-weight: 700;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #f7a24c;
+            color: #000000;
         }
 
         .btn-secondary {
@@ -381,7 +398,7 @@
         .function-cluster {
             display: flex;
             align-items: center;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(10, 10, 14, 0.55);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 8px;
             padding: 0.2rem 0.35rem;
@@ -425,8 +442,9 @@
         }
 
         .tab-btn.active {
-            color: white;
-            background-color: #2563eb;
+            color: #000000 !important;
+            background-color: rgb(244, 144, 44) !important;
+            font-weight: 700;
         }
 
         .badge-count {
@@ -520,7 +538,7 @@
 
         /* ---- Record collection: illustrated shelves ---- */
         .rec-view-btn { border-radius: 0 !important; background: var(--bg-primary); color: var(--text-secondary); border: none !important; }
-        .rec-view-btn.active { background: #2563eb; color: #fff; }
+        .rec-view-btn.active { background: rgb(244, 144, 44); color: #000; font-weight: 700; }
         .rec-swatch { display: inline-block; width: 10px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 0.3rem; }
         .zone-high { background: linear-gradient(90deg, #15803d, #22c55e); }
         .zone-medium { background: linear-gradient(90deg, #b45309, #f59e0b); }
@@ -580,11 +598,11 @@
         .spine.dim { opacity: 0.16; }
         .spine.hit { box-shadow: 0 0 0 2px #fde047; z-index: 1; }
         .spine.spine-mb-glow {
-            box-shadow: 0 0 6px 1px #38bdf8, inset 0 0 4px rgba(56, 189, 248, 0.45) !important;
-            border-top: 2px solid #38bdf8 !important;
+            box-shadow: 0 0 7px 1px rgb(244, 144, 44), inset 0 0 4px rgba(244, 144, 44, 0.45) !important;
+            border-top: 2px solid rgb(244, 144, 44) !important;
         }
         .spine.spine-mb-glow:hover {
-            box-shadow: 0 0 14px 2px #38bdf8, 0 -4px 10px rgba(56, 189, 248, 0.8) !important;
+            box-shadow: 0 0 16px 3px rgb(244, 144, 44), 0 -4px 12px rgba(244, 144, 44, 0.9) !important;
             transform: translateY(-8px);
         }
         /* Floating Tactile Spine Hover Card */
@@ -593,14 +611,35 @@
             z-index: 10000;
             display: none;
             pointer-events: auto;
-            width: 295px;
-            background: rgba(15, 23, 42, 0.96);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.45);
+            width: 310px;
+            background: rgba(9, 9, 12, 0.98);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgb(244, 144, 44);
             border-radius: 10px;
             padding: 0.75rem;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.25);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95), 0 0 20px rgba(244, 144, 44, 0.35);
             transition: opacity 0.15s ease;
+        }
+        /* Clickable Record Field Badges */
+        .rv-clickable-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            background: rgba(244, 144, 44, 0.12);
+            border: 1px solid rgba(244, 144, 44, 0.4);
+            color: rgb(244, 144, 44);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .rv-clickable-badge:hover {
+            background: rgba(244, 144, 44, 0.25);
+            border-color: rgb(244, 144, 44);
+            box-shadow: 0 0 10px rgba(244, 144, 44, 0.4);
+            transform: translateY(-1px);
         }
         /* Live Synchronized Teleprompter Player Styling */
         .prompter-line {
@@ -956,7 +995,7 @@
         }
 
         .progress-bar-fill {
-            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            background: linear-gradient(90deg, #f4902c, #d97706);
             height: 100%;
             width: 0%;
             transition: width 0.3s;
@@ -1051,7 +1090,7 @@
             position: fixed;
             bottom: 2rem;
             right: 2rem;
-            background: #1e293b;
+            background: #121217;
             color: #fbbf24;
             border: 1px solid rgba(245, 158, 11, 0.5);
             padding: 0.75rem 1.25rem;
@@ -1195,7 +1234,7 @@
             position: absolute;
             top: 8px;
             right: 8px;
-            background: rgba(15, 23, 42, 0.88);
+            background: rgba(10, 10, 14, 0.88);
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 12px;
@@ -1220,7 +1259,7 @@
             display: flex;
             height: 5px;
             width: 100%;
-            background: #1e293b;
+            background: #121217;
         }
         .swatch-strip span {
             flex: 1;
@@ -1301,7 +1340,7 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
         }
         .store-stat-pill {
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(10, 10, 14, 0.6);
             border: 1px solid var(--border-color);
             border-radius: 6px;
             padding: 0.25rem 0.65rem;
@@ -1397,7 +1436,7 @@
             top: 1rem;
             left: 1rem;
             pointer-events: none;
-            background: rgba(15, 23, 42, 0.8);
+            background: rgba(10, 10, 14, 0.8);
             backdrop-filter: blur(8px);
             padding: 0.5rem 0.85rem;
             border-radius: 8px;
@@ -1414,7 +1453,7 @@
             display: none;
             align-items: center;
             gap: 0.75rem;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(10, 10, 14, 0.85);
             backdrop-filter: blur(10px);
             padding: 0.6rem 1.25rem;
             border-radius: 30px;
@@ -2027,7 +2066,7 @@
                     </div>
 
                     <!-- In-Crate Genre Rows Switcher (shown in Digging Mode) -->
-                    <div id="storeGenreRowSelector" style="display: none; position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 10; flex-wrap: wrap; gap: 0.4rem; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(251, 146, 60, 0.3); align-items: center;">
+                    <div id="storeGenreRowSelector" style="display: none; position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 10; flex-wrap: wrap; gap: 0.4rem; background: rgba(10, 10, 14, 0.88); backdrop-filter: blur(8px); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(251, 146, 60, 0.3); align-items: center;">
                         <span style="font-size: 0.75rem; font-weight: 700; color: #fb923c; margin-right: 0.4rem;">GENRE ROWS:</span>
                         <div id="storeGenreChipsContainer" style="display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;"></div>
                     </div>
@@ -2119,7 +2158,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div style="background: rgba(15, 23, 42, 0.5); border-radius: 6px; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); font-size: 0.78rem;">
+                        <div style="background: rgba(10, 10, 14, 0.5); border-radius: 6px; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); font-size: 0.78rem;">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
                                 <span style="color: var(--text-muted);">Format:</span>
                                 <span id="storeSleeveFormat" style="color: #cbd5e1; font-weight: 500;">12" Vinyl LP 33⅓ RPM</span>
@@ -2331,7 +2370,7 @@
                         </div>
 
                         <!-- Teleprompter Controls Bar (Active in 'prompter' mode) -->
-                        <div id="prompterControlsBar" style="display: none; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 0.45rem 0.75rem; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;">
+                        <div id="prompterControlsBar" style="display: none; background: rgba(10, 10, 14, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 0.45rem 0.75rem; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                                 <button class="btn btn-primary btn-sm" id="btnPrompterPlay" style="padding: 0.2rem 0.65rem; font-weight: 700; background: #10b981; border-color: #059669;" onclick="togglePrompterPlay()">▶ Play & Sync</button>
                                 <span id="prompterTimecode" style="font-family: var(--font-mono); font-size: 0.75rem; color: #38bdf8;">0:00 / 0:00</span>
@@ -2379,7 +2418,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <button class="btn btn-secondary btn-sm" onclick="exportAllPlaylists()">
                             📋 Export All Metadata (M3U/CSV/JSON)
                         </button>
-                        <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="downloadAllPlaylists()">
+                        <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="downloadAllPlaylists()">
                             ⬇️ GET THEM ALL (Download All Playlists)
                         </button>
                         <button class="btn btn-secondary btn-sm" onclick="loadPlaylistsData()">
@@ -2389,7 +2428,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Live Batch Progress Banner -->
-                <div id="batchProgressBanner" style="display: none; background: rgba(30, 41, 59, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                <div id="batchProgressBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <span class="status-tag status-both" style="font-size: 0.75rem; animation: pulse 1.5s infinite;">● BATCH IN PROGRESS</span>
@@ -2397,7 +2436,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </div>
                         <span id="batchCountsText" style="font-family: var(--font-mono); font-size: 0.85rem; color: #38bdf8;">0 / 26</span>
                     </div>
-                    <div class="progress-bar-bg" style="width: 100%; height: 8px; margin: 0.35rem 0 0.5rem; border-radius: 4px; overflow: hidden; background: #0f172a;">
+                    <div class="progress-bar-bg" style="width: 100%; height: 8px; margin: 0.35rem 0 0.5rem; border-radius: 4px; overflow: hidden; background: #0a0a0d;">
                         <div id="batchProgressBar" class="progress-bar-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.3s ease;"></div>
                     </div>
                     <div style="font-size: 0.75rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
@@ -2407,7 +2446,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Custom URL Download Input Bar -->
-                <div style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <div style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
                     <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;">Add / Download Custom Playlist:</span>
                     <input type="text" id="customPlaylistInput" class="search-input" style="flex: 1; min-width: 250px;" placeholder="Paste YouTube / YouTube Music playlist URL (e.g. https://www.youtube.com/playlist?list=...)...">
                     <button class="btn btn-secondary btn-sm" onclick="exportCustomPlaylist()">Export Metadata</button>
@@ -2452,7 +2491,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <button class="btn btn-primary btn-sm" id="btnPushAllToYouTube" style="background: linear-gradient(135deg, #ef4444, #dc2626); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.4rem;" onclick="triggerPushAllGenrePlaylistsToYouTube()" title="Push all crates to Google / YouTube Music with naming convention CRATE.<PLAYLISTNAME>">
                             🚀 Push All to YouTube (CRATE.*)
                         </button>
-                        <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="triggerGenerateGenrePlaylists()">
+                        <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="triggerGenerateGenrePlaylists()">
                             ⚡ Generate All Genre Playlists
                         </button>
                         <button class="btn btn-secondary btn-sm" onclick="loadGenrePlaylistsData()">
@@ -2462,7 +2501,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Status Banner for Generation -->
-                <div id="genreGenerateStatusBanner" style="display: none; background: rgba(30, 41, 59, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+                <div id="genreGenerateStatusBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <span class="status-tag status-both" id="genreStatusPill" style="font-size: 0.75rem; animation: pulse 1.5s infinite;">● SCANNING</span>
@@ -2473,7 +2512,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Status Banner for YouTube Crate Push -->
-                <div id="youtubePushStatusBanner" style="display: none; background: rgba(30, 41, 59, 0.95); border: 1px solid #ef4444; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+                <div id="youtubePushStatusBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #ef4444; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <span class="status-tag status-both" id="ytPushStatusPill" style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; animation: pulse 1.5s infinite;">● SYNCING TO YOUTUBE</span>
@@ -2491,19 +2530,19 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                 <!-- Metrics Summary Bar -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Genre Crates</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="genreMetricCrates">16</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Tracks</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-green);" id="genreMetricTotalTracks">0</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Local Library Files</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #60a5fa;" id="genreMetricLocalTracks">0</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Cloud / Online Streams</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #c084fc;" id="genreMetricCloudTracks">0</div>
                     </div>
@@ -2550,7 +2589,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Controls Bar -->
-                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(15, 23, 42, 0.4); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(10, 10, 14, 0.4); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color);">
                     <div style="flex: 1 1 240px; min-width: 200px;">
                         <input type="text" id="artworkSearchInput" class="search-input" placeholder="Search artist, album, song, or hex code..." oninput="debounceArtworkSearch()">
                     </div>
@@ -2673,19 +2712,19 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Analysis Progress Banner (visible while running) -->
-                <div id="pristineProgressBarWrap" style="display: none; margin-bottom: 1.25rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 0.85rem 1rem;">
+                <div id="pristineProgressBarWrap" style="display: none; margin-bottom: 1.25rem; background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 0.85rem 1rem;">
                     <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.4rem;">
                         <span id="pristineProgressStage" style="color: #38bdf8; font-weight: 600;">Resolving Provenance & Mother Copies...</span>
                         <span id="pristineProgressPct" style="font-family: var(--font-mono); color: var(--text-primary);">0%</span>
                     </div>
                     <div class="progress-bar-bg" style="height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; overflow: hidden;">
-                        <div id="pristineProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width 0.3s;"></div>
+                        <div id="pristineProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #f4902c, #d97706); transition: width 0.3s;"></div>
                     </div>
                 </div>
 
                 <!-- 4 Summary Metric KPI Cards -->
                 <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #f59e0b; background: rgba(30, 41, 59, 0.8);">
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #f59e0b; background: rgba(14, 14, 18, 0.8);">
                         <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
                             <span>Physical Vinyl Wins</span>
                             <span style="font-size: 1.1rem;">📀</span>
@@ -2694,7 +2733,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <div style="font-size: 0.72rem; color: var(--text-secondary);">Provenance Champion (Shelves 01–16)</div>
                     </div>
 
-                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #38bdf8; background: rgba(30, 41, 59, 0.8);">
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #38bdf8; background: rgba(14, 14, 18, 0.8);">
                         <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
                             <span>Lossless Mother Copies</span>
                             <span style="font-size: 1.1rem;">💎</span>
@@ -2703,7 +2742,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <div style="font-size: 0.72rem; color: var(--text-secondary);">FLAC / WAV / AIFF Masters</div>
                     </div>
 
-                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #4ade80; background: rgba(30, 41, 59, 0.8);">
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #4ade80; background: rgba(14, 14, 18, 0.8);">
                         <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
                             <span>320k High-Fidelity</span>
                             <span style="font-size: 1.1rem;">🚀</span>
@@ -2712,7 +2751,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <div style="font-size: 0.72rem; color: var(--text-secondary);">320 kbps High-Bitrate MP3s</div>
                     </div>
 
-                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #c084fc; background: rgba(30, 41, 59, 0.8);">
+                    <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #c084fc; background: rgba(14, 14, 18, 0.8);">
                         <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
                             <span>Total Unique Works</span>
                             <span style="font-size: 1.1rem;">📚</span>
@@ -2723,7 +2762,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Controls & Filter Chips Bar -->
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; background: rgba(15, 23, 42, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; background: rgba(10, 10, 14, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                     <!-- Filter Chips Row -->
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Filter:</span>
@@ -2758,7 +2797,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px;">
                     <table class="data-table" style="width: 100%; border-collapse: collapse;">
                         <thead>
-                            <tr style="background: rgba(15, 23, 42, 0.9);">
+                            <tr style="background: rgba(8, 8, 12, 0.95);">
                                 <th style="width: 175px;">Provenance Champion</th>
                                 <th>Artist & Song Title</th>
                                 <th>Album</th>
@@ -2843,19 +2882,19 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                 <!-- KPI Telemetry Cards -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Undigitized Vinyl</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #fbbf24;" id="veMetricExclusives">803</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Physical Vinyl</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #f8fafc;" id="veMetricTotal">952</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Digitized / In Library</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #4ade80;" id="veMetricDigitized">149</div>
                     </div>
-                    <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Needle-Drop Studio Hours</div>
                         <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="veMetricHours">~602 hrs</div>
                     </div>
@@ -2947,7 +2986,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Pillar 1: Fidelity Funnel (Vinyl -> Lossless -> 320k -> Standard -> Cloud) -->
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                         <h3 style="font-size: 1.1rem; color: #38bdf8; display: flex; align-items: center; gap: 0.5rem;">
                             <span>💎 1. The Audio Fidelity Funnel</span>
@@ -2966,7 +3005,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Pillar 2: Physical, Format & Spatial Analytics (Tower vs Credenza & Physics) -->
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                         <h3 style="font-size: 1.1rem; color: #fbbf24; display: flex; align-items: center; gap: 0.5rem;">
                             <span>📦 2. Physical & Spatial Architecture: Tower vs. Credenza</span>
@@ -2978,7 +3017,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     <!-- Tower vs Credenza Breakdown Cards -->
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
                         <!-- Tower Card -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 1rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <strong style="color: #fbbf24; font-size: 0.95rem;">🗼 Tower Unit (Shelves 01–08)</strong>
                                 <span class="status-tag" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 0.7rem;">8 Cubbies</span>
@@ -2992,7 +3031,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </div>
 
                         <!-- Credenza Card -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 1rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <strong style="color: #38bdf8; font-size: 0.95rem;">🗄️ Credenza Unit (Shelves 09–16)</strong>
                                 <span class="status-tag" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-size: 0.7rem;">8 Cubbies</span>
@@ -3006,7 +3045,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </div>
 
                         <!-- Aggregate Physics Card -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 8px; padding: 1rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <strong style="color: #4ade80; font-size: 0.95rem;">🌐 Total Collection Physical Footprint</strong>
                                 <span class="status-tag" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; font-size: 0.7rem;">16 Shelves</span>
@@ -3034,7 +3073,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <!-- Secondary Row: Format/Speeds, Pressing Plants & Grading Spread -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
                     <!-- Format & Speeds -->
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                    <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
                         <h4 style="font-size: 0.95rem; color: #f472b6; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
                             <span>🎚️ Vinyl Formats & Playback Speeds</span>
                         </h4>
@@ -3044,7 +3083,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     </div>
 
                     <!-- Pressing Origin & Plants -->
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                    <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
                         <h4 style="font-size: 0.95rem; color: #38bdf8; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
                             <span>🏭 Pressing Plants & Geographic Origins</span>
                         </h4>
@@ -3054,7 +3093,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     </div>
 
                     <!-- Condition & Grading Spread -->
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                    <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
                         <h4 style="font-size: 0.95rem; color: #4ade80; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
                             <span>🧼 Media Grading & Ultrasonic Care Pipeline</span>
                         </h4>
@@ -3065,7 +3104,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Pillar 3: Catalog & Chronological Metrics (Decades, Delta, Label Lineage) -->
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                         <h3 style="font-size: 1.1rem; color: #c084fc; display: flex; align-items: center; gap: 0.5rem;">
                             <span>⏳ 3. Catalog & Chronological Metrics</span>
@@ -3114,7 +3153,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Pillar 4: Valuation & Market Liquidity (Portfolio Curves & Pareto 80/20) -->
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                         <h3 style="font-size: 1.1rem; color: #4ade80; display: flex; align-items: center; gap: 0.5rem;">
                             <span>📈 4. Portfolio Valuation Curves & Pareto 80/20 Liquidity</span>
@@ -3124,28 +3163,28 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
                         <!-- Low -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
                             <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Conservative Liquidation (Low)</div>
                             <div style="font-size: 1.45rem; font-weight: 700; color: #94a3b8; margin: 0.3rem 0;" id="valLowDisplay">$8,092</div>
                             <div style="font-size: 0.75rem; color: var(--text-secondary);">Wholesale / lot cash buyout estimate (~$8.50/LP)</div>
                         </div>
 
                         <!-- Median -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 8px; padding: 1rem;">
                             <div style="font-size: 0.78rem; color: #4ade80; text-transform: uppercase; font-weight: 600;">Fair Market Valuation (Median)</div>
                             <div style="font-size: 1.45rem; font-weight: 700; color: #4ade80; margin: 0.3rem 0;" id="valMedianDisplay">$17,612</div>
                             <div style="font-size: 0.75rem; color: var(--text-secondary);">Direct marketplace median price (~$18.50/LP)</div>
                         </div>
 
                         <!-- High -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
                             <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Top Archival Replacement (High / NM)</div>
                             <div style="font-size: 1.45rem; font-weight: 700; color: #38bdf8; margin: 0.3rem 0;" id="valHighDisplay">$36,176</div>
                             <div style="font-size: 0.75rem; color: var(--text-secondary);">Mint / Near-Mint collector replacement (~$38.00/LP)</div>
                         </div>
 
                         <!-- Pareto 80/20 -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 1rem;">
                             <div style="font-size: 0.78rem; color: #fbbf24; text-transform: uppercase; font-weight: 600;">Pareto 80/20 Concentration</div>
                             <div style="font-size: 1.45rem; font-weight: 700; color: #fbbf24; margin: 0.3rem 0;" id="valParetoDisplay">Top 190 LPs (~$14,090)</div>
                             <div style="font-size: 0.75rem; color: var(--text-secondary);">Top 20% of albums drive 80% of collection net worth</div>
@@ -3156,7 +3195,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <!-- Pillar 5 & 6: Visual Artwork Telemetry, Sonic Profile & Stylus Telemetry -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem;">
                     <!-- Artwork Visual Telemetry -->
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(244, 114, 182, 0.25); border-radius: 10px; padding: 1.25rem;">
+                    <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(244, 114, 182, 0.25); border-radius: 10px; padding: 1.25rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                             <h3 style="font-size: 1.05rem; color: #f472b6; display: flex; align-items: center; gap: 0.4rem;">
                                 <span>🎨 5. Artwork Visual & Color Telemetry</span>
@@ -3172,7 +3211,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     </div>
 
                     <!-- Sonic, Acoustic & Stylus Telemetry -->
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem;">
+                    <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                             <h3 style="font-size: 1.05rem; color: #38bdf8; display: flex; align-items: center; gap: 0.4rem;">
                                 <span>🎵 6. Sonic Telemetry & Stylus Needle Wear</span>
@@ -3180,7 +3219,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </div>
 
                         <!-- Stylus Health Gauge -->
-                        <div style="background: rgba(30, 41, 59, 0.7); border-radius: 8px; padding: 0.85rem; margin-bottom: 1rem;">
+                        <div style="background: rgba(14, 14, 18, 0.7); border-radius: 8px; padding: 0.85rem; margin-bottom: 1rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                                 <strong style="font-size: 0.85rem; color: #f8fafc; display: flex; align-items: center; gap: 0.35rem;">
                                     <span>🪡 Stylus Needle Life:</span>
@@ -3241,7 +3280,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Interactive Decade Navigation Ribbon -->
-                <div style="margin-bottom: 1.25rem; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem 1rem;">
+                <div style="margin-bottom: 1.25rem; background: rgba(10, 10, 14, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem 1rem;">
                     <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 0.5px;">
                         Quick-Jump to Musical Era:
                     </div>
@@ -3251,7 +3290,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </div>
 
                 <!-- Secondary Filter Bar & Search -->
-                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; background: rgba(15, 23, 42, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
                     <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;" id="timelineFilterChips">
                         <button class="pristine-chip active" data-filter="" onclick="setTimelineFilter('')">All Chronology</button>
                         <button class="pristine-chip" data-filter="vintage" onclick="setTimelineFilter('vintage')">🌟 Vintage Originals (&Delta; &le; 3 yrs)</button>
@@ -3282,35 +3321,49 @@ Select a song from the library list on the left to read and inspect its full lyr
     <!-- Footer: live work monitor + KPI summary + Audio Player -->
     <footer class="site-footer" id="siteFooter" style="padding: 0;">
         <!-- Persistent Audio Player Bar for Local Music -->
-        <div id="footerAudioPlayer" style="display: none; background: #070d19; border-bottom: 1px solid rgba(56, 189, 248, 0.4); padding: 0.4rem 1rem; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;">
-            <!-- Left: Artwork & Track Metadata -->
-            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 220px; flex: 1 1 250px;">
-                <img id="fPlayerCover" src="" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #1e293b; border: 1px solid rgba(255,255,255,0.15);" alt="Cover">
-                <div style="min-width: 0; flex: 1;">
-                    <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
-                    <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; color: var(--text-secondary);">
-                        <span id="fPlayerArtist" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="filterByArtist(this.textContent)" title="Click to view all songs & albums by this artist">-</span>
-                        <span class="status-tag status-both" style="font-size: 0.58rem; padding: 0.05rem 0.35rem; font-weight: 600;">✓ Local Audio</span>
+        <!-- Persistent Audio Player Bar (YouTube Music Black & Orange Style) -->
+        <div id="footerAudioPlayer" style="display: none; background: #08080b; border-bottom: 1px solid rgba(244, 144, 44, 0.4); padding: 0.45rem 1.25rem; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: nowrap;">
+            <!-- Left: Square Thumbnail, Title, Artist • Album • Year, Thumbs Up/Down, Menu -->
+            <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 250px; flex: 0 0 auto;">
+                <img id="fPlayerCover" src="" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #121215; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;" alt="Cover">
+                <div style="min-width: 0; max-width: 220px;">
+                    <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
+                    <div id="fPlayerSubtitle" style="font-size: 0.75rem; color: #a1a1aa; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <span id="fPlayerArtist" style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 600;" onclick="filterByArtist(this.textContent)" title="Filter library by artist">-</span>
+                        <span id="fPlayerAlbumYear" style="color: #71717a;"></span>
                     </div>
+                </div>
+                <!-- YouTube Music Like/Dislike icons & 3 dots -->
+                <div style="display: flex; align-items: center; gap: 0.55rem; color: #71717a; font-size: 0.95rem; user-select: none;">
+                    <span style="cursor: pointer; transition: color 0.2s;" onclick="this.style.color = (this.style.color === 'rgb(244, 144, 44)') ? '#71717a' : 'rgb(244, 144, 44)'" title="Thumb Up">👍</span>
+                    <span style="cursor: pointer; transition: color 0.2s;" onclick="this.style.color = (this.style.color === 'rgb(248, 113, 113)') ? '#71717a' : 'rgb(248, 113, 113)'" title="Thumb Down">👎</span>
+                    <span style="cursor: pointer; font-size: 1.15rem; font-weight: bold; color: #a1a1aa; line-height: 1;" onclick="openPlayerTrackMenu()" title="More track options">⋮</span>
                 </div>
             </div>
 
-            <!-- Center: Player Controls & Scrubbing Bar -->
-            <div style="display: flex; align-items: center; gap: 0.65rem; flex: 2 1 420px; justify-content: center; min-width: 280px;">
-                <button id="fPlayerBtnPrev" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playerSeekDelta(-10)" title="Rewind 10 seconds">⏪ 10s</button>
-                <button id="fPlayerBtnPlay" class="btn btn-primary btn-sm" style="padding: 0.2rem 0.75rem; font-size: 0.95rem; border-radius: 50px; min-width: 44px; font-weight: bold; background: #10b981; border-color: #059669;" onclick="togglePlayPause()" title="Play / Pause">▶</button>
-                <button id="fPlayerBtnNext" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playerSeekDelta(10)" title="Forward 10 seconds">10s ⏩</button>
-                <span id="fPlayerCurrentTime" style="font-family: var(--font-mono); font-size: 0.72rem; color: #38bdf8; min-width: 36px; text-align: right;">0:00</span>
-                <input type="range" id="fPlayerSeekBar" min="0" max="100" value="0" step="0.1" style="flex: 1; accent-color: #38bdf8; cursor: pointer; height: 5px;" oninput="onPlayerSeekInput()" onchange="onPlayerSeekChange()">
-                <span id="fPlayerDuration" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); min-width: 36px;">0:00</span>
+            <!-- Center: Shuffle, Prev 10s, Big Circular Play/Pause (Orange), Next 10s, Repeat, Seek bar -->
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1 1 auto; max-width: 650px; justify-content: center;">
+                <button id="fPlayerBtnPrev" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(-10)" title="Back 10s">⏮ 10s</button>
+                <button id="fPlayerBtnPlay" style="width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; background: rgb(244, 144, 44); border: none; color: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(244, 144, 44, 0.45); transition: transform 0.15s;" onclick="togglePlayPause()" title="Play / Pause">▶</button>
+                <button id="fPlayerBtnNext" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(10)" title="Forward 10s">10s ⏭</button>
+                
+                <span id="fPlayerCurrentTime" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); min-width: 34px; text-align: right;">0:00</span>
+                <input type="range" id="fPlayerSeekBar" min="0" max="100" value="0" step="0.1" style="flex: 1; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerSeekInput()" onchange="onPlayerSeekChange()">
+                <span id="fPlayerDuration" style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a; min-width: 34px;">0:00</span>
             </div>
 
-            <!-- Right: Speed, Volume, Close -->
-            <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 170px; justify-content: flex-end;">
-                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.68rem;" onclick="cyclePlaybackRate()" id="fPlayerRateBtn" title="Playback Speed">1.0x</button>
-                <span style="font-size: 0.85rem; cursor: pointer; user-select: none;" onclick="toggleMute()" id="fPlayerMuteIcon" title="Mute/Unmute">🔊</span>
-                <input type="range" id="fPlayerVolume" min="0" max="1" step="0.05" value="0.85" style="width: 65px; accent-color: #38bdf8; cursor: pointer; height: 4px;" oninput="onPlayerVolumeChange()" title="Volume">
-                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; border-radius: 50%;" onclick="closeFooterPlayer()" title="Stop and Close Player">✕</button>
+            <!-- Right: Volume, Repeat, Shuffle, Teleprompter / Lyrics caret expander, Close -->
+            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 240px; justify-content: flex-end; flex: 0 0 auto;">
+                <span style="font-size: 0.95rem; cursor: pointer; user-select: none;" onclick="toggleMute()" id="fPlayerMuteIcon" title="Mute/Unmute">🔊</span>
+                <input type="range" id="fPlayerVolume" min="0" max="1" step="0.05" value="0.85" style="width: 60px; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerVolumeChange()" title="Volume">
+                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.68rem; background: #141418; border-color: #27272a;" onclick="cyclePlaybackRate()" id="fPlayerRateBtn" title="Playback Speed">1.0x</button>
+                <span id="fPlayerRepeatBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleRepeat()" title="Repeat Track">🔁</span>
+                <span id="fPlayerShuffleBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleShuffle()" title="Shuffle">🔀</span>
+                <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.65rem; font-size: 0.72rem; font-weight: 700; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); display: flex; align-items: center; gap: 0.35rem;" onclick="openPlayerLyricsPrompter()" title="Open Teleprompter & Lyrics for currently playing song">
+                    <span>🎙️ Lyrics</span>
+                    <span style="font-size: 0.8rem; font-weight: 900;">▲</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; border-radius: 50%; background: transparent; border: none; color: #71717a;" onclick="closeFooterPlayer()" title="Close Player">✕</button>
             </div>
         </div>
         <audio id="globalAudioElement" preload="auto"></audio>
@@ -3471,30 +3524,82 @@ Select a song from the library list on the left to read and inspect its full lyr
                         Move the mouse over the photo to move the magnifier. The highlighted band is an estimate from the record's position; use "Fix location" to pin it exactly.
                     </div>
                 </div>
-                <div>
-                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem;">Spine text as read</div>
-                    <div id="rvSpine" style="font-family: var(--font-mono); font-size: 0.75rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.5rem; margin-bottom: 0.75rem; line-height: 1.5;"></div>
-                    <div id="rvNotes" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;"></div>
-                    <form id="rvForm" onsubmit="event.preventDefault(); saveRecordEdit();" style="display: grid; gap: 0.5rem; font-size: 0.78rem;">
-                        <label>Artist <input id="rvArtist" class="search-input" style="width: 100%;"></label>
-                        <label>Title <input id="rvTitleInput" class="search-input" style="width: 100%;"></label>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                            <label>Catalog # <input id="rvCatalog" class="search-input" style="width: 100%;"></label>
-                            <label>Label <input id="rvLabel" class="search-input" style="width: 100%;"></label>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <!-- Spine Text & Shelf Position -->
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Spine text as read</span>
+                            <span id="rvBadgeLocation" class="rv-clickable-badge" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;" onclick="jumpToShelfSlot(rv.rec.shelf, rv.rec.position)" title="Jump to shelf cubby">Shelf -, Slot #-</span>
                         </div>
-                        <label>Confidence
-                            <select id="rvConfidence" class="search-input" style="width: 100%;">
-                                <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
-                            </select>
-                        </label>
-                        <label>Notes <input id="rvNotesInput" class="search-input" style="width: 100%;"></label>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <button type="submit" class="btn btn-primary btn-sm">Save correction</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="rvSaveAndStep(1)" title="Save (if changed) and go to the next record">Save &amp; next &rarr;</button>
-                            <span id="rvSaveStatus" style="font-size: 0.75rem; color: var(--text-muted);"></span>
+                        <div id="rvSpine" style="font-family: var(--font-mono); font-size: 0.75rem; background: #08080a; border: 1px solid #202026; border-radius: 6px; padding: 0.5rem; line-height: 1.5; color: #f8fafc;"></div>
+                    </div>
+
+                    <!-- Clickable Record Navigation Badges -->
+                    <div style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.75rem; color: #a1a1aa; font-weight: 600; text-transform: uppercase;">Track & Artist Details (Click to explore)</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleEditFields" onclick="toggleEditFields()" style="background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); font-size: 0.7rem; padding: 0.15rem 0.55rem; font-weight: 700;">
+                                ✏️ Edit Fields
+                            </button>
                         </div>
-                        <div style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;">Saving writes to that shelf's shelf.json. The original reading is kept under "original", and every change is logged to record_edits.log.</div>
-                    </form>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+                            <span id="rvBadgeArtist" class="rv-clickable-badge" onclick="filterByArtist(this.dataset.val)" title="Click to view all songs & albums by this artist">Artist: -</span>
+                            <span id="rvBadgeTitle" class="rv-clickable-badge" onclick="filterLibraryByAlbum(this.dataset.val)" title="Click to view all copies of this album">Album: -</span>
+                            <span id="rvBadgeCatalog" class="rv-clickable-badge" onclick="searchByCatalog(this.dataset.val)" title="Filter library by catalog matrix">Cat: -</span>
+                            <span id="rvBadgeLabel" class="rv-clickable-badge" onclick="searchByLabel(this.dataset.val)" title="Filter library by record label">Label: -</span>
+                            <span id="rvBadgeConfidence" class="status-tag status-both" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;">High</span>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Edit Fields Form (Toggled by "Edit Fields") -->
+                    <div id="rvFormContainer" style="display: none; background: #0c0c10; border: 1px solid rgba(244, 144, 44, 0.4); border-radius: 8px; padding: 0.75rem;">
+                        <form id="rvForm" onsubmit="event.preventDefault(); saveRecordEdit();" style="display: grid; gap: 0.5rem; font-size: 0.78rem;">
+                            <label>Artist <input id="rvArtist" class="search-input" style="width: 100%;"></label>
+                            <label>Title <input id="rvTitleInput" class="search-input" style="width: 100%;"></label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                <label>Catalog # <input id="rvCatalog" class="search-input" style="width: 100%;"></label>
+                                <label>Label <input id="rvLabel" class="search-input" style="width: 100%;"></label>
+                            </div>
+                            <label>Confidence
+                                <select id="rvConfidence" class="search-input" style="width: 100%;">
+                                    <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+                                </select>
+                            </label>
+                            <label>Notes <input id="rvNotesInput" class="search-input" style="width: 100%;"></label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+                                <button type="submit" class="btn btn-primary btn-sm" style="background: rgb(244, 144, 44); color: #000; font-weight: 700;">Save correction</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="rvSaveAndStep(1)" title="Save and go to next record">Save &amp; next &rarr;</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditFields()">Cancel</button>
+                                <span id="rvSaveStatus" style="font-size: 0.75rem; color: var(--text-muted);"></span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Digital Copy Finder & Player Card -->
+                    <div id="rvDigitalCopyCard" style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem;">
+                        <div style="font-size: 0.75rem; color: #a1a1aa; font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.35rem;">
+                            <span>🔍 Digital Copy & Streaming Finder</span>
+                            <span id="rvDigitalStatusPill" class="status-tag ft-tag" style="font-size: 0.65rem;">Scanning...</span>
+                        </div>
+                        <div id="rvDigitalContent" style="font-size: 0.8rem; color: #f8fafc;">
+                            Searching local disk archive and cloud library for matching digital masters...
+                        </div>
+                    </div>
+
+                    <!-- Full Track Index & Lyrics Breakout Card -->
+                    <div id="rvTracklistCard" style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem; flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div style="font-size: 0.75rem; color: rgb(244, 144, 44); font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+                                <span>📋 Full Track Index</span>
+                                <span id="rvTrackCountBadge" class="status-tag status-both" style="font-size: 0.65rem; background: rgba(244, 144, 44, 0.15); color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4);">-</span>
+                            </div>
+                            <span id="rvTracklistSource" style="font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono);">-</span>
+                        </div>
+                        <!-- Scrollable Tracklist View -->
+                        <div id="rvTracklistContainer" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; padding-right: 0.25rem;">
+                            <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.82rem;">Loading track index...</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3621,7 +3726,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
     <!-- Modal for Genre Crate Tracklist & Direct Audio Playback -->
     <div class="modal-overlay" id="genreTracksModal" style="display: none;" onclick="if(event.target === this) closeGenreTracksModal()">
-        <div class="modal-card" style="max-width: 1050px; width: 95vw; max-height: 90vh; display: flex; flex-direction: column; background: #0f172a; border: 1px solid #0284c7; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+        <div class="modal-card" style="max-width: 1050px; width: 95vw; max-height: 90vh; display: flex; flex-direction: column; background: #0a0a0d; border: 1px solid #0284c7; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
             <div class="modal-header" style="flex-shrink: 0; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <span style="font-size: 2rem;" id="genreModalIcon">🎧</span>
@@ -6602,13 +6707,262 @@ Select a song from the library list on the left to read and inspect its full lyr
             document.getElementById('rvFlick').innerHTML = cards.join('');
         }
 
+        function toggleEditFields() {
+            const formBox = document.getElementById('rvFormContainer');
+            if (!formBox) return;
+            const isHidden = (formBox.style.display === 'none' || formBox.style.display === '');
+            formBox.style.display = isHidden ? 'block' : 'none';
+            const btn = document.getElementById('btnToggleEditFields');
+            if (btn) btn.textContent = isHidden ? '✕ Close Form' : '✏️ Edit Fields';
+        }
+
+        function filterLibraryByAlbum(album) {
+            if (!album) return;
+            closeRecordViewer();
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = album;
+            switchTab('master');
+            if (typeof loadTabData === 'function') loadTabData();
+        }
+
+        function searchByCatalog(cat) {
+            if (!cat) return;
+            closeRecordViewer();
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = cat;
+            switchTab('master');
+            if (typeof loadTabData === 'function') loadTabData();
+        }
+
+        function searchByLabel(label) {
+            if (!label) return;
+            closeRecordViewer();
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = label;
+            switchTab('master');
+            if (typeof loadTabData === 'function') loadTabData();
+        }
+
+        async function loadRvDigitalCopy(artist, title) {
+            const pill = document.getElementById('rvDigitalStatusPill');
+            const box = document.getElementById('rvDigitalContent');
+            if (!box) return;
+
+            if (pill) {
+                pill.textContent = 'Scanning...';
+                pill.className = 'status-tag ft-tag';
+            }
+            box.innerHTML = '<span class="ft-muted">Searching local library and streaming sources...</span>';
+
+            try {
+                const res = await fetch(`/api/records/find_digital_copy?artist=${encodeURIComponent(artist || '')}&title=${encodeURIComponent(title || '')}`);
+                const data = await res.json();
+
+                if (data.found_local && data.local_match) {
+                    const m = data.local_match;
+                    if (pill) {
+                        pill.textContent = `✓ Local Master (${(m.format || 'audio').toUpperCase()})`;
+                        pill.className = 'status-tag status-both ft-tag';
+                        pill.style.background = 'rgba(74, 222, 128, 0.15)';
+                        pill.style.color = '#4ade80';
+                    }
+                    box.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-weight: 700; color: #4ade80; font-size: 0.85rem;">💎 Local Digital Master Found</div>
+                                <div style="font-size: 0.72rem; color: #a1a1aa; font-family: var(--font-mono); margin-top: 0.15rem; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(m.path)}">
+                                    ${escapeHtml(m.path)}
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="playAudioTrack('${escapeHtml(m.stream_url)}', '${escapeHtml(m.title)}', '${escapeHtml(m.artist)}', '')" style="background: rgb(244, 144, 44); border: none; color: #000; font-weight: 700; padding: 0.25rem 0.75rem; box-shadow: 0 0 10px rgba(244, 144, 44, 0.4);">
+                                ▶ Play Digital Master
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    if (pill) {
+                        pill.textContent = '📀 Vinyl Exclusive';
+                        pill.className = 'status-tag ft-tag';
+                        pill.style.background = 'rgba(244, 144, 44, 0.15)';
+                        pill.style.color = 'rgb(244, 144, 44)';
+                    }
+                    const sUrl = (data.remote_stream && data.remote_stream.search_url) ? data.remote_stream.search_url : '#';
+                    box.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                            <div style="font-size: 0.78rem; color: #a1a1aa;">
+                                Undigitized vinyl record. Not yet found on local disk.
+                            </div>
+                            <a href="${sUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); display: inline-flex; align-items: center; gap: 0.35rem;">
+                                🎧 Search on YouTube Music ↗
+                            </a>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.warn('Error loading digital copy:', e);
+                box.innerHTML = '<span style="color: #f87171; font-size: 0.75rem;">Error querying digital copy.</span>';
+            }
+        }
+
+        async function loadRvTracklist(artist, title, catalog_number) {
+            const container = document.getElementById('rvTracklistContainer');
+            const badge = document.getElementById('rvTrackCountBadge');
+            const srcEl = document.getElementById('rvTracklistSource');
+            if (!container) return;
+
+            container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8rem;">Querying release track index...</div>';
+            if (badge) badge.textContent = '...';
+
+            try {
+                const res = await fetch(`/api/records/tracklist?artist=${encodeURIComponent(artist || '')}&title=${encodeURIComponent(title || '')}&catalog_number=${encodeURIComponent(catalog_number || '')}`);
+                const data = await res.json();
+                const tracks = data.tracks || [];
+
+                if (badge) badge.textContent = `${tracks.length} tracks`;
+                if (srcEl) srcEl.textContent = `Source: ${data.source ? data.source.toUpperCase() : 'DB'}`;
+
+                if (tracks.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8rem;">No track index indexed yet for this release.</div>';
+                    return;
+                }
+
+                container.innerHTML = tracks.map((tr, idx) => {
+                    const dur = tr.duration_str ? `<span style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a;">${tr.duration_str}</span>` : '';
+                    const playBtn = tr.local_audio ? `
+                        <button class="btn btn-secondary btn-sm" style="font-size: 0.65rem; padding: 0.15rem 0.4rem; color: #4ade80; border-color: rgba(74, 222, 128, 0.4);" onclick="playAudioTrack('${escapeHtml(tr.local_audio.stream_url)}', '${escapeHtml(tr.title)}', '${escapeHtml(tr.artist || artist)}', '')" title="Play local digital track">
+                            ▶ Play
+                        </button>
+                    ` : '';
+
+                    return `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.55rem; background: #08080a; border: 1px solid #1a1a20; border-radius: 6px; font-size: 0.78rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1;">
+                                <span style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); font-weight: 700; min-width: 18px;">${tr.position || (idx + 1)}.</span>
+                                <span style="font-weight: 600; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(tr.title)}">${escapeHtml(tr.title)}</span>
+                                ${dur}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+                                ${playBtn}
+                                <button class="btn btn-primary btn-sm" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); font-weight: 700;" onclick="breakoutTrackToLyrics('${escapeHtml(tr.title)}', '${escapeHtml(tr.artist || artist)}', '${escapeHtml(title)}')" title="Break out into synchronized Teleprompter & Lyrics">
+                                    🎙️ Lyrics
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.warn('Error loading tracklist:', e);
+                container.innerHTML = '<div style="text-align: center; color: #f87171; padding: 1.5rem; font-size: 0.8rem;">Error loading tracklist.</div>';
+            }
+        }
+
+        async function breakoutTrackToLyrics(trackTitle, artistName, albumTitle) {
+            closeRecordViewer();
+            switchTab('lyrics');
+
+            // Quick fetch or search for lyrics
+            const searchInput = document.getElementById('lyricsSearchInput');
+            if (searchInput) searchInput.value = trackTitle;
+
+            try {
+                const res = await fetch(`/api/lyrics?artist=${encodeURIComponent(artistName || '')}&title=${encodeURIComponent(trackTitle || '')}&album=${encodeURIComponent(albumTitle || '')}`);
+                const data = await res.json();
+                if (data.found) {
+                    readLyricsInPane(data);
+                    setReaderMode('prompter');
+                } else {
+                    readLyricsInPane({
+                        title: trackTitle,
+                        artist: artistName,
+                        album: albumTitle,
+                        plain_lyrics: `[Lyrics searching...]\nSong: ${trackTitle}\nArtist: ${artistName}\nAlbum: ${albumTitle}`
+                    });
+                }
+            } catch (e) {
+                console.warn('Note breaking out to lyrics:', e);
+            }
+        }
+
+        function openPlayerLyricsPrompter() {
+            const titleEl = document.getElementById('fPlayerTitle');
+            const artistEl = document.getElementById('fPlayerArtist');
+            const songTitle = titleEl ? titleEl.textContent : '';
+            const artistName = artistEl ? artistEl.textContent : '';
+
+            if (songTitle && songTitle !== 'No track loaded') {
+                breakoutTrackToLyrics(songTitle, artistName, '');
+            } else {
+                switchTab('lyrics');
+            }
+        }
+
+        function openPlayerTrackMenu() {
+            const titleEl = document.getElementById('fPlayerTitle');
+            const artistEl = document.getElementById('fPlayerArtist');
+            const songTitle = titleEl ? titleEl.textContent : '';
+            const artistName = artistEl ? artistEl.textContent : '';
+            if (songTitle && songTitle !== 'No track loaded') {
+                filterByArtist(artistName);
+            }
+        }
+
+        function toggleShuffle() {
+            const btn = document.getElementById('fPlayerShuffleBtn');
+            if (btn) {
+                const isActive = (btn.style.color === 'rgb(244, 144, 44)');
+                btn.style.color = isActive ? '#a1a1aa' : 'rgb(244, 144, 44)';
+                showShelfToast(isActive ? 'Shuffle Off' : '🔀 Shuffle On');
+            }
+        }
+
+        function toggleRepeat() {
+            const btn = document.getElementById('fPlayerRepeatBtn');
+            if (btn) {
+                const isActive = (btn.style.color === 'rgb(244, 144, 44)');
+                btn.style.color = isActive ? '#a1a1aa' : 'rgb(244, 144, 44)';
+                showShelfToast(isActive ? 'Repeat Off' : '🔁 Repeat On');
+            }
+        }
+
         function showRecordInViewer() {
             const r = rv.rec = rv.shelfItems[rv.idx];
             if (!r) return;
             document.getElementById('rvTitle').textContent = `${r.artist || 'Unknown artist'} — ${r.title || 'Unknown title'}`;
             document.getElementById('rvSub').textContent = `${r.shelf} · position ${r.position} of ${r.shelf_count} from the left · confidence: ${r.confidence || '-'}${r.user_edited ? ' · edited by you' : ''}`;
             document.getElementById('rvSpine').textContent = r.spine_text || '(no spine text)';
-            document.getElementById('rvNotes').textContent = r.notes ? 'Notes: ' + r.notes : '';
+
+            // Populate clickable badges
+            const bArtist = document.getElementById('rvBadgeArtist');
+            if (bArtist) {
+                bArtist.textContent = r.artist ? `Artist: ${r.artist} ↗` : 'Artist: Unknown ↗';
+                bArtist.dataset.val = r.artist || '';
+            }
+            const bTitle = document.getElementById('rvBadgeTitle');
+            if (bTitle) {
+                bTitle.textContent = r.title ? `Album: ${r.title} ↗` : 'Album: Unknown ↗';
+                bTitle.dataset.val = r.title || '';
+            }
+            const bCatalog = document.getElementById('rvBadgeCatalog');
+            if (bCatalog) {
+                bCatalog.textContent = r.catalog_number ? `Cat: ${r.catalog_number} ↗` : 'Cat: -';
+                bCatalog.dataset.val = r.catalog_number || '';
+            }
+            const bLabel = document.getElementById('rvBadgeLabel');
+            if (bLabel) {
+                bLabel.textContent = r.label ? `Label: ${r.label} ↗` : 'Label: -';
+                bLabel.dataset.val = r.label || '';
+            }
+            const bLoc = document.getElementById('rvBadgeLocation');
+            if (bLoc) {
+                bLoc.textContent = `${r.shelf}, Slot #${r.position}`;
+            }
+            const bConf = document.getElementById('rvBadgeConfidence');
+            if (bConf) {
+                bConf.textContent = `Confidence: ${(r.confidence || 'low').toUpperCase()}`;
+                bConf.className = `status-tag ${(r.confidence === 'high') ? 'status-both' : 'status-hdd'}`;
+            }
+
+            // Populate Edit form inputs
             document.getElementById('rvArtist').value = r.artist || '';
             document.getElementById('rvTitleInput').value = r.title || '';
             document.getElementById('rvCatalog').value = r.catalog_number || '';
@@ -6616,11 +6970,15 @@ Select a song from the library list on the left to read and inspect its full lyr
             document.getElementById('rvConfidence').value = (r.confidence || 'low').toLowerCase();
             document.getElementById('rvNotesInput').value = r.notes || '';
             rv.formSnap = rvFormValues();
+
+            // Load Digital Copy status & Full Track Index asynchronously
+            loadRvDigitalCopy(r.artist, r.title);
+            loadRvTracklist(r.artist, r.title, r.catalog_number);
+
             rvRenderFlick();
             const photos = r.shelf_photos && r.shelf_photos.length ? r.shelf_photos : (r.photo ? [r.photo] : []);
             const sel = document.getElementById('rvPhotoSelect');
             sel.innerHTML = photos.map((p, k) => `<option value="${escapeHtml(p)}">${k + 1}. ${escapeHtml(p)}${p === r.photo ? ' (best read)' : ''}</option>`).join('');
-            // stay on the photo the user picked while flicking along the same shelf, unless this record was read elsewhere
             const keep = rv.photo && photos.includes(rv.photo) && rv.lastFolder === r.folder && rv.userPickedPhoto;
             rv.lastFolder = r.folder;
             rvLoadPhoto(keep ? rv.photo : (r.photo || photos[0]), false);
@@ -6882,7 +7240,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     if (p.is_downloading) {
                         dlBtnHtml = `<button class="btn btn-secondary btn-sm" style="font-size: 0.75rem; opacity: 0.7;" disabled>⏳ In Progress...</button>`;
                     } else if (isPartial) {
-                        dlBtnHtml = `<button class="btn btn-primary btn-sm" style="font-size: 0.75rem; background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: 600;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">▶ Continue Download (${total - done} left)</button>`;
+                        dlBtnHtml = `<button class="btn btn-primary btn-sm" style="font-size: 0.75rem; background: linear-gradient(135deg, #f4902c, #d97706); font-weight: 600;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">▶ Continue Download (${total - done} left)</button>`;
                     } else if (isComplete) {
                         dlBtnHtml = `<button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="downloadPlaylist('${escapeHtml(p.id)}', '${escapeHtml(p.title)}')">&#8635; Re-sync All</button>`;
                     } else {
@@ -6989,7 +7347,7 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (!container) return;
 
             container.innerHTML = `
-                <div style="background: rgba(15, 23, 42, 0.95); border: 1px solid #1e293b; border-radius: 8px; padding: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+                <div style="background: rgba(10, 10, 14, 0.95); border: 1px solid #1f1f26; border-radius: 8px; padding: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <span style="font-weight: 700; color: #38bdf8; font-size: 0.95rem;">${escapeHtml(title)} Tracks</span>
@@ -7002,10 +7360,10 @@ Select a song from the library list on the left to read and inspect its full lyr
                             <button class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="refreshPlaylistTracks('${escapeHtml(pid)}', '${escapeHtml(title)}')">&#8635; Reload</button>
                         </div>
                     </div>
-                    <div style="max-height: 420px; overflow-y: auto; border: 1px solid #1e293b; border-radius: 6px;">
+                    <div style="max-height: 420px; overflow-y: auto; border: 1px solid #1f1f26; border-radius: 6px;">
                         <table class="data-table" style="margin: 0; font-size: 0.8rem; width: 100%;">
                             <thead>
-                                <tr style="position: sticky; top: 0; background: #0f172a; z-index: 2;">
+                                <tr style="position: sticky; top: 0; background: #0a0a0d; z-index: 2;">
                                     <th style="width: 45px; text-align: center;">#</th>
                                     <th>Track Title</th>
                                     <th>Artist / Channel</th>
@@ -8417,35 +8775,35 @@ Select a song from the library list on the left to read and inspect its full lyr
             const topCards = document.getElementById('analyticsTopCards');
             if (topCards) {
                 topCards.innerHTML = `
-                    <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 1rem;">
                         <div style="font-size: 0.75rem; color: #fbbf24; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
                             <span>👑 Provenance Wins</span>
                         </div>
                         <div style="font-size: 1.6rem; font-weight: 800; color: #fbbf24; margin: 0.25rem 0;">${(f.vinyl_wins || 0).toLocaleString()} Works</div>
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">100% Provenance Champion across ${s.total_vinyl || 952} physical LPs</div>
                     </div>
-                    <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 1rem;">
                         <div style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
                             <span>💎 Lossless Masters</span>
                         </div>
                         <div style="font-size: 1.6rem; font-weight: 800; color: #38bdf8; margin: 0.25rem 0;">${(f.lossless_mothers || 0).toLocaleString()} Works</div>
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">FLAC / WAV / AIFF (1,411 kbps+ studio master grade)</div>
                     </div>
-                    <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 8px; padding: 1rem;">
                         <div style="font-size: 0.75rem; color: #4ade80; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
                             <span>🚀 320k CBR Masters</span>
                         </div>
                         <div style="font-size: 1.6rem; font-weight: 800; color: #4ade80; margin: 0.25rem 0;">${(f.high_320_mothers || 0).toLocaleString()} Works</div>
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">Constant 320 kbps high fidelity broadcast archive</div>
                     </div>
-                    <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 8px; padding: 1rem;">
                         <div style="font-size: 0.75rem; color: #c084fc; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
                             <span>☁️ Cloud Masters</span>
                         </div>
                         <div style="font-size: 1.6rem; font-weight: 800; color: #c084fc; margin: 0.25rem 0;">${(f.gdrive_mothers || 0).toLocaleString()} Tracks</div>
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">Google Drive & YouTube streaming archives</div>
                     </div>
-                    <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(251, 146, 60, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(251, 146, 60, 0.4); border-radius: 8px; padding: 1rem;">
                         <div style="font-size: 0.75rem; color: #fb923c; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
                             <span>📻 Playback Duration</span>
                         </div>
@@ -8470,7 +8828,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 funnelContainer.innerHTML = stages.map(st => {
                     const pct = Math.max(2, Math.round((st.count / totalWorks) * 100));
                     return `
-                        <div style="background: rgba(30, 41, 59, 0.4); border-radius: 8px; padding: 0.65rem 0.85rem; border: 1px solid rgba(255,255,255,0.06);">
+                        <div style="background: rgba(14, 14, 18, 0.4); border-radius: 8px; padding: 0.65rem 0.85rem; border: 1px solid rgba(255,255,255,0.06);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.82rem;">
                                 <div style="display: flex; align-items: center; gap: 0.45rem;">
                                     <span>${st.icon}</span>
@@ -8519,7 +8877,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     const unitColor = sh.unit === 'tower' ? '#fbbf24' : '#38bdf8';
                     return `
                         <div onclick="jumpToShelfSlot('${escapeHtml(sh.shelf_id)}', 1)"
-                             style="cursor: pointer; background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.55rem; transition: all 0.2s ease;"
+                             style="cursor: pointer; background: rgba(14, 14, 18, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.55rem; transition: all 0.2s ease;"
                              onmouseover="this.style.borderColor='${unitColor}'; this.style.transform='translateY(-2px)';"
                              onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='none';"
                              title="Click to jump to ${escapeHtml(sh.shelf_id)} in Records view">
@@ -8770,7 +9128,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             if (items.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: rgba(15, 23, 42, 0.4); border-radius: 8px;">
+                    <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: rgba(10, 10, 14, 0.4); border-radius: 8px;">
                         No albums or physical records match the selected era/filter criteria.
                     </div>
                 `;
@@ -8825,15 +9183,15 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                                 const coverSrc = it.cover_id ? `/api/cover/${it.cover_id}` : '';
                                 const coverEl = coverSrc 
-                                    ? `<img src="${coverSrc}" style="width: 54px; height: 54px; border-radius: 4px; object-fit: cover; background: #0f172a; border: 1px solid rgba(255,255,255,0.15);" alt="Album Jacket">`
-                                    : `<div style="width: 54px; height: 54px; border-radius: 4px; background: #1e293b; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💿</div>`;
+                                    ? `<img src="${coverSrc}" style="width: 54px; height: 54px; border-radius: 4px; object-fit: cover; background: #0a0a0d; border: 1px solid rgba(255,255,255,0.15);" alt="Album Jacket">`
+                                    : `<div style="width: 54px; height: 54px; border-radius: 4px; background: #121217; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💿</div>`;
 
                                 const motherFmt = it.mother_copy && it.mother_copy.format ? it.mother_copy.format.toUpperCase() : '';
                                 const motherBit = it.mother_copy && it.mother_copy.bitrate ? `${it.mother_copy.bitrate}k` : '';
                                 const isLossless = it.mother_copy && it.mother_copy.source === 'LOCAL_LOSSLESS';
 
                                 return `
-                                    <div style="background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.85rem; display: flex; gap: 0.75rem; transition: transform 0.2s ease, border-color 0.2s ease;"
+                                    <div style="background: rgba(14, 14, 18, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.85rem; display: flex; gap: 0.75rem; transition: transform 0.2s ease, border-color 0.2s ease;"
                                          onmouseover="this.style.borderColor='${deltaColor}'; this.style.transform='translateY(-2px)';"
                                          onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='none';">
                                         
@@ -9000,13 +9358,13 @@ Select a song from the library list on the left to read and inspect its full lyr
     <!-- Floating Tactile Spine Hover Card -->
     <div id="spineHoverCard" onmouseenter="if (spineHoverTimer) clearTimeout(spineHoverTimer);" onmouseleave="hideSpineHoverCard()">
         <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
-            <img id="shcCover" src="" style="width: 64px; height: 64px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.6); flex-shrink: 0; background: #0f172a;" alt="Album Cover" onerror="this.onerror=null; this.src='/api/record_store/sleeve_art?title=Vinyl&artist=Album';">
+            <img id="shcCover" src="" style="width: 64px; height: 64px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.6); flex-shrink: 0; background: #0a0a0d;" alt="Album Cover" onerror="this.onerror=null; this.src='/api/record_store/sleeve_art?title=Vinyl&artist=Album';">
             <div style="min-width: 0; flex: 1;">
                 <div id="shcTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">-</div>
-                <div id="shcArtist" style="font-size: 0.8rem; color: #38bdf8; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Click to view all songs & albums by this artist">-</div>
+                <div id="shcArtist" style="font-size: 0.8rem; color: rgb(244, 144, 44); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Click to view all songs & albums by this artist">-</div>
                 <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.72rem; font-family: var(--font-mono);">
                     <span id="shcLocation" style="color: #fbbf24; font-weight: 700;">-</span>
-                    <span id="shcMbBadge" class="status-tag status-both" style="font-size: 0.6rem; padding: 0.1rem 0.35rem; display: none; background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);">🧠 MusicBrainz</span>
+                    <span id="shcMbBadge" class="status-tag status-both" style="font-size: 0.6rem; padding: 0.1rem 0.35rem; display: none; background: rgba(244, 144, 44, 0.15); border-color: rgb(244, 144, 44); color: rgb(244, 144, 44); box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);">🧠 MusicBrainz</span>
                 </div>
             </div>
         </div>
@@ -9019,7 +9377,7 @@ Select a song from the library list on the left to read and inspect its full lyr
     <!-- Fullscreen Theater Teleprompter Modal (Cinema / Rehearsal Prompter Stage) -->
     <div id="teleprompterModal" style="display: none; position: fixed; inset: 0; z-index: 100000; background: #030712; flex-direction: column; justify-content: space-between;">
         <!-- Theater Stage Navigation Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 2rem; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.35); flex-wrap: wrap; gap: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 2rem; background: rgba(10, 10, 14, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.35); flex-wrap: wrap; gap: 0.75rem;">
             <div>
                 <div id="thPrompterTitle" style="font-size: 1.25rem; font-weight: 700; color: #38bdf8;">Teleprompter Stage</div>
                 <div id="thPrompterArtist" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">-</div>
