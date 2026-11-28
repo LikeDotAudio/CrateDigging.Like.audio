@@ -2533,7 +2533,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <button class="btn btn-primary btn-sm" id="btnPushAllToYouTube" style="background: linear-gradient(135deg, #ef4444, #dc2626); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.4rem;" onclick="triggerPushAllGenrePlaylistsToYouTube()" title="Push all crates to Google / YouTube Music with naming convention CRATE.<PLAYLISTNAME>">
                             🚀 Push All to YouTube (CRATE.*)
                         </button>
-                        <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="triggerGenerateGenrePlaylists()">
+                        <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(244, 144, 44, 0.3);" onclick="triggerGenerateGenrePlaylists()">
                             ⚡ Generate All Genre Playlists
                         </button>
                         <button class="btn btn-secondary btn-sm" onclick="loadGenrePlaylistsData()">
@@ -8623,13 +8623,24 @@ Select a song from the library list on the left to read and inspect its full lyr
                     const btn = document.getElementById('btnPushAllToYouTube');
                     if (btn) btn.disabled = false;
 
-                    showToast(`✅ Completed batch YouTube push! ${status.completed_crates || 0} crates synchronized with CRATE.* prefix.`);
+                    const successful = status.successful_crates ?? (status.synced_playlists ? status.synced_playlists.filter(p => p.success).length : (status.completed_crates || 0));
+                    const failed = status.failed_crates ?? (status.synced_playlists ? status.synced_playlists.filter(p => p.success === false).length : 0);
+
+                    if (successful > 0 && failed === 0) {
+                        showToast(`✅ Successfully pushed ${successful} crates to Google / YouTube Music with CRATE.* prefix!`);
+                    } else if (successful > 0 && failed > 0) {
+                        showToast(`⚠️ YouTube push finished: ${successful} succeeded, ${failed} failed.`);
+                    } else if (status.error) {
+                        showToast(`✕ YouTube push failed: ${status.error}`);
+                    } else {
+                        showToast(`⚠️ No crates were pushed to YouTube Music. Check session authentication.`);
+                    }
                     loadGenrePlaylistsData();
 
                     setTimeout(() => {
                         const banner = document.getElementById('youtubePushStatusBanner');
                         if (banner) banner.style.display = 'none';
-                    }, 5000);
+                    }, 7000);
                 }
             } catch (err) {
                 console.error("Error polling YouTube push status:", err);
@@ -8639,7 +8650,12 @@ Select a song from the library list on the left to read and inspect its full lyr
         function showYouTubePushBanner(status) {
             const banner = document.getElementById('youtubePushStatusBanner');
             if (!banner) return;
-            banner.style.display = 'block';
+
+            // If not running and never started or no crates pushed, keep banner hidden
+            if (!status || (!status.running && !status.started_at && !status.last_updated)) {
+                banner.style.display = 'none';
+                return;
+            }
 
             const pill = document.getElementById('ytPushStatusPill');
             const msg = document.getElementById('ytPushStatusMessage');
@@ -8647,25 +8663,66 @@ Select a song from the library list on the left to read and inspect its full lyr
             const timeSpan = document.getElementById('ytPushStatusTime');
             const bar = document.getElementById('ytPushProgressBar');
 
+            const successful = status.successful_crates ?? (status.synced_playlists ? status.synced_playlists.filter(p => p.success).length : 0);
+            const failed = status.failed_crates ?? (status.synced_playlists ? status.synced_playlists.filter(p => p.success === false).length : 0);
+            const total = status.total_crates || 16;
+            const completed = status.completed_crates || 0;
+
             if (status.running) {
+                banner.style.display = 'block';
+                banner.style.borderColor = 'rgba(244, 144, 44, 0.4)';
                 if (pill) {
-                    pill.style.background = 'rgba(239, 68, 68, 0.2)';
-                    pill.style.borderColor = '#ef4444';
-                    pill.style.color = '#fca5a5';
+                    pill.style.background = 'rgba(244, 144, 44, 0.2)';
+                    pill.style.borderColor = '#f4902c';
+                    pill.style.color = '#f4902c';
                     pill.textContent = '● SYNCING TO YOUTUBE';
                 }
-                if (msg) msg.textContent = `Syncing crate '${status.current_crate || '...'}' to YouTube as ${status.current_playlist_title || 'CRATE.*'}...`;
+                if (msg) msg.textContent = `Syncing crate '${status.current_crate || '...'}' to YouTube as ${status.current_playlist_title || 'CRATE.*'}... (${completed}/${total})`;
             } else {
-                if (pill) {
-                    pill.style.background = status.error ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)';
-                    pill.style.borderColor = status.error ? '#ef4444' : '#10b981';
-                    pill.style.color = status.error ? '#fca5a5' : '#6ee7b7';
-                    pill.textContent = status.error ? '✕ ERROR' : '✓ SYNC COMPLETE';
+                if (status.error) {
+                    banner.style.display = 'block';
+                    banner.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+                    if (pill) {
+                        pill.style.background = 'rgba(239, 68, 68, 0.2)';
+                        pill.style.borderColor = '#ef4444';
+                        pill.style.color = '#fca5a5';
+                        pill.textContent = '✕ ERROR';
+                    }
+                    if (msg) msg.textContent = `Push failed: ${status.error}`;
+                } else if (successful === 0) {
+                    banner.style.display = 'block';
+                    banner.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+                    if (pill) {
+                        pill.style.background = 'rgba(239, 68, 68, 0.2)';
+                        pill.style.borderColor = '#ef4444';
+                        pill.style.color = '#fca5a5';
+                        pill.textContent = '✕ NO CRATES PUSHED';
+                    }
+                    if (msg) msg.textContent = `Push finished but 0 crates were created or updated in YouTube Music. Check session authentication.`;
+                } else if (failed > 0) {
+                    banner.style.display = 'block';
+                    banner.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+                    if (pill) {
+                        pill.style.background = 'rgba(245, 158, 11, 0.2)';
+                        pill.style.borderColor = '#f59e0b';
+                        pill.style.color = '#fcd34d';
+                        pill.textContent = '⚠️ PARTIAL SYNC';
+                    }
+                    if (msg) msg.textContent = `Pushed ${successful} of ${total} crates to YouTube Music (${failed} failed).`;
+                } else {
+                    banner.style.display = 'block';
+                    banner.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+                    if (pill) {
+                        pill.style.background = 'rgba(16, 185, 129, 0.2)';
+                        pill.style.borderColor = '#10b981';
+                        pill.style.color = '#6ee7b7';
+                        pill.textContent = '✓ SYNC COMPLETE';
+                    }
+                    if (msg) msg.textContent = `Successfully pushed ${successful} crates to Google / YouTube Music with CRATE.* prefix!`;
                 }
-                if (msg) msg.textContent = status.error ? `Failed: ${status.error}` : `Successfully pushed ${status.completed_crates || 0} crates to Google / YouTube Music with CRATE.* prefix!`;
             }
 
-            if (counts) counts.textContent = `${status.completed_crates || 0} / ${status.total_crates || 16} Crates`;
+            if (counts) counts.textContent = `${completed} / ${total} Crates`;
             if (bar) bar.style.width = `${status.progress_percent || 0}%`;
             if (timeSpan && status.last_updated) timeSpan.textContent = status.last_updated;
         }

@@ -46,6 +46,8 @@ PUSH_STATUS = {
     "current_crate": None,
     "current_playlist_title": None,
     "completed_crates": 0,
+    "successful_crates": 0,
+    "failed_crates": 0,
     "total_crates": 0,
     "progress_percent": 0.0,
     "synced_playlists": [],
@@ -436,6 +438,8 @@ def start_push_all_crates_background(max_tracks_per_crate: int = 50, privacy: st
 
             PUSH_STATUS["total_crates"] = len(crates)
             PUSH_STATUS["completed_crates"] = 0
+            PUSH_STATUS["successful_crates"] = 0
+            PUSH_STATUS["failed_crates"] = 0
 
             for idx, c in enumerate(crates):
                 c_id = c["id"]
@@ -453,6 +457,7 @@ def start_push_all_crates_background(max_tracks_per_crate: int = 50, privacy: st
                         privacy=privacy
                     )
                     PUSH_STATUS["synced_playlists"].append(res)
+                    PUSH_STATUS["successful_crates"] += 1
                 except Exception as e:
                     logger.error(f"Failed to push crate '{c_name}': {e}")
                     PUSH_STATUS["synced_playlists"].append({
@@ -460,6 +465,7 @@ def start_push_all_crates_background(max_tracks_per_crate: int = 50, privacy: st
                         "genre_name": c_name,
                         "error": str(e)
                     })
+                    PUSH_STATUS["failed_crates"] += 1
 
                 PUSH_STATUS["completed_crates"] = idx + 1
                 PUSH_STATUS["progress_percent"] = round(((idx + 1) / len(crates)) * 100, 1)
