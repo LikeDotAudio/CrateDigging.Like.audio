@@ -818,6 +818,97 @@ def download_single_online_track():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/audio/stream')
+def stream_audio():
+    """
+    Streams a local audio file with HTTP Range support (206 Partial Content) 
+    for instant HTML5 playback and seeking.
+    """
+    from flask import request, send_file, abort
+    import mimetypes, urllib.parse
+
+    raw_path = request.args.get('path', '')
+    path = urllib.parse.unquote(raw_path) if raw_path else ''
+
+    # Fallback resolution if video_id or title is passed instead of direct path
+    if not path or not os.path.exists(path):
+        video_id = request.args.get('video_id', '')
+        title = request.args.get('title', '').strip().lower()
+        pl_title = request.args.get('playlist', '').strip()
+
+        # If video_id is given but title is not, resolve title from playlist metadata
+        if video_id and not title and os.path.exists(playlist_downloader.METADATA_DIR):
+            for mf in os.listdir(playlist_downloader.METADATA_DIR):
+                if mf.endswith('.json'):
+                    try:
+                        with open(os.path.join(playlist_downloader.METADATA_DIR, mf), 'r', encoding='utf-8') as mfh:
+                            md = json.load(mfh)
+                            for tr in md.get('tracks', []):
+                                if tr.get('id') == video_id:
+                                    title = (tr.get('title') or '').strip().lower()
+                                    break
+                        if title:
+                            break
+                    except Exception:
+                        pass
+
+        search_roots = [
+            os.path.join(playlist_downloader.DOWNLOADS_DIR, pl_title) if pl_title else "",
+            playlist_downloader.DOWNLOADS_DIR,
+            "/home/anthony/Music/ONLINE PLAYLISTS/downloads",
+            "/home/anthony/Music/SORTED LIBRARY",
+            "/home/anthony/Music/itunes and wav files"
+        ]
+        found = False
+        for root in search_roots:
+            if not root or not os.path.exists(root):
+                continue
+            for r, _, files in os.walk(root):
+                for f in files:
+                    fl = f.lower()
+                    if f.lower().endswith(('.mp3', '.m4a', '.opus', '.wav', '.flac', '.aac', '.ogg', '.wma')):
+                        if (video_id and video_id in f) or (title and title in fl):
+                            path = os.path.join(r, f)
+                            found = True
+                            break
+                    elif video_id and f.endswith('.json'):
+                        try:
+                            with open(os.path.join(r, f), 'r', encoding='utf-8') as jf:
+                                jd = json.load(jf)
+                                if jd.get('id') == video_id or jd.get('video_id') == video_id:
+                                    cand = os.path.join(r, f[:-5]) if f.endswith('.mp3.json') else os.path.join(r, os.path.splitext(f)[0] + '.mp3')
+                                    if os.path.exists(cand):
+                                        path = cand
+                                        found = True
+                                        break
+                        except Exception:
+                            pass
+                if found:
+                    break
+            if found:
+                break
+
+    if not path or not os.path.exists(path):
+        return jsonify({"error": "Audio file not found on disk"}), 404
+
+    real_path = os.path.realpath(path)
+    # Security restriction: must be inside /home/anthony/Music
+    if not real_path.startswith('/home/anthony/Music'):
+        return jsonify({"error": "Forbidden: Path outside music library"}), 403
+
+    # Guess mimetype
+    mime, _ = mimetypes.guess_type(real_path)
+    if not mime:
+        ext = os.path.splitext(real_path)[1].lower()
+        mime = ('audio/mpeg' if ext == '.mp3' else
+                'audio/mp4' if ext in ('.m4a', '.mp4') else
+                'audio/wav' if ext == '.wav' else
+                'audio/flac' if ext == '.flac' else
+                'audio/ogg' if ext in ('.ogg', '.opus') else
+                'application/octet-stream')
+
+    return send_file(real_path, mimetype=mime, conditional=True)
+
 # Record Collection tab: routes live in record_collection.py
 from record_collection import records_bp
 app.register_blueprint(records_bp)

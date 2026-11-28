@@ -23,6 +23,7 @@ import json
 import csv
 import subprocess
 import sqlite3
+import urllib.parse
 from typing import List, Dict, Any, Optional
 
 APP_DIR = config.PROJECT_ROOT
@@ -488,20 +489,45 @@ def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "")
         os.path.join(DOWNLOADS_DIR, "Liked Music"),
         os.path.join(DOWNLOADS_DIR, "Liked Music YouTube Music")
     ]
-    downloaded_files = []
-    for d in possible_dirs:
-        if os.path.exists(d):
-            downloaded_files.extend(os.listdir(d))
+    if os.path.exists(DOWNLOADS_DIR):
+        for entry in os.listdir(DOWNLOADS_DIR):
+            ep = os.path.join(DOWNLOADS_DIR, entry)
+            if os.path.isdir(ep) and ep not in possible_dirs:
+                possible_dirs.append(ep)
 
     for t in tracks:
         t_id = t.get("id", "")
-        t_title = (t.get("title") or "").lower()
+        t_title = (t.get("title") or "").strip().lower()
         is_dl = False
-        if t_id and any(t_id in f for f in downloaded_files if f.endswith(".mp3")):
-            is_dl = True
-        elif t_title and any(t_title in f.lower() for f in downloaded_files if f.endswith(".mp3")):
-            is_dl = True
+        local_path = None
+        for d in possible_dirs:
+            if not os.path.exists(d):
+                continue
+            for f in os.listdir(d):
+                if not f.lower().endswith((".mp3", ".m4a", ".opus", ".wav", ".flac", ".aac")):
+                    continue
+                fl = f.lower()
+                if (t_id and t_id in f) or (t_title and t_title in fl):
+                    is_dl = True
+                    local_path = os.path.join(d, f)
+                    break
+            if is_dl:
+                break
+                
         t["downloaded"] = is_dl
+        t["local_path"] = local_path
+        t["stream_url"] = f"/api/audio/stream?path={urllib.parse.quote(local_path)}" if local_path else None
+        cover_url = None
+        if local_path:
+            tdir = os.path.dirname(local_path)
+            try:
+                for cf in os.listdir(tdir):
+                    if cf.endswith(".Album.Cover.jpg") or cf.endswith(".COVER.jpg"):
+                        cover_url = f"/api/cover?path={urllib.parse.quote(os.path.join(tdir, cf))}"
+                        break
+            except Exception:
+                pass
+        t["cover_url"] = cover_url
         t["playlist_title"] = target_playlist_name
 
     return tracks
