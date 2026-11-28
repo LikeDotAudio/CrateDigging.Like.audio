@@ -60,7 +60,9 @@ if threading.current_thread() is threading.main_thread():
         pass
 
 def init_analysis_table(db_path=DB_PATH):
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(db_path, timeout=60) as conn:
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA busy_timeout = 60000;")
         cur = conn.cursor()
         cur.execute("""
             CREATE TABLE IF NOT EXISTS mb_song_analysis (
@@ -322,28 +324,51 @@ def run_crawler():
             status = "FOUND" if found else "NOT_FOUND"
             if found:
                 found_count += 1
-            with sqlite3.connect(DB_PATH, timeout=30) as conn:
-                conn.execute("""
-                    INSERT OR REPLACE INTO mb_song_analysis
-                    (raw_artist, raw_title, raw_album, canonical_artist, canonical_album, canonical_title,
-                     release_date, recording_mbid, release_mbid, genres, match_found, status, analyzed_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                """, (artist, title, album, res.get("artist") or artist, res.get("album") or album,
-                      res.get("title") or title, res.get("release_date") or "", res.get("recording_mbid") or "",
-                      res.get("release_mbid") or "", json.dumps(res.get("genres") or []), found, status))
-                conn.commit()
+            for attempt in range(6):
+                try:
+                    with sqlite3.connect(DB_PATH, timeout=60) as conn:
+                        conn.execute("PRAGMA journal_mode = WAL;")
+                        conn.execute("PRAGMA busy_timeout = 60000;")
+                        conn.execute("""
+                            INSERT OR REPLACE INTO mb_song_analysis
+                            (raw_artist, raw_title, raw_album, canonical_artist, canonical_album, canonical_title,
+                             release_date, recording_mbid, release_mbid, genres, match_found, status, analyzed_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                        """, (artist, title, album, res.get("artist") or artist, res.get("album") or album,
+                              res.get("title") or title, res.get("release_date") or "", res.get("recording_mbid") or "",
+                              res.get("release_mbid") or "", json.dumps(res.get("genres") or []), found, status))
+                        conn.commit()
+                    break
+                except sqlite3.OperationalError as op_err:
+                    if "locked" in str(op_err).lower() and attempt < 5:
+                        time.sleep(0.4 * (1.5 ** attempt))
+                        continue
+                    raise
         else:
             print(f"    [Error] {err}")
-            with sqlite3.connect(DB_PATH, timeout=30) as conn:
-                conn.execute("""
-                    INSERT OR REPLACE INTO mb_song_analysis
-                    (raw_artist, raw_title, raw_album, status, match_found, analyzed_at)
-                    VALUES (?, ?, ?, 'ERROR', 0, CURRENT_TIMESTAMP)
-                """, (artist, title, album))
-                conn.commit()
+            for attempt in range(6):
+                try:
+                    with sqlite3.connect(DB_PATH, timeout=60) as conn:
+                        conn.execute("PRAGMA journal_mode = WAL;")
+                        conn.execute("PRAGMA busy_timeout = 60000;")
+                        conn.execute("""
+                            INSERT OR REPLACE INTO mb_song_analysis
+                            (raw_artist, raw_title, raw_album, status, match_found, analyzed_at)
+                            VALUES (?, ?, ?, 'ERROR', 0, CURRENT_TIMESTAMP)
+                        """, (artist, title, album))
+                        conn.commit()
+                    break
+                except sqlite3.OperationalError as op_err:
+                    if "locked" in str(op_err).lower() and attempt < 5:
+                        time.sleep(0.4 * (1.5 ** attempt))
+                        continue
+                    raise
 
         # Synchronize directly to PostgreSQL MusicBrainz NGS and CrateDigging tables
-        sync_result_to_postgres(artist, title, album, res, err)
+        try:
+            sync_result_to_postgres(artist, title, album, res, err)
+        except Exception as pg_err:
+            print(f"    [Postgres Sync Warning] {pg_err}")
 
     current_desc = ""
     try:

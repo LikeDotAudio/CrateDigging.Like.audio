@@ -723,6 +723,21 @@ def lyrics_audio_match():
 def get_live_activity():
     import mb_library_crawler
     crawler_status = mb_library_crawler.get_crawler_status()
+
+    # Auto-supervise: if crawler is stopped while pending songs remain, resurrect it immediately!
+    if not crawler_status.get("running"):
+        try:
+            total_songs = crawler_status.get("total_songs", 0)
+            analyzed = crawler_status.get("analyzed", 0)
+            if (total_songs > 0 and analyzed < total_songs) or crawler_status.get("pending", 0) > 0:
+                crawler_script = os.path.join(APP_DIR, "start_mb_crawler.sh")
+                if os.path.exists(crawler_script):
+                    import subprocess
+                    subprocess.Popen(["/bin/bash", crawler_script], cwd=APP_DIR)
+                    time.sleep(0.3)
+                    crawler_status = mb_library_crawler.get_crawler_status()
+        except Exception as sup_err:
+            print(f"[Supervisor] Crawler auto-restart check: {sup_err}")
     
     pid_file = os.path.join(APP_DIR, "worker.pid")
     worker_running = False

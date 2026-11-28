@@ -300,8 +300,44 @@ def get_store_crates():
         "sampleArtworks": art_samples[20:24] if len(art_samples) >= 24 else art_samples[:4]
     })
 
+    # Crate 15: Thumbs Up Favorites Bin
+    thumbs_row = query_one("SELECT count(*) as cnt FROM cratedigging.user_ratings WHERE rating = 1;", as_dict=True)
+    thumbs_cnt = thumbs_row['cnt'] if thumbs_row else 0
+    crates.append({
+        "id": "bin_thumbs_up",
+        "name": "Thumbs Up Favorites Bin",
+        "label": "👍 THUMBS UP",
+        "recordCount": thumbs_cnt,
+        "indexType": "USER_FAVORITES",
+        "zone": "COLLECTION_BINS",
+        "bayOrder": 15,
+        "shelfRange": "Curated Favorites",
+        "crateColor": "#10b981", # Emerald green
+        "paletteHex": ["#10b981", "#059669", "#047857", "#34d399", "#064e3b"],
+        "notes": "Tracks rated Thumbs Up across player sessions and crate digging exploration.",
+        "sampleArtworks": art_samples[:4] if art_samples else []
+    })
+
+    # Crate 16: Recently Played Bin (Last 100)
+    history_row = query_one("SELECT count(*) as cnt FROM cratedigging.playback_history;", as_dict=True)
+    history_cnt = history_row['cnt'] if history_row else 0
+    crates.append({
+        "id": "bin_recently_played",
+        "name": "Recently Played Bin",
+        "label": "🕒 RECENTLY PLAYED",
+        "recordCount": min(history_cnt, 100),
+        "indexType": "PLAYBACK_HISTORY",
+        "zone": "COLLECTION_BINS",
+        "bayOrder": 16,
+        "shelfRange": "Last 100 Played",
+        "crateColor": "#6366f1", # Indigo / neon violet
+        "paletteHex": ["#6366f1", "#4f46e5", "#4338ca", "#818cf8", "#312e81"],
+        "notes": "Last 100 tracks played in cross-fader decks A and B with continuous audio queue.",
+        "sampleArtworks": art_samples[4:8] if len(art_samples) >= 8 else art_samples[:4]
+    })
+
     total_physical = tower_cnt + credenza_cnt
-    total_store_records = total_physical + archive_cnt + queue_cnt + stream_cnt + cbc_cnt
+    total_store_records = total_physical + archive_cnt + queue_cnt + stream_cnt + cbc_cnt + thumbs_cnt + history_cnt
 
     zones = [
         {"id": "ALL", "label": "All Store Bays", "count": len(crates)},
@@ -310,7 +346,8 @@ def get_store_crates():
         {"id": "DIGITAL_ARCHIVE", "label": "Local Digital Archive", "count": 1},
         {"id": "ENRICHMENT_QUEUE", "label": "Enrichment & Queue", "count": 1},
         {"id": "STREAMING_CRATES", "label": "Online Streaming", "count": 1},
-        {"id": "BROADCAST_CRATES", "label": "CBC Radio Crates", "count": 1}
+        {"id": "BROADCAST_CRATES", "label": "CBC Radio Crates", "count": 1},
+        {"id": "COLLECTION_BINS", "label": "Favorites & History", "count": 2}
     ]
 
     return jsonify({
@@ -562,6 +599,92 @@ def get_crate_contents():
                     "palette": ["#7e22ce", "#a855f7", "#581c87"],
                     "artworkUrl": f"/api/record_store/sleeve_art?title={r.get('title') or 'Stream'}&artist={r.get('artist') or 'YTM'}&hex=7e22ce",
                     "notes": f"Playlist: {r.get('playlist_name', 'YouTube Music')}"
+                })
+
+        elif crate_id == 'crate_cbc_playlogs':
+            total_row = query_one("SELECT count(*) as cnt FROM cratedigging.cbc_playlogs;")
+            total = total_row['cnt'] if total_row else 371510
+            rows = query_all("""
+                SELECT id, song_title, artist, album, show_name, play_date, hour_played, local_path, download_status
+                FROM cratedigging.cbc_playlogs
+                ORDER BY play_date DESC, hour_played DESC
+                LIMIT %s OFFSET %s;
+            """, (limit, offset))
+
+            for r in rows:
+                dom_hex = "#f4902c"
+                has_loc = (r.get('download_status') == 'Downloaded') or bool(r.get('local_path'))
+                items.append({
+                    "id": str(r['id']),
+                    "title": r.get('song_title') or "CBC Broadcast Track",
+                    "artist": r.get('artist') or "Canadian / International Artist",
+                    "album": r.get('album') or f"CBC {r.get('show_name', 'Radio')}",
+                    "year": str(r.get('play_date'))[:4] if r.get('play_date') else "2026",
+                    "shelf": f"📻 {r.get('show_name', 'CBC Broadcast')}",
+                    "format": "Offline MP3" if has_loc else "CBC Broadcast Log",
+                    "label": f"CBC {r.get('show_name', 'Radio')}",
+                    "catalogNumber": f"CBC-{str(r['id'])[:6].upper()}",
+                    "dominantHex": dom_hex,
+                    "palette": ["#f4902c", "#ea580c", "#d97706"],
+                    "artworkUrl": f"/api/record_store/sleeve_art?title={r.get('song_title') or 'Track'}&artist={r.get('artist') or 'Artist'}&hex=f4902c",
+                    "notes": f"Broadcast: {r.get('show_name', '')} on {r.get('play_date', '')} {r.get('hour_played', '')}"
+                })
+
+        elif crate_id == 'bin_thumbs_up':
+            total_row = query_one("SELECT count(*) as cnt FROM cratedigging.user_ratings WHERE rating = 1;")
+            total = total_row['cnt'] if total_row else 0
+            rows = query_all("""
+                SELECT id, title, artist, rating, source, cover_url, stream_url, created_at
+                FROM cratedigging.user_ratings
+                WHERE rating = 1
+                ORDER BY updated_at DESC, created_at DESC
+                LIMIT %s OFFSET %s;
+            """, (limit, offset))
+
+            for r in rows:
+                dom_hex = "#10b981"
+                items.append({
+                    "id": str(r['id']),
+                    "title": r.get('title') or "Thumbs Up Favorite",
+                    "artist": r.get('artist') or "Favorite Artist",
+                    "album": "Thumbs Up Vault",
+                    "year": "2026",
+                    "shelf": "Favorites Bin",
+                    "format": "Curated Master Stream",
+                    "label": r.get('source') or "Crate Digging",
+                    "catalogNumber": f"THUMB-{str(r['id'])[:6].upper()}",
+                    "dominantHex": dom_hex,
+                    "palette": ["#10b981", "#059669", "#047857"],
+                    "artworkUrl": r.get('cover_url') or f"/api/record_store/sleeve_art?title={r.get('title') or 'Fav'}&artist={r.get('artist') or 'Fav'}&hex=10b981",
+                    "notes": f"Rated Thumbs Up on {str(r.get('created_at'))[:10]}"
+                })
+
+        elif crate_id == 'bin_recently_played':
+            total_row = query_one("SELECT count(*) as cnt FROM cratedigging.playback_history;")
+            total = min(total_row['cnt'] if total_row else 0, 100)
+            rows = query_all("""
+                SELECT id, title, artist, album, cover_url, stream_url, deck, played_at
+                FROM cratedigging.playback_history
+                ORDER BY played_at DESC
+                LIMIT %s OFFSET %s;
+            """, (limit, offset))
+
+            for r in rows:
+                dom_hex = "#6366f1"
+                items.append({
+                    "id": str(r['id']),
+                    "title": r.get('title') or "Recently Played Track",
+                    "artist": r.get('artist') or "Artist",
+                    "album": r.get('album') or "Recent Playback History",
+                    "year": "2026",
+                    "shelf": f"Deck {r.get('deck', 'A')}",
+                    "format": "Stereo Stream / Playback Queue",
+                    "label": f"Deck {r.get('deck', 'A')}",
+                    "catalogNumber": f"HIST-{str(r['id'])[:6].upper()}",
+                    "dominantHex": dom_hex,
+                    "palette": ["#6366f1", "#4f46e5", "#818cf8"],
+                    "artworkUrl": r.get('cover_url') or f"/api/record_store/sleeve_art?title={r.get('title') or 'History'}&artist={r.get('artist') or 'Deck'}&hex=6366f1",
+                    "notes": f"Played on Deck {r.get('deck', 'A')} at {str(r.get('played_at'))[:19]}"
                 })
 
     except Exception as e:

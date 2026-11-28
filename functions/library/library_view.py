@@ -51,6 +51,7 @@ TRACK_VIEWS = {
     "only_gdrive": lambda d: d[d["Status"] == "Google Drive Only"],
     "only_hdd": lambda d: d[d["Status"] == "HDD Only"],
     "online_playlists": lambda d: d[d["Status"].str.contains("Online Playlist", na=False)],
+    "cbc_playlogs": lambda d: d[d["Category"] == "CBC Playlogs"],
     "exact_matches": lambda d: d[d["Exact Match"]],
     "duplicates": lambda d: d[d["Duplicate Copies"] > 1],
     "all": lambda d: d,
@@ -236,6 +237,56 @@ def _build():
             _db_rows("SELECT raw_artist, raw_title, recording_mbid FROM mb_song_analysis WHERE match_found = 1")}
     m["MBID"] = [mbid.get((norm(ra), norm(rt))) or mbid.get((norm(a), norm(t))) or ""
                  for a, t, ra, rt in zip(m["Artist"], m["Song Title"], raw_artist, raw_title)]
+    m["Show Name"] = ""
+    m["Source Tab"] = "Library"
+
+    # Integrate CBC Radio Broadcast Playlogs into Core Library (with show name & tab)
+    try:
+        from functions.db_pg import query_all
+        cbc_rows = query_all("""
+            SELECT DISTINCT ON (artist, song_title)
+                   artist, song_title, album, show_name, local_path, download_status
+            FROM cratedigging.cbc_playlogs
+            WHERE artist IS NOT NULL AND song_title IS NOT NULL AND trim(artist) != '' AND trim(song_title) != ''
+            ORDER BY artist, song_title, play_date DESC;
+        """)
+        if cbc_rows:
+            cbc_records = []
+            for r in cbc_rows:
+                loc_path = r.get('local_path') or ""
+                has_loc = bool(loc_path and os.path.exists(loc_path)) or (r.get('download_status') == 'Downloaded')
+                c_art = (r.get('artist') or "CBC Artist").strip()
+                c_tit = (r.get('song_title') or "Untitled Broadcast Track").strip()
+                c_alb = (r.get('album') or f"CBC: {r.get('show_name', 'Broadcast')}").strip()
+                s_name = (r.get('show_name') or "CBC Broadcast").strip()
+                cbc_records.append({
+                    "GDrive Path": "",
+                    "HDD Path": loc_path,
+                    "Artist": c_art,
+                    "Album": c_alb,
+                    "Song Title": c_tit,
+                    "Status": "In Both Collections" if has_loc else "CBC Playlog",
+                    "Category": "CBC Playlogs",
+                    "GDrive Size (MB)": 0.0,
+                    "HDD Size (MB)": 8.5 if has_loc else 0.0,
+                    "GDrive Copies": 0,
+                    "HDD Copies": 1 if has_loc else 0,
+                    "Format": ".mp3" if has_loc else ".cbc",
+                    "Exact Match": False,
+                    "Duplicate Copies": 1,
+                    "Sidecar": "",
+                    "Lyrics File": "",
+                    "Cover": "",
+                    "Has Lyrics": False,
+                    "MBID": "",
+                    "Show Name": s_name,
+                    "Source Tab": "📻 CBC Playlogs"
+                })
+            cbc_df = pd.DataFrame(cbc_records)
+            m = pd.concat([m, cbc_df], ignore_index=True)
+    except Exception as cbc_err:
+        print(f"[Warning] Failed to join CBC Playlogs into core library: {cbc_err}")
+
     m.insert(0, "id", range(len(m)))
     return m
 
@@ -371,6 +422,8 @@ def api_library():
         df = df[df["Artist"].map(artist_key) == artist_key(a["artist"])]
     if a.get("album"):
         df = df[df["Album"].map(norm) == norm(a["album"])]
+    if a.get("exclude_cbc") in ("1", "true", "yes"):
+        df = df[df["Category"] != "CBC Playlogs"]
 
     search = a.get("search", "").strip().lower()
     if grouped:
