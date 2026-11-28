@@ -1152,6 +1152,52 @@ def download_genre_playlist_m3u_endpoint(genre_id):
         app.logger.error(f"Error downloading M3U for {genre_id}: {e}")
         return jsonify({"error": str(e)}), 500
 
+# -------------------------------------------------------------
+# YouTube & Google Music Crate Playlist Push Endpoints
+# -------------------------------------------------------------
+@app.route('/api/youtube/push_crate', methods=['POST'])
+def youtube_push_crate_endpoint():
+    """Pushes a single crate to YouTube as CRATE.<PLAYLISTNAME>."""
+    from functions.online.youtube_crate_pusher import push_crate_to_youtube
+    try:
+        data = request.get_json(silent=True) or {}
+        crate_id = data.get('crate_id') or request.args.get('crate_id')
+        if not crate_id:
+            return jsonify({"error": "Missing crate_id parameter"}), 400
+        custom_name = data.get('custom_name') or request.args.get('custom_name')
+        max_tracks = int(data.get('max_tracks', 100))
+        privacy = data.get('privacy', 'PRIVATE').upper()
+
+        res = push_crate_to_youtube(crate_id, custom_name=custom_name, max_tracks=max_tracks, privacy=privacy)
+        return jsonify(res)
+    except Exception as e:
+        app.logger.error(f"Error pushing crate to YouTube: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/youtube/push_all_crates', methods=['POST'])
+def youtube_push_all_crates_endpoint():
+    """Launches background worker to push all genre crates to YouTube."""
+    from functions.online.youtube_crate_pusher import start_push_all_crates_background, PUSH_STATUS
+    try:
+        data = request.get_json(silent=True) or {}
+        max_tracks = int(data.get('max_tracks_per_crate', 50))
+        privacy = data.get('privacy', 'PRIVATE').upper()
+
+        started = start_push_all_crates_background(max_tracks_per_crate=max_tracks, privacy=privacy)
+        return jsonify({
+            "status": "started" if started else "already_running",
+            "push_status": PUSH_STATUS
+        })
+    except Exception as e:
+        app.logger.error(f"Error starting push all crates to YouTube: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/youtube/push_status')
+def youtube_push_status_endpoint():
+    """Returns current live status of background crate push to YouTube."""
+    from functions.online.youtube_crate_pusher import PUSH_STATUS
+    return jsonify(PUSH_STATUS)
+
 @app.route('/api/analytics/comprehensive')
 def get_comprehensive_analytics():
     """Returns multi-dimensional dataset analytics: Vinyl -> Hi-Res -> Digital, spatial, and chronological."""

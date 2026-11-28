@@ -1266,6 +1266,43 @@
         if (digBtn) {
             digBtn.onclick = () => enterDiggingMode(crateData.id);
         }
+
+        const pushYtBtn = document.getElementById('storePushYouTubeBtn');
+        const pushTitleSpan = document.getElementById('storePushCrateTitle');
+        if (pushTitleSpan) pushTitleSpan.textContent = crateData.name;
+        if (pushYtBtn) {
+            pushYtBtn.disabled = false;
+            pushYtBtn.innerHTML = `🚀 Push Crate to YouTube (CRATE.<span id="storePushCrateTitle">${crateData.name}</span>)`;
+            pushYtBtn.onclick = async () => {
+                pushYtBtn.disabled = true;
+                pushYtBtn.innerHTML = `<span>⏳ Pushing CRATE.${crateData.name}...</span>`;
+                try {
+                    const res = await fetch('/api/youtube/push_crate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ crate_id: crateData.id, custom_name: `CRATE.${crateData.name}`, max_tracks: 50 })
+                    });
+                    const d = await res.json();
+                    if (d.success) {
+                        if (window.showToast) window.showToast(`✅ Pushed ${d.playlist_title} to YouTube (${d.tracks_synced} tracks)!`);
+                        pushYtBtn.innerHTML = `<span>✓ Synced to YouTube ↗</span>`;
+                        pushYtBtn.style.borderColor = '#10b981';
+                        pushYtBtn.style.color = '#6ee7b7';
+                        setTimeout(() => {
+                            window.open(d.music_url, '_blank');
+                        }, 500);
+                    } else {
+                        alert(`Push failed: ${d.error || 'Unknown error'}`);
+                        pushYtBtn.disabled = false;
+                        pushYtBtn.innerHTML = `🚀 Push Crate to YouTube (CRATE.<span id="storePushCrateTitle">${crateData.name}</span>)`;
+                    }
+                } catch (err) {
+                    alert(`Error: ${err.message}`);
+                    pushYtBtn.disabled = false;
+                    pushYtBtn.innerHTML = `🚀 Push Crate to YouTube (CRATE.<span id="storePushCrateTitle">${crateData.name}</span>)`;
+                }
+            };
+        }
     }
 
     /**

@@ -2014,6 +2014,10 @@
                         <button class="btn btn-primary" id="storeDigInBtn" style="width: 100%; justify-content: center; font-weight: 600; padding: 0.65rem 1rem;">
                             📦 Dig Inside Crate & Flip Sleeves
                         </button>
+                        <!-- Push Crate to YouTube Action Button -->
+                        <button class="btn btn-secondary" id="storePushYouTubeBtn" style="width: 100%; justify-content: center; font-weight: 600; padding: 0.55rem 1rem; margin-top: 0.5rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; display: flex; align-items: center; gap: 0.4rem;" title="Push this crate to Google / YouTube Music as CRATE.<NAME>">
+                            🚀 Push Crate to YouTube (CRATE.<span id="storePushCrateTitle">CRATE</span>)
+                        </button>
                     </div>
 
                     <!-- Active Sleeve Drill-Down Card -->
@@ -2336,6 +2340,9 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </p>
                     </div>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" id="btnPushAllToYouTube" style="background: linear-gradient(135deg, #ef4444, #dc2626); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.4rem;" onclick="triggerPushAllGenrePlaylistsToYouTube()" title="Push all crates to Google / YouTube Music with naming convention CRATE.<PLAYLISTNAME>">
+                            🚀 Push All to YouTube (CRATE.*)
+                        </button>
                         <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #0284c7, #2563eb); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="triggerGenerateGenrePlaylists()">
                             ⚡ Generate All Genre Playlists
                         </button>
@@ -2353,6 +2360,23 @@ Select a song from the library list on the left to read and inspect its full lyr
                             <span id="genreStatusMessage" style="font-weight: 500; color: #f8fafc; font-size: 0.88rem;">Scanning library and generating genre crates...</span>
                         </div>
                         <span id="genreStatusTime" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">-</span>
+                    </div>
+                </div>
+
+                <!-- Status Banner for YouTube Crate Push -->
+                <div id="youtubePushStatusBanner" style="display: none; background: rgba(30, 41, 59, 0.95); border: 1px solid #ef4444; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <span class="status-tag status-both" id="ytPushStatusPill" style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; animation: pulse 1.5s infinite;">● SYNCING TO YOUTUBE</span>
+                            <span id="ytPushStatusMessage" style="font-weight: 500; color: #f8fafc; font-size: 0.88rem;">Pushing crate playlists to Google / YouTube Music...</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span id="ytPushStatusCounts" style="font-family: var(--font-mono); font-size: 0.8rem; color: #fca5a5;">0 / 16 Crates</span>
+                            <span id="ytPushStatusTime" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">-</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-bg" style="height: 5px; margin-top: 0.6rem; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                        <div id="ytPushProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.3s ease;"></div>
                     </div>
                 </div>
 
@@ -3380,6 +3404,9 @@ Select a song from the library list on the left to read and inspect its full lyr
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <button id="genreModalPushYouTubeBtn" class="btn btn-sm" onclick="pushActiveModalCrateToYouTube()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;" title="Push this crate to Google / YouTube Music as CRATE.<GENRE>">
+                        🚀 Push to YouTube
+                    </button>
                     <a id="genreModalM3uBtn" class="btn btn-secondary btn-sm" href="#" download style="display: inline-flex; align-items: center; gap: 0.35rem; color: #38bdf8; border-color: #0284c7; font-weight: 600;">
                         📥 Download .m3u
                     </a>
@@ -7110,17 +7137,195 @@ Select a song from the library list on the left to read and inspect its full lyr
                             </div>
                         </div>
 
-                        <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;">
-                            <button class="btn btn-primary btn-sm" style="flex: 1; font-weight: 600; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;" onclick="openGenreTracksModal('${escapeHtml(p.id)}', '${escapeHtml(p.genre_name)}')">
-                                ▶️ Play / View
-                            </button>
-                            <a class="btn btn-secondary btn-sm" href="/api/genre_playlists/${encodeURIComponent(p.id)}/download_m3u" download style="font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.25rem;" title="Download M3U Playlist file">
-                                📥 M3U
-                            </a>
+                        <div style="display: flex; flex-direction: column; gap: 0.45rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;">
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-primary btn-sm" style="flex: 1; font-weight: 600; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;" onclick="openGenreTracksModal('${escapeHtml(p.id)}', '${escapeHtml(p.genre_name)}')">
+                                    ▶️ Play / View
+                                </button>
+                                <a class="btn btn-secondary btn-sm" href="/api/genre_playlists/${encodeURIComponent(p.id)}/download_m3u" download style="font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.25rem;" title="Download M3U Playlist file">
+                                    📥 M3U
+                                </a>
+                            </div>
+                            ${p.youtube_playlist_id ? `
+                                <a class="btn btn-sm" href="https://music.youtube.com/playlist?list=${escapeHtml(p.youtube_playlist_id)}" target="_blank" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 0.74rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.25rem 0.5rem; text-decoration: none;" title="Open synced CRATE.${escapeHtml(p.genre_name)} in YouTube Music">
+                                    <span>☁️ YouTube (CRATE.${escapeHtml(p.genre_name)}) ↗</span>
+                                </a>
+                            ` : `
+                                <button class="btn btn-sm" onclick="pushSingleCrateToYouTube('${escapeHtml(p.id)}', '${escapeHtml(p.genre_name)}', this)" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; font-size: 0.74rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.25rem 0.5rem; cursor: pointer;" title="Push this crate to Google / YouTube Music with CRATE.<PLAYLISTNAME>">
+                                    <span>🚀 Push to YouTube (CRATE.${escapeHtml(p.genre_name)})</span>
+                                </button>
+                            `}
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        let ytPushPollTimer = null;
+
+        async function pushSingleCrateToYouTube(crateId, genreName, btnEl) {
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = `<span>⏳ Pushing CRATE.${escapeHtml(genreName)}...</span>`;
+            }
+            try {
+                const res = await fetch('/api/youtube/push_crate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ crate_id: crateId, custom_name: `CRATE.${genreName}`, max_tracks: 100 })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`✅ Synced ${data.playlist_title} to YouTube with ${data.tracks_synced} tracks!`);
+                    if (btnEl) {
+                        btnEl.outerHTML = `
+                            <a class="btn btn-sm" href="${escapeHtml(data.music_url)}" target="_blank" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 0.74rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.25rem 0.5rem; text-decoration: none;" title="Open in YouTube Music">
+                                <span>☁️ YouTube (${escapeHtml(data.playlist_title)}) ↗</span>
+                            </a>
+                        `;
+                    }
+                    loadGenrePlaylistsData();
+                } else {
+                    alert(`Failed to push to YouTube: ${data.error || 'Unknown error'}`);
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        btnEl.innerHTML = `<span>🚀 Push to YouTube (CRATE.${escapeHtml(genreName)})</span>`;
+                    }
+                }
+            } catch (err) {
+                console.error("Error pushing crate to YouTube:", err);
+                alert(`Error pushing crate to YouTube: ${err.message}`);
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = `<span>🚀 Push to YouTube (CRATE.${escapeHtml(genreName)})</span>`;
+                }
+            }
+        }
+
+        async function pushActiveModalCrateToYouTube() {
+            if (!activeGenreId) return;
+            const btn = document.getElementById('genreModalPushYouTubeBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Pushing to YouTube...';
+            }
+            try {
+                const res = await fetch('/api/youtube/push_crate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ crate_id: activeGenreId, custom_name: `CRATE.${activeGenreName}`, max_tracks: 100 })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`✅ Pushed ${data.playlist_title} to YouTube (${data.tracks_synced} tracks)!`);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = `✓ Synced: ${data.playlist_title}`;
+                        btn.style.background = '#059669';
+                    }
+                    loadGenrePlaylistsData();
+                } else {
+                    alert(`Error: ${data.error || 'Failed to push'}`);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = '🚀 Push to YouTube (CRATE.*)';
+                    }
+                }
+            } catch (err) {
+                console.error("Error pushing modal crate to YouTube:", err);
+                alert(`Error: ${err.message}`);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🚀 Push to YouTube (CRATE.*)';
+                }
+            }
+        }
+
+        async function triggerPushAllGenrePlaylistsToYouTube() {
+            const btn = document.getElementById('btnPushAllToYouTube');
+            if (btn) btn.disabled = true;
+
+            showYouTubePushBanner({
+                running: true,
+                current_playlist_title: "CRATE.ALL",
+                completed_crates: 0,
+                total_crates: 16,
+                progress_percent: 0.0
+            });
+
+            try {
+                const res = await fetch('/api/youtube/push_all_crates', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ max_tracks_per_crate: 50, privacy: 'PRIVATE' })
+                });
+                const data = await res.json();
+                if (data.status === 'started' || data.status === 'already_running') {
+                    if (!ytPushPollTimer) ytPushPollTimer = setInterval(pollYouTubePushStatus, 2000);
+                }
+            } catch (err) {
+                console.error("Error triggering batch YouTube push:", err);
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function pollYouTubePushStatus() {
+            try {
+                const res = await fetch('/api/youtube/push_status');
+                const status = await res.json();
+                showYouTubePushBanner(status);
+
+                if (!status.running) {
+                    clearInterval(ytPushPollTimer);
+                    ytPushPollTimer = null;
+                    const btn = document.getElementById('btnPushAllToYouTube');
+                    if (btn) btn.disabled = false;
+
+                    showToast(`✅ Completed batch YouTube push! ${status.completed_crates || 0} crates synchronized with CRATE.* prefix.`);
+                    loadGenrePlaylistsData();
+
+                    setTimeout(() => {
+                        const banner = document.getElementById('youtubePushStatusBanner');
+                        if (banner) banner.style.display = 'none';
+                    }, 5000);
+                }
+            } catch (err) {
+                console.error("Error polling YouTube push status:", err);
+            }
+        }
+
+        function showYouTubePushBanner(status) {
+            const banner = document.getElementById('youtubePushStatusBanner');
+            if (!banner) return;
+            banner.style.display = 'block';
+
+            const pill = document.getElementById('ytPushStatusPill');
+            const msg = document.getElementById('ytPushStatusMessage');
+            const counts = document.getElementById('ytPushStatusCounts');
+            const timeSpan = document.getElementById('ytPushStatusTime');
+            const bar = document.getElementById('ytPushProgressBar');
+
+            if (status.running) {
+                if (pill) {
+                    pill.style.background = 'rgba(239, 68, 68, 0.2)';
+                    pill.style.borderColor = '#ef4444';
+                    pill.style.color = '#fca5a5';
+                    pill.textContent = '● SYNCING TO YOUTUBE';
+                }
+                if (msg) msg.textContent = `Syncing crate '${status.current_crate || '...'}' to YouTube as ${status.current_playlist_title || 'CRATE.*'}...`;
+            } else {
+                if (pill) {
+                    pill.style.background = status.error ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)';
+                    pill.style.borderColor = status.error ? '#ef4444' : '#10b981';
+                    pill.style.color = status.error ? '#fca5a5' : '#6ee7b7';
+                    pill.textContent = status.error ? '✕ ERROR' : '✓ SYNC COMPLETE';
+                }
+                if (msg) msg.textContent = status.error ? `Failed: ${status.error}` : `Successfully pushed ${status.completed_crates || 0} crates to Google / YouTube Music with CRATE.* prefix!`;
+            }
+
+            if (counts) counts.textContent = `${status.completed_crates || 0} / ${status.total_crates || 16} Crates`;
+            if (bar) bar.style.width = `${status.progress_percent || 0}%`;
+            if (timeSpan && status.last_updated) timeSpan.textContent = status.last_updated;
         }
 
         function filterGenreCrates() {

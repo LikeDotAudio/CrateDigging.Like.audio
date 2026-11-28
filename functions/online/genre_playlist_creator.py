@@ -609,6 +609,7 @@ def get_all_genre_playlists():
     sql = """
         SELECT id, genre_name, total_tracks, local_tracks_count, cloud_tracks_count,
                playlist_m3u_path, playlist_json_path, sample_artists, sample_cover_urls,
+               youtube_playlist_id, youtube_playlist_url, youtube_pushed_at,
                created_at, updated_at
         FROM cratedigging.genre_playlists
         ORDER BY total_tracks DESC, genre_name ASC;
@@ -626,6 +627,9 @@ def get_all_genre_playlists():
             "playlist_json_path": r["playlist_json_path"],
             "sample_artists": r["sample_artists"] or [],
             "sample_cover_urls": r["sample_cover_urls"] or [],
+            "youtube_playlist_id": r.get("youtube_playlist_id"),
+            "youtube_playlist_url": r.get("youtube_playlist_url"),
+            "youtube_pushed_at": r["youtube_pushed_at"].isoformat() if r.get("youtube_pushed_at") else None,
             "created_at": r["created_at"].isoformat() if r["created_at"] else None,
             "updated_at": r["updated_at"].isoformat() if r["updated_at"] else None,
             "m3u_exists": bool(r["playlist_m3u_path"] and os.path.exists(r["playlist_m3u_path"])),
