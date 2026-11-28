@@ -1,0 +1,809 @@
+#!/usr/bin/env python3
+"""
+Interactive Web Application for MUSIC SORT
+Serves real-time comparison tables, search, filters, deltas, and MusicBrainz enrichment.
+"""
+
+import os
+import sys
+import threading
+import time
+import json
+import sqlite3
+from datetime import datetime
+from flask import Flask, render_template, request, jsonify, send_file
+import pandas as pd
+from musicbrainz_enricher import MusicBrainzEnricher
+
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+CSV_DIR = os.path.join(APP_DIR, "csv_deltas")
+EXCEL_PATH = os.path.join(APP_DIR, "Music_Comparison_Library.xlsx")
+
+app = Flask(__name__, template_folder=os.path.join(APP_DIR, "templates"), static_folder=os.path.join(APP_DIR, "static"))
+enricher = MusicBrainzEnricher()
+
+import library_view
+app.register_blueprint(library_view.bp)
+
+# In-memory datasets for instant search and pagination
+datasets = {}
+data_lock = threading.Lock()
+
+batch_job = {
+    "running": False,
+    "total": 0,
+    "completed": 0,
+    "current_item": "",
+    "errors": 0,
+    "start_time": None
+}
+
+def load_data():
+    with data_lock:
+        print("Loading datasets into memory for instant searching...")
+        files = {
+            'summary': os.path.join(APP_DIR, "summary_metrics.csv"),
+            'master': os.path.join(APP_DIR, "all_songs_master_library.csv"),
+            'in_both': os.path.join(APP_DIR, "in_both_collections.csv"),
+            'exact_files': os.path.join(APP_DIR, "exact_file_matches.csv"),
+            'only_gdrive': os.path.join(APP_DIR, "only_on_google_drive.csv"),
+            'only_hdd': os.path.join(APP_DIR, "only_on_hdd.csv"),
+            'artists': os.path.join(APP_DIR, "all_artists.csv"),
+            'duplicates': os.path.join(APP_DIR, "internal_duplicates.csv")
+        }
+        for key, path in files.items():
+            if os.path.exists(path):
+                df = pd.read_csv(path).fillna("")
+                datasets[key] = df
+                print(f"  -> Loaded {key}: {len(df):,} rows")
+            else:
+                datasets[key] = pd.DataFrame()
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/api/summary')
+def get_summary():
+    with data_lock:
+        if 'summary' in datasets and not datasets['summary'].empty:
+            summary_dict = dict(zip(datasets['summary']['Metric'], datasets['summary']['Count']))
+        else:
+            summary_dict = {}
+            
+    mb_stats = enricher.get_cache_stats()
+    
+    total_lyrics = 0
+    with sqlite3.connect(os.path.join(APP_DIR, "musicbrainz_cache.db")) as conn:
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT COUNT(*) FROM lyrics_cache WHERE found = 1")
+            total_lyrics = cur.fetchone()[0]
+        except Exception:
+            pass
+
+    return jsonify({
+        "metrics": summary_dict,
+        "musicbrainz_stats": mb_stats,
+        "lyrics_stats": {"total_lyrics": total_lyrics},
+        "batch_job": batch_job
+    })
+
+def _row_categories(df):
+    """Category per row: the CSV's Category column, else derived from the path columns
+    with the same rule music_sort_engine.py uses."""
+    if 'Category' in df.columns:
+        return df['Category'].fillna('Music').astype(str)
+    path_cols = [c for c in df.columns if 'path' in c.lower() or c in ('Filenames',)]
+    if not path_cols:
+        return None
+    paths = df[path_cols].astype(str).agg(' '.join, axis=1).str.lower()
+    cat = pd.Series('Music', index=df.index)
+    cat[paths.str.contains('sample library|sound effects', regex=True)] = 'Sound Effect / Sample'
+    cat[paths.str.contains('podcast')] = 'Podcast'
+    cat[paths.str.contains('audiobook')] = 'Audiobook'
+    return cat
+
+
+def _category_and_sort(df):
+    """Apply ?category=A,B / ?exclude_category=A and ?sort=<column>&dir=asc|desc.
+    Returns (df, category counts before the category filter)."""
+    cats = _row_categories(df)
+    counts = {}
+    if cats is not None:
+        excl = [c for c in request.args.get('exclude_category', '').split(',') if c]
+        if excl:
+            keep = ~cats.isin(excl)
+            df, cats = df[keep], cats[keep]
+        counts = {k: int(v) for k, v in cats.value_counts().items()}
+        want = [c for c in request.args.get('category', '').split(',') if c]
+        if want:
+            df = df[cats.isin(want)]
+    col = request.args.get('sort', '')
+    if col in df.columns:
+        asc = request.args.get('dir', 'asc') != 'desc'
+        num = pd.to_numeric(df[col], errors='coerce')
+        if num.notna().sum() >= max(1, df[col].notna().sum() // 2):
+            key = num
+        else:
+            key = df[col].fillna('').astype(str).str.lower()
+        df = df.iloc[key.reset_index(drop=True).sort_values(ascending=asc, kind='stable', na_position='last').index]
+    return df, counts
+
+
+@app.route('/api/songs')
+def get_songs():
+    page = int(request.args.get('page', 1))
+    limit = int(request.args.get('limit', 50))
+    search = request.args.get('search', '').strip().lower()
+    status_filter = request.args.get('status', 'all')
+    artist_filter = request.args.get('artist', '').strip()
+
+    with data_lock:
+        df = datasets.get('master', pd.DataFrame())
+        if df.empty:
+            return jsonify({'items': [], 'total': 0, 'page': page, 'pages': 0})
+
+        # Apply status filter
+        if status_filter != 'all':
+            df = df[df['Status'].str.lower() == status_filter.lower()]
+
+        # Apply artist filter
+        if artist_filter:
+            df = df[df['Artist'].str.lower() == artist_filter.lower()]
+
+        # Apply free-text search across Title, Artist, Album, and Filename/Path
+        if search:
+            mask = (
+                df['Song Title'].astype(str).str.lower().str.contains(search, na=False) |
+                df['Artist'].astype(str).str.lower().str.contains(search, na=False) |
+                df['Album'].astype(str).str.lower().str.contains(search, na=False) |
+                df['GDrive Path'].astype(str).str.lower().str.contains(search, na=False) |
+                df['HDD Path'].astype(str).str.lower().str.contains(search, na=False)
+            )
+            df = df[mask]
+
+        df, cats = _category_and_sort(df)
+        total = len(df)
+        if limit <= 0:  # limit=0 (or negative) = return every row
+            page, limit = 1, max(total, 1)
+        total_pages = (total + limit - 1) // limit if limit > 0 else 1
+        start = (page - 1) * limit
+        end = start + limit
+        sliced = df.iloc[start:end].to_dict(orient='records')
+
+    return jsonify({
+        'items': sliced,
+        'total': total,
+        'page': page,
+        'limit': limit,
+        'pages': total_pages,
+        'categories': cats
+    })
+
+@app.route('/api/artists')
+def get_artists():
+    page = int(request.args.get('page', 1))
+    limit = int(request.args.get('limit', 50))
+    search = request.args.get('search', '').strip().lower()
+    status_filter = request.args.get('status', 'all')
+
+    with data_lock:
+        df = datasets.get('artists', pd.DataFrame())
+        if df.empty:
+            return jsonify({'items': [], 'total': 0, 'page': page, 'pages': 0})
+
+        if status_filter != 'all':
+            df = df[df['Status'].str.lower() == status_filter.lower()]
+
+        if search:
+            mask = df['Artist'].astype(str).str.lower().str.contains(search, na=False)
+            df = df[mask]
+
+        df, cats = _category_and_sort(df)
+        total = len(df)
+        if limit <= 0:  # limit=0 (or negative) = return every row
+            page, limit = 1, max(total, 1)
+        total_pages = (total + limit - 1) // limit if limit > 0 else 1
+        start = (page - 1) * limit
+        end = start + limit
+        sliced = df.iloc[start:end].to_dict(orient='records')
+
+    return jsonify({
+        'items': sliced,
+        'total': total,
+        'page': page,
+        'limit': limit,
+        'pages': total_pages,
+        'categories': cats
+    })
+
+@app.route('/api/deltas/<name>')
+def get_delta(name):
+    page = int(request.args.get('page', 1))
+    limit = int(request.args.get('limit', 50))
+    search = request.args.get('search', '').strip().lower()
+
+    key_map = {
+        'in_both': 'in_both',
+        'exact_matches': 'exact_files',
+        'only_gdrive': 'only_gdrive',
+        'only_hdd': 'only_hdd',
+        'duplicates': 'duplicates'
+    }
+    df_key = key_map.get(name)
+    if not df_key:
+        return jsonify({'error': 'Invalid delta name'}), 400
+
+    with data_lock:
+        df = datasets.get(df_key, pd.DataFrame())
+        if df.empty:
+            return jsonify({'items': [], 'total': 0, 'page': page, 'pages': 0})
+
+        if search:
+            match_mask = pd.Series(False, index=df.index)
+            for col in df.select_dtypes(include=['object']).columns:
+                match_mask |= df[col].astype(str).str.lower().str.contains(search, na=False)
+            df = df[match_mask]
+
+        df, cats = _category_and_sort(df)
+        total = len(df)
+        if limit <= 0:  # limit=0 (or negative) = return every row
+            page, limit = 1, max(total, 1)
+        total_pages = (total + limit - 1) // limit if limit > 0 else 1
+        start = (page - 1) * limit
+        end = start + limit
+        sliced = df.iloc[start:end].to_dict(orient='records')
+
+    return jsonify({
+        'items': sliced,
+        'total': total,
+        'page': page,
+        'limit': limit,
+        'pages': total_pages,
+        'categories': cats
+    })
+
+@app.route('/api/musicbrainz/lookup', methods=['POST'])
+def mb_lookup():
+    req_data = request.json or {}
+    artist = req_data.get('artist', '')
+    title = req_data.get('title', '')
+    album = req_data.get('album', '')
+    
+    if not title:
+        return jsonify({'error': 'Title is required'}), 400
+
+    rec_result = enricher.lookup_recording(artist, title, album)
+    art_result = enricher.lookup_artist(artist) if artist else {}
+
+    return jsonify({
+        'recording': rec_result,
+        'artist_details': art_result
+    })
+
+def run_batch_enrichment(limit=50):
+    global batch_job
+    with data_lock:
+        df = datasets.get('master', pd.DataFrame())
+        if df.empty:
+            batch_job["running"] = False
+            return
+        # Find candidates missing albums or unknown artists
+        candidates = df[df['Album'].isin(['Unknown', '', 'Singles / Unknown']) | (df['Status'] == 'In Both Collections')]
+        subset = candidates.head(limit).to_dict(orient='records')
+
+    batch_job["running"] = True
+    batch_job["total"] = len(subset)
+    batch_job["completed"] = 0
+    batch_job["errors"] = 0
+    batch_job["start_time"] = time.time()
+
+    for idx, item in enumerate(subset):
+        artist = item.get('Artist', '')
+        title = item.get('Song Title', '')
+        batch_job["current_item"] = f"{artist} - {title}"
+        try:
+            enricher.lookup_recording(artist, title)
+            batch_job["completed"] += 1
+        except Exception as e:
+            batch_job["errors"] += 1
+        time.sleep(1.15)
+
+    batch_job["running"] = False
+    batch_job["current_item"] = "Completed"
+
+@app.route('/api/musicbrainz/batch_enrich', methods=['POST'])
+def start_batch():
+    global batch_job
+    if batch_job["running"]:
+        return jsonify({'status': 'already_running', 'job': batch_job})
+
+    limit = int((request.json or {}).get('limit', 25))
+    thread = threading.Thread(target=run_batch_enrichment, args=(limit,), daemon=True)
+    thread.start()
+    return jsonify({'status': 'started', 'limit': limit})
+
+@app.route('/api/musicbrainz/batch_status')
+def get_batch_status():
+    return jsonify({
+        "batch_job": batch_job,
+        "cache_stats": enricher.get_cache_stats()
+    })
+
+@app.route('/api/musicbrainz/crawler_status')
+def get_crawler_status_route():
+    import mb_library_crawler
+    return jsonify(mb_library_crawler.get_crawler_status())
+
+@app.route('/api/musicbrainz/start_crawler', methods=['POST'])
+def start_crawler_route():
+    import subprocess
+    script = os.path.join(APP_DIR, "start_mb_crawler.sh")
+    subprocess.run([script], check=True)
+    return jsonify({"status": "started"})
+
+@app.route('/api/musicbrainz/stop_crawler', methods=['POST'])
+def stop_crawler_route():
+    import subprocess
+    script = os.path.join(APP_DIR, "stop_mb_crawler.sh")
+    subprocess.run([script], check=True)
+    return jsonify({"status": "stopped"})
+
+@app.route('/api/discoveries')
+def get_discoveries():
+    limit = int(request.args.get('limit', 100))
+    if limit <= 0:
+        limit = -1  # SQLite: LIMIT -1 = no limit
+    search = request.args.get('search', '').strip().lower()
+    db_file = os.path.join(APP_DIR, "musicbrainz_cache.db")
+    with sqlite3.connect(db_file) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT count(*) FROM mb_song_analysis WHERE match_found = 1")
+        total_found = cur.fetchone()[0]
+
+        if search:
+            query = """
+                SELECT * FROM mb_song_analysis 
+                WHERE match_found = 1 AND (
+                    lower(canonical_artist) LIKE ? OR 
+                    lower(canonical_title) LIKE ? OR 
+                    lower(canonical_album) LIKE ?
+                )
+                ORDER BY id DESC LIMIT ?
+            """
+            s = f"%{search}%"
+            cur.execute(query, (s, s, s, limit))
+        else:
+            cur.execute("SELECT * FROM mb_song_analysis WHERE match_found = 1 ORDER BY id DESC LIMIT ?", (limit,))
+        
+        rows = [dict(r) for r in cur.fetchall()]
+        for r in rows:
+            if r.get('genres'):
+                try:
+                    r['genres'] = json.loads(r['genres'])
+                except Exception:
+                    r['genres'] = []
+            else:
+                r['genres'] = []
+    index = _sidecar_index()
+    for r in rows:
+        hit = (index.get((_norm_key(r.get('canonical_artist')), _norm_key(r.get('canonical_title'))))
+               or index.get((_norm_key(r.get('raw_artist')), _norm_key(r.get('raw_title')))))
+        r['sidecar_path'] = hit['path'] if hit else None
+        r['lyrics_sidecar_path'] = hit['lyrics_path'] if hit and hit['lyrics_found'] else None
+    return jsonify({
+        "total_found": total_found,
+        "items": rows
+    })
+
+def _norm_key(s):
+    return ''.join(ch for ch in (s or '').lower() if ch.isalnum())
+
+
+def _sidecar_index():
+    """(artist, title) -> sidecar path / lyrics path, for the song sidecars on disk."""
+    index = {}
+    for s_dir in ("/home/anthony/Music/SORTED LIBRARY", "/home/anthony/Music/itunes and wav files"):
+        for root, dirs, files in os.walk(s_dir):
+            for f in files:
+                if not f.endswith('.json') or f.endswith('.lyrics.json') or f == 'album.json':
+                    continue
+                fpath = os.path.join(root, f)
+                try:
+                    with open(fpath, 'r', encoding='utf-8') as sf:
+                        data = json.load(sf)
+                except Exception:
+                    continue
+                if data.get('metadata_sidecar', {}).get('schema') != 'antigravity.musicsort.sidecar':
+                    continue
+                lyrics_path = fpath[:-5] + ".lyrics.json"
+                lyrics_found = False
+                if os.path.exists(lyrics_path):
+                    try:
+                        with open(lyrics_path, 'r', encoding='utf-8') as lf:
+                            lyrics_found = bool(json.load(lf).get('lyrics_found'))
+                    except Exception:
+                        pass
+                entry = {"path": fpath, "lyrics_path": lyrics_path, "lyrics_found": lyrics_found}
+                tags, mb = data.get('tags', {}), data.get('musicbrainz', {})
+                for a, t in ((tags.get('artist'), tags.get('title')),
+                             (mb.get('canonical_artist'), mb.get('canonical_title'))):
+                    if a and t:
+                        index.setdefault((_norm_key(a), _norm_key(t)), entry)
+    return index
+
+
+@app.route('/api/sidecars')
+def get_sidecars():
+    search = request.args.get('search', '').strip().lower()
+    sidecar_dirs = [
+        os.path.join("/home/anthony/Music", "SORTED LIBRARY"),
+        os.path.join("/home/anthony/Music", "itunes and wav files"),
+        os.path.join("/home/anthony/Music", "ONLINE PLAYLISTS", "downloads")
+    ]
+    results = []
+    total_lyrics_sidecars = 0
+    total_album_sidecars = 0
+    for s_dir in sidecar_dirs:
+        if not os.path.exists(s_dir):
+            continue
+        for root, dirs, files in os.walk(s_dir):
+            if "album.json" in files:
+                total_album_sidecars += 1
+            for f in files:
+                if f.endswith('.json') and not f.endswith('.lyrics.json') and f != 'album.json' and not f.endswith('manifest.json') and not f in ('folder and files.json', 'FROM HDD.json', 'crawler_state.json'):
+                    fpath = os.path.join(root, f)
+                    try:
+                        with open(fpath, 'r', encoding='utf-8') as sf:
+                            data = json.load(sf)
+                        if data.get('metadata_sidecar', {}).get('schema') == 'antigravity.musicsort.sidecar':
+                            rel_p = os.path.relpath(fpath, "/home/anthony/Music")
+                            if search and search not in rel_p.lower():
+                                continue
+
+                            lyrics_fpath = fpath[:-5] + ".lyrics.json"
+                            has_lyrics = os.path.exists(lyrics_fpath)
+                            lyrics_data = {}
+                            if has_lyrics:
+                                total_lyrics_sidecars += 1
+                                try:
+                                    with open(lyrics_fpath, 'r', encoding='utf-8') as lf:
+                                        lyrics_data = json.load(lf)
+                                except Exception:
+                                    pass
+
+                            results.append({
+                                "filename": f,
+                                "path": fpath,
+                                "rel_path": rel_p,
+                                "audio_file": f[:-5],
+                                "size_mb": data.get('file_info', {}).get('size_mb', 0),
+                                "duration": data.get('audio_properties', {}).get('duration_formatted', '-'),
+                                "bitrate": data.get('audio_properties', {}).get('bitrate_kbps', '-'),
+                                "artist": data.get('tags', {}).get('artist', '') or data.get('musicbrainz', {}).get('canonical_artist', ''),
+                                "album": data.get('tags', {}).get('album', '') or data.get('musicbrainz', {}).get('canonical_album', ''),
+                                "title": data.get('tags', {}).get('title', '') or data.get('musicbrainz', {}).get('canonical_title', ''),
+                                "created_at": data.get('file_info', {}).get('created_at', ''),
+                                "has_lyrics_sidecar": has_lyrics,
+                                "lyrics_sidecar_path": lyrics_fpath if has_lyrics else None,
+                                "lyrics_found": lyrics_data.get('lyrics_found', False),
+                                "lyrics_format": lyrics_data.get('format', 'none')
+                            })
+                    except Exception:
+                        pass
+    return jsonify({
+        "total_sidecars": len(results),
+        "total_lyrics_sidecars": total_lyrics_sidecars,
+        "total_album_sidecars": total_album_sidecars,
+        "items": results
+    })
+
+@app.route('/api/albums')
+def get_albums():
+    search = request.args.get('search', '').strip().lower()
+    sidecar_dirs = [
+        os.path.join("/home/anthony/Music", "SORTED LIBRARY"),
+        os.path.join("/home/anthony/Music", "itunes and wav files"),
+        os.path.join("/home/anthony/Music", "ONLINE PLAYLISTS", "downloads")
+    ]
+    albums = []
+    for s_dir in sidecar_dirs:
+        if not os.path.exists(s_dir):
+            continue
+        for root, dirs, files in os.walk(s_dir):
+            if "album.json" in files:
+                fpath = os.path.join(root, "album.json")
+                try:
+                    with open(fpath, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    rel_p = os.path.relpath(fpath, "/home/anthony/Music")
+                    alb_name = data.get("album_name", "")
+                    artist = data.get("artist", "")
+                    if search and (search not in alb_name.lower() and search not in artist.lower() and search not in rel_p.lower()):
+                        continue
+                    albums.append({
+                        "album_name": alb_name,
+                        "artist": artist,
+                        "path": fpath,
+                        "rel_path": rel_p,
+                        "folder_path": data.get("folder_path", root),
+                        "total_tracks": data.get("total_tracks_in_folder", 0),
+                        "total_duration": data.get("total_duration", "-"),
+                        "total_size_mb": data.get("total_size_mb", 0),
+                        "release_date": data.get("release_date", "-"),
+                        "generated_at": data.get("metadata_sidecar", {}).get("generated_at", "")
+                    })
+                except Exception:
+                    pass
+    return jsonify({
+        "total_albums": len(albums),
+        "items": albums
+    })
+
+@app.route('/api/sidecar/content')
+def get_sidecar_content():
+    path = request.args.get('path', '').strip()
+    if not path or not os.path.exists(path) or not path.endswith('.json'):
+        return jsonify({"error": "Invalid sidecar file path"}), 400
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/queue')
+def get_queue():
+    import queue_manager
+    summary = queue_manager.get_queue_summary()
+    with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM work_queue ORDER BY id DESC LIMIT 50")
+        recent = [dict(r) for r in cur.fetchall()]
+    return jsonify({
+        "summary": summary,
+        "recent_items": recent
+    })
+
+@app.route('/api/queue/enqueue_itunes', methods=['POST'])
+def enqueue_itunes():
+    import queue_manager
+    count = queue_manager.add_items_from_csv()
+    return jsonify({"status": "ok", "added": count})
+
+@app.route('/api/queue/worker_status')
+def get_worker_status():
+    pid_file = os.path.join(APP_DIR, "worker.pid")
+    is_running = False
+    pid = None
+    if os.path.exists(pid_file):
+        try:
+            with open(pid_file, 'r') as f:
+                pid = int(f.read().strip())
+            os.kill(pid, 0)
+            is_running = True
+        except (OSError, ValueError):
+            is_running = False
+    return jsonify({"running": is_running, "pid": pid})
+
+@app.route('/api/queue/start_worker', methods=['POST'])
+def start_worker():
+    script = os.path.join(APP_DIR, "start_worker.sh")
+    import subprocess
+    subprocess.run([script], check=True)
+    return jsonify({"status": "started"})
+
+@app.route('/api/queue/stop_worker', methods=['POST'])
+def stop_worker():
+    script = os.path.join(APP_DIR, "stop_worker.sh")
+    import subprocess
+    subprocess.run([script], check=True)
+    return jsonify({"status": "stopped"})
+
+@app.route('/api/lyrics')
+def get_lyrics_route():
+    import lyrics_service
+    artist = request.args.get('artist', '').strip()
+    title = request.args.get('title', '').strip()
+    album = request.args.get('album', '').strip()
+    duration = request.args.get('duration')
+    dur_val = float(duration) if duration and duration.replace('.','',1).isdigit() else None
+    if not title:
+        return jsonify({"found": False, "error": "Title is required"}), 400
+    res = lyrics_service.get_lyrics(artist, title, album, dur_val)
+    return jsonify(res)
+
+@app.route('/api/lyrics/library')
+def get_lyrics_library():
+    import lyrics_service
+    search = request.args.get('search', '').strip()
+    page = int(request.args.get('page', 1))
+    limit = int(request.args.get('limit', 50))
+    res = lyrics_service.list_cached_lyrics(search, page, limit)
+    return jsonify(res)
+
+@app.route('/api/live_activity')
+def get_live_activity():
+    import mb_library_crawler
+    crawler_status = mb_library_crawler.get_crawler_status()
+    
+    pid_file = os.path.join(APP_DIR, "worker.pid")
+    worker_running = False
+    worker_pid = None
+    if os.path.exists(pid_file):
+        try:
+            with open(pid_file, 'r') as f:
+                worker_pid = int(f.read().strip())
+            os.kill(worker_pid, 0)
+            worker_running = True
+        except (OSError, ValueError):
+            worker_running = False
+    
+    active_worker_job = None
+    with sqlite3.connect(os.path.join(APP_DIR, "music_sort_queue.db")) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM work_queue WHERE status = 'PROCESSING' LIMIT 1")
+        row = cur.fetchone()
+        if row:
+            active_worker_job = dict(row)
+            
+    crawler_lines = []
+    c_log = os.path.join(APP_DIR, "mb_crawler.log")
+    if os.path.exists(c_log):
+        try:
+            with open(c_log, 'r', encoding='utf-8', errors='ignore') as f:
+                lines = f.readlines()
+                crawler_lines = [l.strip() for l in lines[-15:] if l.strip()]
+        except Exception:
+            pass
+
+    worker_lines = []
+    w_log = os.path.join(APP_DIR, "worker.log")
+    if os.path.exists(w_log):
+        try:
+            with open(w_log, 'r', encoding='utf-8', errors='ignore') as f:
+                lines = f.readlines()
+                worker_lines = [l.strip() for l in lines[-15:] if l.strip()]
+        except Exception:
+            pass
+
+    return jsonify({
+        "crawler": crawler_status,
+        "worker": {
+            "running": worker_running,
+            "pid": worker_pid,
+            "current_job": active_worker_job
+        },
+        "crawler_log": "\n".join(crawler_lines),
+        "worker_log": "\n".join(worker_lines)
+    })
+
+# Online Playlists Manager routes
+import playlist_downloader
+import threading
+
+active_downloads = {}
+
+@app.route('/api/online_playlists')
+def get_online_playlists():
+    playlists = playlist_downloader.fetch_online_playlists()
+    for pl in playlists:
+        clean_title = "".join(c for c in pl['title'] if c.isalnum() or c in " ._-").strip() or "Playlist"
+        json_meta = os.path.join(playlist_downloader.METADATA_DIR, f"{clean_title}.json")
+        csv_meta = os.path.join(playlist_downloader.METADATA_DIR, f"{clean_title}.csv")
+        m3u_meta = os.path.join(playlist_downloader.METADATA_DIR, f"{clean_title}.m3u")
+        dl_dir = os.path.join(playlist_downloader.DOWNLOADS_DIR, clean_title)
+
+        if not os.path.exists(json_meta) and pl['id'] == 'LM':
+            json_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.json")
+            csv_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.csv")
+            m3u_meta = os.path.join(playlist_downloader.METADATA_DIR, "Liked Music.m3u")
+            dl_dir = os.path.join(playlist_downloader.DOWNLOADS_DIR, "Liked Music")
+        
+        pl['exported'] = os.path.exists(json_meta)
+        pl['meta_files'] = {
+            'json': os.path.exists(json_meta),
+            'csv': os.path.exists(csv_meta),
+            'm3u': os.path.exists(m3u_meta)
+        }
+        mp3_count = 0
+        if os.path.exists(dl_dir):
+            mp3_count = len([f for f in os.listdir(dl_dir) if f.endswith('.mp3')])
+        pl['downloaded'] = mp3_count > 0
+        pl['downloaded_count'] = mp3_count
+        pl['is_downloading'] = active_downloads.get(pl['id'], {}).get('status') == 'downloading'
+    return jsonify({"playlists": playlists, "total": len(playlists)})
+
+@app.route('/api/online_playlists/export', methods=['POST'])
+def export_online_playlist():
+    data = request.json or {}
+    pid = data.get('playlist_id')
+    if not pid:
+        return jsonify({"error": "Missing playlist_id"}), 400
+    try:
+        res = playlist_downloader.export_playlist_metadata(pid)
+        return jsonify({"status": "success", "result": res})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/online_playlists/download', methods=['POST'])
+def download_online_playlist():
+    data = request.json or {}
+    pid = data.get('playlist_id')
+    title = data.get('title')
+    if not pid:
+        return jsonify({"error": "Missing playlist_id"}), 400
+    
+    if active_downloads.get(pid, {}).get('status') == 'downloading':
+        return jsonify({"status": "already_running"})
+
+    active_downloads[pid] = {"status": "downloading", "title": title or pid, "started_at": datetime.utcnow().isoformat()}
+
+    def run_dl():
+        try:
+            res = playlist_downloader.download_playlist_audio(pid, custom_name=title)
+            active_downloads[pid] = {"status": "completed", "result": res}
+        except Exception as e:
+            active_downloads[pid] = {"status": "error", "error": str(e)}
+
+    t = threading.Thread(target=run_dl, daemon=True)
+    t.start()
+    return jsonify({"status": "started", "playlist_id": pid})
+
+@app.route('/api/online_playlists/download_all', methods=['POST'])
+def download_all_online_playlists():
+    if playlist_downloader.BATCH_STATUS.get("running"):
+        return jsonify({"status": "already_running", "batch": playlist_downloader.BATCH_STATUS})
+    
+    def run_all():
+        playlist_downloader.download_all_playlists()
+
+    t = threading.Thread(target=run_all, daemon=True)
+    t.start()
+    return jsonify({"status": "started"})
+
+@app.route('/api/online_playlists/export_all', methods=['POST'])
+def export_all_online_playlists():
+    if playlist_downloader.BATCH_STATUS.get("running"):
+        return jsonify({"status": "already_running", "batch": playlist_downloader.BATCH_STATUS})
+    
+    def run_all():
+        playlist_downloader.export_all_playlists()
+
+    t = threading.Thread(target=run_all, daemon=True)
+    t.start()
+    return jsonify({"status": "started"})
+
+@app.route('/api/online_playlists/status')
+def get_download_status():
+    return jsonify({
+        "active_downloads": active_downloads,
+        "batch": playlist_downloader.BATCH_STATUS
+    })
+
+# Record Collection tab: routes live in record_collection.py
+from record_collection import records_bp
+app.register_blueprint(records_bp)
+
+@app.route('/api/download/<file_type>')
+def download_file(file_type):
+    if file_type == 'excel':
+        return send_file(EXCEL_PATH, as_attachment=True, download_name="Music_Comparison_Library.xlsx")
+    elif file_type.endswith('.csv'):
+        csv_path = os.path.join(APP_DIR, file_type)
+        if os.path.exists(csv_path):
+            return send_file(csv_path, as_attachment=True, download_name=file_type)
+    return jsonify({'error': 'File not found'}), 404
+
+if __name__ == '__main__':
+    load_data()
+    port = int(os.environ.get('PORT', 8080))
+    print(f"\n============================================================")
+    print(f"MUSIC SORT INTERACTIVE WEB APPLICATION")
+    print(f"Open your browser at: http://localhost:{port}")
+    print(f"============================================================\n")
+    app.run(host='0.0.0.0', port=port, debug=False)

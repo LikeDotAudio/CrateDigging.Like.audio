@@ -1,0 +1,428 @@
+"""
+Record Collection API (Flask blueprint) for the MUSIC SORT web app.
+
+Reads every  record collection/Shelf NN/shelf.json  fresh on each request, serves the
+shelf photos, estimates where each record's spine is in its photo (for the highlight +
+magnifier viewer), lets the user correct entries, and reports shelves that need redoing.
+"""
+
+import os
+import json
+import time
+import threading
+import tempfile
+from datetime import datetime
+
+from flask import Blueprint, request, jsonify, send_file, render_template
+
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+RECORD_COLLECTION_DIR = os.path.join(APP_DIR, "record collection")
+REGION_CACHE_PATH = os.path.join(APP_DIR, "record_photo_regions.json")
+EDIT_LOG_PATH = os.path.join(APP_DIR, "record_edits.log")
+
+# A shelf is flagged for redo when this share of its records are low-confidence or unidentified.
+REDO_THRESHOLD = 0.15
+
+EDITABLE_FIELDS = ("artist", "title", "catalog_number", "label", "notes", "confidence", "photo", "photo_x")
+CONFIDENCE_VALUES = ("high", "medium", "low")
+
+records_bp = Blueprint("records", __name__)
+_write_lock = threading.Lock()
+_region_lock = threading.Lock()
+
+
+# ---------------------------------------------------------------- helpers
+
+def _safe_name(name):
+    return bool(name) and os.path.basename(name) == name and name not in (".", "..")
+
+
+def _shelf_dirs():
+    if not os.path.isdir(RECORD_COLLECTION_DIR):
+        return []
+    return sorted(d for d in os.listdir(RECORD_COLLECTION_DIR)
+                  if os.path.isdir(os.path.join(RECORD_COLLECTION_DIR, d)) and not d.startswith(("_", ".")))
+
+
+def _photos_in(folder):
+    d = os.path.join(RECORD_COLLECTION_DIR, folder)
+    return sorted(f for f in os.listdir(d) if f.lower().endswith((".jpg", ".jpeg", ".png")))
+
+
+def _is_unidentified(a):
+    return not (a.get("artist") or a.get("title"))
+
+
+def load_record_shelves():
+    """Every shelf folder, with its shelf.json content (or a 'missing'/'error' marker)."""
+    shelves = []
+    for name in _shelf_dirs():
+        path = os.path.join(RECORD_COLLECTION_DIR, name, "shelf.json")
+        entry = {"folder": name, "shelf": name, "albums": [], "photos": _photos_in(name),
+                 "missing": False, "error": None}
+        if not os.path.isfile(path):
+            entry["missing"] = True
+        else:
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                entry.update({k: v for k, v in data.items() if k not in ("folder",)})
+                entry.setdefault("albums", [])
+                on_disk = _photos_in(name)
+                listed = [p for p in (data.get("photos") or []) if p in on_disk]
+                entry["photos"] = listed + [p for p in on_disk if p not in listed]  # include photos added later
+            except Exception as e:
+                entry["error"] = str(e)
+        shelves.append(entry)
+    return shelves
+
+
+def shelf_health(s):
+    albums = [a for a in (s.get("albums") or []) if isinstance(a, dict)]
+    n = len(albums)
+    counts = {c: sum(1 for a in albums if (a.get("confidence") or "").lower() == c) for c in CONFIDENCE_VALUES}
+    unidentified = sum(1 for a in albums if _is_unidentified(a))
+    weak = sum(1 for a in albums if (a.get("confidence") or "").lower() == "low" or _is_unidentified(a))
+    edited = sum(1 for a in albums if a.get("user_edited"))
+    reasons = []
+    if s.get("missing"):
+        reasons.append(f"no shelf.json yet ({len(s.get('photos') or [])} photos waiting)")
+    elif s.get("error"):
+        reasons.append("shelf.json could not be read: " + s["error"])
+    elif n == 0:
+        reasons.append("shelf.json has no records")
+    elif weak / n >= REDO_THRESHOLD:
+        reasons.append(f"{weak} of {n} records ({round(100 * weak / n)}%) are low-confidence or unidentified")
+    return {
+        "folder": s["folder"], "shelf": s.get("shelf") or s["folder"], "record_count": n,
+        "high": counts["high"], "medium": counts["medium"], "low": counts["low"],
+        "unidentified": unidentified, "weak_pct": round(100 * weak / n) if n else None,
+        "user_edited": edited, "photos": s.get("photos") or [],
+        "missing": bool(s.get("missing")), "error": s.get("error"),
+        "needs_redo": bool(reasons), "redo_reasons": reasons,
+    }
+
+
+# ------------------------------------------------- spine location in photo
+
+def _analyse_photo(path):
+    """Estimate the records' horizontal extent and lean in a shelf photo (fractions of width)."""
+    import numpy as np
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("L")
+    W, H = im.size
+    sm = im.resize((1000, max(1, int(1000 * H / W))))
+    a = np.asarray(sm, dtype=np.float32)
+    h, w = a.shape
+    # Records = longest run of columns dense with vertical edges (flat wooden dividers are not).
+    band = a[int(h * 0.2):int(h * 0.8)]
+    col = np.abs(np.diff(band, axis=1)).mean(axis=0)
+    k = 19
+    col = np.convolve(col, np.ones(k) / k, mode="same")
+    on = col > np.percentile(col, 35) * 1.4
+    best, start, end, gap = (0, w - 1), None, 0, 0
+    best_len = -1
+    for i, v in enumerate(list(on) + [False] * 20):
+        if v:
+            if start is None:
+                start = i
+            gap, end = 0, i
+        elif start is not None:
+            gap += 1
+            if gap > 15:
+                if end - start > best_len:
+                    best, best_len = (start, end), end - start
+                start = None
+    x0, x1 = best
+    # Lean per segment from the gradient structure tensor (degrees; + = tops lean right).
+    gx = np.zeros_like(a); gy = np.zeros_like(a)
+    gx[:, 1:-1] = a[:, 2:] - a[:, :-2]
+    gy[1:-1, :] = a[2:, :] - a[:-2, :]
+    r0, r1 = int(h * 0.1), int(h * 0.85)
+    leans = []
+    nseg = 8
+    for i in range(nseg):
+        c0 = int(x0 + (x1 - x0) * i / nseg); c1 = max(c0 + 2, int(x0 + (x1 - x0) * (i + 1) / nseg))
+        X = gx[r0:r1, c0:c1]; Y = gy[r0:r1, c0:c1]
+        th = 0.5 * np.arctan2(2 * (X * Y).sum(), (X * X).sum() - (Y * Y).sum())
+        leans.append(round(float(np.degrees(th)) * 0.7, 2))  # empirical damping: text strokes exaggerate
+    return {"x0": x0 / w, "x1": (x1 + 1) / w, "y0": 0.03, "y1": 0.94,
+            "lean_deg": leans, "aspect": H / W}
+
+
+def photo_region(folder, fname):
+    path = os.path.join(RECORD_COLLECTION_DIR, folder, fname)
+    key = f"{folder}/{fname}"
+    mtime = os.path.getmtime(path)
+    with _region_lock:
+        cache = {}
+        if os.path.exists(REGION_CACHE_PATH):
+            try:
+                with open(REGION_CACHE_PATH, "r", encoding="utf-8") as f:
+                    cache = json.load(f)
+            except Exception:
+                cache = {}
+        hit = cache.get(key)
+        if hit and hit.get("mtime") == mtime:
+            return hit["region"]
+        region = _analyse_photo(path)
+        cache[key] = {"mtime": mtime, "region": region}
+        tmp = REGION_CACHE_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cache, f)
+        os.replace(tmp, REGION_CACHE_PATH)
+        return region
+
+
+# ---------------------------------------------------------------- routes
+
+@records_bp.route("/records")
+@records_bp.route("/records/")
+def records_page():
+    """Same single-page app, opened on the Record Collection tab."""
+    return render_template("index.html")
+
+
+@records_bp.route("/api/records")
+def get_records():
+    search = request.args.get("search", "").strip().lower()
+    shelf_filter = request.args.get("shelf", "").strip()
+    conf_filter = request.args.get("confidence", "").strip().lower()
+    shelves = load_record_shelves()
+    items, total = [], 0
+    for s in shelves:
+        albums = [a for a in (s.get("albums") or []) if isinstance(a, dict)]
+        total += len(albums)
+        if shelf_filter and s["folder"] != shelf_filter:
+            continue
+        for a in albums:
+            conf = (a.get("confidence") or "").lower()
+            if conf_filter == "unidentified":
+                if not _is_unidentified(a):
+                    continue
+            elif conf_filter == "edited":
+                if not a.get("user_edited"):
+                    continue
+            elif conf_filter and conf != conf_filter:
+                continue
+            if search:
+                hay = " ".join(str(a.get(k) or "") for k in
+                               ("artist", "title", "spine_text", "catalog_number", "label", "notes")).lower()
+                if search not in hay:
+                    continue
+            items.append({
+                "shelf": s.get("shelf") or s["folder"], "folder": s["folder"],
+                "position": a.get("position"), "shelf_count": len(albums),
+                "artist": a.get("artist"), "title": a.get("title"),
+                "catalog_number": a.get("catalog_number"), "label": a.get("label"),
+                "spine_text": a.get("spine_text"), "photo": a.get("photo"),
+                "photo_x": a.get("photo_x"), "confidence": a.get("confidence"),
+                "notes": a.get("notes"), "user_edited": bool(a.get("user_edited")),
+                "shelf_photos": s.get("photos") or [],
+            })
+    health = [shelf_health(s) for s in shelves]
+    return jsonify({
+        "total_records": total, "matched": len(items),
+        "shelves": health,
+        "needs_redo": [h for h in health if h["needs_redo"]],
+        "redo_threshold_pct": round(REDO_THRESHOLD * 100),
+        "items": items,
+    })
+
+
+@records_bp.route("/api/records/photo")
+def get_record_photo():
+    folder, fname = request.args.get("shelf", ""), request.args.get("file", "")
+    if not (_safe_name(folder) and _safe_name(fname)) or not fname.lower().endswith((".jpg", ".jpeg", ".png")):
+        return jsonify({"error": "Invalid photo"}), 400
+    path = os.path.join(RECORD_COLLECTION_DIR, folder, fname)
+    if not os.path.isfile(path):
+        return jsonify({"error": "Not found"}), 404
+    return send_file(path, max_age=3600)
+
+
+@records_bp.route("/api/records/photo_region")
+def get_photo_region():
+    folder, fname = request.args.get("shelf", ""), request.args.get("file", "")
+    if not (_safe_name(folder) and _safe_name(fname)):
+        return jsonify({"error": "Invalid photo"}), 400
+    if not os.path.isfile(os.path.join(RECORD_COLLECTION_DIR, folder, fname)):
+        return jsonify({"error": "Not found"}), 404
+    try:
+        return jsonify(photo_region(folder, fname))
+    except Exception as e:
+        return jsonify({"error": f"analysis failed: {e}"}), 500
+
+
+@records_bp.route("/api/records/update", methods=["POST"])
+def update_record():
+    body = request.get_json(silent=True) or {}
+    folder = body.get("folder", "")
+    try:
+        position = int(body.get("position"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "position required"}), 400
+    if not _safe_name(folder):
+        return jsonify({"error": "invalid shelf"}), 400
+    path = os.path.join(RECORD_COLLECTION_DIR, folder, "shelf.json")
+    if not os.path.isfile(path):
+        return jsonify({"error": "shelf.json not found"}), 404
+
+    changes = {}
+    for k in EDITABLE_FIELDS:
+        if k not in body:
+            continue
+        v = body[k]
+        if k == "photo_x":
+            if v is None:
+                changes[k] = None
+                continue
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                return jsonify({"error": "photo_x must be a number 0-1"}), 400
+            if not 0.0 <= v <= 1.0:
+                return jsonify({"error": "photo_x must be 0-1"}), 400
+            changes[k] = round(v, 4)
+            continue
+        v = (str(v).strip() if v is not None else "") or None
+        if k == "confidence" and v is not None:
+            v = v.lower()
+            if v not in CONFIDENCE_VALUES:
+                return jsonify({"error": "confidence must be high/medium/low"}), 400
+        if k == "photo" and v is not None and (not _safe_name(v) or
+                                               not os.path.isfile(os.path.join(RECORD_COLLECTION_DIR, folder, v))):
+            return jsonify({"error": "photo not in this shelf"}), 400
+        changes[k] = v
+    if not changes:
+        return jsonify({"error": "nothing to change"}), 400
+
+    with _write_lock:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        album = next((a for a in data.get("albums", []) if isinstance(a, dict) and a.get("position") == position), None)
+        if album is None:
+            return jsonify({"error": f"no record at position {position}"}), 404
+        before = {k: album.get(k) for k in changes}
+        # Keep the original transcription the first time a field is changed.
+        orig = album.setdefault("original", {})
+        for k in changes:
+            if k not in orig and k != "photo_x":
+                orig[k] = album.get(k)
+        if not orig:
+            album.pop("original", None)
+        for k, v in changes.items():
+            if v is None and k in ("photo_x", "notes"):
+                album.pop(k, None)
+            else:
+                album[k] = v
+        if any(k != "photo_x" for k in changes):
+            album["user_edited"] = True
+            album["edited_at"] = datetime.now().isoformat(timespec="seconds")
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".shelf.", suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp, path)
+        with open(EDIT_LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "shelf": folder,
+                                "position": position, "before": before, "after": changes},
+                               ensure_ascii=False) + "\n")
+    return jsonify({"ok": True, "album": album})
+
+
+# ---------------------------------------------------------------- export
+
+EXPORT_COLUMNS = ["shelf", "position", "artist", "title", "catalog_number", "label", "confidence",
+                  "spine_text", "notes", "photo", "user_edited",
+                  "mb_match", "mb_artist", "mb_title", "mb_date", "mb_country", "mb_label", "mb_catalog_number", "mb_url"]
+
+
+def _export_rows():
+    rows = []
+    for s in load_record_shelves():
+        for a in (s.get("albums") or []):
+            if not isinstance(a, dict):
+                continue
+            mb = a.get("musicbrainz") if isinstance(a.get("musicbrainz"), dict) else {}
+            rows.append({
+                "shelf": s.get("shelf") or s["folder"], "position": a.get("position"),
+                "artist": a.get("artist"), "title": a.get("title"),
+                "catalog_number": a.get("catalog_number"), "label": a.get("label"),
+                "confidence": a.get("confidence"), "spine_text": a.get("spine_text"),
+                "notes": a.get("notes"), "photo": a.get("photo"),
+                "user_edited": bool(a.get("user_edited")),
+                "mb_match": mb.get("match"), "mb_artist": mb.get("artist"), "mb_title": mb.get("title"),
+                "mb_date": mb.get("date"), "mb_country": mb.get("country"), "mb_label": mb.get("label"),
+                "mb_catalog_number": mb.get("catalog_number"), "mb_url": mb.get("url"),
+            })
+    return rows
+
+
+@records_bp.route("/api/records/export/<fmt>")
+def export_records(fmt):
+    import io
+    from flask import Response
+    stamp = datetime.now().strftime("%Y-%m-%d")
+    rows = _export_rows()
+    if fmt == "json":
+        shelves = [{k: v for k, v in s.items() if k not in ("missing", "error")}
+                   for s in load_record_shelves() if not s.get("missing")]
+        body = json.dumps({"exported_at": datetime.now().isoformat(timespec="seconds"),
+                           "record_count": len(rows), "shelves": shelves}, indent=2, ensure_ascii=False)
+        return Response(body, mimetype="application/json",
+                        headers={"Content-Disposition": f'attachment; filename="record_collection_{stamp}.json"'})
+    if fmt == "csv":
+        import csv
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=EXPORT_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+        return Response("﻿" + buf.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="record_collection_{stamp}.csv"'})
+    if fmt in ("xlsx", "xls"):
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+        from openpyxl.utils import get_column_letter
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "All records"
+        fills = {"high": "C6EFCE", "medium": "FFEB9C", "low": "FFC7CE"}
+
+        def sheet(ws, data):
+            ws.append(EXPORT_COLUMNS)
+            for c in ws[1]:
+                c.font = Font(bold=True)
+            for r in data:
+                ws.append([r[k] for k in EXPORT_COLUMNS])
+                f = fills.get((r["confidence"] or "").lower())
+                if not (r["artist"] or r["title"]):
+                    f = fills["low"]
+                if f:
+                    ws.cell(row=ws.max_row, column=EXPORT_COLUMNS.index("confidence") + 1).fill = \
+                        PatternFill("solid", fgColor=f)
+            ws.freeze_panes = "A2"
+            ws.auto_filter.ref = ws.dimensions
+            widths = {"shelf": 10, "position": 9, "artist": 30, "title": 40, "catalog_number": 16, "label": 18,
+                      "confidence": 11, "spine_text": 60, "notes": 40, "photo": 28, "user_edited": 11,
+                      "mb_match": 10, "mb_artist": 26, "mb_title": 30, "mb_date": 11, "mb_country": 8,
+                      "mb_label": 18, "mb_catalog_number": 16, "mb_url": 50}
+            for i, k in enumerate(EXPORT_COLUMNS, 1):
+                ws.column_dimensions[get_column_letter(i)].width = widths.get(k, 15)
+
+        sheet(ws, rows)
+        key = lambda r: ((r["artist"] or r["title"] or "~").lower().removeprefix("the "), (r["title"] or "").lower())
+        sheet(wb.create_sheet("By artist"), sorted(rows, key=key))
+        summ = wb.create_sheet("Shelves")
+        summ.append(["shelf", "records", "high", "medium", "low", "unidentified", "needs_redo", "reason"])
+        for c in summ[1]:
+            c.font = Font(bold=True)
+        for s in load_record_shelves():
+            h = shelf_health(s)
+            summ.append([h["shelf"], h["record_count"], h["high"], h["medium"], h["low"], h["unidentified"],
+                         "yes" if h["needs_redo"] else "", "; ".join(h["redo_reasons"])])
+        buf = io.BytesIO()
+        wb.save(buf)
+        return Response(buf.getvalue(),
+                        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": f'attachment; filename="record_collection_{stamp}.xlsx"'})
+    return jsonify({"error": "format must be csv, json or xlsx"}), 400

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cratedigging-like-audio"
+version = "1.0.0"
+description = "CrateDigging.Like.audio — Interactive Audio Library Explorer, Crate-Digger, Metadata Matcher & Artwork Spectrum Browser"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Anthony Kuzub"}
+]
+keywords = [
+    "cratedigging", "audio", "music", "musicbrainz", "id3", "metadata", 
+    "lyrics", "cover-art", "vinyl", "audible", "youtube-music"
+]
+dependencies = [
+    "flask>=3.0.0",
+    "pandas>=2.0.0",
+    "mutagen>=1.47.0",
+    "pillow>=10.0.0",
+    "requests>=2.31.0",
+    "openpyxl>=3.1.0",
+    "yt-dlp>=2024.0.0"
+]
+
+[project.urls]
+Homepage = "http://localhost:8080"
+Documentation = "https://cratedigging.like.audio"

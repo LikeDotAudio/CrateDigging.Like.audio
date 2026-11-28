@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GDRIVE_INDEX="/home/anthony/Music/folder and files.json"
+HDD_INDEX="/home/anthony/Music/FROM HDD.json"
+OUTPUT_DIR="$SCRIPT_DIR"
+
+echo "Running Music Sort Comparison Engine..."
+python3 "$SCRIPT_DIR/music_sort_engine.py" "$GDRIVE_INDEX" "$HDD_INDEX" "$OUTPUT_DIR"
