@@ -455,6 +455,21 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
         except Exception:
             pass
 
+        # Auto-sync downloaded track and companion files to Google Drive
+        try:
+            import shutil
+            gdrive_folder = os.path.join("/home/anthony/GoogleDrive/CrateDigging Downloads", clean_title)
+            os.makedirs(gdrive_folder, exist_ok=True)
+            if new_file and os.path.exists(new_file):
+                shutil.copy2(new_file, os.path.join(gdrive_folder, os.path.basename(new_file)))
+                for ext in [".json", ".lyrics.json", ".COVER.jpg", ".Album.Cover.jpg"]:
+                    cand_sidecar = new_file + ext
+                    if os.path.exists(cand_sidecar):
+                        shutil.copy2(cand_sidecar, os.path.join(gdrive_folder, os.path.basename(cand_sidecar)))
+            print(f"Auto-synced download to Google Drive: {gdrive_folder}")
+        except Exception as ge:
+            print(f"Google Drive auto-sync skipped: {ge}")
+
     return {
         "status": "downloaded" if new_file else ("already_downloaded" if proc.returncode == 0 else "error"),
         "success": proc.returncode == 0 or (new_file is not None),

@@ -933,6 +933,11 @@ def get_cbc_playlogs_tracks():
     date_str = request.args.get('date', '')
     search = request.args.get('search', '')
     download_status = request.args.get('download_status', 'all')
+    season = request.args.get('season', 'all')
+    year = request.args.get('year', 'all')
+    month = request.args.get('month', 'all')
+    cancon = request.args.get('cancon', '').lower() in ('true', '1')
+    sort_by = request.args.get('sort_by', 'date_desc')
     try:
         page = max(1, int(request.args.get('page', 1)))
     except (ValueError, TypeError):
@@ -947,6 +952,11 @@ def get_cbc_playlogs_tracks():
         date_str=date_str or None,
         search=search or None,
         download_status=download_status if download_status != 'all' else None,
+        season=season if season != 'all' else None,
+        play_year=year if year != 'all' else None,
+        play_month=month if month != 'all' else None,
+        cancon_only=cancon,
+        sort_by=sort_by,
         limit=limit,
         offset=offset
     )
@@ -1003,6 +1013,164 @@ def download_cbc_show():
 @app.route('/api/cbc_playlogs/download_status')
 def get_cbc_download_status():
     return jsonify(cbc_playlogs.BATCH_DOWNLOAD_STATUS)
+
+# -------------------------------------------------------------
+# Player State, Thumbs Up / Down Ratings, and History Routes
+# -------------------------------------------------------------
+@app.route('/api/player/rate', methods=['POST'])
+def rate_track():
+    """
+    Rates a track: 1 (Thumbs Up), -1 (Thumbs Down), or 0 (Clear).
+    Saves to cratedigging.user_ratings so it appears in Crate Digging Thumbs Up Bin.
+    """
+    data = request.json or {}
+    artist = (data.get('artist') or '').strip()
+    title = (data.get('title') or '').strip()
+    rating = int(data.get('rating', 1))
+    cover_url = data.get('cover_url') or ''
+    stream_url = data.get('stream_url') or ''
+    source = data.get('source') or 'player'
+
+    if not title:
+        return jsonify({"error": "Missing title"}), 400
+
+    try:
+        from functions.db_pg import execute_query
+        if rating == 0:
+            execute_query("DELETE FROM cratedigging.user_ratings WHERE LOWER(artist) = LOWER(%s) AND LOWER(title) = LOWER(%s);", (artist, title))
+            return jsonify({"success": True, "rating": 0, "message": "Rating removed"})
+
+        execute_query("""
+            INSERT INTO cratedigging.user_ratings (title, artist, rating, source, cover_url, stream_url, updated_at)
+            VALUES (%s, %s, %s, %s, %s, %s, NOW())
+            ON CONFLICT (artist, title) DO UPDATE
+            SET rating = EXCLUDED.rating, cover_url = EXCLUDED.cover_url, stream_url = EXCLUDED.stream_url, updated_at = NOW();
+        """, (title, artist, rating, source, cover_url, stream_url))
+        return jsonify({"success": True, "rating": rating, "message": "Rating saved"})
+    except Exception as e:
+        app.logger.error(f"Error rating track: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/player/ratings')
+def get_player_ratings():
+    """Returns mapping of 'artist - title' -> rating."""
+    try:
+        from functions.db_pg import query_all
+        rows = query_all("SELECT title, artist, rating FROM cratedigging.user_ratings;", as_dict=True)
+        ratings_map = {}
+        for r in rows:
+            key = f"{r['artist'].strip().lower()} - {r['title'].strip().lower()}"
+            ratings_map[key] = r['rating']
+        return jsonify({"success": True, "ratings": ratings_map})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e), "ratings": {}})
+
+@app.route('/api/crates/thumbs_up')
+def get_thumbs_up_bin():
+    """Returns all tracks marked with Thumbs Up (rating = 1) for Crate Digging."""
+    try:
+        from functions.db_pg import query_all
+        import urllib.parse
+        rows = query_all("""
+            SELECT id, title, artist, cover_url, stream_url, created_at, updated_at
+            FROM cratedigging.user_ratings
+            WHERE rating = 1
+            ORDER BY updated_at DESC;
+        """, as_dict=True)
+        tracks = []
+        for r in rows:
+            clean_art = r['artist'] or 'Unknown Artist'
+            clean_tit = r['title'] or 'Unknown Track'
+            c_url = r['cover_url'] or f"/api/cover?artist={urllib.parse.quote(clean_art)}&album="
+            s_url = r['stream_url'] or f"/api/audio/stream?title={urllib.parse.quote(clean_tit)}&artist={urllib.parse.quote(clean_art)}"
+            tracks.append({
+                "id": r['id'],
+                "title": clean_tit,
+                "artist": clean_art,
+                "cover_url": c_url,
+                "stream_url": s_url,
+                "rating": 1,
+                "rated_at": str(r['updated_at'])
+            })
+        return jsonify({"success": True, "total": len(tracks), "tracks": tracks})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e), "tracks": []})
+
+@app.route('/api/player/history', methods=['GET', 'POST'])
+def player_history():
+    """
+    GET: Returns the last 100 played songs.
+    POST: Records a played track into playback history and trims to 100 entries.
+    """
+    from functions.db_pg import execute_query, query_all
+    if request.method == 'POST':
+        data = request.json or {}
+        title = (data.get('title') or '').strip()
+        artist = (data.get('artist') or '').strip()
+        album = (data.get('album') or '').strip()
+        cover_url = data.get('cover_url') or ''
+        stream_url = data.get('stream_url') or ''
+        duration = float(data.get('duration_seconds') or 0.0)
+        deck = data.get('deck') or 'A'
+
+        if not title:
+            return jsonify({"error": "Missing title"}), 400
+
+        try:
+            execute_query("""
+                INSERT INTO cratedigging.playback_history 
+                (title, artist, album, cover_url, stream_url, duration_seconds, deck, played_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, NOW());
+            """, (title, artist, album, cover_url, stream_url, duration, deck))
+
+            # Trim to retain only last 100
+            execute_query("""
+                DELETE FROM cratedigging.playback_history
+                WHERE id NOT IN (
+                    SELECT id FROM cratedigging.playback_history ORDER BY played_at DESC LIMIT 100
+                );
+            """)
+            return jsonify({"success": True})
+        except Exception as e:
+            app.logger.warning(f"Error logging playback history: {e}")
+            return jsonify({"error": str(e)}), 500
+    else:
+        try:
+            rows = query_all("""
+                SELECT id, title, artist, album, cover_url, stream_url, duration_seconds, deck, played_at
+                FROM cratedigging.playback_history
+                ORDER BY played_at DESC
+                LIMIT 100;
+            """, as_dict=True)
+            for r in rows:
+                r['played_at'] = str(r['played_at'])
+            return jsonify({"success": True, "total": len(rows), "history": rows})
+        except Exception as e:
+            return jsonify({"success": False, "error": str(e), "history": []})
+
+@app.route('/api/player/play_count', methods=['POST'])
+def increment_play_count():
+    """Increments the persistent play counter for a song in PostgreSQL."""
+    data = request.json or {}
+    artist = (data.get('artist') or '').strip()
+    title = (data.get('title') or '').strip()
+    if not title:
+        return jsonify({"error": "Missing title"}), 400
+
+    try:
+        from functions.db_pg import execute_query, query_one
+        row = query_one("""
+            INSERT INTO cratedigging.play_counts (artist, title, play_count, last_played_at)
+            VALUES (%s, %s, 1, NOW())
+            ON CONFLICT (artist, title) DO UPDATE
+            SET play_count = cratedigging.play_counts.play_count + 1, last_played_at = NOW()
+            RETURNING play_count;
+        """, (artist, title), as_dict=True)
+        count = row['play_count'] if row else 1
+        return jsonify({"success": True, "artist": artist, "title": title, "play_count": count})
+    except Exception as e:
+        app.logger.warning(f"Error updating play count: {e}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/audio/stream')
 def stream_audio():
@@ -1134,15 +1302,18 @@ app.register_blueprint(record_augmenter_bp)
 def api_cover():
     """
     Serve cover artwork directly from PostgreSQL BYTEA blob with disk file fallback.
-    Accepts ?path=..., ?id=..., or ?album_id=...
+    Accepts ?path=..., ?id=..., ?album_id=..., ?artist=..., or ?album=...
+    Falls back to a sleek dark vinyl record SVG with orange (#f4902c) core.
     """
     import io
     import uuid
-    from flask import request, abort, send_file, make_response
+    from flask import request, send_file, make_response
 
     raw_path = request.args.get('path', '').strip()
     raw_id = request.args.get('id', '').strip()
     raw_album_id = request.args.get('album_id', '').strip()
+    raw_artist = request.args.get('artist', '').strip()
+    raw_album = request.args.get('album', '').strip()
 
     valid_uuid = None
     target_id = raw_id or (raw_path if '-' in raw_path and len(raw_path) == 36 else None)
@@ -1159,14 +1330,14 @@ def api_cover():
             row = None
             if raw_album_id and raw_album_id.isdigit():
                 cur.execute(
-                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE album_id = %s AND image_blob IS NOT NULL LIMIT 1",
+                    "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE album_id = %s AND image_blob IS NOT NULL LIMIT 1",
                     (int(raw_album_id),)
                 )
                 row = cur.fetchone()
 
             if not row and (raw_path or valid_uuid):
                 cur.execute(
-                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE cover_path = %s OR id = %s::uuid LIMIT 1",
+                    "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE cover_path = %s OR id = %s::uuid LIMIT 1",
                     (raw_path, valid_uuid)
                 )
                 row = cur.fetchone()
@@ -1174,30 +1345,53 @@ def api_cover():
             if not row and raw_path:
                 real_p = os.path.realpath(raw_path)
                 cur.execute(
-                    "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE cover_path = %s LIMIT 1",
+                    "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE cover_path = %s LIMIT 1",
                     (real_p,)
                 )
                 row = cur.fetchone()
                 if not row:
                     folder = os.path.dirname(real_p)
                     cur.execute(
-                        "SELECT image_blob, mime_type FROM cratedigging.cover_artwork WHERE folder_path = %s AND image_blob IS NOT NULL LIMIT 1",
+                        "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE folder_path = %s AND image_blob IS NOT NULL LIMIT 1",
                         (folder,)
                     )
                     row = cur.fetchone()
 
-            if row and row[0]:
-                blob_data = bytes(row[0])
-                mime = row[1] or 'image/jpeg'
-                resp = make_response(send_file(
-                    io.BytesIO(blob_data),
-                    mimetype=mime,
-                    as_attachment=False
-                ))
-                resp.headers['Content-Type'] = mime
-                resp.headers['Cache-Control'] = 'public, max-age=86400'
-                resp.headers['X-Cover-Source'] = 'PostgreSQL-BYTEA'
-                return resp
+            if not row and (raw_artist or raw_album):
+                if raw_artist and raw_album:
+                    cur.execute(
+                        "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE artist ILIKE %s AND album ILIKE %s AND (image_blob IS NOT NULL OR cover_path IS NOT NULL) LIMIT 1",
+                        (f"%{raw_artist}%", f"%{raw_album}%")
+                    )
+                    row = cur.fetchone()
+                if not row and raw_album:
+                    cur.execute(
+                        "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE album ILIKE %s AND (image_blob IS NOT NULL OR cover_path IS NOT NULL) LIMIT 1",
+                        (f"%{raw_album}%",)
+                    )
+                    row = cur.fetchone()
+                if not row and raw_artist:
+                    cur.execute(
+                        "SELECT image_blob, mime_type, cover_path FROM cratedigging.cover_artwork WHERE artist ILIKE %s AND (image_blob IS NOT NULL OR cover_path IS NOT NULL) LIMIT 1",
+                        (f"%{raw_artist}%",)
+                    )
+                    row = cur.fetchone()
+
+            if row:
+                if row[0]:
+                    blob_data = bytes(row[0])
+                    mime = row[1] or 'image/jpeg'
+                    resp = make_response(send_file(
+                        io.BytesIO(blob_data),
+                        mimetype=mime,
+                        as_attachment=False
+                    ))
+                    resp.headers['Content-Type'] = mime
+                    resp.headers['Cache-Control'] = 'public, max-age=86400'
+                    resp.headers['X-Cover-Source'] = 'PostgreSQL-BYTEA'
+                    return resp
+                elif len(row) > 2 and row[2] and os.path.exists(row[2]):
+                    raw_path = row[2]
     except Exception as e:
         app.logger.warning(f"Error querying cover blob from PostgreSQL: {e}")
 
@@ -1214,7 +1408,20 @@ def api_cover():
             resp.headers['X-Cover-Source'] = 'Disk-Fallback'
             return resp
 
-    abort(404)
+    # 3. Clean SVG placeholder fallback with orange vinyl label
+    vinyl_svg = b'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <rect width="100" height="100" fill="#0c0d12"/>
+  <circle cx="50" cy="50" r="46" fill="#14151b" stroke="#252632" stroke-width="2"/>
+  <circle cx="50" cy="50" r="34" fill="none" stroke="#20212a" stroke-width="1.5"/>
+  <circle cx="50" cy="50" r="22" fill="none" stroke="#2b2d38" stroke-width="1"/>
+  <circle cx="50" cy="50" r="14" fill="#f4902c"/>
+  <circle cx="50" cy="50" r="4.5" fill="#0c0d12"/>
+</svg>'''
+    resp = make_response(vinyl_svg)
+    resp.headers['Content-Type'] = 'image/svg+xml'
+    resp.headers['Cache-Control'] = 'public, max-age=86400'
+    resp.headers['X-Cover-Source'] = 'Placeholder-SVG'
+    return resp
 
 # ==============================================================================
 # Pristine Mother Copy & Audio Provenance API Endpoints

@@ -208,18 +208,25 @@
             position: relative;
         }
 
-        .micro-header-bar {
-            height: 38px;
-            min-height: 38px;
-            max-height: 38px;
+        .app-header-container {
             background: rgba(9, 9, 12, 0.98);
-            border-bottom: 1px solid #1f1f26;
+            border-bottom: 1px solid rgba(244, 144, 44, 0.35);
+            flex-shrink: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .micro-header-bar {
+            height: 36px;
+            min-height: 36px;
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 1rem;
             flex-shrink: 0;
-            z-index: 40;
         }
 
         .content-scroll-stage {
@@ -455,45 +462,55 @@
             font-family: var(--font-mono);
         }
 
-        /* Main Container */
+        /* Fixed Audio Player Footer - 2 spacious rows, Matte Black with Orange Accent */
         .site-footer {
             position: fixed;
             left: 235px; /* Docked to the right of the Left Sidebar */
             right: 0;
             bottom: 0;
             z-index: 60;
-            background-color: rgba(15, 23, 42, 0.96);
-            backdrop-filter: blur(8px);
-            border-top: 1px solid rgba(56, 189, 248, 0.35);
-            padding: 0.25rem 1rem;
+            background-color: transparent;
+            pointer-events: none;
+            padding: 0;
             font-size: 0.72rem;
+            border-top: none;
         }
-        .site-footer .ft-row {
+        #footerAudioPlayer {
+            pointer-events: auto;
+            background: #050507;
+            border-top: 1px solid rgba(244, 144, 44, 0.45);
+            box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.75);
+            padding: 0.45rem 1.25rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .ft-row, .site-footer .ft-row {
             display: flex;
             align-items: center;
             gap: 0.9rem;
             min-height: 24px;
             flex-wrap: wrap;
         }
-        .site-footer .ft-cell {
+        .ft-cell, .site-footer .ft-cell {
             display: flex;
             align-items: center;
             gap: 0.45rem;
             min-width: 0;
         }
-        .site-footer .ft-label {
+        .ft-label, .site-footer .ft-label {
             font-weight: 600;
             text-transform: uppercase;
             font-size: 0.65rem;
             letter-spacing: 0.3px;
             flex: 0 0 auto;
         }
-        .site-footer .ft-tag {
+        .ft-tag, .site-footer .ft-tag {
             font-size: 0.6rem !important;
             padding: 0.05rem 0.35rem !important;
             flex: 0 0 auto;
         }
-        .site-footer .ft-track {
+        .ft-track, .site-footer .ft-track {
             color: #f1f5f9;
             white-space: nowrap;
             overflow: hidden;
@@ -501,14 +518,14 @@
             min-width: 60px;
             flex: 1 1 auto;
         }
-        .site-footer .ft-muted {
+        .ft-muted, .site-footer .ft-muted {
             color: var(--text-muted);
             font-family: var(--font-mono);
             font-size: 0.65rem;
             white-space: nowrap;
             flex: 0 0 auto;
         }
-        .site-footer .ft-live {
+        .ft-live, .site-footer .ft-live {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
@@ -517,7 +534,7 @@
             color: #f8fafc;
             letter-spacing: 0.5px;
         }
-        .site-footer .ft-dot {
+        .ft-dot, .site-footer .ft-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
@@ -1564,6 +1581,10 @@
                     <button class="tab-btn sidebar-btn" onclick="switchTab('analytics')">
                         <span class="btn-label">📊 Stats: Vinyl to Hi-Res</span>
                     </button>
+                    <button class="tab-btn sidebar-btn" onclick="switchTab('thumbs_up_bin')">
+                        <span class="btn-label">👍 Thumbs Up Bin</span>
+                        <span class="badge-count" id="countThumbsUpBadge" style="background: rgba(244, 144, 44, 0.2); color: rgb(244, 144, 44); border: 1px solid rgba(244, 144, 44, 0.4);">0</span>
+                    </button>
                 </div>
 
                 <!-- Group 2: Core Library Explorer -->
@@ -1693,31 +1714,110 @@
 
         <!-- MAIN VIEWPORT (Max Vertical Space, Screen-Fitted) -->
         <div class="main-content-viewport">
-            <!-- Micro-Header Bar: only 38px tall -->
-            <header class="micro-header-bar">
-                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; flex-shrink: 0;">
-                    <span id="microGroupTitle" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">📚 Core Library</span>
-                    <span style="color: rgba(255,255,255,0.2);">/</span>
-                    <strong id="microTabTitle" style="color: #38bdf8; font-weight: 700;">🎵 All Songs</strong>
+            <!-- App Header Container (Matte Black, Orange Accents, 2 Status Rows) -->
+            <header class="app-header-container">
+                <!-- Top Header Row: Breadcrumb & Master Collection Telemetry -->
+                <div class="micro-header-bar">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; flex-shrink: 0;">
+                        <span id="microGroupTitle" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">📚 Core Library</span>
+                        <span style="color: rgba(255,255,255,0.2);">/</span>
+                        <strong id="microTabTitle" style="color: rgb(244, 144, 44); font-weight: 700;">🎵 All Songs</strong>
+                    </div>
+
+                    <!-- Complete Library Telemetry in Header -->
+                    <div class="header-telemetry-cluster" style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); overflow-x: auto; white-space: nowrap;">
+                        <span>Total: <strong style="color: #f8fafc;" id="microTotalRecords">79,188</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span>Vinyl: <strong style="color: #fbbf24;" id="microTotalVinyl">952</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span>Local: <strong style="color: #4ade80;" id="microTotalLocal">68,353</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span title="Total in Google Drive Cloud Backup">GDrive: <strong style="color: rgb(244, 144, 44);" id="kpiGDrive">55,124</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span title="Total on Local HDD">HDD: <strong style="color: #fb923c;" id="kpiHDD">33,890</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span title="Present in Both Collections">In Both: <strong style="color: #4ade80;" id="kpiBoth">8,308</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span title="Exact Identical Name and Size">Identical: <strong style="color: #a78bfa;" id="kpiExact">13,350</strong></span>
+                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
+                        <span title="Unique Artists Across All Collections">Artists: <strong style="color: #f472b6;" id="kpiArtists">3,129</strong></span>
+                    </div>
                 </div>
 
-                <!-- Complete Library Telemetry in Header -->
-                <div class="header-telemetry-cluster" style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); overflow-x: auto; white-space: nowrap;">
-                    <span>Total: <strong style="color: #f8fafc;" id="microTotalRecords">79,188</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span>Vinyl: <strong style="color: #fbbf24;" id="microTotalVinyl">952</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span>Local: <strong style="color: #4ade80;" id="microTotalLocal">68,353</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span title="Total in Google Drive Cloud Backup">GDrive: <strong style="color: var(--accent-blue);" id="kpiGDrive">55,124</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span title="Total on Local HDD">HDD: <strong style="color: var(--accent-orange);" id="kpiHDD">33,890</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span title="Present in Both Collections">In Both: <strong style="color: var(--accent-green);" id="kpiBoth">8,308</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span title="Exact Identical Name and Size">Identical: <strong style="color: #a78bfa;" id="kpiExact">13,350</strong></span>
-                    <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                    <span title="Unique Artists Across All Collections">Artists: <strong style="color: #f472b6;" id="kpiArtists">3,129</strong></span>
+                <!-- Header Status Row 1: High-Speed Ingestion & Pipeline Engines -->
+                <div class="ft-row" style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0.25rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto; background: #07070a;">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                        <span class="ft-live" title="Workers Live Polling"><span class="ft-dot"></span>LIVE</span>
+
+                        <!-- Crawler Engine -->
+                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
+                            <span class="ft-label" style="color: rgb(244, 144, 44);" title="MusicBrainz crawler (1 req/sec)">Crawler</span>
+                            <span id="liveCrawlerBadge" class="status-tag status-both ft-tag">Active</span>
+                            <span id="liveCrawlerTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
+                            <span class="progress-bar-bg" style="display: inline-block; width: 75px; height: 4px; margin: 0; flex: 0 0 auto;">
+                                <span class="progress-bar-fill" id="liveCrawlerBar" style="display: block; height: 100%; width: 0%; background: rgb(244, 144, 44);"></span>
+                            </span>
+                            <span id="liveCrawlerCounts" class="ft-muted">0 / 62,521</span>
+                            <span id="liveCrawlerRate" class="ft-muted" style="font-size: 0.68rem;">Rate: ~52 req/min</span>
+                        </div>
+
+                        <span style="color: rgba(255,255,255,0.15);">&bull;</span>
+
+                        <!-- Mover Engine -->
+                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
+                            <span class="ft-label" style="color: #4ade80;" title="Drive mover & tagging pipeline">Mover</span>
+                            <span id="liveWorkerBadge" class="status-tag status-both ft-tag">Active</span>
+                            <span id="liveWorkerTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
+                            <span class="status-tag ft-tag" id="stepTag" style="background: rgba(244, 144, 44, 0.15); color: rgb(244, 144, 44);">Tag</span>
+                            <span class="status-tag ft-tag" id="stepUpload" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">Upload</span>
+                            <span class="status-tag ft-tag" id="stepVerify" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">Verify</span>
+                            <span class="status-tag ft-tag" id="stepDelete" style="background: rgba(248, 113, 113, 0.15); color: #f87171;">Delete</span>
+                            <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header Status Row 2: Media Enrichment Engines & Console Controls -->
+                <div class="ft-row" style="padding: 0.25rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto; background: #07070a;">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                        <!-- Artwork Engine -->
+                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
+                            <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
+                            <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
+                            <button class="btn btn-primary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; font-weight: bold; background: linear-gradient(135deg, rgb(244, 144, 44), #ec4899); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
+                            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
+                            <span id="liveCoverTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
+                            <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
+                        </div>
+
+                        <span style="color: rgba(255,255,255,0.15);">&bull;</span>
+
+                        <!-- Physical Vinyl Augmentation Engine (Dual Pass: Z->A, A->Z) -->
+                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
+                            <span class="ft-label" style="color: #fbbf24; cursor: pointer; flex-shrink: 0;" onclick="switchTab('records')" title="Dual-Pass Vinyl Metadata Enrichment">Vinyl Augmenter</span>
+                            <span id="liveAugmenterBadge" class="status-tag status-both ft-tag" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); flex-shrink: 0;">Dual-Pass</span>
+                            <span id="liveAugmenterStatus" class="ft-track" style="color: #cbd5e1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Pass 1: Z→A &bull; Pass 2: A→Z</span>
+                            <span id="liveAugmenterCounts" class="ft-muted" style="color: rgb(244, 144, 44); font-weight: 600; flex-shrink: 0;">661 / 952 (69%)</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 0.12rem 0.45rem; font-size: 0.66rem; flex-shrink: 0;" onclick="triggerAugmenterRun()" title="Trigger next pass of physical record enrichment">⚡ Enrich Now</button>
+                        </div>
+                    </div>
+
+                    <!-- Console Log Window Trigger -->
+                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; white-space: nowrap; flex-shrink: 0;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
+                </div>
+
+                <!-- Collapsible Streaming Console Log Windows (Inside the header container) -->
+                <div id="liveConsoleContainer" style="display: none; padding: 0.5rem 0.85rem 0.4rem; border-top: 1px solid rgba(244, 144, 44, 0.3); background: #050507;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div>
+                            <div class="ft-muted" style="margin-bottom: 0.2rem; color: rgb(244, 144, 44);">CRAWLER LOG (mb_crawler.log)</div>
+                            <pre id="crawlerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #38bdf8; height: 130px; overflow-y: auto;"></pre>
+                        </div>
+                        <div>
+                            <div class="ft-muted" style="margin-bottom: 0.2rem; color: #4ade80;">WORKER PIPELINE LOG (worker.log)</div>
+                            <pre id="workerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #4ade80; height: 130px; overflow-y: auto;"></pre>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -2362,9 +2462,12 @@
                             Browse, search, and view synchronized & plain lyrics fetched via LRCLIB and cached persistently in SQLite.
                         </p>
                     </div>
-                    <div style="display: flex; gap: 0.5rem; align-items: center; background: var(--bg-primary); padding: 0.4rem 0.65rem; border-radius: 6px; border: 1px solid var(--border-color);">
-                        <input type="text" id="lyricsQuickArtist" class="search-input" placeholder="Artist" style="width: 130px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
-                        <input type="text" id="lyricsQuickTitle" class="search-input" placeholder="Song Title" style="width: 150px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                    <div style="display: flex; gap: 0.5rem; align-items: center; background: var(--bg-primary); padding: 0.4rem 0.65rem; border-radius: 6px; border: 1px solid var(--border-color); flex-wrap: wrap;">
+                        <button class="btn btn-secondary btn-sm" onclick="returnFromLyrics()" id="btnReturnFromLyrics" style="border-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 700; background: rgba(244, 144, 44, 0.1); padding: 0.3rem 0.65rem;">
+                            ← Close & Return (<span id="returnFromLyricsTabName">Library</span>)
+                        </button>
+                        <input type="text" id="lyricsQuickArtist" class="search-input" placeholder="Artist" style="width: 120px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                        <input type="text" id="lyricsQuickTitle" class="search-input" placeholder="Song Title" style="width: 140px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
                         <button class="btn btn-primary btn-sm" onclick="fetchCustomLyrics()" id="btnFetchCustomLyrics">+ Fetch & Cache</button>
                     </div>
                 </div>
@@ -2684,11 +2787,11 @@ Select a song from the library list on the left to read and inspect its full lyr
                     <!-- Rendered dynamically -->
                 </div>
 
-                <!-- Filter Controls Bar -->
-                <div style="background: rgba(10, 10, 14, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 0.4rem;">
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Show:</span>
-                        <select id="cbcFilterShow" class="search-input" style="padding: 0.35rem 0.6rem; font-size: 0.82rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                <!-- Filter Controls Bar with Season, Year, Month, Sort, and MAPL filters -->
+                <div style="background: rgba(10, 10, 14, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Show:</span>
+                        <select id="cbcFilterShow" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
                             <option value="all">All Shows</option>
                             <option value="Mornings">🌅 Mornings (280)</option>
                             <option value="Drive">🚗 Drive (259)</option>
@@ -2697,20 +2800,79 @@ Select a song from the library list on the left to read and inspect its full lyr
                         </select>
                     </div>
 
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Season:</span>
+                        <select id="cbcFilterSeason" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                            <option value="all">All Seasons</option>
+                            <option value="Winter">❄️ Winter</option>
+                            <option value="Spring">🌱 Spring</option>
+                            <option value="Summer">☀️ Summer</option>
+                            <option value="Fall">🍁 Fall</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Year:</span>
+                        <select id="cbcFilterYear" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                            <option value="all">All Years</option>
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Month:</span>
+                        <select id="cbcFilterMonth" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                            <option value="all">All Months</option>
+                            <option value="1">Jan (01)</option>
+                            <option value="2">Feb (02)</option>
+                            <option value="3">Mar (03)</option>
+                            <option value="4">Apr (04)</option>
+                            <option value="5">May (05)</option>
+                            <option value="6">Jun (06)</option>
+                            <option value="7">Jul (07)</option>
+                            <option value="8">Aug (08)</option>
+                            <option value="9">Sep (09)</option>
+                            <option value="10">Oct (10)</option>
+                            <option value="11">Nov (11)</option>
+                            <option value="12">Dec (12)</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Sort By:</span>
+                        <select id="cbcFilterSort" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                            <option value="date_desc">Play Date (Newest first)</option>
+                            <option value="date_asc">Play Date (Oldest first)</option>
+                            <option value="season">By Season</option>
+                            <option value="month">By Month</option>
+                            <option value="year_desc">By Year</option>
+                            <option value="title_asc">Song Title (A-Z)</option>
+                            <option value="artist_asc">Artist (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary btn-sm" id="btnCbcCanCon" onclick="toggleCbcCanCon()" style="background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.4); color: #f87171; font-weight: 600; padding: 0.3rem 0.6rem; font-size: 0.78rem;" title="Filter Canadian Content / MAPL status">
+                        🍁 MAPL / CanCon
+                    </button>
+
                     <div style="display: flex; align-items: center; gap: 0.4rem;">
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Status:</span>
-                        <select id="cbcFilterStatus" class="search-input" style="padding: 0.35rem 0.6rem; font-size: 0.82rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Status:</span>
+                        <select id="cbcFilterStatus" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
                             <option value="all">All Statuses</option>
                             <option value="downloaded">✓ Offline MP3 Only</option>
                             <option value="not_downloaded">☁️ Not Downloaded Only</option>
                         </select>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 0.4rem; flex: 1; min-width: 220px;">
-                        <input type="text" id="cbcFilterSearch" class="search-input" style="width: 100%; padding: 0.35rem 0.6rem; font-size: 0.82rem;" placeholder="Search artist, track title, or album in playlogs..." oninput="debounceCbcSearch()">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; flex: 1; min-width: 180px;">
+                        <input type="text" id="cbcFilterSearch" class="search-input" style="width: 100%; padding: 0.35rem 0.6rem; font-size: 0.8rem;" placeholder="Search artist, title, album, composers..." oninput="debounceCbcSearch()">
                     </div>
 
-                    <button class="btn btn-secondary btn-sm" onclick="resetCbcFilters()">Clear Filters</button>
+                    <button class="btn btn-secondary btn-sm" onclick="resetCbcFilters()">Clear</button>
                     <span id="cbcFilterCountDisplay" style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); margin-left: auto;">Showing 0 tracks</span>
                 </div>
 
@@ -2719,17 +2881,18 @@ Select a song from the library list on the left to read and inspect its full lyr
                     <table class="data-table">
                         <thead>
                             <tr>
+                                <th style="width: 50px;">Art</th>
                                 <th style="width: 130px;">Show</th>
-                                <th style="width: 150px;">Date & Time</th>
+                                <th style="width: 160px;">Date & Season</th>
                                 <th>Song Title</th>
-                                <th>Artist</th>
+                                <th>Artist & Composers</th>
                                 <th>Album</th>
                                 <th style="width: 120px;">Status</th>
                                 <th style="text-align: right; width: 220px;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="cbcTracksTableBody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading CBC playlogs...</td></tr>
+                            <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading CBC playlogs...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -3143,6 +3306,52 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
 
+        <!-- Crate Digging Thumbs Up Bin (User Rated Favorites Crate) -->
+        <div id="thumbsUpBinSection" style="display: none;">
+            <div class="mb-panel" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: rgb(244, 144, 44); margin: 0;">
+                            <span>👍 Thumbs Up Crate Digging Bin</span>
+                            <span class="status-tag status-both" id="thumbsUpHeaderBadge" style="background: rgba(244, 144, 44, 0.2); color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.5);">0 Upvoted</span>
+                        </h2>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 950px;">
+                            Your active crate of tracks marked with a <strong>Thumbs Up (👍)</strong> in the player. Tracks carry their artwork and stream links with them, ready for full crate queuing, shuffle, and DJ Deck A/B crossfading.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="playEntireThumbsUpBin()" style="background: rgb(244, 144, 44); color: #000; font-weight: 700; border: none; box-shadow: 0 0 12px rgba(244, 144, 44, 0.4);">
+                            ▶ Play Entire Bin
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="shuffleThumbsUpBin()">
+                            🔀 Shuffle Bin
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="loadThumbsUpBin()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thumbs Up Grid / Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">Art</th>
+                                <th>Song Title</th>
+                                <th>Artist</th>
+                                <th>Rated On</th>
+                                <th style="text-align: right; width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="thumbsUpTableBody">
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading Thumbs Up bin...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Section: Comprehensive Collection Analytics (Vinyl to Hi-Res) -->
         <div id="analyticsSection" style="display: none;">
             <div class="mb-panel" style="margin-bottom: 1.5rem;">
@@ -3504,130 +3713,99 @@ Select a song from the library list on the left to read and inspect its full lyr
 
     <!-- Footer: live work monitor + KPI summary + Audio Player -->
     <footer class="site-footer" id="siteFooter" style="padding: 0;">
-        <!-- Persistent Audio Player Bar for Local Music -->
-        <!-- Persistent Audio Player Bar (YouTube Music Black & Orange Style) -->
-        <div id="footerAudioPlayer" style="display: none; background: #08080b; border-bottom: 1px solid rgba(244, 144, 44, 0.4); padding: 0.45rem 1.25rem; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: nowrap;">
-            <!-- Left: Square Thumbnail, Title, Artist • Album • Year, Thumbs Up/Down, Menu -->
-            <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 250px; flex: 0 0 auto;">
-                <img id="fPlayerCover" src="" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #121215; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;" alt="Cover">
-                <div style="min-width: 0; max-width: 220px;">
-                    <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
-                    <div id="fPlayerSubtitle" style="font-size: 0.75rem; color: #a1a1aa; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        <span id="fPlayerArtist" style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 600;" onclick="filterByArtist(this.textContent)" title="Filter library by artist">-</span>
-                        <span id="fPlayerAlbumYear" style="color: #71717a;"></span>
+        <!-- Persistent Audio Player Bar (Matte Black & Orange Theme) -->
+        <div id="footerAudioPlayer" style="display: none; background: #050507; border-top: 1px solid rgba(244, 144, 44, 0.45); padding: 0.45rem 1.25rem; flex-direction: column; gap: 0.4rem;">
+            <!-- Row 1: Track Details, Main Playback Transport, Volume & Controls -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;">
+                <!-- Left: Square Thumbnail, Title, Artist • Album • Year, Thumbs Up/Down, Menu -->
+                <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 260px; flex: 0 0 auto;">
+                    <img id="fPlayerCover" src="/api/cover?path=" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #121215; border: 1px solid rgba(244, 144, 44, 0.35); flex-shrink: 0;" alt="Cover" onerror="this.src='/api/cover?path='">
+                    <div style="min-width: 0; max-width: 220px;">
+                        <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
+                        <div id="fPlayerSubtitle" style="font-size: 0.75rem; color: #a1a1aa; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <span id="fPlayerArtist" style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 600;" onclick="filterByArtist(this.textContent)" title="Filter library by artist">-</span>
+                            <span id="fPlayerAlbumYear" style="color: #71717a;"></span>
+                        </div>
+                    </div>
+                    <!-- Like/Dislike icons & 3 dots -->
+                    <div style="display: flex; align-items: center; gap: 0.55rem; font-size: 1.05rem; user-select: none;">
+                        <span id="fPlayerThumbUp" style="cursor: pointer; transition: transform 0.15s, color 0.15s; color: #71717a;" onclick="rateCurrentTrack(1)" title="Thumbs Up (Add to Thumbs Up Bin)">👍</span>
+                        <span id="fPlayerThumbDown" style="cursor: pointer; transition: transform 0.15s, color 0.15s; color: #71717a;" onclick="rateCurrentTrack(-1)" title="Thumbs Down">👎</span>
+                        <span style="cursor: pointer; font-size: 1.15rem; font-weight: bold; color: #a1a1aa; line-height: 1;" onclick="openPlayerTrackMenu()" title="More track options">⋮</span>
                     </div>
                 </div>
-                <!-- YouTube Music Like/Dislike icons & 3 dots -->
-                <div style="display: flex; align-items: center; gap: 0.55rem; color: #71717a; font-size: 0.95rem; user-select: none;">
-                    <span style="cursor: pointer; transition: color 0.2s;" onclick="this.style.color = (this.style.color === 'rgb(244, 144, 44)') ? '#71717a' : 'rgb(244, 144, 44)'" title="Thumb Up">👍</span>
-                    <span style="cursor: pointer; transition: color 0.2s;" onclick="this.style.color = (this.style.color === 'rgb(248, 113, 113)') ? '#71717a' : 'rgb(248, 113, 113)'" title="Thumb Down">👎</span>
-                    <span style="cursor: pointer; font-size: 1.15rem; font-weight: bold; color: #a1a1aa; line-height: 1;" onclick="openPlayerTrackMenu()" title="More track options">⋮</span>
+
+                <!-- Center: Prev Song, Prev 10s, Big Circular Play/Pause (Orange), Next 10s, Next Song, Seek bar -->
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex: 1 1 auto; max-width: 680px; justify-content: center;">
+                    <button id="fPlayerBtnPrevTrack" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playPreviousQueueTrack()" title="Previous Track in Queue">⏮</button>
+                    <button id="fPlayerBtnPrev" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(-10)" title="Back 10s">⏪ 10s</button>
+                    <button id="fPlayerBtnPlay" style="width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; background: rgb(244, 144, 44); border: none; color: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(244, 144, 44, 0.45); transition: transform 0.15s; flex-shrink: 0;" onclick="togglePlayPause()" title="Play / Pause">▶</button>
+                    <button id="fPlayerBtnNext" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(10)" title="Forward 10s">10s ⏩</button>
+                    <button id="fPlayerBtnNextTrack" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playNextQueueTrack()" title="Next Track in Queue">⏭</button>
+                    
+                    <span id="fPlayerCurrentTime" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); min-width: 34px; text-align: right;">0:00</span>
+                    <input type="range" id="fPlayerSeekBar" min="0" max="100" value="0" step="0.1" style="flex: 1; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerSeekInput()" onchange="onPlayerSeekChange()">
+                    <span id="fPlayerDuration" style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a; min-width: 34px;">0:00</span>
+                </div>
+
+                <!-- Right: Volume, Repeat, Shuffle, Teleprompter / Lyrics caret expander, Close -->
+                <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 240px; justify-content: flex-end; flex: 0 0 auto;">
+                    <span style="font-size: 0.95rem; cursor: pointer; user-select: none;" onclick="toggleMute()" id="fPlayerMuteIcon" title="Mute/Unmute">🔊</span>
+                    <input type="range" id="fPlayerVolume" min="0" max="1" step="0.05" value="0.85" style="width: 55px; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerVolumeChange()" title="Volume">
+                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.68rem; background: #141418; border-color: #27272a;" onclick="cyclePlaybackRate()" id="fPlayerRateBtn" title="Playback Speed">1.0x</button>
+                    <span id="fPlayerRepeatBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleRepeat()" title="Repeat Track">🔁</span>
+                    <span id="fPlayerShuffleBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleShuffle()" title="Shuffle Active List">🔀</span>
+                    <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.65rem; font-size: 0.72rem; font-weight: 700; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); display: flex; align-items: center; gap: 0.35rem;" onclick="openPlayerLyricsPrompter()" title="Open Teleprompter & Lyrics for currently playing song">
+                        <span>🎙️ Lyrics</span>
+                        <span style="font-size: 0.8rem; font-weight: 900;">▲</span>
+                    </button>
+                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; border-radius: 50%; background: transparent; border: none; color: #71717a;" onclick="closeFooterPlayer()" title="Close Player">✕</button>
                 </div>
             </div>
 
-            <!-- Center: Shuffle, Prev 10s, Big Circular Play/Pause (Orange), Next 10s, Repeat, Seek bar -->
-            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1 1 auto; max-width: 650px; justify-content: center;">
-                <button id="fPlayerBtnPrev" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(-10)" title="Back 10s">⏮ 10s</button>
-                <button id="fPlayerBtnPlay" style="width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; background: rgb(244, 144, 44); border: none; color: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(244, 144, 44, 0.45); transition: transform 0.15s;" onclick="togglePlayPause()" title="Play / Pause">▶</button>
-                <button id="fPlayerBtnNext" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(10)" title="Forward 10s">10s ⏭</button>
-                
-                <span id="fPlayerCurrentTime" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); min-width: 34px; text-align: right;">0:00</span>
-                <input type="range" id="fPlayerSeekBar" min="0" max="100" value="0" step="0.1" style="flex: 1; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerSeekInput()" onchange="onPlayerSeekChange()">
-                <span id="fPlayerDuration" style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a; min-width: 34px;">0:00</span>
-            </div>
-
-            <!-- Right: Volume, Repeat, Shuffle, Teleprompter / Lyrics caret expander, Close -->
-            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 240px; justify-content: flex-end; flex: 0 0 auto;">
-                <span style="font-size: 0.95rem; cursor: pointer; user-select: none;" onclick="toggleMute()" id="fPlayerMuteIcon" title="Mute/Unmute">🔊</span>
-                <input type="range" id="fPlayerVolume" min="0" max="1" step="0.05" value="0.85" style="width: 60px; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerVolumeChange()" title="Volume">
-                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.68rem; background: #141418; border-color: #27272a;" onclick="cyclePlaybackRate()" id="fPlayerRateBtn" title="Playback Speed">1.0x</button>
-                <span id="fPlayerRepeatBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleRepeat()" title="Repeat Track">🔁</span>
-                <span id="fPlayerShuffleBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleShuffle()" title="Shuffle">🔀</span>
-                <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.65rem; font-size: 0.72rem; font-weight: 700; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); display: flex; align-items: center; gap: 0.35rem;" onclick="openPlayerLyricsPrompter()" title="Open Teleprompter & Lyrics for currently playing song">
-                    <span>🎙️ Lyrics</span>
-                    <span style="font-size: 0.8rem; font-weight: 900;">▲</span>
-                </button>
-                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; border-radius: 50%; background: transparent; border: none; color: #71717a;" onclick="closeFooterPlayer()" title="Close Player">✕</button>
-            </div>
-        </div>
-        <audio id="globalAudioElement" preload="auto"></audio>
-
-        <!-- Collapsible Streaming Console Log Windows (opens upward inside the fixed footer) -->
-        <div id="liveConsoleContainer" style="display: none; padding: 0.5rem 0 0.4rem; border-bottom: 1px solid var(--border-color);">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                <div>
-                    <div class="ft-muted" style="margin-bottom: 0.2rem;">CRAWLER LOG (mb_crawler.log)</div>
-                    <pre id="crawlerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #38bdf8; height: 130px; overflow-y: auto;"></pre>
+            <!-- Row 2: Dual DJ Decks (Deck A / Deck B), Crossfader, Rack Discs Stack, Waterfall of Sound & History -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.3rem; flex-wrap: wrap;">
+                <!-- Dual Decks & Crossfader Strip -->
+                <div style="display: flex; align-items: center; gap: 0.5rem; background: #0c0d12; padding: 0.2rem 0.6rem; border-radius: 6px; border: 1px solid #1c1d26;">
+                    <span id="badgeDeckA" style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; padding: 0.12rem 0.35rem; border-radius: 3px; background: rgba(244, 144, 44, 0.25); color: rgb(244, 144, 44); border: 1px solid rgb(244, 144, 44);">DECK A ●</span>
+                    <span style="font-size: 0.68rem; color: #71717a;">A</span>
+                    <input type="range" id="djCrossfader" min="0" max="1" step="0.01" value="0" style="width: 90px; accent-color: rgb(244, 144, 44); height: 4px; cursor: pointer;" oninput="onCrossfadeInput(parseFloat(this.value))" title="DJ Crossfader: Deck A (0) to Deck B (1)">
+                    <span style="font-size: 0.68rem; color: #71717a;">B</span>
+                    <span id="badgeDeckB" style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; padding: 0.12rem 0.35rem; border-radius: 3px; background: #161720; color: #71717a; border: 1px solid #282938;">DECK B ○</span>
+                    <button class="btn btn-secondary btn-sm" style="font-size: 0.68rem; padding: 0.12rem 0.45rem; background: rgba(244, 144, 44, 0.1); border-color: rgba(244, 144, 44, 0.3); color: rgb(244, 144, 44); font-weight: 600;" onclick="triggerAutoCrossfade()" title="Smoothly crossfade between Deck A and Deck B">
+                        🔀 Auto-Crossfade
+                    </button>
                 </div>
-                <div>
-                    <div class="ft-muted" style="margin-bottom: 0.2rem;">WORKER PIPELINE LOG (worker.log)</div>
-                    <pre id="workerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #4ade80; height: 130px; overflow-y: auto;"></pre>
+
+                <!-- Center: Visual Stack of Rack Discs & Waterfall of Sound Trigger -->
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <button class="btn btn-secondary btn-sm" onclick="toggleRackDiscsModal()" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; color: #38bdf8; background: #0c121d; border-color: rgba(56, 189, 248, 0.3); font-weight: 600; display: flex; align-items: center; gap: 0.35rem;" title="View visual Stack of Rack Discs and queue">
+                        <span>💿 Stack of Rack Discs</span>
+                        <span id="fPlayerQueueBadge" style="background: rgba(56, 189, 248, 0.2); padding: 0.05rem 0.35rem; border-radius: 3px; font-family: var(--font-mono);">0 in Queue</span>
+                    </button>
+
+                    <button class="btn btn-secondary btn-sm" id="btnToggleWaterfall" onclick="toggleWaterfallOfSound()" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; color: #34d399; background: #061912; border-color: rgba(52, 211, 153, 0.3); font-weight: 600; display: flex; align-items: center; gap: 0.35rem;" title="Toggle vertical stereo timeline Waterfall of Sound">
+                        <span>🌊 Waterfall of Sound</span>
+                        <span style="font-size: 0.65rem; background: rgba(52, 211, 153, 0.2); padding: 0.05rem 0.35rem; border-radius: 3px;">Stereo</span>
+                    </button>
                 </div>
-            </div>
-        </div>
 
-        <!-- Live work in progress: Two spacious rows (no crowded squishing or overlapping) -->
-        <!-- Row 1: High-Speed Ingestion & Pipeline Engines -->
-        <div class="ft-row" style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0.3rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto;">
-            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
-                <span class="ft-live" title="Workers Live Polling"><span class="ft-dot"></span>LIVE</span>
-
-                <!-- Crawler Engine -->
-                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
-                    <span class="ft-label" style="color: var(--accent-blue);" title="MusicBrainz crawler (1 req/sec)">Crawler</span>
-                    <span id="liveCrawlerBadge" class="status-tag status-both ft-tag">Active</span>
-                    <span id="liveCrawlerTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
-                    <span class="progress-bar-bg" style="display: inline-block; width: 75px; height: 4px; margin: 0; flex: 0 0 auto;">
-                        <span class="progress-bar-fill" id="liveCrawlerBar" style="display: block; height: 100%; width: 0%;"></span>
+                <!-- Right: Last 100 Played History & Song Play Counter -->
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <span id="fPlayerSongCountBadge" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); background: rgba(244, 144, 44, 0.1); padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid rgba(244, 144, 44, 0.25);" title="Play counter for this song in PostgreSQL">
+                        Plays: 0
                     </span>
-                    <span id="liveCrawlerCounts" class="ft-muted">0 / 62,521</span>
-                    <span id="liveCrawlerRate" class="ft-muted" style="font-size: 0.68rem;">Rate: ~52 req/min</span>
-                </div>
-
-                <span style="color: rgba(255,255,255,0.15);">&bull;</span>
-
-                <!-- Mover Engine -->
-                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
-                    <span class="ft-label" style="color: var(--accent-green);" title="Drive mover & tagging pipeline">Mover</span>
-                    <span id="liveWorkerBadge" class="status-tag status-both ft-tag">Active</span>
-                    <span id="liveWorkerTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
-                    <span class="status-tag ft-tag" id="stepTag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">Tag</span>
-                    <span class="status-tag ft-tag" id="stepUpload" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">Upload</span>
-                    <span class="status-tag ft-tag" id="stepVerify" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">Verify</span>
-                    <span class="status-tag ft-tag" id="stepDelete" style="background: rgba(248, 113, 113, 0.15); color: #f87171;">Delete</span>
-                    <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
+                    <button class="btn btn-secondary btn-sm" onclick="toggleHistoryModal()" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; color: #c084fc; background: #150f1f; border-color: rgba(192, 132, 252, 0.3); font-weight: 600;" title="View playlist of last 100 played songs">
+                        📜 Last 100 Played
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Row 2: Media Enrichment Engines & Console Controls -->
-        <div class="ft-row" style="padding: 0.3rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto;">
-            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
-                <!-- Artwork Engine -->
-                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
-                    <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
-                    <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
-                    <button class="btn btn-primary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; font-weight: bold; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
-                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
-                    <span id="liveCoverTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
-                    <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
-                </div>
-
-                <span style="color: rgba(255,255,255,0.15);">&bull;</span>
-
-                <!-- Physical Vinyl Augmentation Engine (Dual Pass: Z->A, A->Z) -->
-                <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
-                    <span class="ft-label" style="color: #fbbf24; cursor: pointer; flex-shrink: 0;" onclick="switchTab('records')" title="Dual-Pass Vinyl Metadata Enrichment">Vinyl Augmenter</span>
-                    <span id="liveAugmenterBadge" class="status-tag status-both ft-tag" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); flex-shrink: 0;">Dual-Pass</span>
-                    <span id="liveAugmenterStatus" class="ft-track" style="color: #cbd5e1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Pass 1: Z→A &bull; Pass 2: A→Z</span>
-                    <span id="liveAugmenterCounts" class="ft-muted" style="color: #38bdf8; font-weight: 600; flex-shrink: 0;">661 / 952 (69%)</span>
-                    <button class="btn btn-secondary btn-sm" style="padding: 0.12rem 0.45rem; font-size: 0.66rem; flex-shrink: 0;" onclick="triggerAugmenterRun()" title="Trigger next pass of physical record enrichment">⚡ Enrich Now</button>
-                </div>
-            </div>
-
-            <!-- Console Log Window Trigger -->
-            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; white-space: nowrap; flex-shrink: 0;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
-        </div>
+        <!-- HTML5 Audio Elements for Dual Decks (A & B) -->
+        <audio id="deckAAudio" preload="auto"></audio>
+        <audio id="deckBAudio" preload="auto"></audio>
+        <audio id="globalAudioElement" preload="auto"></audio>
     </footer>
 
     <!-- Modal for Sidecar JSON Inspector -->
@@ -4165,6 +4343,7 @@ Select a song from the library list on the left to read and inspect its full lyr
             'albums': 'library',
             'artists': 'library',
             'record_store': 'cratedigging',
+            'thumbs_up_bin': 'cratedigging',
             'artwork': 'cratedigging',
             'records': 'cratedigging',
             'pristine': 'cratedigging',
@@ -4206,8 +4385,23 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
+        let previousTabBeforeLyrics = 'all';
+
+        function returnFromLyrics() {
+            switchTab(previousTabBeforeLyrics || 'all');
+        }
+
         function switchTab(tab, btnEl) {
+            if (tab === 'lyrics' && currentTab && currentTab !== 'lyrics') {
+                previousTabBeforeLyrics = currentTab;
+                const tabRetEl = document.getElementById('returnFromLyricsTabName');
+                if (tabRetEl) tabRetEl.textContent = previousTabBeforeLyrics.toUpperCase();
+            } else if (tab !== 'lyrics' && currentTab !== 'lyrics') {
+                previousTabBeforeLyrics = tab;
+            }
             currentTab = tab;
+            window.currentTab = tab;
+            window.previousTabBeforeLyrics = previousTabBeforeLyrics;
             currentPage = 1;
             sortCol = ''; sortDir = 'asc'; categoryFilter = new Set(); drill = null;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4217,6 +4411,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             const tabMeta = {
                 'record_store': { group: '📦 Crate Digging', title: '🛒 Record Store 3D' },
+                'thumbs_up_bin': { group: '📦 Crate Digging', title: '👍 Thumbs Up Bin' },
                 'artwork': { group: '✨ Enrichment', title: '🎨 Album Artwork' },
                 'records': { group: '📦 Crate Digging', title: '📦 Record Shelves' },
                 'pristine': { group: '📦 Crate Digging', title: '💎 Pristine Mothers' },
@@ -4256,10 +4451,12 @@ Select a song from the library list on the left to read and inspect its full lyr
             const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : (tab === 'timeline') ? '/timeline' : '/';
             if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
 
-            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'cbc_playlogs' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline') ? 'block' : 'none';
+            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'cbc_playlogs' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline' && tab !== 'thumbs_up_bin') ? 'block' : 'none';
             document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
             document.getElementById('recordsSection').style.display = (tab === 'records') ? 'block' : 'none';
             document.getElementById('pristineSection').style.display = (tab === 'pristine') ? 'block' : 'none';
+            const tuEl = document.getElementById('thumbsUpBinSection');
+            if (tuEl) tuEl.style.display = (tab === 'thumbs_up_bin') ? 'block' : 'none';
             const veEl = document.getElementById('vinylExclusivesSection');
             if (veEl) veEl.style.display = (tab === 'vinyl_exclusives') ? 'block' : 'none';
             const analyticsEl = document.getElementById('analyticsSection');
@@ -4277,7 +4474,9 @@ Select a song from the library list on the left to read and inspect its full lyr
             document.getElementById('artworkSection').style.display = (tab === 'artwork') ? 'block' : 'none';
             document.getElementById('alphaRail').style.display = (document.getElementById('tableSection').style.display === 'block') ? 'flex' : 'none';
 
-            if (tab === 'timeline') {
+            if (tab === 'thumbs_up_bin') {
+                loadThumbsUpBin();
+            } else if (tab === 'timeline') {
                 loadTimeline();
             } else if (tab === 'analytics') {
                 loadComprehensiveAnalytics();
@@ -5804,6 +6003,7 @@ Select a song from the library list on the left to read and inspect its full lyr
         function trackRow(t) {
             const where = t['Status'];
             const isOnline = t['GDrive Path'] && String(t['GDrive Path']).startsWith('http');
+            const covUrl = `/api/cover?artist=${encodeURIComponent(t['Artist'] || '')}&album=${encodeURIComponent(t['Album'] || '')}`;
             const flags = [
                 isOnline ? `<a class="status-tag status-both pill-link" href="${esc(t['GDrive Path'])}" target="_blank" title="Play online stream">▶ Stream</a>` : '',
                 t['Exact Match'] ? '<span class="status-tag status-both" title="Bit-for-bit identical copy on the other drive">Exact</span>' : '',
@@ -5820,7 +6020,12 @@ Select a song from the library list on the left to read and inspect its full lyr
             ].filter(Boolean).join(' ');
             return `
                 <tr data-id="${t.id}">
-                    <td><strong>${esc(t['Song Title'])}</strong></td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.55rem;">
+                            <img src="${covUrl}" style="width: 28px; height: 28px; border-radius: 4px; object-fit: cover; flex-shrink: 0; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='">
+                            <strong>${esc(t['Song Title'])}</strong>
+                        </div>
+                    </td>
                     <td><a class="pill-link" style="color: inherit;" data-a="${esc(t['Artist'])}" onclick="libDrill(this.dataset.a, null)" title="All of this artist">${esc(t['Artist'])}</a></td>
                     <td style="color: var(--text-secondary);"><a class="pill-link" style="color: inherit;" data-a="${esc(t['Artist'])}" data-al="${esc(t['Album'])}" onclick="libDrill(this.dataset.a, this.dataset.al)" title="All of this album">${esc(t['Album'])}</a></td>
                     <td style="color: var(--text-secondary); font-size: 0.8rem;">${esc(t['Category'])}</td>
@@ -5833,8 +6038,8 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <div style="display: flex; gap: 0.3rem; align-items: center;">
                             ${(where === 'Local Only' || where === 'In Both' || t['HDD Path']) ? `
                                 <button class="btn btn-sm btn-primary" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background: #10b981; border-color: #059669; font-weight: 600;"
-                                        onclick="playAudioTrack('/api/audio/stream?path=' + encodeURIComponent('${esc(t['HDD Path'] || '')}') + '&title=' + encodeURIComponent('${esc(t['Song Title'] || '')}') + '&artist=' + encodeURIComponent('${esc(t['Artist'] || '')}'), '${esc(t['Song Title'])}', '${esc(t['Artist'])}')"
-                                        title="Play local audio file">▶ Play</button>
+                                        onclick="startPlaybackFromTable(${t.id})"
+                                        title="Play song and queue library list">▶ Play</button>
                             ` : ''}
                             <button class="btn btn-secondary btn-sm" data-id="${t.id}" onclick="openModal(lastItems.find(r => r.id == this.dataset.id))">Inspect</button>
                             <button class="btn btn-secondary btn-sm" data-a="${esc(t['Artist'])}" data-t="${esc(t['Song Title'])}" onclick="inlineMBLookup(this.dataset.a, this.dataset.t)">MB Lookup</button>
@@ -5844,11 +6049,27 @@ Select a song from the library list on the left to read and inspect its full lyr
                 </tr>`;
         }
 
+        function startPlaybackFromTable(trackId) {
+            const idx = (lastItems || []).findIndex(r => r.id == trackId);
+            if (idx < 0) return;
+            const q = (lastItems || []).filter(r => r['HDD Path'] || r['Status'] === 'Local Only' || r['Status'] === 'In Both').map(r => ({
+                id: r.id,
+                title: r['Song Title'],
+                artist: r['Artist'],
+                album: r['Album'] || '',
+                cover_url: `/api/cover?artist=${encodeURIComponent(r['Artist'] || '')}&album=${encodeURIComponent(r['Album'] || '')}`,
+                stream_url: `/api/audio/stream?path=${encodeURIComponent(r['HDD Path'] || '')}&title=${encodeURIComponent(r['Song Title'] || '')}&artist=${encodeURIComponent(r['Artist'] || '')}`
+            }));
+            const qIdx = q.findIndex(r => r.id == trackId);
+            startPlaybackQueue(q, qIdx >= 0 ? qIdx : 0);
+        }
+
         function groupRow(g, byAlbum) {
+            const gCovUrl = `/api/cover?artist=${encodeURIComponent(g['Artist'] || '')}&album=${encodeURIComponent(g['Album'] || '')}`;
             return `
                 <tr>
                     <td><strong><a class="pill-link" style="color: inherit;" data-a="${esc(g['Artist'])}" onclick="libDrill(this.dataset.a, null)">${esc(g['Artist'])}</a></strong></td>
-                    ${byAlbum ? `<td><a class="pill-link" style="color: inherit;" data-a="${esc(g['Artist'])}" data-al="${esc(g['Album'])}" onclick="libDrill(this.dataset.a, this.dataset.al)">${esc(g['Album'])}</a></td>` : ''}
+                    ${byAlbum ? `<td><div style="display: flex; align-items: center; gap: 0.5rem;"><img src="${gCovUrl}" style="width: 26px; height: 26px; border-radius: 4px; object-fit: cover; flex-shrink: 0; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='"><a class="pill-link" style="color: inherit;" data-a="${esc(g['Artist'])}" data-al="${esc(g['Album'])}" onclick="libDrill(this.dataset.a, this.dataset.al)">${esc(g['Album'])}</a></div></td>` : ''}
                     <td style="color: var(--text-secondary); font-size: 0.8rem;">${esc(g['Category'])}</td>
                     <td style="font-family: var(--font-mono);">${num(g['Tracks'])}</td>
                     ${byAlbum ? '' : `<td style="font-family: var(--font-mono);">${num(g['Albums'])}</td>`}
@@ -6382,21 +6603,60 @@ Select a song from the library list on the left to read and inspect its full lyr
             } catch (e) {}
         }
 
-        // ---- Global Footer Audio Player Controller ----
-        let playerAudio = null;
+        // ==============================================================================
+        // Dual DJ Audio Engine: Decks A & B, Crossfader, Queue, Waterfall & History
+        // ==============================================================================
+        let deckAAudio = null;
+        let deckBAudio = null;
+        let activeDeck = 'A'; // 'A' or 'B'
+        let crossfaderValue = 0.0; // 0.0 = 100% Deck A, 1.0 = 100% Deck B
+        let masterVolume = 0.85;
         let playerIsSeeking = false;
+        let isAutoCrossfading = false;
+        let crossfadeAnimId = null;
+
+        // Active song & Queue State
+        let currentActiveTrack = { title: '', artist: '', album: '', cover_url: '', stream_url: '', rating: 0 };
+        let playbackQueue = [];
+        let queueIndex = 0;
+        let isShuffle = false;
+        let repeatMode = 'off'; // 'off' | 'all' | 'one'
         const PLAYER_RATES = [1.0, 1.25, 1.5, 2.0, 0.75];
         let playerRateIdx = 0;
 
-        function initFooterAudioPlayer() {
-            if (playerAudio) return;
-            playerAudio = document.getElementById('globalAudioElement');
-            if (!playerAudio) return;
+        // Waterfall of Sound state
+        let waterfallActive = false;
+        let waterfallZoom = 1.0;
+        let waterfallAnimId = null;
+        let waterfallParticles = [];
 
-            playerAudio.addEventListener('timeupdate', () => {
-                if (!playerIsSeeking && playerAudio.duration) {
-                    const cur = playerAudio.currentTime;
-                    const dur = playerAudio.duration;
+        function initFooterAudioPlayer() {
+            if (deckAAudio && deckBAudio) return;
+            deckAAudio = document.getElementById('deckAAudio');
+            deckBAudio = document.getElementById('deckBAudio');
+            window.globalAudioElement = deckAAudio;
+
+            if (!deckAAudio || !deckBAudio) return;
+
+            setupDeckListeners(deckAAudio, 'A');
+            setupDeckListeners(deckBAudio, 'B');
+            applyDeckVolumes();
+            loadThumbsUpBinCount();
+        }
+
+        function getActiveDeckAudio() {
+            return (activeDeck === 'A') ? deckAAudio : deckBAudio;
+        }
+
+        function getStandbyDeckAudio() {
+            return (activeDeck === 'A') ? deckBAudio : deckAAudio;
+        }
+
+        function setupDeckListeners(audioEl, deckName) {
+            audioEl.addEventListener('timeupdate', () => {
+                if (deckName === activeDeck && !playerIsSeeking && audioEl.duration) {
+                    const cur = audioEl.currentTime;
+                    const dur = audioEl.duration;
                     const pct = (cur / dur) * 100;
                     const seekEl = document.getElementById('fPlayerSeekBar');
                     if (seekEl) seekEl.value = pct;
@@ -6404,42 +6664,202 @@ Select a song from the library list on the left to read and inspect its full lyr
                     if (curEl) curEl.textContent = formatAudioTime(cur);
                     const durEl = document.getElementById('fPlayerDuration');
                     if (durEl && !isNaN(dur)) durEl.textContent = formatAudioTime(dur);
+
+                    // Update Rack Discs modal timecode
+                    const rackTc = document.getElementById('rackActiveTimecode');
+                    if (rackTc) rackTc.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+
+                    // Update Waterfall Playhead
+                    updateWaterfallPlayhead(cur, dur);
+
+                    // Auto-crossfade warning / lead-in if 5 seconds from end and queue has next song
+                    if (!isAutoCrossfading && dur > 12 && (dur - cur) <= 4.5 && hasNextQueueTrack()) {
+                        prepareAndCrossfadeNext();
+                    }
                 }
             });
 
-            playerAudio.addEventListener('loadedmetadata', () => {
-                const durEl = document.getElementById('fPlayerDuration');
-                if (durEl && !isNaN(playerAudio.duration)) {
-                    durEl.textContent = formatAudioTime(playerAudio.duration);
+            audioEl.addEventListener('loadedmetadata', () => {
+                if (deckName === activeDeck) {
+                    const durEl = document.getElementById('fPlayerDuration');
+                    if (durEl && !isNaN(audioEl.duration)) {
+                        durEl.textContent = formatAudioTime(audioEl.duration);
+                    }
                 }
             });
 
-            playerAudio.addEventListener('play', () => {
-                const btn = document.getElementById('fPlayerBtnPlay');
-                if (btn) { btn.innerHTML = '⏸'; btn.title = 'Pause'; }
+            audioEl.addEventListener('play', () => {
+                if (deckName === activeDeck) {
+                    const btn = document.getElementById('fPlayerBtnPlay');
+                    if (btn) { btn.innerHTML = '⏸'; btn.title = 'Pause'; }
+                    const platter = document.getElementById('rackVinylPlatter');
+                    if (platter) platter.style.animationPlayState = 'running';
+                }
             });
 
-            playerAudio.addEventListener('pause', () => {
-                const btn = document.getElementById('fPlayerBtnPlay');
-                if (btn) { btn.innerHTML = '▶'; btn.title = 'Play'; }
+            audioEl.addEventListener('pause', () => {
+                if (deckName === activeDeck) {
+                    const btn = document.getElementById('fPlayerBtnPlay');
+                    if (btn) { btn.innerHTML = '▶'; btn.title = 'Play'; }
+                    const platter = document.getElementById('rackVinylPlatter');
+                    if (platter) platter.style.animationPlayState = 'paused';
+                }
             });
 
-            playerAudio.addEventListener('ended', () => {
+            audioEl.addEventListener('ended', () => {
+                if (deckName === activeDeck) {
+                    onDeckEnded();
+                }
+            });
+
+            audioEl.addEventListener('error', (e) => {
+                if (deckName === activeDeck) {
+                    console.error(`Deck ${deckName} audio error:`, e);
+                    const titleEl = document.getElementById('fPlayerTitle');
+                    if (titleEl) {
+                        titleEl.innerHTML = '<span style="color: var(--accent-red);">&#9888; Streaming error</span>';
+                    }
+                }
+            });
+        }
+
+        function applyDeckVolumes() {
+            if (!deckAAudio || !deckBAudio) return;
+            // Equal-power crossfade curve
+            const gainA = Math.cos(crossfaderValue * (Math.PI / 2));
+            const gainB = Math.sin(crossfaderValue * (Math.PI / 2));
+
+            deckAAudio.volume = Math.max(0, Math.min(1, masterVolume * gainA));
+            deckBAudio.volume = Math.max(0, Math.min(1, masterVolume * gainB));
+
+            // Sync slider inputs
+            const cf = document.getElementById('djCrossfader');
+            if (cf) cf.value = crossfaderValue;
+            const rcf = document.getElementById('rackCrossfader');
+            if (rcf) rcf.value = crossfaderValue;
+
+            // Update badge highlights
+            const badgeA = document.getElementById('badgeDeckA');
+            const badgeB = document.getElementById('badgeDeckB');
+            if (badgeA) {
+                badgeA.style.background = (crossfaderValue <= 0.5) ? 'rgba(244, 144, 44, 0.25)' : '#161720';
+                badgeA.style.borderColor = (crossfaderValue <= 0.5) ? 'rgb(244, 144, 44)' : '#282938';
+                badgeA.style.color = (crossfaderValue <= 0.5) ? 'rgb(244, 144, 44)' : '#71717a';
+            }
+            if (badgeB) {
+                badgeB.style.background = (crossfaderValue > 0.5) ? 'rgba(244, 144, 44, 0.25)' : '#161720';
+                badgeB.style.borderColor = (crossfaderValue > 0.5) ? 'rgb(244, 144, 44)' : '#282938';
+                badgeB.style.color = (crossfaderValue > 0.5) ? 'rgb(244, 144, 44)' : '#71717a';
+            }
+        }
+
+        function onCrossfadeInput(val) {
+            crossfaderValue = parseFloat(val) || 0.0;
+            applyDeckVolumes();
+            activeDeck = (crossfaderValue < 0.5) ? 'A' : 'B';
+            window.globalAudioElement = getActiveDeckAudio();
+            updateDeckStatusUI();
+        }
+
+        function triggerAutoCrossfade(targetVal = null, onDone = null) {
+            if (isAutoCrossfading) return;
+            isAutoCrossfading = true;
+            const startVal = crossfaderValue;
+            const endVal = (targetVal !== null) ? targetVal : (startVal < 0.5 ? 1.0 : 0.0);
+            const durationMs = 3800; // 3.8s smooth crossfade
+            const startTime = performance.now();
+
+            if (crossfadeAnimId) cancelAnimationFrame(crossfadeAnimId);
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1.0, elapsed / durationMs);
+                crossfaderValue = startVal + (endVal - startVal) * (0.5 - 0.5 * Math.cos(progress * Math.PI));
+                applyDeckVolumes();
+
+                if (progress < 1.0) {
+                    crossfadeAnimId = requestAnimationFrame(step);
+                } else {
+                    crossfaderValue = endVal;
+                    applyDeckVolumes();
+                    isAutoCrossfading = false;
+                    activeDeck = (crossfaderValue < 0.5) ? 'A' : 'B';
+                    window.globalAudioElement = getActiveDeckAudio();
+                    const offDeck = (activeDeck === 'A') ? deckBAudio : deckAAudio;
+                    if (offDeck) { offDeck.pause(); offDeck.currentTime = 0; }
+                    updateDeckStatusUI();
+                    if (onDone) onDone();
+                }
+            }
+            crossfadeAnimId = requestAnimationFrame(step);
+        }
+
+        function updateDeckStatusUI() {
+            const rackBadge = document.getElementById('rackActiveDeckBadge');
+            if (rackBadge) {
+                rackBadge.textContent = `DECK ${activeDeck} [ON-AIR]`;
+                rackBadge.style.color = (activeDeck === 'A') ? 'rgb(244, 144, 44)' : '#38bdf8';
+                rackBadge.style.borderColor = (activeDeck === 'A') ? 'rgb(244, 144, 44)' : '#38bdf8';
+            }
+        }
+
+        function hasNextQueueTrack() {
+            if (repeatMode === 'one' || repeatMode === 'all') return true;
+            return (playbackQueue && queueIndex < playbackQueue.length - 1);
+        }
+
+        function prepareAndCrossfadeNext() {
+            if (repeatMode === 'one') {
+                getActiveDeckAudio().currentTime = 0;
+                getActiveDeckAudio().play();
+                return;
+            }
+
+            let nextIdx = queueIndex + 1;
+            if (isShuffle && playbackQueue.length > 1) {
+                nextIdx = Math.floor(Math.random() * playbackQueue.length);
+            } else if (nextIdx >= playbackQueue.length) {
+                if (repeatMode === 'all') nextIdx = 0;
+                else return;
+            }
+
+            const nextTrack = playbackQueue[nextIdx];
+            if (!nextTrack) return;
+
+            queueIndex = nextIdx;
+            const standbyAudio = getStandbyDeckAudio();
+            const standbyDeckName = (activeDeck === 'A') ? 'B' : 'A';
+            const targetCrossfade = (standbyDeckName === 'B') ? 1.0 : 0.0;
+
+            standbyAudio.src = nextTrack.stream_url;
+            standbyAudio.currentTime = 0;
+            standbyAudio.play().then(() => {
+                showToast(`🔀 DJ Crossfading to Deck ${standbyDeckName}: ${nextTrack.title}`);
+                updateTrackMetadataDisplay(nextTrack);
+                triggerAutoCrossfade(targetCrossfade, () => {
+                    renderRackDiscsQueue();
+                    recordSongPlayTelemetry(nextTrack, standbyDeckName);
+                });
+            }).catch(e => {
+                console.warn('Crossfade autoplay failed:', e);
+            });
+        }
+
+        function onDeckEnded() {
+            if (repeatMode === 'one') {
+                const aud = getActiveDeckAudio();
+                aud.currentTime = 0;
+                aud.play();
+                return;
+            }
+            if (hasNextQueueTrack()) {
+                prepareAndCrossfadeNext();
+            } else {
                 const btn = document.getElementById('fPlayerBtnPlay');
-                if (btn) { btn.innerHTML = '▶'; btn.title = 'Play'; }
-                const seekEl = document.getElementById('fPlayerSeekBar');
-                if (seekEl) seekEl.value = 0;
+                if (btn) btn.innerHTML = '▶';
                 const curEl = document.getElementById('fPlayerCurrentTime');
                 if (curEl) curEl.textContent = '0:00';
-            });
-
-            playerAudio.addEventListener('error', (e) => {
-                console.error('Audio playback error:', e);
-                const titleEl = document.getElementById('fPlayerTitle');
-                if (titleEl) {
-                    titleEl.innerHTML = '<span style="color: var(--accent-red);">&#9888; Audio file could not be streamed</span>';
-                }
-            });
+            }
         }
 
         function formatAudioTime(sec) {
@@ -6449,113 +6869,206 @@ Select a song from the library list on the left to read and inspect its full lyr
             return `${m}:${s < 10 ? '0' : ''}${s}`;
         }
 
-        function playAudioTrack(streamUrl, title, artist, coverUrl) {
+        // ---- Queue Player Controller ----
+        function startPlaybackQueue(queueList, startIndex = 0) {
             initFooterAudioPlayer();
+            if (!queueList || queueList.length === 0) return;
+
+            playbackQueue = queueList;
+            queueIndex = Math.max(0, Math.min(startIndex, playbackQueue.length - 1));
+            const tr = playbackQueue[queueIndex];
+
+            // Load into active deck
+            const audioEl = getActiveDeckAudio();
+            crossfaderValue = (activeDeck === 'A') ? 0.0 : 1.0;
+            applyDeckVolumes();
+
+            audioEl.src = tr.stream_url;
+            audioEl.playbackRate = PLAYER_RATES[playerRateIdx] || 1.0;
+
+            audioEl.play().then(() => {
+                updateTrackMetadataDisplay(tr);
+                renderRackDiscsQueue();
+                recordSongPlayTelemetry(tr, activeDeck);
+            }).catch(err => {
+                console.warn('Playback error:', err);
+            });
+
             const playerBar = document.getElementById('footerAudioPlayer');
             if (playerBar) {
                 playerBar.style.display = 'flex';
                 const ft = document.getElementById('siteFooter');
-                if (ft) document.body.style.paddingBottom = (ft.offsetHeight + 14) + 'px';
-            }
-
-            const titleEl = document.getElementById('fPlayerTitle');
-            if (titleEl) {
-                titleEl.textContent = title || 'Local Audio Track';
-                titleEl.title = title || '';
-            }
-
-            const artistEl = document.getElementById('fPlayerArtist');
-            if (artistEl) artistEl.textContent = artist || 'Local Library';
-
-            const coverEl = document.getElementById('fPlayerCover');
-            if (coverEl) {
-                if (coverUrl) {
-                    coverEl.src = coverUrl;
-                    coverEl.style.display = 'block';
-                } else {
-                    coverEl.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'%3E%3C/path%3E%3Ccircle cx='6' cy='18' r='3'%3E%3C/circle%3E%3Ccircle cx='18' cy='16' r='3'%3E%3C/circle%3E%3C/svg%3E";
-                }
-            }
-
-            if (playerAudio) {
-                playerAudio.src = streamUrl;
-                playerAudio.playbackRate = PLAYER_RATES[playerRateIdx] || 1.0;
-                const volEl = document.getElementById('fPlayerVolume');
-                if (volEl) playerAudio.volume = parseFloat(volEl.value) || 0.85;
-                playerAudio.play().then(() => {
-                    const btn = document.getElementById('fPlayerBtnPlay');
-                    if (btn) btn.innerHTML = '⏸';
-                }).catch(err => {
-                    console.warn('Autoplay prevented or failed:', err);
-                });
+                if (ft) document.body.style.paddingBottom = (ft.offsetHeight + 18) + 'px';
             }
         }
 
-        function togglePlayPause() {
-            if (!playerAudio) return;
-            if (playerAudio.paused) {
-                playerAudio.play();
+        function playAudioTrack(streamUrl, title, artist, coverUrl) {
+            initFooterAudioPlayer();
+            const singleTrack = {
+                title: title || 'Local Audio Track',
+                artist: artist || 'Local Library',
+                album: '',
+                cover_url: coverUrl || `/api/cover?artist=${encodeURIComponent(artist || '')}&album=`,
+                stream_url: streamUrl
+            };
+            startPlaybackQueue([singleTrack], 0);
+        }
+
+        function playNextQueueTrack() {
+            if (hasNextQueueTrack()) {
+                prepareAndCrossfadeNext();
             } else {
-                playerAudio.pause();
+                showToast('End of active queue reached');
+            }
+        }
+
+        function playPreviousQueueTrack() {
+            const aud = getActiveDeckAudio();
+            if (aud.currentTime > 3.0) {
+                aud.currentTime = 0;
+                return;
+            }
+            if (queueIndex > 0) {
+                queueIndex--;
+                const tr = playbackQueue[queueIndex];
+                aud.src = tr.stream_url;
+                aud.play().then(() => {
+                    updateTrackMetadataDisplay(tr);
+                    renderRackDiscsQueue();
+                    recordSongPlayTelemetry(tr, activeDeck);
+                });
+            } else {
+                aud.currentTime = 0;
+            }
+        }
+
+        function updateTrackMetadataDisplay(tr) {
+            currentActiveTrack = tr;
+
+            const titleEl = document.getElementById('fPlayerTitle');
+            if (titleEl) {
+                titleEl.textContent = tr.title;
+                titleEl.title = tr.title;
+            }
+
+            const artistEl = document.getElementById('fPlayerArtist');
+            if (artistEl) artistEl.textContent = tr.artist;
+
+            const coverEl = document.getElementById('fPlayerCover');
+            if (coverEl) {
+                coverEl.src = tr.cover_url || `/api/cover?artist=${encodeURIComponent(tr.artist)}&album=${encodeURIComponent(tr.album || '')}`;
+            }
+
+            // Sync Rack Discs modal active track info
+            const rackTitle = document.getElementById('rackActiveTitle');
+            const rackArtist = document.getElementById('rackActiveArtist');
+            if (rackTitle) rackTitle.textContent = tr.title;
+            if (rackArtist) rackArtist.textContent = `${tr.artist}${tr.album ? ' • ' + tr.album : ''}`;
+
+            updatePlayerRatingIcons();
+            fetchSongPlayCount(tr.artist, tr.title);
+        }
+
+        function togglePlayPause() {
+            initFooterAudioPlayer();
+            const aud = getActiveDeckAudio();
+            if (!aud) return;
+            if (aud.paused) {
+                aud.play();
+            } else {
+                aud.pause();
             }
         }
 
         function playerSeekDelta(deltaSec) {
-            if (!playerAudio) return;
-            playerAudio.currentTime = Math.max(0, Math.min(playerAudio.duration || 0, playerAudio.currentTime + deltaSec));
+            const aud = getActiveDeckAudio();
+            if (!aud) return;
+            aud.currentTime = Math.max(0, Math.min(aud.duration || 0, aud.currentTime + deltaSec));
         }
 
         function onPlayerSeekInput() {
             playerIsSeeking = true;
+            const aud = getActiveDeckAudio();
             const seekEl = document.getElementById('fPlayerSeekBar');
-            if (seekEl && playerAudio && playerAudio.duration) {
-                const cur = (parseFloat(seekEl.value) / 100) * playerAudio.duration;
+            if (seekEl && aud && aud.duration) {
+                const cur = (parseFloat(seekEl.value) / 100) * aud.duration;
                 const curEl = document.getElementById('fPlayerCurrentTime');
                 if (curEl) curEl.textContent = formatAudioTime(cur);
             }
         }
 
         function onPlayerSeekChange() {
+            const aud = getActiveDeckAudio();
             const seekEl = document.getElementById('fPlayerSeekBar');
-            if (seekEl && playerAudio && playerAudio.duration) {
-                playerAudio.currentTime = (parseFloat(seekEl.value) / 100) * playerAudio.duration;
+            if (seekEl && aud && aud.duration) {
+                aud.currentTime = (parseFloat(seekEl.value) / 100) * aud.duration;
             }
             playerIsSeeking = false;
         }
 
         function onPlayerVolumeChange() {
             const volEl = document.getElementById('fPlayerVolume');
-            if (volEl && playerAudio) {
-                playerAudio.volume = parseFloat(volEl.value);
+            if (volEl) {
+                masterVolume = parseFloat(volEl.value);
+                applyDeckVolumes();
                 const muteIcon = document.getElementById('fPlayerMuteIcon');
                 if (muteIcon) {
-                    muteIcon.textContent = (playerAudio.volume === 0) ? '🔇' : (playerAudio.volume < 0.5 ? '🔉' : '🔊');
+                    muteIcon.textContent = (masterVolume === 0) ? '🔇' : (masterVolume < 0.5 ? '🔉' : '🔊');
                 }
             }
         }
 
         function toggleMute() {
-            if (!playerAudio) return;
-            playerAudio.muted = !playerAudio.muted;
+            const audA = deckAAudio;
+            const audB = deckBAudio;
+            if (!audA || !audB) return;
+            const isMuted = audA.muted || audB.muted;
+            audA.muted = !isMuted;
+            audB.muted = !isMuted;
             const muteIcon = document.getElementById('fPlayerMuteIcon');
             if (muteIcon) {
-                muteIcon.textContent = playerAudio.muted ? '🔇' : '🔊';
+                muteIcon.textContent = (!isMuted) ? '🔇' : '🔊';
             }
         }
 
         function cyclePlaybackRate() {
             playerRateIdx = (playerRateIdx + 1) % PLAYER_RATES.length;
             const rate = PLAYER_RATES[playerRateIdx];
-            if (playerAudio) playerAudio.playbackRate = rate;
+            if (deckAAudio) deckAAudio.playbackRate = rate;
+            if (deckBAudio) deckBAudio.playbackRate = rate;
             const rateBtn = document.getElementById('fPlayerRateBtn');
             if (rateBtn) rateBtn.textContent = `${rate}x`;
         }
 
-        function closeFooterPlayer() {
-            if (playerAudio) {
-                playerAudio.pause();
-                playerAudio.src = '';
+        function toggleRepeat() {
+            const btn = document.getElementById('fPlayerRepeatBtn');
+            if (repeatMode === 'off') {
+                repeatMode = 'all';
+                if (btn) { btn.textContent = '🔁'; btn.style.color = 'rgb(244, 144, 44)'; }
+                showToast('🔁 Looping Active Queue');
+            } else if (repeatMode === 'all') {
+                repeatMode = 'one';
+                if (btn) { btn.textContent = '🔂'; btn.style.color = 'rgb(244, 144, 44)'; }
+                showToast('🔂 Repeating Current Song');
+            } else {
+                repeatMode = 'off';
+                if (btn) { btn.textContent = '🔁'; btn.style.color = '#a1a1aa'; }
+                showToast('Repeat Off');
             }
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            const btn = document.getElementById('fPlayerShuffleBtn');
+            if (btn) {
+                btn.style.color = isShuffle ? 'rgb(244, 144, 44)' : '#a1a1aa';
+                showToast(isShuffle ? '🔀 Shuffle Active List ON' : 'Shuffle OFF');
+            }
+        }
+
+        function closeFooterPlayer() {
+            if (deckAAudio) { deckAAudio.pause(); deckAAudio.src = ''; }
+            if (deckBAudio) { deckBAudio.pause(); deckBAudio.src = ''; }
             const playerBar = document.getElementById('footerAudioPlayer');
             if (playerBar) {
                 playerBar.style.display = 'none';
@@ -6563,6 +7076,459 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (ft) document.body.style.paddingBottom = (ft.offsetHeight + 8) + 'px';
             }
         }
+
+        // ==============================================================================
+        // Thumbs Up / Down Ratings & Thumbs Up Bin
+        // ==============================================================================
+        async function rateCurrentTrack(val) {
+            if (!currentActiveTrack || !currentActiveTrack.title) return;
+            const isSame = (currentActiveTrack.rating === val);
+            const targetRating = isSame ? 0 : val;
+            currentActiveTrack.rating = targetRating;
+
+            updatePlayerRatingIcons();
+
+            try {
+                const res = await fetch('/api/player/rate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        artist: currentActiveTrack.artist,
+                        title: currentActiveTrack.title,
+                        rating: targetRating,
+                        cover_url: currentActiveTrack.cover_url,
+                        stream_url: currentActiveTrack.stream_url
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(targetRating === 1 ? '👍 Added to Thumbs Up Bin' : (targetRating === -1 ? '👎 Disliked Track' : 'Rating Cleared'));
+                    loadThumbsUpBinCount();
+                    if (currentTab === 'thumbs_up_bin') loadThumbsUpBin();
+                }
+            } catch (err) {
+                console.error('Error rating track:', err);
+            }
+        }
+
+        function updatePlayerRatingIcons() {
+            const upBtn = document.getElementById('fPlayerThumbUp');
+            const downBtn = document.getElementById('fPlayerThumbDown');
+            const r = currentActiveTrack.rating || 0;
+            if (upBtn) {
+                upBtn.style.color = (r === 1) ? 'rgb(244, 144, 44)' : '#71717a';
+                upBtn.style.transform = (r === 1) ? 'scale(1.2)' : 'scale(1.0)';
+            }
+            if (downBtn) {
+                downBtn.style.color = (r === -1) ? '#f87171' : '#71717a';
+                downBtn.style.transform = (r === -1) ? 'scale(1.2)' : 'scale(1.0)';
+            }
+        }
+
+        async function loadThumbsUpBinCount() {
+            try {
+                const res = await fetch('/api/crates/thumbs_up');
+                const data = await res.json();
+                const countBadge = document.getElementById('countThumbsUpBadge');
+                if (countBadge) countBadge.textContent = (data.total || 0).toLocaleString();
+                const hBadge = document.getElementById('thumbsUpHeaderBadge');
+                if (hBadge) hBadge.textContent = `${(data.total || 0).toLocaleString()} Upvoted`;
+            } catch (e) {}
+        }
+
+        async function loadThumbsUpBin() {
+            const tbody = document.getElementById('thumbsUpTableBody');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading Thumbs Up Bin...</td></tr>`;
+
+            try {
+                const res = await fetch('/api/crates/thumbs_up');
+                const data = await res.json();
+                window.thumbsUpTracks = data.tracks || [];
+
+                if (!tbody) return;
+                if (!window.thumbsUpTracks || window.thumbsUpTracks.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No thumbs-up tracks yet. Click 👍 on any playing track to add it to this crate!</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = window.thumbsUpTracks.map((t, idx) => `
+                    <tr>
+                        <td>
+                            <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(244,144,44,0.3);" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='">
+                        </td>
+                        <td>
+                            <strong style="color: #f8fafc; cursor: pointer;" onclick="playThumbsUpTrack(${idx})">${escapeHtml(t.title)}</strong>
+                        </td>
+                        <td style="color: #38bdf8; font-weight: 500;">
+                            ${escapeHtml(t.artist)}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                            ${escapeHtml((t.rated_at || '').substring(0, 10))}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center;">
+                                <button class="btn btn-primary btn-sm" onclick="playThumbsUpTrack(${idx})" style="background: rgb(244, 144, 44); color: #000; font-weight: 700; border: none;">▶ Play</button>
+                                <button class="btn btn-secondary btn-sm" onclick="breakoutTrackToLyrics('${escapeHtml(t.title)}', '${escapeHtml(t.artist)}', '')">🎙️</button>
+                                <button class="btn btn-secondary btn-sm" onclick="removeThumbsUpTrack('${escapeHtml(t.artist)}', '${escapeHtml(t.title)}')" title="Remove rating" style="color: #f87171;">✕</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--accent-red); padding: 2rem;">Failed to load Thumbs Up Bin.</td></tr>`;
+            }
+        }
+
+        function playThumbsUpTrack(index) {
+            if (!window.thumbsUpTracks || !window.thumbsUpTracks[index]) return;
+            startPlaybackQueue(window.thumbsUpTracks, index);
+        }
+
+        function playEntireThumbsUpBin() {
+            if (!window.thumbsUpTracks || window.thumbsUpTracks.length === 0) return alert('Thumbs Up Bin is empty.');
+            startPlaybackQueue(window.thumbsUpTracks, 0);
+        }
+
+        function shuffleThumbsUpBin() {
+            if (!window.thumbsUpTracks || window.thumbsUpTracks.length === 0) return alert('Thumbs Up Bin is empty.');
+            isShuffle = true;
+            const btn = document.getElementById('fPlayerShuffleBtn');
+            if (btn) btn.style.color = 'rgb(244, 144, 44)';
+            const randIdx = Math.floor(Math.random() * window.thumbsUpTracks.length);
+            startPlaybackQueue(window.thumbsUpTracks, randIdx);
+        }
+
+        async function removeThumbsUpTrack(artist, title) {
+            try {
+                await fetch('/api/player/rate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ artist, title, rating: 0 })
+                });
+                loadThumbsUpBin();
+                loadThumbsUpBinCount();
+                showToast('Removed from Thumbs Up Bin');
+            } catch (e) {}
+        }
+
+        // ==============================================================================
+        // Play Count & History Telemetry
+        // ==============================================================================
+        async function recordSongPlayTelemetry(tr, deck) {
+            if (!tr || !tr.title || tr.title === 'No track loaded') return;
+            try {
+                // Increment persistent counter
+                fetch('/api/player/play_count', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ artist: tr.artist || 'Unknown Artist', title: tr.title })
+                }).then(r => r.json()).then(data => {
+                    const badge = document.getElementById('fPlayerSongCountBadge');
+                    if (badge && data.play_count) badge.textContent = `Plays: ${data.play_count}`;
+                }).catch(() => {});
+
+                // Record history
+                fetch('/api/player/history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: tr.title,
+                        artist: tr.artist || '',
+                        album: tr.album || '',
+                        cover_url: tr.cover_url || '',
+                        stream_url: tr.stream_url || '',
+                        duration_seconds: 0,
+                        deck: deck
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        async function fetchSongPlayCount(artist, title) {
+            if (!title || title === 'No track loaded') return;
+            const badge = document.getElementById('fPlayerSongCountBadge');
+            if (!badge) return;
+            badge.textContent = 'Plays: ...';
+            try {
+                const res = await fetch('/api/player/play_count', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ artist: artist || '', title: title })
+                });
+                const d = await res.json();
+                if (d.play_count) badge.textContent = `Plays: ${d.play_count}`;
+            } catch (e) {
+                badge.textContent = 'Plays: 1';
+            }
+        }
+
+        function toggleHistoryModal() {
+            const m = document.getElementById('playbackHistoryModal');
+            if (!m) return;
+            if (m.style.display === 'flex') {
+                m.style.display = 'none';
+            } else {
+                m.style.display = 'flex';
+                loadPlaybackHistory();
+            }
+        }
+
+        async function loadPlaybackHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading history...</td></tr>`;
+
+            try {
+                const res = await fetch('/api/player/history');
+                const data = await res.json();
+                window.historyTracks = data.history || [];
+
+                if (!tbody) return;
+                if (!window.historyTracks || window.historyTracks.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No history yet. Played songs will appear here.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = window.historyTracks.map((h, idx) => `
+                    <tr>
+                        <td>
+                            <img src="${h.cover_url || `/api/cover?artist=${encodeURIComponent(h.artist)}&album=`}" style="width: 36px; height: 36px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Cover" onerror="this.src='/api/cover?path='">
+                        </td>
+                        <td><strong style="color: #f8fafc;">${escapeHtml(h.title)}</strong></td>
+                        <td style="color: #38bdf8;">${escapeHtml(h.artist)}</td>
+                        <td>
+                            <span class="status-tag" style="font-family: var(--font-mono); font-size: 0.68rem; background: ${(h.deck === 'A') ? 'rgba(244,144,44,0.2)' : 'rgba(56,189,248,0.2)'}; color: ${(h.deck === 'A') ? 'rgb(244,144,44)' : '#38bdf8'};">
+                                DECK ${escapeHtml(h.deck || 'A')}
+                            </span>
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                            ${escapeHtml((h.played_at || '').substring(0, 19).replace('T', ' '))}
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-primary btn-sm" onclick="replayHistoryItem(${idx})" style="background: rgb(244, 144, 44); color: #000; font-weight: 700; border: none;">▶ Replay</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-red); padding: 2rem;">Error loading history.</td></tr>`;
+            }
+        }
+
+        function replayHistoryItem(idx) {
+            if (!window.historyTracks || !window.historyTracks[idx]) return;
+            const h = window.historyTracks[idx];
+            playAudioTrack(h.stream_url, h.title, h.artist, h.cover_url);
+            toggleHistoryModal();
+        }
+
+        // ==============================================================================
+        // Stack of Rack Discs Visual Modal
+        // ==============================================================================
+        function toggleRackDiscsModal() {
+            const m = document.getElementById('rackDiscsModal');
+            if (!m) return;
+            if (m.style.display === 'flex') {
+                m.style.display = 'none';
+            } else {
+                m.style.display = 'flex';
+                renderRackDiscsQueue();
+            }
+        }
+
+        function renderRackDiscsQueue() {
+            const listEl = document.getElementById('rackDiscsList');
+            const countBadge = document.getElementById('rackQueueCountBadge');
+            const fBadge = document.getElementById('fPlayerQueueBadge');
+
+            const upcoming = (playbackQueue || []).slice(queueIndex + 1);
+            const totalRemaining = upcoming.length;
+
+            if (countBadge) countBadge.textContent = `${totalRemaining} Discs Stacked`;
+            if (fBadge) fBadge.textContent = `${totalRemaining} in Queue`;
+
+            if (!listEl) return;
+            if (upcoming.length === 0) {
+                listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 2rem; font-size: 0.85rem;">Queue is empty. Select any playlist or table to stack upcoming discs here.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = upcoming.map((t, i) => {
+                const absIdx = queueIndex + 1 + i;
+                const discDepth = Math.min(i * 3, 15);
+                return `
+                    <div style="background: #0d0e14; border: 1px solid #1c1d28; border-radius: 8px; padding: 0.6rem 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; box-shadow: 0 ${discDepth}px 12px rgba(0,0,0,0.5); transition: transform 0.15s;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex: 1;">
+                            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); font-weight: 800; min-width: 22px;">#${i + 1}</span>
+                            <div style="width: 34px; height: 34px; border-radius: 50%; background: #0c0d12; border: 2px solid #272838; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: rgb(244, 144, 44);"></div>
+                            </div>
+                            <div style="min-width: 0;">
+                                <div style="font-weight: 700; color: #f8fafc; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(t.title)}</div>
+                                <div style="font-size: 0.72rem; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(t.artist)}</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="spinQueuedDisc(${absIdx})" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; background: linear-gradient(135deg, rgb(244, 144, 44), #d97706); color: #000; font-weight: 700; border: none;">
+                            ▶ Spin Disc
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function spinQueuedDisc(targetIndex) {
+            if (!playbackQueue || !playbackQueue[targetIndex]) return;
+            queueIndex = targetIndex;
+            const tr = playbackQueue[queueIndex];
+            const aud = getActiveDeckAudio();
+            aud.src = tr.stream_url;
+            aud.play().then(() => {
+                updateTrackMetadataDisplay(tr);
+                renderRackDiscsQueue();
+                recordSongPlayTelemetry(tr, activeDeck);
+                showToast(`💿 Spinning disc: ${tr.title}`);
+            });
+        }
+
+        function clearPlaybackQueue() {
+            playbackQueue = [];
+            queueIndex = 0;
+            renderRackDiscsQueue();
+            showToast('Playback queue cleared');
+        }
+
+        // ==============================================================================
+        // Waterfall of Sound: Vertical Stereo Spectrogram Timeline
+        // ==============================================================================
+        function toggleWaterfallOfSound() {
+            const container = document.getElementById('waterfallContainer');
+            if (!container) return;
+            waterfallActive = (container.style.display !== 'flex');
+            container.style.display = waterfallActive ? 'flex' : 'none';
+
+            if (waterfallActive) {
+                initWaterfallCanvas();
+                startWaterfallAnimation();
+            } else {
+                if (waterfallAnimId) cancelAnimationFrame(waterfallAnimId);
+            }
+        }
+
+        function zoomWaterfall(factor) {
+            waterfallZoom = Math.max(0.5, Math.min(5.0, waterfallZoom * factor));
+            showToast(`Waterfall Zoom: ${waterfallZoom.toFixed(1)}x`);
+        }
+
+        function resetWaterfallZoom() {
+            waterfallZoom = 1.0;
+            showToast('Waterfall Zoom Reset (1.0x)');
+        }
+
+        function initWaterfallCanvas() {
+            const canvas = document.getElementById('waterfallCanvas');
+            if (!canvas) return;
+            canvas.width = canvas.parentElement.clientWidth || 140;
+            canvas.height = canvas.parentElement.clientHeight || 500;
+
+            // Generate initial waterfall particles trickling downwards
+            waterfallParticles = [];
+            const count = 45;
+            for (let i = 0; i < count; i++) {
+                waterfallParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    speed: 0.8 + Math.random() * 2.2,
+                    length: 8 + Math.random() * 25,
+                    channel: (Math.random() < 0.5) ? 'L' : 'R',
+                    energy: 0.3 + Math.random() * 0.7
+                });
+            }
+        }
+
+        function startWaterfallAnimation() {
+            const canvas = document.getElementById('waterfallCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function renderWaterfall() {
+                if (!waterfallActive) return;
+
+                const w = canvas.width;
+                const h = canvas.height;
+
+                // Subtle fade background for cascading ripple effect
+                ctx.fillStyle = 'rgba(3, 3, 5, 0.28)';
+                ctx.fillRect(0, 0, w, h);
+
+                // Stereo Center Divider Line
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(w / 2, 0);
+                ctx.lineTo(w / 2, h);
+                ctx.stroke();
+
+                // Animate trickling particles flowing from top to bottom
+                const isPlaying = deckAAudio && (!deckAAudio.paused || (deckBAudio && !deckBAudio.paused));
+
+                waterfallParticles.forEach(p => {
+                    if (isPlaying) {
+                        p.y += p.speed * waterfallZoom;
+                        if (p.y > h) {
+                            p.y = 0;
+                            p.x = (p.channel === 'L') ? (Math.random() * (w / 2)) : ((w / 2) + Math.random() * (w / 2));
+                            p.energy = 0.4 + Math.random() * 0.6;
+                        }
+                    }
+
+                    // Left channel = Cyan/Blue gradient; Right channel = Emerald/Green gradient
+                    ctx.beginPath();
+                    const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.length);
+                    if (p.channel === 'L') {
+                        grad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+                        grad.addColorStop(1, `rgba(56, 189, 248, ${0.4 * p.energy})`);
+                    } else {
+                        grad.addColorStop(0, 'rgba(74, 222, 128, 0.05)');
+                        grad.addColorStop(1, `rgba(74, 222, 128, ${0.4 * p.energy})`);
+                    }
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.5;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x, p.y + p.length);
+                    ctx.stroke();
+                });
+
+                waterfallAnimId = requestAnimationFrame(renderWaterfall);
+            }
+            if (waterfallAnimId) cancelAnimationFrame(waterfallAnimId);
+            waterfallAnimId = requestAnimationFrame(renderWaterfall);
+        }
+
+        function updateWaterfallPlayhead(cur, dur) {
+            const playhead = document.getElementById('waterfallPlayhead');
+            const timeTag = document.getElementById('waterfallTimeTag');
+            if (!playhead || !dur) return;
+
+            const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+            playhead.style.top = `${pct}%`;
+            if (timeTag) timeTag.textContent = formatAudioTime(cur);
+        }
+
+        function onWaterfallClick(e) {
+            const aud = getActiveDeckAudio();
+            if (!aud || !aud.duration) return;
+
+            const rect = e.currentTarget.getBoundingClientRect();
+            const clickY = e.clientY - rect.top;
+            const pct = Math.max(0, Math.min(1.0, clickY / rect.height));
+
+            aud.currentTime = pct * aud.duration;
+            showToast(`Waterfall Jump ⏱ ${formatAudioTime(aud.currentTime)}`);
+        }
+
+        // Auto-initialize audio player when page is loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            initFooterAudioPlayer();
+            window.showToast = showShelfToast;
+        });
 
         // Keep page content clear of the fixed footer
         (function () {
@@ -9922,18 +10888,39 @@ Select a song from the library list on the left to read and inspect its full lyr
             }
         }
 
+        let cbcFilterCanConOnly = false;
+        function toggleCbcCanCon() {
+            cbcFilterCanConOnly = !cbcFilterCanConOnly;
+            const btn = document.getElementById('btnCbcCanCon');
+            if (btn) {
+                btn.style.background = cbcFilterCanConOnly ? 'rgba(220, 38, 38, 0.4)' : 'rgba(220, 38, 38, 0.1)';
+                btn.style.borderColor = cbcFilterCanConOnly ? '#ef4444' : 'rgba(220, 38, 38, 0.4)';
+                btn.textContent = cbcFilterCanConOnly ? '✓ 🍁 MAPL / CanCon Active' : '🍁 MAPL / CanCon';
+            }
+            loadCbcPlaylogTracks(1);
+        }
+
         async function loadCbcPlaylogTracks(page = 1) {
             cbcCurrentPage = page;
             const tbody = document.getElementById('cbcTracksTableBody');
-            if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading CBC playlogs (Page ${page})...</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading CBC playlogs (Page ${page})...</td></tr>`;
 
             const show = document.getElementById('cbcFilterShow') ? document.getElementById('cbcFilterShow').value : 'all';
+            const season = document.getElementById('cbcFilterSeason') ? document.getElementById('cbcFilterSeason').value : 'all';
+            const year = document.getElementById('cbcFilterYear') ? document.getElementById('cbcFilterYear').value : 'all';
+            const month = document.getElementById('cbcFilterMonth') ? document.getElementById('cbcFilterMonth').value : 'all';
+            const sortBy = document.getElementById('cbcFilterSort') ? document.getElementById('cbcFilterSort').value : 'date_desc';
             const status = document.getElementById('cbcFilterStatus') ? document.getElementById('cbcFilterStatus').value : 'all';
             const search = document.getElementById('cbcFilterSearch') ? document.getElementById('cbcFilterSearch').value.trim() : '';
 
             const params = new URLSearchParams({
                 show: show,
                 download_status: status,
+                season: season,
+                year: year,
+                month: month,
+                sort_by: sortBy,
+                cancon: cbcFilterCanConOnly ? 'true' : 'false',
                 search: search,
                 page: page,
                 limit: 50
@@ -9943,7 +10930,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const res = await fetch(`/api/cbc_playlogs/tracks?${params.toString()}`);
                 const data = await res.json();
                 if (!data.success) {
-                    if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error: ${escapeHtml(data.error || 'Failed to load tracks')}</td></tr>`;
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Error: ${escapeHtml(data.error || 'Failed to load tracks')}</td></tr>`;
                     return;
                 }
 
@@ -9962,36 +10949,50 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                 if (!tbody) return;
                 if (!data.tracks || data.tracks.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No CBC playlog tracks found matching criteria.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No CBC playlog tracks found matching criteria.</td></tr>`;
                     return;
                 }
 
-                tbody.innerHTML = data.tracks.map(t => {
+                // Store current tracks for queue playback
+                window.lastCbcTracks = data.tracks;
+
+                tbody.innerHTML = data.tracks.map((t, idx) => {
                     const isDownloaded = t.download_status === 'Downloaded' || t.has_local_file;
                     const statusHtml = isDownloaded
                         ? `<span class="status-tag status-both" style="font-size: 0.72rem;">✓ Offline MP3</span>`
                         : `<span style="font-size: 0.72rem; color: var(--text-muted);">☁️ Cloud / Stream</span>`;
 
-                    const playAction = `playCbcTrack(${t.id}, '${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${t.stream_url}')`;
+                    const playAction = `playCbcTrackFromList(${idx})`;
+                    const maplBadge = t.is_cancon ? `<span class="status-tag" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; font-size: 0.68rem; margin-left: 0.35rem;" title="Canadian Content (MAPL Certified)">🍁 MAPL</span>` : '';
+                    const seasonIcon = t.season === 'Winter' ? '❄️' : (t.season === 'Spring' ? '🌱' : (t.season === 'Summer' ? '☀️' : (t.season === 'Fall' ? '🍁' : '📅')));
 
                     return `
                         <tr>
+                            <td>
+                                <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Art" onerror="this.src='/api/cover?path='">
+                            </td>
                             <td>
                                 <span class="status-tag" style="background: ${t.show_color}20; border: 1px solid ${t.show_color}60; color: ${t.show_color}; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                                     ${t.show_icon} ${escapeHtml(t.show_name)}
                                 </span>
                             </td>
                             <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);">
-                                <div>${escapeHtml(t.play_date)}</div>
-                                <div style="color: var(--text-muted); font-size: 0.7rem;">${escapeHtml(t.hour_played || '')}</div>
+                                <div>${seasonIcon} ${escapeHtml(t.play_date)}</div>
+                                <div style="color: var(--text-muted); font-size: 0.7rem;">${escapeHtml(t.hour_played || '')} ${t.season ? '• ' + t.season : ''}</div>
                             </td>
                             <td>
-                                <strong style="color: #f8fafc; font-size: 0.88rem; cursor: pointer;" onclick="${playAction}" title="Click to play">
-                                    ${escapeHtml(t.song_title)}
-                                </strong>
+                                <div style="display: flex; align-items: center;">
+                                    <strong style="color: #f8fafc; font-size: 0.88rem; cursor: pointer;" onclick="${playAction}" title="Click to play">
+                                        ${escapeHtml(t.song_title)}
+                                    </strong>
+                                    ${maplBadge}
+                                </div>
                             </td>
-                            <td style="color: #38bdf8; font-size: 0.84rem; font-weight: 500;">
-                                ${escapeHtml(t.artist)}
+                            <td>
+                                <div style="color: #38bdf8; font-size: 0.84rem; font-weight: 500;">
+                                    ${escapeHtml(t.artist)}
+                                </div>
+                                ${t.composers ? `<div style="font-size: 0.7rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; max-width: 250px;">Comp: ${escapeHtml(t.composers)}</div>` : ''}
                             </td>
                             <td style="color: var(--text-muted); font-size: 0.78rem;">
                                 ${escapeHtml(t.album || '-')}
@@ -10007,7 +11008,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                                     <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="downloadCbcTrack(${t.id})" ${isDownloaded ? 'disabled title="Already downloaded"' : ''}>
                                         ${isDownloaded ? '✓ Saved' : '⬇ Get MP3'}
                                     </button>
-                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.artist)}', '${escapeHtml(t.song_title)}')" title="Breakout to Lyrics Prompter">
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}')" title="Breakout to Lyrics Prompter">
                                         📝
                                     </button>
                                 </div>
@@ -10018,12 +11019,26 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             } catch (err) {
                 console.error("Error loading CBC playlog tracks:", err);
-                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Network error fetching CBC tracks.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--accent-red); padding: 1.5rem;">Network error fetching CBC tracks.</td></tr>`;
             }
         }
 
+        function playCbcTrackFromList(trackIndex) {
+            if (!window.lastCbcTracks || !window.lastCbcTracks[trackIndex]) return;
+            const q = window.lastCbcTracks.map(t => ({
+                id: t.id,
+                title: t.song_title,
+                artist: t.artist,
+                album: t.album,
+                cover_url: t.cover_url,
+                stream_url: t.stream_url
+            }));
+            startPlaybackQueue(q, trackIndex);
+        }
+
         function playCbcTrack(playlogId, title, artist, streamUrl) {
-            playAudioTrack(streamUrl, title, artist, null);
+            const coverUrl = `/api/cover?artist=${encodeURIComponent(artist)}&album=`;
+            playAudioTrack(streamUrl, title, artist, coverUrl);
             showToast(`🎵 Streaming CBC playlog: ${artist} - ${title}`);
         }
 
@@ -10267,6 +11282,157 @@ Select a song from the library list on the left to read and inspect its full lyr
             <div id="thPrompterLinesContainer" style="max-width: 960px; margin: 0 auto; position: relative;"></div>
         </div>
     </div>
+    <!-- 1. Stack of Rack Discs & Dual DJ Decks Modal -->
+    <div id="rackDiscsModal" style="display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(2, 2, 4, 0.88); backdrop-filter: blur(10px); align-items: center; justify-content: center; padding: 1.5rem;">
+        <div style="background: #08080c; border: 1px solid rgba(244, 144, 44, 0.4); border-radius: 12px; width: 100%; max-width: 820px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.85);">
+            <!-- Modal Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #0c0d13; border-bottom: 1px solid rgba(244, 144, 44, 0.3);">
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <span style="font-size: 1.4rem;">💿</span>
+                    <div>
+                        <div style="font-size: 1.15rem; font-weight: 700; color: rgb(244, 144, 44);">Stack of Rack Discs & DJ Decks</div>
+                        <div style="font-size: 0.75rem; color: #a1a1aa;">Dual Deck A/B seamless crossfader & tactile vinyl queue stack</div>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="toggleRackDiscsModal()" style="font-size: 1.5rem; color: #a1a1aa;">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.25rem;">
+                <!-- Active Playing Vinyl Turntable Slot -->
+                <div style="background: radial-gradient(circle at center, #141520 0%, #06060a 100%); border: 1px solid rgba(244, 144, 44, 0.35); border-radius: 10px; padding: 1.25rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+                    <!-- Spinning Vinyl Record Animation -->
+                    <div id="rackVinylPlatter" style="width: 110px; height: 110px; border-radius: 50%; background: #0c0d12; border: 4px solid #1c1d28; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.8); animation: spinRecord 6s linear infinite; flex-shrink: 0;">
+                        <!-- Grooves -->
+                        <div style="position: absolute; inset: 12px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.12);"></div>
+                        <div style="position: absolute; inset: 24px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.08);"></div>
+                        <!-- Center Label -->
+                        <div style="width: 38px; height: 38px; border-radius: 50%; background: rgb(244, 144, 44); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 8px rgba(244, 144, 44, 0.6);">
+                            <div style="width: 10px; height: 10px; border-radius: 50%; background: #0c0d12;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Active Song Meta & Deck Status -->
+                    <div style="flex: 1; min-width: 250px;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                            <span id="rackActiveDeckBadge" style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; background: rgba(244, 144, 44, 0.25); color: rgb(244, 144, 44); border: 1px solid rgb(244, 144, 44); padding: 0.15rem 0.5rem; border-radius: 4px;">
+                                DECK A [ON-AIR]
+                            </span>
+                            <span id="rackActiveTimecode" style="font-family: var(--font-mono); font-size: 0.75rem; color: #38bdf8;">0:00 / 0:00</span>
+                        </div>
+                        <h3 id="rackActiveTitle" style="font-size: 1.15rem; color: #f8fafc; margin: 0 0 0.25rem 0; font-weight: 700;">No song playing</h3>
+                        <div id="rackActiveArtist" style="font-size: 0.85rem; color: #a1a1aa; margin-bottom: 0.65rem;">Select any song to load into the rack</div>
+
+                        <!-- Crossfader Controller inside Modal -->
+                        <div style="display: flex; align-items: center; gap: 0.65rem; background: #050508; padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid #1a1b26;">
+                            <span style="font-size: 0.72rem; font-weight: 700; color: rgb(244, 144, 44);">DECK A</span>
+                            <input type="range" id="rackCrossfader" min="0" max="1" step="0.01" value="0" style="flex: 1; accent-color: rgb(244, 144, 44); height: 5px; cursor: pointer;" oninput="onCrossfadeInput(parseFloat(this.value))">
+                            <span style="font-size: 0.72rem; font-weight: 700; color: #71717a;">DECK B</span>
+                            <button class="btn btn-secondary btn-sm" onclick="triggerAutoCrossfade()" style="font-size: 0.7rem; padding: 0.2rem 0.55rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4);">
+                                🔀 Auto-Crossfade Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stacked Queue of Discs Underneath (Upcoming Rack Discs) -->
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <h4 style="font-size: 0.95rem; color: #e2e8f0; margin: 0; display: flex; align-items: center; gap: 0.45rem;">
+                            <span>📚 Stack of Discs in Queue</span>
+                            <span id="rackQueueCountBadge" class="status-tag status-both" style="font-size: 0.7rem;">0 Discs Stacked</span>
+                        </h4>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="clearPlaybackQueue()" style="font-size: 0.7rem;">Clear Queue</button>
+                        </div>
+                    </div>
+
+                    <div id="rackDiscsList" style="display: flex; flex-direction: column; gap: 0.55rem; max-height: 280px; overflow-y: auto; padding-right: 0.4rem;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 2rem; font-size: 0.85rem;">
+                            Queue is empty. Play any song or playlist to stack upcoming discs here.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Waterfall of Sound: Vertical Stereo Spectrogram Strip & Timeline -->
+    <div id="waterfallContainer" style="display: none; position: fixed; right: 0; top: 0; bottom: 84px; width: 140px; background: rgba(5, 5, 7, 0.95); border-left: 2px solid rgba(244, 144, 44, 0.5); z-index: 9999; backdrop-filter: blur(12px); flex-direction: column; box-shadow: -6px 0 24px rgba(0,0,0,0.85);">
+        <!-- Waterfall Header -->
+        <div style="padding: 0.55rem 0.5rem; background: #0c0d13; border-bottom: 1px solid rgba(244, 144, 44, 0.3); display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: rgb(244, 144, 44); letter-spacing: 0.5px;">
+                🌊 WATERFALL
+            </div>
+            <div style="display: flex; gap: 0.2rem; align-items: center;">
+                <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="zoomWaterfall(1.5)" title="Zoom in vertical timeline">🔍+</button>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="zoomWaterfall(0.67)" title="Zoom out vertical timeline">🔍-</button>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="resetWaterfallZoom()" title="Reset zoom (1x)">1x</button>
+                <button style="background: none; border: none; color: #a1a1aa; font-size: 0.85rem; cursor: pointer; padding: 0 0.2rem;" onclick="toggleWaterfallOfSound()" title="Close Waterfall">&times;</button>
+            </div>
+        </div>
+
+        <!-- Stereo Channel Indicators & 0:00 Top Marker -->
+        <div style="display: flex; justify-content: space-between; font-size: 0.62rem; font-family: var(--font-mono); color: #71717a; padding: 0.2rem 0.4rem; background: #060609; border-bottom: 1px solid #161720;">
+            <span style="color: #38bdf8;">LEFT (A)</span>
+            <span style="color: rgb(244, 144, 44);">0:00 ⏱</span>
+            <span style="color: #4ade80;">RIGHT (B)</span>
+        </div>
+
+        <!-- Vertical Canvas Viewport -->
+        <div style="flex: 1; position: relative; overflow: hidden; background: #030305; cursor: pointer;" onclick="onWaterfallClick(event)" title="Click anywhere on the waterfall to seek timeline">
+            <canvas id="waterfallCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+            <!-- Current Playhead Scrubber Line -->
+            <div id="waterfallPlayhead" style="position: absolute; left: 0; right: 0; top: 0%; height: 2px; background: rgb(244, 144, 44); box-shadow: 0 0 8px rgb(244, 144, 44); pointer-events: none;">
+                <span id="waterfallTimeTag" style="position: absolute; right: 2px; top: -14px; font-family: var(--font-mono); font-size: 0.62rem; color: #000; background: rgb(244, 144, 44); padding: 0.05rem 0.25rem; border-radius: 2px; font-weight: 700;">0:00</span>
+            </div>
+        </div>
+
+        <!-- Waterfall Bottom Footer Trickle Indicator -->
+        <div style="padding: 0.3rem 0.4rem; background: #08080c; border-top: 1px solid rgba(244, 144, 44, 0.25); text-align: center; font-size: 0.62rem; color: #71717a; font-family: var(--font-mono);">
+            <div style="color: rgb(244, 144, 44); font-weight: 700;">⬇ TRICKLE DOWN ⬇</div>
+            <div>Decks A & B Stream</div>
+        </div>
+    </div>
+
+    <!-- 3. Last 100 Played History Modal -->
+    <div id="playbackHistoryModal" style="display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(2, 2, 4, 0.88); backdrop-filter: blur(10px); align-items: center; justify-content: center; padding: 1.5rem;">
+        <div style="background: #08080c; border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 12px; width: 100%; max-width: 800px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.85);">
+            <!-- Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #0c0a14; border-bottom: 1px solid rgba(192, 132, 252, 0.3);">
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <span style="font-size: 1.4rem;">📜</span>
+                    <div>
+                        <div style="font-size: 1.15rem; font-weight: 700; color: #c084fc;">Playback History (Last 100 Played)</div>
+                        <div style="font-size: 0.75rem; color: #a1a1aa;">Stored persistently in PostgreSQL with play counters</div>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="toggleHistoryModal()" style="font-size: 1.5rem; color: #a1a1aa;">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1;">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 48px;">Art</th>
+                                <th>Song Title</th>
+                                <th>Artist</th>
+                                <th style="width: 70px;">Deck</th>
+                                <th style="width: 150px;">Played At</th>
+                                <th style="text-align: right; width: 100px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading playback history...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="shelfToast"></div>
 </body>
 </html>

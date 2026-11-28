@@ -17,7 +17,7 @@ import logging
 import threading
 import subprocess
 from datetime import datetime, timedelta, date
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Dict, List, Any, Optional, Tuple, Union
 
 for _d in [
     os.path.dirname(os.path.abspath(__file__)),
@@ -71,8 +71,19 @@ BATCH_DOWNLOAD_STATUS = {
 }
 
 
+CANADIAN_ARTISTS = {
+    'the weeknd', 'drake', 'justin bieber', 'celine dion', 'shania twain', 'joni mitchell',
+    'neil young', 'leonard cohen', 'rush', 'the tragically hip', 'charlotte cardin',
+    'tegan and sara', 'feist', 'arcade fire', 'alessia cara', 'shawn mendes', 'bryan adams',
+    'alanis morissette', 'sarah mclachlan', 'avril lavigne', 'carly rae jepsen', 'michael buble',
+    'gordon lightfoot', 'deadmau5', 'kaytranada', 'mac demarco', 'wyatt c. louis', 'nuela charles',
+    'odario', 'dawn pemberton', 'badbadnotgood', 'metric', 'city and colour', 'broken social scene',
+    'k-os', 'daniel caesar', 'jessie reyez', 'jonita gandhi', 'fxrrvst', 'chad vangaalen',
+    'kiesza', 'the guess who', 'lights', 'tanya tagaq', 'simple plan', 'sum 41', 'billy talent'
+}
+
 def init_cbc_playlogs_table():
-    """Initializes the cbc_playlogs table and performance indexes."""
+    """Initializes the cbc_playlogs table, MAPL rich columns, and performance indexes."""
     execute_query("""
         CREATE TABLE IF NOT EXISTS cratedigging.cbc_playlogs (
             id BIGSERIAL PRIMARY KEY,
@@ -83,6 +94,15 @@ def init_cbc_playlogs_table():
             song_title VARCHAR(500) NOT NULL,
             artist VARCHAR(500) NOT NULL,
             album VARCHAR(500),
+            composers TEXT,
+            broadcast_epoch BIGINT,
+            web_url TEXT,
+            is_cancon BOOLEAN DEFAULT FALSE,
+            mapl_status VARCHAR(50) DEFAULT 'MAPL',
+            raw_json JSONB,
+            season VARCHAR(20),
+            play_year INT,
+            play_month INT,
             video_id VARCHAR(50),
             download_status VARCHAR(50) DEFAULT 'Not downloaded',
             local_path TEXT,
@@ -91,6 +111,9 @@ def init_cbc_playlogs_table():
         );
         CREATE INDEX IF NOT EXISTS idx_cbc_show ON cratedigging.cbc_playlogs(show_name);
         CREATE INDEX IF NOT EXISTS idx_cbc_date ON cratedigging.cbc_playlogs(play_date);
+        CREATE INDEX IF NOT EXISTS idx_cbc_season ON cratedigging.cbc_playlogs(season);
+        CREATE INDEX IF NOT EXISTS idx_cbc_year ON cratedigging.cbc_playlogs(play_year);
+        CREATE INDEX IF NOT EXISTS idx_cbc_cancon ON cratedigging.cbc_playlogs(is_cancon);
         CREATE INDEX IF NOT EXISTS idx_cbc_artist_title ON cratedigging.cbc_playlogs(artist, song_title);
         CREATE INDEX IF NOT EXISTS idx_cbc_dl_status ON cratedigging.cbc_playlogs(download_status);
     """)
@@ -240,6 +263,11 @@ def rip_cbc_live_day(show_name: str, target_date: Optional[date] = None) -> Dict
             return {"success": True, "count": 0, "message": f"0 tracks found for {show_name} on {pretty_date}"}
 
         batch = []
+        web_url = data.get("data", {}).get("webURL") or ""
+        play_year = target_date.year
+        play_month = target_date.month
+        season = "Winter" if play_month in (12, 1, 2) else ("Spring" if play_month in (3, 4, 5) else ("Summer" if play_month in (6, 7, 8) else "Fall"))
+
         for t in tracks:
             raw_time = t.get("broadcastedTime")
             played_time = "Unknown Time"
@@ -253,16 +281,32 @@ def rip_cbc_live_day(show_name: str, target_date: Optional[date] = None) -> Dict
             title = (t.get("title") or "Unknown Title").strip()
             artist = (t.get("artists") or t.get("artist") or "Unknown Artist").strip()
             album = (t.get("album") or "").strip()
+            composers = (t.get("composers") or "").strip()
 
-            batch.append((show_name, target_date, pretty_date, played_time, title, artist, album))
+            is_cancon = (artist.lower() in CANADIAN_ARTISTS) or ('canada' in artist.lower()) or ('canada' in album.lower())
+
+            batch.append((
+                show_name, target_date, pretty_date, played_time, title, artist, album,
+                composers, raw_time, web_url, is_cancon, season, play_year, play_month, json.dumps(t)
+            ))
 
         init_cbc_playlogs_table()
         with get_db_cursor() as cur:
             execute_values(cur, """
                 INSERT INTO cratedigging.cbc_playlogs 
-                (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                (show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
+                 composers, broadcast_epoch, web_url, is_cancon, season, play_year, play_month, raw_json)
                 VALUES %s
-                ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+                ON CONFLICT (show_name, play_date, hour_played, song_title, artist) 
+                DO UPDATE SET
+                    composers = EXCLUDED.composers,
+                    broadcast_epoch = EXCLUDED.broadcast_epoch,
+                    web_url = EXCLUDED.web_url,
+                    is_cancon = EXCLUDED.is_cancon,
+                    season = EXCLUDED.season,
+                    play_year = EXCLUDED.play_year,
+                    play_month = EXCLUDED.play_month,
+                    raw_json = EXCLUDED.raw_json;
             """, batch)
 
         logger.info(f"Ripped {len(batch)} songs for {show_name} on {pretty_date} from CBC API.")
@@ -332,12 +376,18 @@ def query_playlog_tracks(
     date_str: Optional[str] = None,
     search: Optional[str] = None,
     download_status: Optional[str] = None,
+    season: Optional[str] = None,
+    play_year: Optional[Union[int, str]] = None,
+    play_month: Optional[Union[int, str]] = None,
+    cancon_only: bool = False,
+    sort_by: str = "date_desc",
     limit: int = 50,
     offset: int = 0
 ) -> Dict[str, Any]:
     """
-    Returns paginated tracks from CBC playlogs with comprehensive filtering.
+    Returns paginated tracks from CBC playlogs with comprehensive filtering (Season, Year, Month, MAPL / CanCon).
     """
+    import urllib.parse
     init_cbc_playlogs_table()
     where_clauses = ["1=1"]
     params = []
@@ -355,10 +405,31 @@ def query_playlog_tracks(
             where_clauses.append("date_played_raw ILIKE %s")
             params.append(f"%{date_str}%")
 
+    if season and season.lower() != "all":
+        where_clauses.append("season ILIKE %s")
+        params.append(season)
+
+    if play_year and str(play_year).lower() != "all":
+        try:
+            where_clauses.append("play_year = %s")
+            params.append(int(play_year))
+        except (ValueError, TypeError):
+            pass
+
+    if play_month and str(play_month).lower() != "all":
+        try:
+            where_clauses.append("play_month = %s")
+            params.append(int(play_month))
+        except (ValueError, TypeError):
+            pass
+
+    if cancon_only:
+        where_clauses.append("is_cancon = TRUE")
+
     if search:
-        where_clauses.append("(song_title ILIKE %s OR artist ILIKE %s OR album ILIKE %s)")
+        where_clauses.append("(song_title ILIKE %s OR artist ILIKE %s OR album ILIKE %s OR composers ILIKE %s)")
         p_term = f"%{search.strip()}%"
-        params.extend([p_term, p_term, p_term])
+        params.extend([p_term, p_term, p_term, p_term])
 
     if download_status and download_status.lower() != "all":
         if download_status.lower() == "downloaded":
@@ -368,16 +439,33 @@ def query_playlog_tracks(
 
     where_sql = " AND ".join(where_clauses)
 
+    # Sorting options
+    if sort_by == "date_asc":
+        order_sql = "play_date ASC NULLS LAST, hour_played ASC NULLS LAST, id ASC"
+    elif sort_by == "season":
+        order_sql = "season ASC, play_date DESC NULLS LAST"
+    elif sort_by == "month":
+        order_sql = "play_month ASC, play_date DESC NULLS LAST"
+    elif sort_by == "year_desc":
+        order_sql = "play_year DESC NULLS LAST, play_date DESC NULLS LAST"
+    elif sort_by == "title_asc":
+        order_sql = "song_title ASC, artist ASC"
+    elif sort_by == "artist_asc":
+        order_sql = "artist ASC, song_title ASC"
+    else:
+        order_sql = "play_date DESC NULLS LAST, hour_played DESC NULLS LAST, id DESC"
+
     try:
         count_row = query_one(f"SELECT COUNT(*) as total FROM cratedigging.cbc_playlogs WHERE {where_sql};", tuple(params), as_dict=True)
         total_count = count_row["total"] if count_row else 0
 
         tracks_query = f"""
             SELECT id, show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
+                   composers, broadcast_epoch, web_url, is_cancon, mapl_status, season, play_year, play_month,
                    video_id, download_status, local_path, created_at
             FROM cratedigging.cbc_playlogs
             WHERE {where_sql}
-            ORDER BY play_date DESC NULLS LAST, id DESC
+            ORDER BY {order_sql}
             LIMIT %s OFFSET %s;
         """
         query_params = list(params) + [limit, offset]
@@ -388,6 +476,10 @@ def query_playlog_tracks(
             cfg = SHOWS_CONFIG.get(r["show_name"], {"color": "#f4902c", "icon": "📻"})
             # Format dates nicely
             dt_display = str(r["play_date"]) if r.get("play_date") else (r.get("date_played_raw") or "-")
+            clean_art = r["artist"] or "Unknown Artist"
+            clean_alb = r["album"] or ""
+            cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&album={urllib.parse.quote(clean_alb)}"
+
             tracks.append({
                 "id": r["id"],
                 "show_name": r["show_name"],
@@ -396,13 +488,22 @@ def query_playlog_tracks(
                 "play_date": dt_display,
                 "hour_played": r["hour_played"] or "",
                 "song_title": r["song_title"],
-                "artist": r["artist"],
-                "album": r["album"] or "",
+                "artist": clean_art,
+                "album": clean_alb,
+                "composers": r.get("composers") or "",
+                "broadcast_epoch": r.get("broadcast_epoch"),
+                "web_url": r.get("web_url") or "",
+                "is_cancon": bool(r.get("is_cancon")),
+                "mapl_status": r.get("mapl_status") or "MAPL",
+                "season": r.get("season") or "",
+                "play_year": r.get("play_year") or "",
+                "play_month": r.get("play_month") or "",
                 "video_id": r.get("video_id"),
                 "download_status": r.get("download_status") or "Not downloaded",
                 "local_path": r.get("local_path"),
                 "has_local_file": bool(r.get("local_path") and os.path.exists(r["local_path"])),
-                "stream_url": f"/api/audio/stream?title={r['song_title']}&artist={r['artist']}"
+                "stream_url": f"/api/audio/stream?title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}",
+                "cover_url": cover_url
             })
 
         return {
@@ -539,6 +640,16 @@ def download_playlog_track(playlog_id: int) -> Dict[str, Any]:
     try:
         proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
         if os.path.exists(target_filepath):
+            # Auto-sync to Google Drive
+            gdrive_target = os.path.join("/home/anthony/GoogleDrive/CBC Playlogs", safe_show)
+            try:
+                import shutil
+                os.makedirs(gdrive_target, exist_ok=True)
+                shutil.copy2(target_filepath, os.path.join(gdrive_target, os.path.basename(target_filepath)))
+                logger.info(f"Auto-synced CBC track to Google Drive: {gdrive_target}")
+            except Exception as ge:
+                logger.warning(f"Google Drive auto-sync skipped: {ge}")
+
             execute_query("""
                 UPDATE cratedigging.cbc_playlogs 
                 SET download_status = 'Downloaded', local_path = %s, video_id = %s
@@ -549,13 +660,22 @@ def download_playlog_track(playlog_id: int) -> Dict[str, Any]:
                 "status": "downloaded",
                 "local_path": target_filepath,
                 "video_id": vid,
-                "message": f"Successfully downloaded '{artist} - {title}'"
+                "message": f"Successfully downloaded '{artist} - {title}' (Synced to Google Drive)"
             }
         else:
             # Check if saved with different name
             cand = [f for f in os.listdir(target_dir) if f.startswith(safe_artist[:10]) and f.endswith(".mp3")]
             if cand:
                 found_path = os.path.join(target_dir, cand[0])
+                gdrive_target = os.path.join("/home/anthony/GoogleDrive/CBC Playlogs", safe_show)
+                try:
+                    import shutil
+                    os.makedirs(gdrive_target, exist_ok=True)
+                    shutil.copy2(found_path, os.path.join(gdrive_target, os.path.basename(found_path)))
+                    logger.info(f"Auto-synced CBC track to Google Drive: {gdrive_target}")
+                except Exception as ge:
+                    logger.warning(f"Google Drive auto-sync skipped: {ge}")
+
                 execute_query("""
                     UPDATE cratedigging.cbc_playlogs 
                     SET download_status = 'Downloaded', local_path = %s, video_id = %s
@@ -566,7 +686,7 @@ def download_playlog_track(playlog_id: int) -> Dict[str, Any]:
                     "status": "downloaded",
                     "local_path": found_path,
                     "video_id": vid,
-                    "message": f"Successfully downloaded '{artist} - {title}'"
+                    "message": f"Successfully downloaded '{artist} - {title}' (Synced to Google Drive)"
                 }
 
             execute_query("UPDATE cratedigging.cbc_playlogs SET download_status = 'Failed' WHERE id = %s;", (playlog_id,))
