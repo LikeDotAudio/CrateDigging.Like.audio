@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Work Queue Manager for MUSIC SORT
@@ -10,7 +11,7 @@ import sqlite3
 import pandas as pd
 import json
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "music_sort_queue.db")
+DB_PATH = os.path.join(config.PROJECT_ROOT, "music_sort_queue.db")
 
 def init_db(db_path=DB_PATH):
     with sqlite3.connect(db_path) as conn:

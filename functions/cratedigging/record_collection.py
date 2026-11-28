@@ -1,3 +1,4 @@
+import config
 """
 Record Collection API (Flask blueprint) for the MUSIC SORT web app.
 
@@ -15,7 +16,7 @@ from datetime import datetime
 
 from flask import Blueprint, request, jsonify, send_file, render_template
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = config.PROJECT_ROOT
 RECORD_COLLECTION_DIR = os.path.join(APP_DIR, "record collection")
 REGION_CACHE_PATH = os.path.join(APP_DIR, "record_photo_regions.json")
 EDIT_LOG_PATH = os.path.join(APP_DIR, "record_edits.log")

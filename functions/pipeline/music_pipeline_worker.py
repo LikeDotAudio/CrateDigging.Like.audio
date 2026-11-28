@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 MUSIC SORT - Background Pipeline Worker
@@ -28,7 +29,7 @@ from mutagen.mp4 import MP4
 from musicbrainz_enricher import MusicBrainzEnricher
 from sidecar_utility import write_sidecar, write_lyrics_sidecar, write_album_sidecar
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "music_sort_queue.db")
 SORTED_LOCAL_ROOT = "/home/anthony/Music/SORTED LIBRARY"
 GDRIVE_REMOTE = "APK Google Drive:Collections/#Music/APK Music"

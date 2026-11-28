@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Build one  <pos> - <artist> - <title>.album.json  per vinyl record, in
@@ -29,7 +30,7 @@ import mb_rate_limit
 import lyrics_service
 from musicbrainz_enricher import USER_AGENT
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = config.PROJECT_ROOT
 REC_DIR = os.path.join(BASE_DIR, "record collection")
 DB_PATH = os.path.join(BASE_DIR, "musicbrainz_cache.db")
 MB_RELEASE_URL = "https://musicbrainz.org/ws/2/release/"

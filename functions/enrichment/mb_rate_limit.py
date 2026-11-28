@@ -1,3 +1,4 @@
+import config
 """
 Shared MusicBrainz rate limiter for every MUSIC SORT process on this machine.
 
@@ -13,7 +14,7 @@ import fcntl
 import os
 import time
 
-LOCK_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mb_rate_limit.lock")
+LOCK_PATH = os.path.join(config.PROJECT_ROOT, ".mb_rate_limit.lock")
 
 # Minimum gap between ANY two MusicBrainz requests from this machine (seconds).
 GLOBAL_MIN_INTERVAL = 1.05

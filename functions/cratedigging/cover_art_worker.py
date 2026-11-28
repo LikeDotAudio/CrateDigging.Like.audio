@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """Album artwork worker: writes cover-art sidecars next to the local music files.
 
@@ -26,7 +27,7 @@ import requests
 from mutagen import File as MutagenFile
 from PIL import Image
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = config.PROJECT_ROOT
 ROOTS = [
     "/home/anthony/Music/SORTED LIBRARY",
     "/home/anthony/Music/itunes and wav files",

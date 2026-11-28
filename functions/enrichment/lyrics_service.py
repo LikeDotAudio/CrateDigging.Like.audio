@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Lyrics Service for MUSIC SORT
@@ -13,7 +14,7 @@ import requests
 import re
 from typing import Optional, Dict, Any
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "musicbrainz_cache.db")
+DB_PATH = os.path.join(config.PROJECT_ROOT, "musicbrainz_cache.db")
 USER_AGENT = "MusicSortApp/1.0.0 ( contact: anthony.kuzub@gmail.com )"
 LRCLIB_URL = "https://lrclib.net/api"
 

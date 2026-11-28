@@ -8,6 +8,7 @@ lyrics cache, the MusicBrainz crawler results and the vinyl shelves joined on.
 GET /api/library?view=<tab>&search=&status=&category=A,B&exclude_category=
                  &artist=&album=&sort=<column>&dir=asc|desc&page=&limit=
 """
+import config
 import glob
 import json
 import os
@@ -19,7 +20,7 @@ import threading
 import pandas as pd
 from flask import Blueprint, jsonify, request
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = config.PROJECT_ROOT
 MUSIC_DIR = "/home/anthony/Music"
 DB = os.path.join(APP_DIR, "musicbrainz_cache.db")
 RECORDS_DIR = os.path.join(APP_DIR, "record collection")

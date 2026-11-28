@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Online Playlist Manager & Downloader (Google / YouTube Music)
@@ -15,7 +16,7 @@ import subprocess
 import sqlite3
 from typing import List, Dict, Any, Optional
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = config.PROJECT_ROOT
 BASE_PLAYLIST_DIR = "/home/anthony/Music/ONLINE PLAYLISTS"
 METADATA_DIR = os.path.join(BASE_PLAYLIST_DIR, "metadata")
 DOWNLOADS_DIR = os.path.join(BASE_PLAYLIST_DIR, "downloads")

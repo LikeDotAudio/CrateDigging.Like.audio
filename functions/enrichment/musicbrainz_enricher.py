@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 MusicBrainz API Enrichment Utility for MUSIC SORT
@@ -16,7 +17,7 @@ from typing import Optional, Dict, Any, List
 
 import mb_rate_limit
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "musicbrainz_cache.db")
+DB_PATH = os.path.join(config.PROJECT_ROOT, "musicbrainz_cache.db")
 USER_AGENT = "MusicSortApp/1.0.0 ( contact: anthony.kuzub@gmail.com )"
 BASE_URL = "https://musicbrainz.org/ws/2"
 

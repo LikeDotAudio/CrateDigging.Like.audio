@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Artwork Manager & Dominant Color Analysis Engine
@@ -18,7 +19,7 @@ from collections import Counter
 from typing import Dict, List, Any, Optional
 from PIL import Image
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "cover_artwork.db")
 SCANS_DIR = os.path.join(BASE_DIR, "scans")
 ROOTS = [

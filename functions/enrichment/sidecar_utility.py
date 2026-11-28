@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 Sidecar JSON Generator for Audio Files

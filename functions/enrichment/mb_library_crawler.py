@@ -1,3 +1,4 @@
+import config
 #!/usr/bin/env python3
 """
 MusicBrainz Full Library Background Crawler
@@ -18,7 +19,7 @@ import re
 import pandas as pd
 from musicbrainz_enricher import MusicBrainzEnricher
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "musicbrainz_cache.db")
 MASTER_CSV = os.path.join(BASE_DIR, "all_songs_master_library.csv")
 STATE_FILE = os.path.join(BASE_DIR, "crawler_state.json")

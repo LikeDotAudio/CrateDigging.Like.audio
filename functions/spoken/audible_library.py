@@ -1,3 +1,4 @@
+import config
 """The Audible library as one more collection.
 
 Sources, merged by title + first author:
@@ -8,7 +9,7 @@ import json
 import os
 import re
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = config.PROJECT_ROOT
 SEED = os.path.join(APP_DIR, "audible_seed.tsv")
 STORE = os.path.join(APP_DIR, "audible_library.json")
 
