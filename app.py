@@ -1336,6 +1336,7 @@ def api_cover():
     raw_album_id = request.args.get('album_id', '').strip()
     raw_artist = request.args.get('artist', '').strip()
     raw_album = request.args.get('album', '').strip()
+    raw_title = request.args.get('title', '').strip()
 
     valid_uuid = None
     target_id = raw_id or (raw_path if '-' in raw_path and len(raw_path) == 36 else None)
@@ -1460,9 +1461,16 @@ def api_cover():
             import urllib.request
             import urllib.parse
             import json
-            term = f"{raw_artist} {raw_album}".strip()
+            clean_alb = raw_album
+            for ignore in ['indie88 broadcast', 'cbc broadcast', 'broadcast', 'live', 'mornings', 'after dark', 'drive', 'nightstream']:
+                if clean_alb.lower().startswith(ignore) or clean_alb.lower() == ignore:
+                    clean_alb = ''
+                    break
+            term = f"{raw_artist} {clean_alb or raw_title}".strip()
+            if not term:
+                term = raw_artist
             if term:
-                q_url = f"https://itunes.apple.com/search?term={urllib.parse.quote(term)}&entity=album&limit=1"
+                q_url = f"https://itunes.apple.com/search?term={urllib.parse.quote(term)}&limit=1"
                 req = urllib.request.Request(q_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
                 with urllib.request.urlopen(req, timeout=1.8) as it_resp:
                     if it_resp.status == 200:

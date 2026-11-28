@@ -484,11 +484,12 @@ def query_playlog_tracks(
             dt_display = str(r["play_date"]) if r.get("play_date") else (r.get("date_played_raw") or "-")
             clean_art = r["artist"] or "Unknown Artist"
             clean_alb = r["album"] or ""
+            clean_tit = r["song_title"] or ""
             # If cover_url is stored and points to valid HTTP image, use it directly!
             if r.get("cover_url") and str(r["cover_url"]).startswith("http"):
                 cover_url = r["cover_url"]
             else:
-                cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&album={urllib.parse.quote(clean_alb)}"
+                cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&title={urllib.parse.quote(clean_tit)}&album={urllib.parse.quote(clean_alb)}"
 
             tracks.append({
                 "id": r["id"],

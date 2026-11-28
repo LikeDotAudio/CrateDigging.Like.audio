@@ -1633,13 +1633,9 @@
                         <span class="btn-label">🎧 Genre Crates</span>
                         <span class="badge-count" id="countGenrePlaylistsBadge">16</span>
                     </button>
-                    <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs'); setPlaylogsStation('CBC');">
-                        <span class="btn-label">📻 CBC Playlogs</span>
-                        <span class="badge-count" id="countCbcPlaylogsBadge" style="background: rgba(244, 144, 44, 0.2); color: #f4902c;">371k</span>
-                    </button>
-                    <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs'); setPlaylogsStation('INDIE88');">
-                        <span class="btn-label">🎸 Indie88 Playlogs</span>
-                        <span class="badge-count" id="countIndie88Badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">1.1k</span>
+                    <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs')">
+                        <span class="btn-label">📻 Radio Playlogs</span>
+                        <span class="badge-count" id="countPlaylogsBadge" style="background: rgba(244, 144, 44, 0.2); color: #f4902c;">373k</span>
                     </button>
                 </div>
 
@@ -2749,16 +2745,17 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
-                            <button class="btn btn-sm station-tab-btn" id="btnStationCbc" onclick="setPlaylogsStation('CBC')" style="font-weight: 700; background: rgba(244, 144, 44, 0.25); border: 1px solid #f4902c; color: #f4902c; cursor: pointer;">📻 CBC Music (371k)</button>
-                            <button class="btn btn-sm station-tab-btn" id="btnStationIndie88" onclick="setPlaylogsStation('INDIE88')" style="font-weight: 700; background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; color: #38bdf8; cursor: pointer;">🎸 Indie88 Toronto (88.1 FM)</button>
+                            <button class="btn btn-sm station-tab-btn" id="btnStationAll" onclick="setPlaylogsStation('ALL')" style="font-weight: 700; background: rgba(244, 144, 44, 0.25); border: 1px solid #f4902c; color: #f4902c; cursor: pointer;">📻 All Broadcasts (373k)</button>
+                            <button class="btn btn-sm station-tab-btn" id="btnStationCbc" onclick="setPlaylogsStation('CBC')" style="font-weight: 700; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; cursor: pointer;">🍁 CBC Music (371k)</button>
+                            <button class="btn btn-sm station-tab-btn" id="btnStationIndie88" onclick="setPlaylogsStation('INDIE88')" style="font-weight: 700; background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; color: #38bdf8; cursor: pointer;">🎸 Indie88 (88.1 FM)</button>
                             <span class="status-tag" id="cbcArchiveTag" style="background: rgba(244, 144, 44, 0.2); border: 1px solid #f4902c; color: #f4902c; font-size: 0.75rem;">Connected</span>
                             <span class="status-tag" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.72rem;">✓ Isolated from Crawler</span>
                         </div>
                         <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: #f4902c;" id="playlogsHeaderTitle">
-                            <span>📻 Radio Broadcast Playlogs & Show Archive</span>
+                            <span>📻 Radio Playlogs & Stream Archive</span>
                         </h2>
                         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;" id="playlogsHeaderSubtitle">
-                            Curated radio playlogs from CBC Music Radio (PlaylogRipper) and Indie88 (88.1 FM CIND Toronto). Listen to broadcasted songs on-demand or download offline high-fidelity MP3s from YouTube Music into your library.
+                            Curated radio stream archives across broadcast projects (CBC Music, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.
                         </p>
                     </div>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
@@ -4545,7 +4542,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 'artists': { group: '📚 Core Library', title: '🎤 All Artists' },
                 'playlists': { group: '🌐 Online & Streams', title: '☁️ YouTube Music' },
                 'genre_playlists': { group: '🌐 Online & Streams', title: '🎧 Genre Crates' },
-                'cbc_playlogs': { group: '🌐 Online & Streams', title: '📻 CBC Music Playlogs' },
+                'cbc_playlogs': { group: '🌐 Online & Streams', title: '📻 Radio Playlogs' },
                 'lyrics': { group: '✨ Enrichment', title: '📝 Lyrics Library' },
                 'discoveries': { group: '✨ Enrichment', title: '🔍 Sidecars & Found' },
                 'musicbrainz': { group: '✨ Enrichment', title: '🧠 MusicBrainz' },
@@ -5127,13 +5124,23 @@ Select a song from the library list on the left to read and inspect its full lyr
         function openTheaterPrompter() {
             const modal = document.getElementById('teleprompterModal');
             if (!modal) return;
-            if (currentTab && currentTab !== 'lyrics') {
-                window.previousTabBeforeLyrics = currentTab;
-            }
             const t = document.getElementById('thPrompterTitle');
             const a = document.getElementById('thPrompterArtist');
             if (t && currentReaderItem) t.textContent = currentReaderItem.title || 'Teleprompter Stage';
             if (a && currentReaderItem) a.textContent = `${currentReaderItem.artist || ''}${currentReaderItem.album ? ' • ' + currentReaderItem.album : ''}`;
+
+            const mc = document.getElementById('thMiniCover');
+            const mt = document.getElementById('thMiniTitle');
+            const ma = document.getElementById('thMiniArtist');
+            const mp = document.getElementById('thMiniPlayBtn');
+            const activeTr = (typeof currentActiveTrack !== 'undefined' && currentActiveTrack) ? currentActiveTrack : currentReaderItem;
+            if (activeTr) {
+                if (mt) mt.textContent = activeTr.title || '-';
+                if (ma) ma.textContent = `${activeTr.artist || ''}${activeTr.album ? ' • ' + activeTr.album : ''}`;
+                if (mc) mc.src = activeTr.cover_url || `/api/cover?artist=${encodeURIComponent(activeTr.artist || '')}&title=${encodeURIComponent(activeTr.title || '')}`;
+            }
+            const aud = (typeof getActiveDeckAudio === 'function') ? getActiveDeckAudio() : null;
+            if (mp && aud) mp.innerHTML = aud.paused ? '▶' : '⏸';
 
             modal.style.display = 'flex';
             readerMode = 'prompter';
@@ -5144,9 +5151,6 @@ Select a song from the library list on the left to read and inspect its full lyr
         function closeTheaterPrompter() {
             const modal = document.getElementById('teleprompterModal');
             if (modal) modal.style.display = 'none';
-            if (window.previousTabBeforeLyrics) {
-                switchTab(window.previousTabBeforeLyrics);
-            }
         }
 
         // Global Audio Sync Hook for Teleprompter
@@ -8375,15 +8379,13 @@ Select a song from the library list on the left to read and inspect its full lyr
         }
 
         async function breakoutTrackToLyrics(trackTitle, artistName, albumTitle) {
-            if (currentTab && currentTab !== 'lyrics') {
-                window.previousTabBeforeLyrics = currentTab;
-            }
             closeRecordViewer();
-            switchTab('lyrics');
-
-            // Quick fetch or search for lyrics
-            const searchInput = document.getElementById('lyricsSearchInput');
-            if (searchInput) searchInput.value = trackTitle;
+            // Launch full-screen overlay directly over top of whatever page the user is on - no navigation away!
+            openTheaterPrompter();
+            const t = document.getElementById('thPrompterTitle');
+            const a = document.getElementById('thPrompterArtist');
+            if (t) t.textContent = trackTitle;
+            if (a) a.textContent = `${artistName}${albumTitle ? ' • ' + albumTitle : ''}`;
 
             try {
                 const res = await fetch(`/api/lyrics?artist=${encodeURIComponent(artistName || '')}&title=${encodeURIComponent(trackTitle || '')}&album=${encodeURIComponent(albumTitle || '')}`);
@@ -8393,8 +8395,8 @@ Select a song from the library list on the left to read and inspect its full lyr
                         const data = await res.json();
                         if (data && data.found) {
                             readLyricsInPane(data);
-                            setReaderMode('prompter');
-                            openTheaterPrompter();
+                            renderPrompterLines();
+                            startPrompterAnimLoop();
                             return;
                         }
                     }
@@ -8405,29 +8407,30 @@ Select a song from the library list on the left to read and inspect its full lyr
                     album: albumTitle,
                     plain_lyrics: `[Lyrics searching...]\nSong: ${trackTitle}\nArtist: ${artistName}\nAlbum: ${albumTitle}`
                 });
-                openTheaterPrompter();
+                renderPrompterLines();
+                startPrompterAnimLoop();
             } catch (e) {
-                // Silently handle format or network exceptions and provide clean placeholder lyrics
                 readLyricsInPane({
                     title: trackTitle,
                     artist: artistName,
                     album: albumTitle,
                     plain_lyrics: `[Lyrics unavailable]\nSong: ${trackTitle}\nArtist: ${artistName}\nAlbum: ${albumTitle}`
                 });
-                openTheaterPrompter();
+                renderPrompterLines();
+                startPrompterAnimLoop();
             }
         }
 
         function openPlayerLyricsPrompter() {
             const titleEl = document.getElementById('fPlayerTitle');
             const artistEl = document.getElementById('fPlayerArtist');
-            const songTitle = titleEl ? titleEl.textContent : '';
-            const artistName = artistEl ? artistEl.textContent : '';
+            const songTitle = (titleEl ? titleEl.textContent : '').trim();
+            const artistName = (artistEl ? artistEl.textContent : '').trim();
 
             if (songTitle && songTitle !== 'No track loaded') {
                 breakoutTrackToLyrics(songTitle, artistName, '');
             } else {
-                switchTab('lyrics');
+                openTheaterPrompter();
             }
         }
 
@@ -11004,18 +11007,25 @@ Select a song from the library list on the left to read and inspect its full lyr
 
         function setPlaylogsStation(st) {
             activePlaylogsStation = st;
+            const btnAll = document.getElementById('btnStationAll');
             const btnCbc = document.getElementById('btnStationCbc');
             const btnIndie = document.getElementById('btnStationIndie88');
             const headerTitle = document.getElementById('playlogsHeaderTitle');
             const headerSub = document.getElementById('playlogsHeaderSubtitle');
             const targetDirLabel = document.getElementById('cbcTargetDirectoriesLabel');
 
+            const resetBtns = () => {
+                [btnAll, btnCbc, btnIndie].forEach(b => {
+                    if (b) {
+                        b.style.background = 'rgba(255, 255, 255, 0.05)';
+                        b.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                        b.style.color = '#cbd5e1';
+                    }
+                });
+            };
+            resetBtns();
+
             if (st === 'INDIE88') {
-                if (btnCbc) {
-                    btnCbc.style.background = 'rgba(244, 144, 44, 0.1)';
-                    btnCbc.style.borderColor = 'rgba(244, 144, 44, 0.3)';
-                    btnCbc.style.color = '#a1a1aa';
-                }
                 if (btnIndie) {
                     btnIndie.style.background = 'rgba(56, 189, 248, 0.25)';
                     btnIndie.style.borderColor = '#38bdf8';
@@ -11026,22 +11036,28 @@ Select a song from the library list on the left to read and inspect its full lyr
                 if (targetDirLabel) targetDirLabel.textContent = '/home/anthony/Music/Indie88 Playlogs';
                 const showSelect = document.getElementById('cbcFilterShow');
                 if (showSelect) showSelect.value = 'Indie88';
-            } else {
+            } else if (st === 'CBC') {
                 if (btnCbc) {
                     btnCbc.style.background = 'rgba(244, 144, 44, 0.25)';
                     btnCbc.style.borderColor = '#f4902c';
                     btnCbc.style.color = '#f4902c';
                 }
-                if (btnIndie) {
-                    btnIndie.style.background = 'rgba(56, 189, 248, 0.1)';
-                    btnIndie.style.borderColor = 'rgba(56, 189, 248, 0.3)';
-                    btnIndie.style.color = '#a1a1aa';
-                }
-                if (headerTitle) headerTitle.innerHTML = '<span>📻 CBC Music Radio Playlogs & Show Archive</span>';
-                if (headerSub) headerSub.innerHTML = 'Curated radio playlogs extracted from CBC Listen API (<a href="https://github.com/LikeDotAudio/PlaylogRipper" target="_blank" style="color: #38bdf8;">PlaylogRipper</a>) across Mornings, Drive, Nightstream, and After Dark.';
+                if (headerTitle) headerTitle.innerHTML = '<span>🍁 CBC Music Radio Playlogs & Broadcast Projects</span>';
+                if (headerSub) headerSub.innerHTML = 'Curated radio playlogs extracted from CBC Listen API across Mornings, Drive, Nightstream, and After Dark.';
                 if (targetDirLabel) targetDirLabel.textContent = '/home/anthony/Music/CBC Playlogs';
                 const showSelect = document.getElementById('cbcFilterShow');
                 if (showSelect && showSelect.value === 'Indie88') showSelect.value = 'all';
+            } else {
+                if (btnAll) {
+                    btnAll.style.background = 'rgba(244, 144, 44, 0.25)';
+                    btnAll.style.borderColor = '#f4902c';
+                    btnAll.style.color = '#f4902c';
+                }
+                if (headerTitle) headerTitle.innerHTML = '<span>📻 Radio Playlogs & Stream Archive</span>';
+                if (headerSub) headerSub.innerHTML = 'Curated radio stream archives across broadcast projects (CBC Music, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.';
+                if (targetDirLabel) targetDirLabel.textContent = '/Music/CBC Playlogs • /Music/Indie88 Playlogs';
+                const showSelect = document.getElementById('cbcFilterShow');
+                if (showSelect) showSelect.value = 'all';
             }
             loadCbcPlaylogTracks(1);
         }
@@ -11219,7 +11235,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     return `
                         <tr>
                             <td>
-                                <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;" loading="lazy" alt="Art" onerror="this.src='/api/cover?path='" onclick="${playAction}" title="Click to play track">
+                                <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;" loading="lazy" alt="Art" onerror="this.onerror=null; this.src='/api/cover?artist=' + encodeURIComponent('${escapeHtml(t.artist)}') + '&title=' + encodeURIComponent('${escapeHtml(t.song_title)}') + '&album=' + encodeURIComponent('${escapeHtml(t.album || '')}');" onclick="${playAction}" title="Click to play track">
                             </td>
                             <td>
                                 <span class="status-tag" style="background: ${t.show_color}25; border: 1px solid ${t.show_color}80; color: ${t.show_color}; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;" onclick="selectCbcShow('${escapeHtml(t.show_name)}')" title="Filter to CRATE: ${escapeHtml(t.show_name)}">
@@ -11265,18 +11281,18 @@ Select a song from the library list on the left to read and inspect its full lyr
                                 ${statusHtml}
                             </td>
                             <td style="text-align: right;">
-                                <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center;">
+                                <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                                    <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: rgb(244, 144, 44); color: #000; border: none; font-weight: 700; box-shadow: 0 0 8px rgba(244, 144, 44, 0.35);" onclick="${playAction}" title="Play track right now">
+                                        ▶ Play
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08); font-weight: 600;" onclick="addCbcTrackToQueueFromList(${idx})" title="Add to current player queue without stopping active song">
+                                        ➕ Add to Player
+                                    </button>
                                     ${isDownloaded ? `
-                                        <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: #059669; border-color: #10b981; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;" onclick="${playAction}" title="Play offline MP3 file directly from disk">
-                                            ▶ Play Local
-                                        </button>
                                         <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; background: #0c1a14; border-color: #059669; color: #34d399; cursor: pointer;" onclick="${playAction}" title="Track is saved on disk. Click to play offline MP3">
                                             ✓ Saved
                                         </button>
                                     ` : `
-                                        <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: linear-gradient(135deg, #f4902c, #d97706); border: none; font-weight: 700;" onclick="${playAction}" title="Stream track">
-                                            ▶ Play
-                                        </button>
                                         <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="downloadCbcTrack(${t.id})" title="Download offline MP3 to library & Google Drive">
                                             ⬇ Get MP3
                                         </button>
@@ -11284,7 +11300,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                                     <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.35);" onclick="addCbcTrackToCrate(${t.id}, '${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}', '${escapeHtml(t.show_name)}')" title="Add track to Crate Digging Bin">
                                         📦 Crate
                                     </button>
-                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}')" title="Breakout to Lyrics Prompter">
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}')" title="Breakout to Lyrics Prompter Overlay">
                                         📝
                                     </button>
                                 </div>
@@ -11310,6 +11326,29 @@ Select a song from the library list on the left to read and inspect its full lyr
                 stream_url: t.stream_url
             }));
             startPlaybackQueue(q, trackIndex);
+        }
+
+        function addCbcTrackToQueueFromList(trackIndex) {
+            if (!window.lastCbcTracks || !window.lastCbcTracks[trackIndex]) return;
+            const t = window.lastCbcTracks[trackIndex];
+            const tr = {
+                id: t.id,
+                title: t.song_title,
+                artist: t.artist,
+                album: t.album,
+                cover_url: t.cover_url,
+                stream_url: t.stream_url
+            };
+            initFooterAudioPlayer();
+            const aud = getActiveDeckAudio();
+            if (!playbackQueue || playbackQueue.length === 0 || !aud || !aud.src) {
+                startPlaybackQueue([tr], 0);
+                showShelfToast(`▶ Playing: ${tr.title}`);
+            } else {
+                playbackQueue.push(tr);
+                renderRackDiscsQueue();
+                showShelfToast(`➕ Added to Player Queue (#${playbackQueue.length}): ${tr.title}`);
+            }
         }
 
         function filterCbcByArtist(artist) {
@@ -11592,9 +11631,28 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
         <!-- Theater Canvas (Centered Teleprompter with Glowing Active Lyrics + Bouncing Ball) -->
-        <div id="thPrompterViewport" style="flex: 1; overflow-y: auto; padding: 14vh 2rem 35vh 2rem; text-align: center; scroll-behavior: smooth; background: radial-gradient(circle at center, #0f0f15 0%, #020204 100%); position: relative;">
+        <div id="thPrompterViewport" style="flex: 1; overflow-y: auto; padding: 10vh 2rem 14vh 2rem; text-align: center; scroll-behavior: smooth; background: radial-gradient(circle at center, #0f0f15 0%, #020204 100%); position: relative;">
             <div id="thPrompterBouncingBall" class="karaoke-bouncing-ball"></div>
             <div id="thPrompterLinesContainer" style="max-width: 960px; margin: 0 auto; position: relative;"></div>
+        </div>
+        <!-- Theater Stage Bottom Mini Player Controls Bar (Screen Over Top the Player) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 2rem; background: rgba(7, 7, 10, 0.98); border-top: 1px solid rgba(244, 144, 44, 0.3); flex-wrap: wrap; gap: 1rem; z-index: 10;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <img id="thMiniCover" src="/api/cover?path=" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; border: 1px solid rgba(244, 144, 44, 0.35);" alt="Cover" onerror="this.onerror=null; this.src='/api/cover?path=';">
+                <div>
+                    <div id="thMiniTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.85rem; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">-</div>
+                    <div id="thMiniArtist" style="font-size: 0.75rem; color: #a1a1aa; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">-</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <button class="btn btn-secondary btn-sm" onclick="playPreviousQueueTrack()" title="Previous track" style="font-size: 0.85rem;">⏮</button>
+                <button class="btn btn-primary btn-sm" id="thMiniPlayBtn" onclick="togglePlayPause()" style="font-size: 0.95rem; font-weight: bold; background: rgb(244, 144, 44); color: #000; border: none; padding: 0.25rem 0.8rem;">⏸</button>
+                <button class="btn btn-secondary btn-sm" onclick="playNextQueueTrack()" title="Next track" style="font-size: 0.85rem;">⏭</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <button class="btn btn-secondary btn-sm" onclick="toggleRackDiscsModal()" style="font-size: 0.75rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">💿 Stack of Rack Discs</button>
+                <button class="btn btn-secondary btn-sm" onclick="closeTheaterPrompter()" style="font-size: 0.75rem; color: #f87171; border-color: rgba(248, 113, 113, 0.4);">✕ Return to Page</button>
+            </div>
         </div>
     </div>
     <!-- 1. Stack of Rack Discs & Dual DJ Decks Modal -->
