@@ -6,6 +6,7 @@ Serves real-time comparison tables, search, filters, deltas, and MusicBrainz enr
 
 import os
 import sys
+import config
 import threading
 import time
 import json

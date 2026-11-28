@@ -1,0 +1,53 @@
+"""
+CrateDigging.Like.audio - Centralized Functional Configuration & Path Registry
+Organizes all paths and functional packages cleanly across the project.
+"""
+import os
+import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# Functional Code Packages
+FUNCTIONS_DIR = os.path.join(PROJECT_ROOT, "functions")
+LIBRARY_DIR = os.path.join(FUNCTIONS_DIR, "library")
+CRATEDIGGING_DIR = os.path.join(FUNCTIONS_DIR, "cratedigging")
+ENRICHMENT_DIR = os.path.join(FUNCTIONS_DIR, "enrichment")
+PIPELINE_DIR = os.path.join(FUNCTIONS_DIR, "pipeline")
+ONLINE_DIR = os.path.join(FUNCTIONS_DIR, "online")
+SPOKEN_DIR = os.path.join(FUNCTIONS_DIR, "spoken")
+
+# Add all functional module directories to sys.path so imports work seamlessly
+for p in [PROJECT_ROOT, FUNCTIONS_DIR, LIBRARY_DIR, CRATEDIGGING_DIR, ENRICHMENT_DIR, PIPELINE_DIR, ONLINE_DIR, SPOKEN_DIR]:
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+# Data Directories
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+MASTER_DATA_DIR = os.path.join(DATA_DIR, "master")
+DELTAS_DATA_DIR = os.path.join(DATA_DIR, "deltas")
+DATABASES_DIR = os.path.join(DATA_DIR, "databases")
+MANIFESTS_DIR = os.path.join(DATA_DIR, "manifests")
+
+# Scans & Media
+SCANS_DIR = os.path.join(PROJECT_ROOT, "scans")
+RECORDS_DIR = os.path.join(PROJECT_ROOT, "record collection")
+TEMPLATES_DIR = os.path.join(PROJECT_ROOT, "templates")
+
+# Logs & Scripts
+LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
+SCRIPTS_DIR = os.path.join(PROJECT_ROOT, "scripts")
+
+# Primary Database & Table Files
+MASTER_CSV = os.path.join(MASTER_DATA_DIR, "all_songs_master_library.csv")
+SUMMARY_CSV = os.path.join(MASTER_DATA_DIR, "summary_metrics.csv")
+EXCEL_PATH = os.path.join(MASTER_DATA_DIR, "Music_Comparison_Library.xlsx")
+
+MB_CACHE_DB = os.path.join(DATABASES_DIR, "musicbrainz_cache.db")
+COVER_ART_DB = os.path.join(DATABASES_DIR, "cover_artwork.db")
+QUEUE_DB = os.path.join(DATABASES_DIR, "music_sort_queue.db")
+
+# External Music Directories
+MUSIC_ROOT = "/home/anthony/Music"
+ONLINE_PLAYLISTS_DIR = os.path.join(MUSIC_ROOT, "ONLINE PLAYLISTS")
+ONLINE_METADATA_DIR = os.path.join(ONLINE_PLAYLISTS_DIR, "metadata")
+ONLINE_DOWNLOADS_DIR = os.path.join(ONLINE_PLAYLISTS_DIR, "downloads")

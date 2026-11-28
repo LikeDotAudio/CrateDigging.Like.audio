@@ -10,19 +10,21 @@ env/
 venv/
 .venv/
 
-# Database files
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
 # Logs and runtime locks
+logs/
 *.log
 *.pid
 .mb_rate_limit.lock
 .download_archive.txt
 crawler_state.json
 cover_worker_state.json
+
+# Databases in data/
+data/databases/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
 
 # Large Archives & sensitive session files
 *.zip
