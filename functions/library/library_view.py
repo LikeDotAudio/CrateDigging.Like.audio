@@ -424,6 +424,8 @@ def api_library():
         df = df[df["Album"].map(norm) == norm(a["album"])]
     if a.get("exclude_cbc") in ("1", "true", "yes"):
         df = df[df["Category"] != "CBC Playlogs"]
+    if a.get("only_cbc") in ("1", "true", "yes"):
+        df = df[df["Category"] == "CBC Playlogs"]
 
     search = a.get("search", "").strip().lower()
     if grouped:

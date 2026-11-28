@@ -945,6 +945,7 @@ def get_cbc_playlogs_summary():
 @app.route('/api/cbc_playlogs/tracks')
 def get_cbc_playlogs_tracks():
     show = request.args.get('show', 'all')
+    station = request.args.get('station', 'all')
     date_str = request.args.get('date', '')
     search = request.args.get('search', '')
     download_status = request.args.get('download_status', 'all')
@@ -964,6 +965,7 @@ def get_cbc_playlogs_tracks():
     offset = (page - 1) * limit
     res = cbc_playlogs.query_playlog_tracks(
         show_name=show if show != 'all' else None,
+        station=station if station != 'all' else None,
         date_str=date_str or None,
         search=search or None,
         download_status=download_status if download_status != 'all' else None,
@@ -1313,6 +1315,11 @@ app.register_blueprint(vinyl_exclusives_bp)
 from functions.cratedigging.record_augmenter import record_augmenter_bp
 app.register_blueprint(record_augmenter_bp)
 
+# Indie88 Online Stream Capture Agent
+from functions.online.indie88_capture import indie88_bp, start_daily_agent_if_needed
+app.register_blueprint(indie88_bp)
+start_daily_agent_if_needed()
+
 @app.route('/api/cover')
 def api_cover():
     """
@@ -1422,6 +1429,54 @@ def api_cover():
             resp.headers['Cache-Control'] = 'public, max-age=86400'
             resp.headers['X-Cover-Source'] = 'Disk-Fallback'
             return resp
+
+    # 2.5 Dynamic online artwork resolution (iTunes / Remote Cover)
+    if raw_artist or raw_album:
+        try:
+            from functions.db_pg import get_db_cursor
+            with get_db_cursor(commit=False) as cur:
+                # 1. Check if cbc or indie88 playlogs has a verified remote cover
+                cur.execute(
+                    "SELECT cover_url FROM cratedigging.cbc_playlogs WHERE artist ILIKE %s AND cover_url IS NOT NULL AND cover_url != '' LIMIT 1",
+                    (f"%{raw_artist}%",)
+                )
+                c_row = cur.fetchone()
+                if not c_row:
+                    cur.execute(
+                        "SELECT cover_url FROM cratedigging.indie88_playlogs WHERE artist ILIKE %s AND cover_url IS NOT NULL AND cover_url != '' LIMIT 1",
+                        (f"%{raw_artist}%",)
+                    )
+                    c_row = cur.fetchone()
+                if c_row and c_row[0] and str(c_row[0]).startswith("http"):
+                    from flask import redirect
+                    resp = redirect(c_row[0], code=302)
+                    resp.headers['Cache-Control'] = 'public, max-age=604800'
+                    return resp
+        except Exception:
+            pass
+
+        # 2. Fast iTunes Search API lookup (cached with 7-day client cache)
+        try:
+            import urllib.request
+            import urllib.parse
+            import json
+            term = f"{raw_artist} {raw_album}".strip()
+            if term:
+                q_url = f"https://itunes.apple.com/search?term={urllib.parse.quote(term)}&entity=album&limit=1"
+                req = urllib.request.Request(q_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+                with urllib.request.urlopen(req, timeout=1.8) as it_resp:
+                    if it_resp.status == 200:
+                        it_data = json.loads(it_resp.read().decode('utf-8'))
+                        if it_data.get('resultCount', 0) > 0:
+                            art_url = it_data['results'][0].get('artworkUrl100', '')
+                            if art_url:
+                                high_res = art_url.replace('100x100bb', '600x600bb')
+                                from flask import redirect
+                                resp = redirect(high_res, code=302)
+                                resp.headers['Cache-Control'] = 'public, max-age=604800'
+                                return resp
+        except Exception:
+            pass
 
     # 3. Clean SVG placeholder fallback with orange vinyl label
     vinyl_svg = b'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">

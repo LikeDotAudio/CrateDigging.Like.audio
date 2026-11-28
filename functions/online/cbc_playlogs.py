@@ -45,7 +45,8 @@ SHOWS_CONFIG = {
     "Mornings": {"id": "280", "color": "#f59e0b", "icon": "🌅"},
     "Drive": {"id": "259", "color": "#3b82f6", "icon": "🚗"},
     "Nightstream": {"id": "284", "color": "#8b5cf6", "icon": "🌙"},
-    "After Dark": {"id": "1051", "color": "#ec4899", "icon": "🌌"}
+    "After Dark": {"id": "1051", "color": "#ec4899", "icon": "🌌"},
+    "Indie88": {"id": "indie88", "color": "#38bdf8", "icon": "🎸"}
 }
 
 IMPORT_STATUS = {
@@ -373,6 +374,7 @@ def get_shows_summary() -> Dict[str, Any]:
 
 def query_playlog_tracks(
     show_name: Optional[str] = None,
+    station: Optional[str] = None,
     date_str: Optional[str] = None,
     search: Optional[str] = None,
     download_status: Optional[str] = None,
@@ -395,6 +397,10 @@ def query_playlog_tracks(
     if show_name and show_name.lower() != "all":
         where_clauses.append("show_name = %s")
         params.append(show_name)
+
+    if station and station.lower() != "all":
+        where_clauses.append("station = %s")
+        params.append(station.upper())
 
     if date_str:
         p_date = parse_play_date(date_str)
@@ -462,7 +468,7 @@ def query_playlog_tracks(
         tracks_query = f"""
             SELECT id, show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
                    composers, broadcast_epoch, web_url, is_cancon, mapl_status, season, play_year, play_month,
-                   video_id, download_status, local_path, created_at
+                   video_id, download_status, local_path, created_at, cover_url
             FROM cratedigging.cbc_playlogs
             WHERE {where_sql}
             ORDER BY {order_sql}
@@ -478,7 +484,11 @@ def query_playlog_tracks(
             dt_display = str(r["play_date"]) if r.get("play_date") else (r.get("date_played_raw") or "-")
             clean_art = r["artist"] or "Unknown Artist"
             clean_alb = r["album"] or ""
-            cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&album={urllib.parse.quote(clean_alb)}"
+            # If cover_url is stored and points to valid HTTP image, use it directly!
+            if r.get("cover_url") and str(r["cover_url"]).startswith("http"):
+                cover_url = r["cover_url"]
+            else:
+                cover_url = f"/api/cover?artist={urllib.parse.quote(clean_art)}&album={urllib.parse.quote(clean_alb)}"
 
             tracks.append({
                 "id": r["id"],
