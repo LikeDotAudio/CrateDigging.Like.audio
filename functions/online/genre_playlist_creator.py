@@ -404,7 +404,8 @@ def scan_and_generate_genre_playlists():
                        opt.duration_seconds, opt.url, opt.downloaded, opt.local_path, 
                        opt.stream_url, opt.cover_url, op.title as playlist_title
                 FROM cratedigging.online_playlist_tracks opt
-                LEFT JOIN cratedigging.online_playlists op ON opt.playlist_id = op.id;
+                LEFT JOIN cratedigging.online_playlists op ON opt.playlist_id = op.id
+                WHERE (op.title IS NULL OR (op.title NOT LIKE 'CRATE.%%' AND (op.is_crate_derived IS FALSE OR op.is_crate_derived IS NULL)));
             """)
             online_rows = cur.fetchall()
 

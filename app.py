@@ -12,7 +12,7 @@ import time
 import json
 import sqlite3
 from datetime import datetime
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, redirect
 import pandas as pd
 from musicbrainz_enricher import MusicBrainzEnricher
 
@@ -825,6 +825,7 @@ def get_online_playlists():
         pl['is_partial'] = (mp3_count > 0) and not pl['is_complete']
         pl['remaining_count'] = max(0, total_items - mp3_count) if total_items else 0
         pl['downloaded'] = pl['is_complete']
+        pl['is_crate_derived'] = bool(pl.get('is_crate_derived')) or pl['title'].startswith('CRATE.')
         pl['is_downloading'] = active_downloads.get(pl['id'], {}).get('status') == 'downloading'
     return jsonify({"playlists": playlists, "total": len(playlists)})
 
@@ -917,13 +918,99 @@ def download_single_online_track():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# -------------------------------------------------------------
+# CBC Music Playlogs Routes (Inspired by PlaylogRipper)
+# -------------------------------------------------------------
+import functions.online.cbc_playlogs as cbc_playlogs
+
+@app.route('/api/cbc_playlogs/summary')
+def get_cbc_playlogs_summary():
+    return jsonify(cbc_playlogs.get_shows_summary())
+
+@app.route('/api/cbc_playlogs/tracks')
+def get_cbc_playlogs_tracks():
+    show = request.args.get('show', 'all')
+    date_str = request.args.get('date', '')
+    search = request.args.get('search', '')
+    download_status = request.args.get('download_status', 'all')
+    try:
+        page = max(1, int(request.args.get('page', 1)))
+    except (ValueError, TypeError):
+        page = 1
+    try:
+        limit = min(200, max(1, int(request.args.get('limit', 50))))
+    except (ValueError, TypeError):
+        limit = 50
+    offset = (page - 1) * limit
+    res = cbc_playlogs.query_playlog_tracks(
+        show_name=show if show != 'all' else None,
+        date_str=date_str or None,
+        search=search or None,
+        download_status=download_status if download_status != 'all' else None,
+        limit=limit,
+        offset=offset
+    )
+    res['page'] = page
+    return jsonify(res)
+
+@app.route('/api/cbc_playlogs/import', methods=['POST'])
+def trigger_cbc_import():
+    data = request.json or {}
+    csv_p = data.get('csv_path') or "/home/anthony/GoogleDrive/combined_playlogs.csv"
+    max_rec = data.get('max_records')
+    started = cbc_playlogs.start_import_background(csv_p, max_rec)
+    return jsonify({"started": started, "status": cbc_playlogs.IMPORT_STATUS})
+
+@app.route('/api/cbc_playlogs/import_status')
+def get_cbc_import_status():
+    return jsonify(cbc_playlogs.IMPORT_STATUS)
+
+@app.route('/api/cbc_playlogs/rip_live', methods=['POST'])
+def rip_cbc_live():
+    data = request.json or {}
+    show = data.get('show_name') or "Mornings"
+    dt_str = data.get('date')
+    target_dt = None
+    if dt_str:
+        try:
+            target_dt = datetime.strptime(dt_str, '%Y-%m-%d').date()
+        except Exception:
+            pass
+    res = cbc_playlogs.rip_cbc_live_day(show, target_dt)
+    return jsonify(res)
+
+@app.route('/api/cbc_playlogs/download_track', methods=['POST'])
+def download_cbc_track():
+    data = request.json or {}
+    track_id = data.get('track_id') or data.get('id')
+    if not track_id:
+        return jsonify({"error": "Missing track id"}), 400
+    res = cbc_playlogs.download_playlog_track(int(track_id))
+    return jsonify(res)
+
+@app.route('/api/cbc_playlogs/download_show', methods=['POST'])
+def download_cbc_show():
+    data = request.json or {}
+    show = data.get('show_name') or "all"
+    dt_str = data.get('date')
+    try:
+        max_tracks = int(data.get('max_tracks', 50))
+    except (ValueError, TypeError):
+        max_tracks = 50
+    started = cbc_playlogs.start_download_show_background(show, dt_str, max_tracks)
+    return jsonify({"started": started, "status": cbc_playlogs.BATCH_DOWNLOAD_STATUS})
+
+@app.route('/api/cbc_playlogs/download_status')
+def get_cbc_download_status():
+    return jsonify(cbc_playlogs.BATCH_DOWNLOAD_STATUS)
+
 @app.route('/api/audio/stream')
 def stream_audio():
     """
     Streams a local audio file with HTTP Range support (206 Partial Content) 
-    for instant HTML5 playback and seeking.
+    for instant HTML5 playback and seeking, or falls back to direct YouTube streaming.
     """
-    from flask import request, send_file, abort
+    from flask import request, send_file, abort, redirect
     import mimetypes, urllib.parse
 
     raw_path = request.args.get('path', '')
@@ -954,6 +1041,7 @@ def stream_audio():
         search_roots = [
             os.path.join(playlist_downloader.DOWNLOADS_DIR, pl_title) if pl_title else "",
             playlist_downloader.DOWNLOADS_DIR,
+            "/home/anthony/Music/CBC Playlogs",
             "/home/anthony/Music/ONLINE PLAYLISTS/downloads",
             "/home/anthony/Music/SORTED LIBRARY",
             "/home/anthony/Music/itunes and wav files"
@@ -988,6 +1076,24 @@ def stream_audio():
                 break
 
     if not path or not os.path.exists(path):
+        # Fallback to direct YouTube stream if video_id or artist/title is present
+        video_id = request.args.get('video_id', '')
+        artist = request.args.get('artist', '').strip()
+        track_title = request.args.get('title', '').strip()
+        if not video_id and (artist or track_title):
+            video_id = cbc_playlogs.search_youtube_video_id(artist, track_title)
+
+        if video_id:
+            try:
+                import subprocess
+                cmd = playlist_downloader.get_ytdlp_cmd() + ['-f', 'bestaudio/best', '-g', f'https://www.youtube.com/watch?v={video_id}']
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=12)
+                if res.returncode == 0 and res.stdout.strip():
+                    stream_url = res.stdout.strip().splitlines()[0]
+                    return redirect(stream_url, code=302)
+            except Exception as e:
+                app.logger.warning(f"Error resolving remote audio stream for {video_id}: {e}")
+
         return jsonify({"error": "Audio file not found on disk"}), 404
 
     real_path = os.path.realpath(path)

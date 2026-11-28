@@ -375,12 +375,13 @@ def push_crate_to_youtube(
     # Record in cratedigging.online_playlists so it displays across online crate views
     try:
         execute_query("""
-            INSERT INTO cratedigging.online_playlists (id, title, url, channel, total_items, updated_at)
-            VALUES (%s, %s, %s, %s, %s, NOW())
+            INSERT INTO cratedigging.online_playlists (id, title, url, channel, total_items, is_crate_derived, updated_at)
+            VALUES (%s, %s, %s, %s, %s, TRUE, NOW())
             ON CONFLICT (id) DO UPDATE SET
                 title = EXCLUDED.title,
                 url = EXCLUDED.url,
                 total_items = EXCLUDED.total_items,
+                is_crate_derived = TRUE,
                 updated_at = NOW();
         """, (target_playlist_id, playlist_title, yt_music_url, "Google / YouTube Music", len(video_ids)))
     except Exception as e:

@@ -70,12 +70,14 @@ def fetch_online_playlists() -> List[Dict[str, Any]]:
                 pid = data.get("id")
                 title = data.get("title") or f"Playlist {pid}"
                 url = data.get("url") or f"https://www.youtube.com/playlist?list={pid}"
+                is_crate = title.startswith("CRATE.")
                 playlists.append({
                     "id": pid,
                     "title": title,
                     "url": url,
                     "count": data.get("playlist_count"),
-                    "uploader": data.get("uploader") or data.get("channel")
+                    "uploader": data.get("uploader") or data.get("channel"),
+                    "is_crate_derived": is_crate
                 })
             except Exception:
                 pass

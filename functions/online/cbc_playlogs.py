@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""
+CBC Playlogs Integration for CrateDigging.Like.audio.
+Inspired by https://github.com/LikeDotAudio/PlaylogRipper.
+Imports, indexes, and manages CBC Music radio playlogs (Mornings, Drive, Nightstream, After Dark, etc.).
+Allows browsing shows and broadcast dates, streaming tracks, and downloading offline high-quality MP3s via YouTube Music.
+Tracks are explicitly tagged as CBC playlogs and isolated from core library crawlers to prevent recursive data feedback.
+"""
+
+import os
+import sys
+import re
+import csv
+import json
+import time
+import logging
+import threading
+import subprocess
+from datetime import datetime, timedelta, date
+from typing import Dict, List, Any, Optional, Tuple
+
+for _d in [
+    os.path.dirname(os.path.abspath(__file__)),
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "/home/anthony/Music/CrateDigging.Like.audio"
+]:
+    if os.path.exists(os.path.join(_d, "config.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+
+from psycopg2.extras import execute_values
+from functions.db_pg import get_db_cursor, execute_query, query_all, query_one
+import config
+
+logger = logging.getLogger("cbc_playlogs")
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("[%(asctime)s] [%(levelname)s] [CBCPlaylogs] %(message)s"))
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+
+CBC_DOWNLOADS_DIR = getattr(config, "CBC_DOWNLOADS_DIR", "/home/anthony/Music/CBC Playlogs")
+os.makedirs(CBC_DOWNLOADS_DIR, exist_ok=True)
+
+SHOWS_CONFIG = {
+    "Mornings": {"id": "280", "color": "#f59e0b", "icon": "🌅"},
+    "Drive": {"id": "259", "color": "#3b82f6", "icon": "🚗"},
+    "Nightstream": {"id": "284", "color": "#8b5cf6", "icon": "🌙"},
+    "After Dark": {"id": "1051", "color": "#ec4899", "icon": "🌌"}
+}
+
+IMPORT_STATUS = {
+    "running": False,
+    "current_file": None,
+    "processed_rows": 0,
+    "total_rows": 0,
+    "inserted_count": 0,
+    "error": None,
+    "started_at": None,
+    "finished_at": None
+}
+
+BATCH_DOWNLOAD_STATUS = {
+    "running": False,
+    "current_track": None,
+    "downloaded_count": 0,
+    "failed_count": 0,
+    "total_count": 0,
+    "error": None,
+    "started_at": None,
+    "finished_at": None
+}
+
+
+def init_cbc_playlogs_table():
+    """Initializes the cbc_playlogs table and performance indexes."""
+    execute_query("""
+        CREATE TABLE IF NOT EXISTS cratedigging.cbc_playlogs (
+            id BIGSERIAL PRIMARY KEY,
+            show_name VARCHAR(150) NOT NULL,
+            play_date DATE,
+            date_played_raw VARCHAR(200),
+            hour_played VARCHAR(50),
+            song_title VARCHAR(500) NOT NULL,
+            artist VARCHAR(500) NOT NULL,
+            album VARCHAR(500),
+            video_id VARCHAR(50),
+            download_status VARCHAR(50) DEFAULT 'Not downloaded',
+            local_path TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            CONSTRAINT uq_cbc_playlog UNIQUE (show_name, play_date, hour_played, song_title, artist)
+        );
+        CREATE INDEX IF NOT EXISTS idx_cbc_show ON cratedigging.cbc_playlogs(show_name);
+        CREATE INDEX IF NOT EXISTS idx_cbc_date ON cratedigging.cbc_playlogs(play_date);
+        CREATE INDEX IF NOT EXISTS idx_cbc_artist_title ON cratedigging.cbc_playlogs(artist, song_title);
+        CREATE INDEX IF NOT EXISTS idx_cbc_dl_status ON cratedigging.cbc_playlogs(download_status);
+    """)
+
+
+def parse_play_date(raw_date_str: str) -> Optional[date]:
+    """Parses various date formats from CBC playlog dumps."""
+    if not raw_date_str:
+        return None
+    s = raw_date_str.strip()
+    formats = [
+        "%A, %B %d, %Y",  # Friday, January 01, 2021
+        "%B %d, %Y",      # January 01, 2021
+        "%Y-%m-%d",       # 2021-01-01
+        "%Y%m%d",         # 20210101
+        "%m/%d/%Y"        # 01/01/2021
+    ]
+    for fmt in formats:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except Exception:
+            pass
+    return None
+
+
+def import_csv_file(csv_path: str, max_records: Optional[int] = None) -> Dict[str, Any]:
+    """
+    Imports CBC playlogs from a CSV file into cratedigging.cbc_playlogs using high-speed batching.
+    """
+    global IMPORT_STATUS
+    if not os.path.exists(csv_path):
+        return {"success": False, "error": f"File not found: {csv_path}"}
+
+    init_cbc_playlogs_table()
+
+    IMPORT_STATUS["running"] = True
+    IMPORT_STATUS["current_file"] = os.path.basename(csv_path)
+    IMPORT_STATUS["processed_rows"] = 0
+    IMPORT_STATUS["inserted_count"] = 0
+    IMPORT_STATUS["error"] = None
+    IMPORT_STATUS["started_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    IMPORT_STATUS["finished_at"] = None
+
+    try:
+        total_inserted = 0
+        batch = []
+        batch_size = 5000
+
+        with open(csv_path, mode="r", encoding="utf-8", errors="replace") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                show = (row.get("Show") or "CBC Music").strip()
+                d_raw = (row.get("Date Played") or "").strip()
+                p_date = parse_play_date(d_raw)
+                h_played = (row.get("Hour Played") or "").strip()
+                title = (row.get("Song Title") or row.get("title") or "").strip()
+                artist = (row.get("Artist") or row.get("artist") or "").strip()
+                album = (row.get("Album") or row.get("album") or "").strip()
+
+                if not title or not artist:
+                    continue
+
+                batch.append((show, p_date, d_raw, h_played, title, artist, album))
+                IMPORT_STATUS["processed_rows"] += 1
+
+                if len(batch) >= batch_size:
+                    with get_db_cursor() as cur:
+                        execute_values(cur, """
+                            INSERT INTO cratedigging.cbc_playlogs 
+                            (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                            VALUES %s
+                            ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+                        """, batch)
+                    total_inserted += len(batch)
+                    IMPORT_STATUS["inserted_count"] = total_inserted
+                    batch = []
+
+                if max_records and IMPORT_STATUS["processed_rows"] >= max_records:
+                    break
+
+            if batch:
+                with get_db_cursor() as cur:
+                    execute_values(cur, """
+                        INSERT INTO cratedigging.cbc_playlogs 
+                        (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                        VALUES %s
+                        ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+                    """, batch)
+                total_inserted += len(batch)
+                IMPORT_STATUS["inserted_count"] = total_inserted
+
+        IMPORT_STATUS["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        return {
+            "success": True,
+            "processed": IMPORT_STATUS["processed_rows"],
+            "inserted": total_inserted,
+            "file": csv_path
+        }
+    except Exception as e:
+        logger.error(f"Error importing CBC CSV {csv_path}: {e}")
+        IMPORT_STATUS["error"] = str(e)
+        return {"success": False, "error": str(e)}
+    finally:
+        IMPORT_STATUS["running"] = False
+
+
+def start_import_background(csv_path: str = "/home/anthony/GoogleDrive/combined_playlogs.csv", max_records: Optional[int] = None) -> bool:
+    """Launches CBC CSV import in a background thread."""
+    global IMPORT_STATUS
+    if IMPORT_STATUS.get("running"):
+        return False
+    t = threading.Thread(target=import_csv_file, args=(csv_path, max_records), daemon=True)
+    t.start()
+    return True
+
+
+def rip_cbc_live_day(show_name: str, target_date: Optional[date] = None) -> Dict[str, Any]:
+    """
+    Rips playlog songs directly from CBC Listen API for a given show and day,
+    inspired by PlaylogRipper/MusicExtract.py.
+    """
+    import requests
+    if target_date is None:
+        target_date = date.today()
+
+    show_cfg = SHOWS_CONFIG.get(show_name)
+    show_id = show_cfg["id"] if show_cfg else "280"
+    date_str = target_date.strftime("%Y%m%d")
+    pretty_date = target_date.strftime("%A, %B %d, %Y")
+
+    api_url = f"https://www.cbc.ca/listen/api/v1/shows/1/{show_id}/playlogs/day/{date_str}?withWebURL=true&locationKey=toronto&xcountry=INT"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "application/json"
+    }
+
+    try:
+        resp = requests.get(api_url, headers=headers, timeout=12)
+        if resp.status_code == 404:
+            return {"success": True, "count": 0, "message": f"No broadcast data for {show_name} on {pretty_date}"}
+        if resp.status_code != 200:
+            return {"success": False, "error": f"CBC API returned HTTP {resp.status_code}"}
+
+        data = resp.json()
+        tracks = data.get("data", {}).get("tracks", [])
+        if not tracks:
+            return {"success": True, "count": 0, "message": f"0 tracks found for {show_name} on {pretty_date}"}
+
+        batch = []
+        for t in tracks:
+            raw_time = t.get("broadcastedTime")
+            played_time = "Unknown Time"
+            if raw_time:
+                try:
+                    dt = datetime.fromtimestamp(raw_time / 1000.0)
+                    played_time = dt.strftime("%I:%M %p")
+                except Exception:
+                    pass
+
+            title = (t.get("title") or "Unknown Title").strip()
+            artist = (t.get("artists") or t.get("artist") or "Unknown Artist").strip()
+            album = (t.get("album") or "").strip()
+
+            batch.append((show_name, target_date, pretty_date, played_time, title, artist, album))
+
+        init_cbc_playlogs_table()
+        with get_db_cursor() as cur:
+            execute_values(cur, """
+                INSERT INTO cratedigging.cbc_playlogs 
+                (show_name, play_date, date_played_raw, hour_played, song_title, artist, album)
+                VALUES %s
+                ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING;
+            """, batch)
+
+        logger.info(f"Ripped {len(batch)} songs for {show_name} on {pretty_date} from CBC API.")
+        return {
+            "success": True,
+            "show": show_name,
+            "date": str(target_date),
+            "tracks_ripped": len(batch)
+        }
+    except Exception as e:
+        logger.error(f"Error ripping live CBC day for {show_name}: {e}")
+        return {"success": False, "error": str(e)}
+
+
+def get_shows_summary() -> Dict[str, Any]:
+    """
+    Returns aggregated statistics across all CBC shows, broadcast date ranges, and download statuses.
+    """
+    init_cbc_playlogs_table()
+    try:
+        rows = query_all("""
+            SELECT 
+                show_name,
+                COUNT(*) as total_tracks,
+                MIN(play_date) as earliest_date,
+                MAX(play_date) as latest_date,
+                COUNT(CASE WHEN download_status = 'Downloaded' THEN 1 END) as downloaded_tracks,
+                COUNT(DISTINCT artist) as unique_artists
+            FROM cratedigging.cbc_playlogs
+            GROUP BY show_name
+            ORDER BY total_tracks DESC;
+        """, as_dict=True)
+
+        total_tracks = sum(r["total_tracks"] for r in rows)
+        total_downloaded = sum(r["downloaded_tracks"] for r in rows)
+
+        # Enhance with UI metadata (icon, accent color)
+        enhanced_shows = []
+        for r in rows:
+            name = r["show_name"]
+            cfg = SHOWS_CONFIG.get(name, {"color": "#f4902c", "icon": "📻"})
+            enhanced_shows.append({
+                "show_name": name,
+                "total_tracks": r["total_tracks"],
+                "earliest_date": str(r["earliest_date"]) if r.get("earliest_date") else "-",
+                "latest_date": str(r["latest_date"]) if r.get("latest_date") else "-",
+                "downloaded_tracks": r["downloaded_tracks"],
+                "unique_artists": r["unique_artists"],
+                "color": cfg.get("color", "#f4902c"),
+                "icon": cfg.get("icon", "📻")
+            })
+
+        return {
+            "success": True,
+            "total_tracks": total_tracks,
+            "total_downloaded": total_downloaded,
+            "total_shows": len(enhanced_shows),
+            "shows": enhanced_shows
+        }
+    except Exception as e:
+        logger.error(f"Error fetching shows summary: {e}")
+        return {"success": False, "error": str(e), "shows": []}
+
+
+def query_playlog_tracks(
+    show_name: Optional[str] = None,
+    date_str: Optional[str] = None,
+    search: Optional[str] = None,
+    download_status: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0
+) -> Dict[str, Any]:
+    """
+    Returns paginated tracks from CBC playlogs with comprehensive filtering.
+    """
+    init_cbc_playlogs_table()
+    where_clauses = ["1=1"]
+    params = []
+
+    if show_name and show_name.lower() != "all":
+        where_clauses.append("show_name = %s")
+        params.append(show_name)
+
+    if date_str:
+        p_date = parse_play_date(date_str)
+        if p_date:
+            where_clauses.append("play_date = %s")
+            params.append(p_date)
+        else:
+            where_clauses.append("date_played_raw ILIKE %s")
+            params.append(f"%{date_str}%")
+
+    if search:
+        where_clauses.append("(song_title ILIKE %s OR artist ILIKE %s OR album ILIKE %s)")
+        p_term = f"%{search.strip()}%"
+        params.extend([p_term, p_term, p_term])
+
+    if download_status and download_status.lower() != "all":
+        if download_status.lower() == "downloaded":
+            where_clauses.append("download_status = 'Downloaded'")
+        elif download_status.lower() == "not_downloaded":
+            where_clauses.append("(download_status IS NULL OR download_status != 'Downloaded')")
+
+    where_sql = " AND ".join(where_clauses)
+
+    try:
+        count_row = query_one(f"SELECT COUNT(*) as total FROM cratedigging.cbc_playlogs WHERE {where_sql};", tuple(params), as_dict=True)
+        total_count = count_row["total"] if count_row else 0
+
+        tracks_query = f"""
+            SELECT id, show_name, play_date, date_played_raw, hour_played, song_title, artist, album,
+                   video_id, download_status, local_path, created_at
+            FROM cratedigging.cbc_playlogs
+            WHERE {where_sql}
+            ORDER BY play_date DESC NULLS LAST, id DESC
+            LIMIT %s OFFSET %s;
+        """
+        query_params = list(params) + [limit, offset]
+        rows = query_all(tracks_query, tuple(query_params), as_dict=True)
+
+        tracks = []
+        for r in rows:
+            cfg = SHOWS_CONFIG.get(r["show_name"], {"color": "#f4902c", "icon": "📻"})
+            # Format dates nicely
+            dt_display = str(r["play_date"]) if r.get("play_date") else (r.get("date_played_raw") or "-")
+            tracks.append({
+                "id": r["id"],
+                "show_name": r["show_name"],
+                "show_color": cfg.get("color", "#f4902c"),
+                "show_icon": cfg.get("icon", "📻"),
+                "play_date": dt_display,
+                "hour_played": r["hour_played"] or "",
+                "song_title": r["song_title"],
+                "artist": r["artist"],
+                "album": r["album"] or "",
+                "video_id": r.get("video_id"),
+                "download_status": r.get("download_status") or "Not downloaded",
+                "local_path": r.get("local_path"),
+                "has_local_file": bool(r.get("local_path") and os.path.exists(r["local_path"])),
+                "stream_url": f"/api/audio/stream?title={r['song_title']}&artist={r['artist']}"
+            })
+
+        return {
+            "success": True,
+            "total": total_count,
+            "limit": limit,
+            "offset": offset,
+            "tracks": tracks
+        }
+    except Exception as e:
+        logger.error(f"Error querying playlog tracks: {e}")
+        return {"success": False, "error": str(e), "tracks": [], "total": 0}
+
+
+def search_youtube_video_id(artist: str, title: str) -> Optional[str]:
+    """
+    Finds YouTube video ID for a CBC track via cache, database, or InnerTube.
+    """
+    clean_artist = (artist or "").strip()
+    clean_title = (title or "").strip()
+    if not clean_title:
+        return None
+
+    query_str = f"{clean_artist} - {clean_title}".strip(" -").lower()
+
+    # 1. Search cache
+    try:
+        row = query_one(
+            "SELECT video_id FROM cratedigging.youtube_search_cache WHERE search_query = %s LIMIT 1;",
+            (query_str,), as_dict=True
+        )
+        if row and row.get("video_id"):
+            return row["video_id"]
+    except Exception:
+        pass
+
+    # 2. Search YouTube via yt-dlp search
+    try:
+        from functions.online.playlist_downloader import get_ytdlp_cmd
+        cmd = get_ytdlp_cmd() + [
+            "--default-search", "ytsearch1:",
+            "--dump-json",
+            "--no-playlist",
+            f"{clean_artist} - {clean_title}"
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15)
+        if res.returncode == 0 and res.stdout.strip():
+            first_line = res.stdout.strip().splitlines()[0]
+            d = json.loads(first_line)
+            vid = d.get("id")
+            if vid:
+                # Cache result
+                try:
+                    execute_query("""
+                        INSERT INTO cratedigging.youtube_search_cache (search_query, video_id, title)
+                        VALUES (%s, %s, %s)
+                        ON CONFLICT (search_query) DO UPDATE SET video_id = EXCLUDED.video_id;
+                    """, (query_str, vid, f"{clean_artist} - {clean_title}"))
+                except Exception:
+                    pass
+                return vid
+    except Exception as e:
+        logger.warning(f"Error searching video_id for '{query_str}': {e}")
+
+    return None
+
+
+def download_playlog_track(playlog_id: int) -> Dict[str, Any]:
+    """
+    Downloads a CBC playlog track from YouTube Music in high-fidelity MP3 format.
+    Stores into /home/anthony/Music/CBC Playlogs/{Show}/{Artist} - {Title}.mp3
+    and updates the database record.
+    """
+    init_cbc_playlogs_table()
+    row = query_one("""
+        SELECT id, show_name, play_date, song_title, artist, album, video_id, local_path, download_status
+        FROM cratedigging.cbc_playlogs
+        WHERE id = %s;
+    """, (playlog_id,), as_dict=True)
+
+    if not row:
+        return {"success": False, "error": f"Playlog track ID {playlog_id} not found."}
+
+    # Check if already downloaded
+    if row.get("local_path") and os.path.exists(row["local_path"]):
+        return {
+            "success": True,
+            "status": "already_downloaded",
+            "local_path": row["local_path"],
+            "message": "Track already downloaded."
+        }
+
+    show_name = row["show_name"]
+    artist = row["artist"]
+    title = row["song_title"]
+    album = row.get("album") or "CBC Music Broadcast"
+
+    vid = row.get("video_id")
+    if not vid:
+        vid = search_youtube_video_id(artist, title)
+        if vid:
+            execute_query("UPDATE cratedigging.cbc_playlogs SET video_id = %s WHERE id = %s;", (vid, playlog_id))
+
+    if not vid:
+        return {"success": False, "error": f"Could not find a YouTube video match for '{artist} - {title}'."}
+
+    # Prepare target directory
+    safe_show = "".join(c for c in show_name if c.isalnum() or c in " ._-").strip() or "General"
+    target_dir = os.path.join(CBC_DOWNLOADS_DIR, safe_show)
+    os.makedirs(target_dir, exist_ok=True)
+
+    safe_artist = "".join(c for c in artist if c.isalnum() or c in " ._-").strip()
+    safe_title = "".join(c for c in title if c.isalnum() or c in " ._-").strip()
+    out_filename = f"{safe_artist} - {safe_title}.mp3"
+    target_filepath = os.path.join(target_dir, out_filename)
+
+    from functions.online.playlist_downloader import get_ytdlp_cmd
+    yt_url = f"https://www.youtube.com/watch?v={vid}"
+
+    out_tmpl = os.path.join(target_dir, f"{safe_artist} - {safe_title}.%(ext)s")
+    cmd = get_ytdlp_cmd() + [
+        "--extract-audio",
+        "--audio-format", "mp3",
+        "--audio-quality", "0",
+        "--add-metadata",
+        "--embed-thumbnail",
+        "-o", out_tmpl,
+        yt_url
+    ]
+
+    logger.info(f"Downloading CBC track: '{artist} - {title}' to {target_filepath}...")
+    execute_query("UPDATE cratedigging.cbc_playlogs SET download_status = 'Downloading' WHERE id = %s;", (playlog_id,))
+
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
+        if os.path.exists(target_filepath):
+            execute_query("""
+                UPDATE cratedigging.cbc_playlogs 
+                SET download_status = 'Downloaded', local_path = %s, video_id = %s
+                WHERE id = %s;
+            """, (target_filepath, vid, playlog_id))
+            return {
+                "success": True,
+                "status": "downloaded",
+                "local_path": target_filepath,
+                "video_id": vid,
+                "message": f"Successfully downloaded '{artist} - {title}'"
+            }
+        else:
+            # Check if saved with different name
+            cand = [f for f in os.listdir(target_dir) if f.startswith(safe_artist[:10]) and f.endswith(".mp3")]
+            if cand:
+                found_path = os.path.join(target_dir, cand[0])
+                execute_query("""
+                    UPDATE cratedigging.cbc_playlogs 
+                    SET download_status = 'Downloaded', local_path = %s, video_id = %s
+                    WHERE id = %s;
+                """, (found_path, vid, playlog_id))
+                return {
+                    "success": True,
+                    "status": "downloaded",
+                    "local_path": found_path,
+                    "video_id": vid,
+                    "message": f"Successfully downloaded '{artist} - {title}'"
+                }
+
+            execute_query("UPDATE cratedigging.cbc_playlogs SET download_status = 'Failed' WHERE id = %s;", (playlog_id,))
+            return {"success": False, "error": f"Download finished but audio file was not found: {proc.stderr[:200]}"}
+    except Exception as e:
+        logger.error(f"Download exception for CBC track {playlog_id}: {e}")
+        execute_query("UPDATE cratedigging.cbc_playlogs SET download_status = 'Failed' WHERE id = %s;", (playlog_id,))
+        return {"success": False, "error": str(e)}
+
+
+def start_download_show_background(show_name: str, date_str: Optional[str] = None, max_tracks: int = 50) -> bool:
+    """
+    Downloads all songs from a selected show / date in background.
+    """
+    global BATCH_DOWNLOAD_STATUS
+    if BATCH_DOWNLOAD_STATUS.get("running"):
+        return False
+
+    def _worker():
+        global BATCH_DOWNLOAD_STATUS
+        BATCH_DOWNLOAD_STATUS["running"] = True
+        BATCH_DOWNLOAD_STATUS["downloaded_count"] = 0
+        BATCH_DOWNLOAD_STATUS["failed_count"] = 0
+        BATCH_DOWNLOAD_STATUS["error"] = None
+        BATCH_DOWNLOAD_STATUS["started_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+        try:
+            where_clauses = ["(download_status IS NULL OR download_status != 'Downloaded')"]
+            params = []
+            if show_name and show_name.lower() != "all":
+                where_clauses.append("show_name = %s")
+                params.append(show_name)
+            if date_str:
+                p_date = parse_play_date(date_str)
+                if p_date:
+                    where_clauses.append("play_date = %s")
+                    params.append(p_date)
+
+            rows = query_all(f"""
+                SELECT id, song_title, artist 
+                FROM cratedigging.cbc_playlogs 
+                WHERE {' AND '.join(where_clauses)}
+                ORDER BY id ASC
+                LIMIT %s;
+            """, tuple(params + [max_tracks]), as_dict=True)
+
+            BATCH_DOWNLOAD_STATUS["total_count"] = len(rows)
+
+            for r in rows:
+                t_id = r["id"]
+                t_title = f"{r['artist']} - {r['song_title']}"
+                BATCH_DOWNLOAD_STATUS["current_track"] = t_title
+
+                res = download_playlog_track(t_id)
+                if res.get("success"):
+                    BATCH_DOWNLOAD_STATUS["downloaded_count"] += 1
+                else:
+                    BATCH_DOWNLOAD_STATUS["failed_count"] += 1
+                time.sleep(1)
+
+        except Exception as e:
+            logger.error(f"Batch show download failed: {e}")
+            BATCH_DOWNLOAD_STATUS["error"] = str(e)
+        finally:
+            BATCH_DOWNLOAD_STATUS["running"] = False
+            BATCH_DOWNLOAD_STATUS["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    return True

@@ -67,7 +67,8 @@ async function runHeadlessAudit() {
         // 2. Test switching to Record Shelves tab
         console.log('🔄 Switching to "records" tab...');
         await page.evaluate(() => window.switchTab('records'));
-        await new Promise(r => setTimeout(r, 1500));
+        await page.waitForSelector('.spine', { timeout: 5000 }).catch(() => {});
+        await new Promise(r => setTimeout(r, 1000));
 
         // 3. Test clicking first available vinyl record spine
         console.log('🎯 Checking record spines on shelf...');
@@ -187,6 +188,64 @@ async function runHeadlessAudit() {
         console.log('📻 Footer player state:', playerState);
 
         // Close player
+        await page.evaluate(() => window.closeFooterPlayer());
+
+        // 7. Test Online Playlists & Derived Crate Separation
+        console.log('🔄 Switching to "playlists" tab & testing Crate isolation...');
+        await page.evaluate(() => window.switchTab('playlists'));
+        await new Promise(r => setTimeout(r, 1200));
+
+        const plState = await page.evaluate(() => {
+            const allBtn = document.getElementById('plFilterAll');
+            const personalBtn = document.getElementById('plFilterPersonal');
+            const derivedBtn = document.getElementById('plFilterDerived');
+            const cAll = document.getElementById('plCountAll') ? document.getElementById('plCountAll').textContent : '0';
+            const cDerived = document.getElementById('plCountDerived') ? document.getElementById('plCountDerived').textContent : '0';
+            const rows = document.querySelectorAll('#playlistsTableBody tr');
+            return {
+                hasFilters: !!(allBtn && personalBtn && derivedBtn),
+                totalPlaylists: cAll,
+                derivedCrates: cDerived,
+                renderedRows: rows.length
+            };
+        });
+        console.log('☁️ Online Playlists & Crate Isolation state:', plState);
+
+        // 8. Test CBC Music Playlogs Tab
+        console.log('🔄 Switching to "cbc_playlogs" tab...');
+        await page.evaluate(() => window.switchTab('cbc_playlogs'));
+        await new Promise(r => setTimeout(r, 1500));
+
+        const cbcState = await page.evaluate(() => {
+            const totalMetric = document.getElementById('cbcMetricTotalTracks');
+            const showsMetric = document.getElementById('cbcMetricTotalShows');
+            const showCards = document.querySelectorAll('#cbcShowsCardsGrid .stat-card');
+            const tracksRows = document.querySelectorAll('#cbcTracksTableBody tr');
+            return {
+                totalTracks: totalMetric ? totalMetric.textContent : null,
+                totalShows: showsMetric ? showsMetric.textContent : null,
+                showCardsCount: showCards.length,
+                tracksRendered: tracksRows.length
+            };
+        });
+        console.log('📻 CBC Playlogs Tab state:', cbcState);
+
+        // Test playing a CBC track
+        console.log('🎵 Testing Play on CBC playlog track...');
+        await page.evaluate(() => {
+            window.playCbcTrack(10000, 'ROLLING', 'MICHAEL KIWANUKA', '/api/audio/stream?title=ROLLING&artist=MICHAEL KIWANUKA');
+        });
+        const cbcPlayerState = await page.evaluate(() => {
+            const bar = document.getElementById('footerAudioPlayer');
+            const title = document.getElementById('fPlayerTitle');
+            const artist = document.getElementById('fPlayerArtist');
+            return {
+                displayed: bar && bar.style.display === 'flex',
+                title: title ? title.textContent : null,
+                artist: artist ? artist.textContent : null
+            };
+        });
+        console.log('📻 CBC Playlog Player state:', cbcPlayerState);
         await page.evaluate(() => window.closeFooterPlayer());
 
     } catch (err) {
