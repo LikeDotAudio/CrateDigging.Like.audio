@@ -214,6 +214,48 @@ def sync_library():
 
     print(f"Added {sorted_added:,} files from SORTED LIBRARY.")
 
+    # 3.5 Sync Physical Vinyl Records from record collection/
+    print("\nScanning record collection/ for physical vinyl albums...")
+    rec_dir = os.path.join(APP_DIR, "record collection")
+    vinyl_added = 0
+    if os.path.exists(rec_dir):
+        for p in sorted(glob.glob(os.path.join(rec_dir, "Shelf */shelf.json"))):
+            shelf = os.path.basename(os.path.dirname(p))
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            for a in d.get("albums", []):
+                artist = a.get("artist") or "Unknown Artist"
+                title = a.get("title") or "Unknown Title"
+                pos = a.get("position", 0)
+                hdd_path = f"record collection/{shelf}/#{pos:02d} - {artist} - {title}"
+                if hdd_path in existing_hdd:
+                    continue
+                cat = "Music"
+                if shelf in ("Shelf 14", "Shelf 16"):
+                    cat = "Classical"
+                elif shelf == "Shelf 10":
+                    cat = "Children / Soundtracks"
+                elif shelf == "Shelf 12":
+                    cat = "Box Sets"
+
+                new_rows.append({
+                    'Song Title': title,
+                    'Artist': artist,
+                    'Album': title,
+                    'Status': 'Physical Vinyl (Record Collection)',
+                    'GDrive Copies': 0,
+                    'HDD Copies': 1,
+                    'Category': cat,
+                    'GDrive Path': '',
+                    'HDD Path': hdd_path,
+                    'GDrive Size (MB)': 0.0,
+                    'HDD Size (MB)': 0.0
+                })
+                existing_hdd.add(hdd_path)
+                vinyl_added += 1
+
+    print(f"Added {vinyl_added:,} vinyl albums from record collection.")
+
     # 4. Concatenate and save master library
     if new_rows:
         df_new = pd.DataFrame(new_rows)

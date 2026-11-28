@@ -1,0 +1,671 @@
+{
+  "shelf": "Shelf 10",
+  "photos": [
+    "PXL_20261128_042214036.jpg",
+    "PXL_20261128_042221378.jpg"
+  ],
+  "record_count": 63,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "Sharon, Lois & Bram",
+      "title": "One Elephant, Deux Elephants",
+      "catalog_number": "LFN ...",
+      "label": "Elephant Records",
+      "spine_text": "SHARON, LOIS & BRAM • ONE ELEPHANT, DEUX ELEPHANTS ... ELEPHANT RECORDS LFN ...",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "catalog number cut off"
+    },
+    {
+      "position": 2,
+      "artist": "The Who",
+      "title": "Meaty Beaty Big and Bouncy",
+      "catalog_number": "DL 79184",
+      "label": "Decca",
+      "spine_text": "STEREO DL 79184 ... THE WHO / Meaty Beaty Big and Bouncy",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 3,
+      "artist": "Raffi",
+      "title": "More Singable Songs",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "more singable songs: sung by Raffi ... LITHO IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 4,
+      "artist": "Billy Joel",
+      "title": "52nd Street",
+      "catalog_number": null,
+      "label": "Columbia",
+      "spine_text": "BILLY JOEL 52ND STREET ... LITHO IN CANADA COLUMBIA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn"
+    },
+    {
+      "position": 5,
+      "artist": "Various",
+      "title": "Sesame Street Fever",
+      "catalog_number": "CTW 79005",
+      "label": null,
+      "spine_text": "CTW 79005 SESAME STREET FEVER",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 6,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "black spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 7,
+      "artist": "Sharon, Lois & Bram",
+      "title": "Happy Birthday",
+      "catalog_number": "LFN 8815",
+      "label": "Elephant Records",
+      "spine_text": "Sharon, Lois & Bram HAPPY BIRTHDAY ... Elephant Records LFN 8815 PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 8,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn brown/blue spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "one of ~7 heavily worn spines between \"Happy Birthday\" and \"The King and I\"; exact count of this run is approximate"
+    },
+    {
+      "position": 9,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 10,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 11,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 12,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 13,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 14,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn white spine, faint text unreadable",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "worn run (approximate count)"
+    },
+    {
+      "position": 15,
+      "artist": null,
+      "title": "The King and I (Soundtrack)",
+      "catalog_number": "W740",
+      "label": "Capitol",
+      "spine_text": "THE KING AND I • SOUNDTRACK ... PRODUCED BY CAMARATA(?) ... Capitol W740",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn"
+    },
+    {
+      "position": 16,
+      "artist": null,
+      "title": "Hair (The Original Broadway Cast Recording)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "HAIR ~ THE ORIGINAL BROADWAY CAST RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn"
+    },
+    {
+      "position": 17,
+      "artist": null,
+      "title": "Cats (Complete Original Broadway Cast Recording)",
+      "catalog_number": "2GHS 2031",
+      "label": "Geffen",
+      "spine_text": "CATS COMPLETE ORIGINAL BROADWAY CAST RECORDING 2GHS 2031 GEFFEN RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 18,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Wedding Album",
+      "catalog_number": "BSK 3253",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 3253 CHEECH & CHONG'S WEDDING ALBUM",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 19,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Greatest Hit",
+      "catalog_number": "XBS 3614",
+      "label": "Warner Bros.",
+      "spine_text": "XBS 3614 CHEECH & CHONG'S GREATEST HIT WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 20,
+      "artist": null,
+      "title": "Oliver! (Original Soundtrack Recording)",
+      "catalog_number": "COSD-5501",
+      "label": null,
+      "spine_text": "COSD-5501 OLIVER! ~ AN ORIGINAL SOUNDTRACK RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 21,
+      "artist": null,
+      "title": "Doctor Zhivago (Original Sound Track Album)",
+      "catalog_number": "SIE-6ST",
+      "label": "MGM",
+      "spine_text": "SIE-6ST DOCTOR ZHIVAGO ORIGINAL SOUND TRACK ALBUM",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 22,
+      "artist": null,
+      "title": "The Sting (Original Motion Picture Soundtrack)",
+      "catalog_number": "MCA-390",
+      "label": "MCA",
+      "spine_text": "MCA-390 ORIGINAL MOTION PICTURE SOUNDTRACK FEATURING THE MUSIC OF SCOTT JOPLIN/THE STING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 23,
+      "artist": null,
+      "title": "Music from the Film \"The Violin\"",
+      "catalog_number": "KXL1-0029",
+      "label": null,
+      "spine_text": "KXL1-0029 ... Music from the Film \"THE VIOLIN\" ... Printed in Canada",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 24,
+      "artist": null,
+      "title": "Fiddler on the Roof (Original Motion Picture Soundtrack)",
+      "catalog_number": "UAS 10900",
+      "label": "United Artists",
+      "spine_text": "STEREO UAS • 10900 UNITED ARTISTS • FIDDLER ON THE ROOF • ORIGINAL MOTION PICTURE SOUNDTRACK ... Printed in Canada",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 25,
+      "artist": null,
+      "title": "Fiddler on the Roof",
+      "catalog_number": "70030",
+      "label": "CBS",
+      "spine_text": "CBS ... FIDDLER ON THE ROOF ... 70030",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn"
+    },
+    {
+      "position": 26,
+      "artist": null,
+      "title": "Musical Favorites from Fiddler on the Roof",
+      "catalog_number": "SPC-3???",
+      "label": null,
+      "spine_text": "SPC 3?? ... MUSICAL FAVORITES FROM FIDDLER ON THE ROOF",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "catalog digits unreadable"
+    },
+    {
+      "position": 27,
+      "artist": null,
+      "title": "Silverado (Original Motion Picture Sound Track)",
+      "catalog_number": "XGHS 24080",
+      "label": "Geffen",
+      "spine_text": "SILVERADO Original Motion Picture Sound Track ... XGHS 24080 GEFFEN RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 28,
+      "artist": null,
+      "title": "Oklahoma! (Sound Track)",
+      "catalog_number": "WAO 595",
+      "label": "Capitol",
+      "spine_text": "OKLAHOMA! • SOUND TRACK ... Capitol WAO 595",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 29,
+      "artist": null,
+      "title": "Paris After Dark",
+      "catalog_number": "AMP 20081",
+      "label": null,
+      "spine_text": "AMP 20081 PARIS AFTER DARK ... AMP 20081",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 30,
+      "artist": null,
+      "title": "The Color Purple (Original Motion Picture Soundtrack)",
+      "catalog_number": null,
+      "label": "Qwest",
+      "spine_text": "THE COLOR PURPLE ORIGINAL MOTION PICTURE SO... QWEST RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 31,
+      "artist": "Andersson / Rice / Ulvaeus",
+      "title": "Chess",
+      "catalog_number": "PL2-70500",
+      "label": "RCA",
+      "spine_text": "PL2-70500 CHESS ... PRINTED ... ANDERSSON ULVAEUS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 32,
+      "artist": "Lerner & Loewe",
+      "title": "Camelot (Original Broadway Cast)",
+      "catalog_number": "KOL 5620",
+      "label": "Columbia",
+      "spine_text": "LERNER & LOEWE: CAMELOT RICHARD BURTON, JULIE ANDREWS, RODDY McDOWALL & OTHER MEMBERS OF THE ORIGINAL B'WAY CAST KOL 5620",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 33,
+      "artist": null,
+      "title": "Hello, Dolly! (The Original Broadway Cast Recording)",
+      "catalog_number": "LSOD-1087",
+      "label": "RCA Victor",
+      "spine_text": "LSOD-1087 HELLO, DOLLY! ~ THE ORIGINAL BROADWAY CAST RECORDING DYNAGROOVE",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 34,
+      "artist": null,
+      "title": "Wildcat (An Original Cast Recording)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "WILDCAT ~ AN ORIGINAL CAST RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 35,
+      "artist": "Gilbert & Sullivan",
+      "title": "The Mikado",
+      "catalog_number": "A-4231",
+      "label": "London",
+      "spine_text": "• THE MIKADO—GILBERT & SULLIVAN London A-4231 •",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "box set"
+    },
+    {
+      "position": 36,
+      "artist": null,
+      "title": "Doctor Selavy's Magic Theatre or Swinging at the Stock Exchange (Original Cast Recording)",
+      "catalog_number": "UA-LA196-G",
+      "label": "United Artists",
+      "spine_text": "UA-LA196-G 0698 ORIGINAL CAST RECORDING DOCTOR SELAVY'S MAGIC THEATRE OR SWINGING AT THE STOCK EXCHANGE UNITED ARTISTS STEREO",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 37,
+      "artist": "Prince",
+      "title": "Batdance / 200 Balloons",
+      "catalog_number": "92 12570",
+      "label": "Warner Bros.",
+      "spine_text": "PRINCE \"BATDANCE\"/\"200 BALLOONS\" 92 12570 PRINTED IN CANADA WARNER BROS. RECORDS INC",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "12-inch single"
+    },
+    {
+      "position": 38,
+      "artist": "Vangelis",
+      "title": "Chariots of Fire",
+      "catalog_number": "PD-1-6335",
+      "label": "Polydor",
+      "spine_text": "CHARIOTS OF FIRE VANGELIS POLYDOR PD-1-6335",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 39,
+      "artist": null,
+      "title": "Original Sound Track Recording",
+      "catalog_number": "ENS-2-500?",
+      "label": "Enterprise",
+      "spine_text": "STEREO ENS-2-500? ... ORIGINAL SOUND TRACK RECORDING ... ENTERPRISE RECORDS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "title not legible; catalog last digit unclear"
+    },
+    {
+      "position": 40,
+      "artist": null,
+      "title": "The Big Chill (Music from the Original Motion Picture Soundtrack)",
+      "catalog_number": "MOT-6062",
+      "label": "Motown",
+      "spine_text": "MOT-6062 MOTOWN MUSIC FROM THE ORIGINAL MOTION PICTURE SOUNDTRACK \"THE BIG CHILL\" PRICE CODE G",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 41,
+      "artist": "Sir Adrian Boult",
+      "title": "The Seraphim Guide to the Instruments of the Orchestra",
+      "catalog_number": "S-60234",
+      "label": "Seraphim",
+      "spine_text": "THE SERAPHIM GUIDE TO THE INSTRUMENTS OF THE ORCHESTRA - BOULT SERAPHIM S-60234",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 42,
+      "artist": null,
+      "title": "West Side Story (Original Sound Track Recording)",
+      "catalog_number": "?2070",
+      "label": "Columbia",
+      "spine_text": "?2070 WEST SIDE STORY ORIGINAL SOUND TRACK RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 43,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "tan spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 44,
+      "artist": "Wilhelm Backhaus",
+      "title": "Brahms Piano Recital",
+      "catalog_number": "CS 6021",
+      "label": "London",
+      "spine_text": "CS 6021 BRAHMS PIANO RECITAL — WILHELM BACKHAUS ... LONDON FFSS STEREOPHONIC",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "catalog partly worn"
+    },
+    {
+      "position": 45,
+      "artist": null,
+      "title": "... Classics",
+      "catalog_number": "1003",
+      "label": null,
+      "spine_text": "STEREO ... CLASSICS ... 1003 LITHO'D IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "title mostly illegible"
+    },
+    {
+      "position": 46,
+      "artist": null,
+      "title": "Beverly Hills Cop II (The Motion Picture Soundtrack Album)",
+      "catalog_number": "MCA-6207",
+      "label": "MCA",
+      "spine_text": "MCA-6207 553321 BEVERLY HILLS COP II • The Motion Picture Soundtrack Album LITHO IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 47,
+      "artist": null,
+      "title": "\"Man on the Moon\" Apollo 11 Adventure",
+      "catalog_number": "CSP 160",
+      "label": "Columbia",
+      "spine_text": "\"MAN ON THE MOON\" APOLLO 11 ADVENTURE COLUMBIA CSP 160 Litho in Canada",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 48,
+      "artist": null,
+      "title": "The Unsinkable Molly Brown (MGM Sound Track Album)",
+      "catalog_number": "SE 4232 ST (E)",
+      "label": "MGM",
+      "spine_text": "SE 4232 ST (E) THE UNSINKABLE MOLLY BROWN - MGM Sound Track Album ... SE 4232 ST (E)",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 49,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "black worn spine; \"STEREO\" at end",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 50,
+      "artist": "Bob & Doug McKenzie",
+      "title": "The Great White North",
+      "catalog_number": "ANR-1-1036",
+      "label": "Anthem",
+      "spine_text": "BOB & DOUG McKENZIE GREAT WHITE NORTH ... ANTHEM ANR-1-1036",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 51,
+      "artist": "Monty Python(?)",
+      "title": null,
+      "catalog_number": "9234-1103(?)",
+      "label": "Warner Bros.(?)",
+      "spine_text": "9234-1103 ... ?ONTY PYTHON(?) ... LITHO IN CANADA ... ©1976 WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "faded orange/blue spine"
+    },
+    {
+      "position": 52,
+      "artist": "Cheech & Chong",
+      "title": "Up in Smoke",
+      "catalog_number": "BSK 3249",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 3249 • CHEECH & CHONG/UP IN SMOKE",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 53,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Wedding Album",
+      "catalog_number": "SP 77025",
+      "label": "Ode",
+      "spine_text": "CHEECH & CHONG'S WEDDING ALBUM ODE SP 77025 ... ©1974 A&M/ODE RECORDS PRINTED IN U.S.",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "second copy (Ode pressing); catalog digits slightly unclear"
+    },
+    {
+      "position": 54,
+      "artist": "Kenny Clare & Ronnie Stephenson",
+      "title": "Drum Spectacular",
+      "catalog_number": "STAW 15029(?)",
+      "label": null,
+      "spine_text": "Drum Spectacular – Kenny Clare & Ronnie Stephenson ... STAW 15029",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "catalog assignment to this spine probable"
+    },
+    {
+      "position": 55,
+      "artist": null,
+      "title": "La Bamba (Original Motion Picture Soundtrack)",
+      "catalog_number": "25605-1",
+      "label": "Slash/Warner Bros.",
+      "spine_text": "LA BAMBA, ORIGINAL MOTION PICTURE SOUNDTRACK ... 92 56051 ... SLASH/WARNER BROS. RECORDS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 56,
+      "artist": null,
+      "title": "Last Tango in Paris (Original Motion Picture Score)",
+      "catalog_number": "UA-LA045-F",
+      "label": "United Artists",
+      "spine_text": "UA-LA045-F UNITED ARTISTS ORIGINAL MOTION PICTURE SCORE ... LAST TANGO IN PARIS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn"
+    },
+    {
+      "position": 57,
+      "artist": null,
+      "title": "Dirty Dancing (Original Soundtrack)",
+      "catalog_number": "6408-1-R",
+      "label": "RCA",
+      "spine_text": "6408-1-R \"DIRTY DANCING\" ORIGINAL SOUNDTRACK FROM THE VESTRON MOTION PICTURE ... PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 58,
+      "artist": null,
+      "title": "How the West Was Won (Original Sound Track)",
+      "catalog_number": "1E5",
+      "label": "MGM",
+      "spine_text": "HOW THE WEST WAS WON - Original Sound Track MGM ... 1E5",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 59,
+      "artist": null,
+      "title": "The Rocky Horror Picture Show (Original Sound Track)",
+      "catalog_number": "ODE 21653",
+      "label": "Ode",
+      "spine_text": "THE ROCKY HORROR PICTURE SHOW - ORIGINAL SOUND TRACK - ODE 21653 ℗ 1975 Ode Records",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 60,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "red spine, no legible text",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 61,
+      "artist": "Rodriguez",
+      "title": "Searching for Sugar Man (Original Motion Picture Soundtrack)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "RODRIGUEZ Searching For Sugar Man ORIGINAL MOTION PICTURE SOUNDTRACK",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 62,
+      "artist": null,
+      "title": "Back to the Future (Original Motion Picture Soundtrack)",
+      "catalog_number": "MCA-6144",
+      "label": "MCA",
+      "spine_text": "★★★ MCA-6144 ... Music From The Motion Picture Soundtrack - BACK TO THE FUTURE PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 63,
+      "artist": null,
+      "title": "Les Misérables (Original Broadway Cast Recording)",
+      "catalog_number": "GHS 24151",
+      "label": "Geffen",
+      "spine_text": "GHS 24151 Les Misérables © CML 1986 ORIGINAL BROADWAY CAST RECORDING GEFFEN RECORDS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    }
+  ]
+}

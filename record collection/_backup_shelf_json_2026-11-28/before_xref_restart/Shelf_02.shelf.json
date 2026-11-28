@@ -1,0 +1,426 @@
+{
+  "shelf": "Shelf 02",
+  "photos": [
+    "PXL_20261128_041958488.jpg",
+    "PXL_20261128_042002184.jpg",
+    "PXL_20261128_045835733.jpg",
+    "PXL_20261128_045840911.jpg",
+    "PXL_20261128_045846779.jpg"
+  ],
+  "record_count": 40,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "The Black Eyed Peas",
+      "title": "The Beginning",
+      "catalog_number": "B0015039-01",
+      "label": null,
+      "spine_text": "THE BLACK EYED PEAS  THE BEGINNING  B0015039-01",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 2,
+      "artist": "The Black Keys",
+      "title": "Brothers",
+      "catalog_number": "520266-1",
+      "label": null,
+      "spine_text": "520266-1 The Black Keys  Brothers",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 3,
+      "artist": "Bloc Party",
+      "title": "A Weekend in the City",
+      "catalog_number": "VICE 94598-1",
+      "label": "Vice",
+      "spine_text": "BLOC PARTY. A WEEKEND IN THE CITY  VICE 94598-1  2 LP SET",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 4,
+      "artist": "Blood, Sweat & Tears",
+      "title": "Blood, Sweat & Tears Greatest Hits",
+      "catalog_number": "PC 31170",
+      "label": "Columbia",
+      "spine_text": "PC 31170 BLOOD, SWEAT & TEARS GREATEST HITS  LITHO IN CANADA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 5,
+      "artist": "Blood, Sweat & Tears",
+      "title": "Blood, Sweat and Tears",
+      "catalog_number": "CS 9720",
+      "label": "Columbia",
+      "spine_text": "CS 9720 BLOOD, SWEAT AND TEARS  Litho in Canada",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 6,
+      "artist": "Bloodrock",
+      "title": "Bloodrock 2",
+      "catalog_number": "ST-491",
+      "label": "Capitol",
+      "spine_text": "BLOODROCK 2  Printed in Canada  ST-491",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 7,
+      "artist": "The Blues Brothers",
+      "title": "Made in America",
+      "catalog_number": "XSD 16025",
+      "label": "Atlantic",
+      "spine_text": "BLUES BROTHERS  MADE IN AMERICA  ATLANTIC XSD 16025",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 8,
+      "artist": "The Blues Brothers",
+      "title": "Briefcase Full of Blues",
+      "catalog_number": "KSD 19217",
+      "label": "Atlantic",
+      "spine_text": "BLUES BROTHERS  BRIEFCASE FULL OF BLUES  ATLANTIC KSD 19217  LITHO IN CANADA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 9,
+      "artist": "Bob Dylan",
+      "title": "Blood on the Tracks",
+      "catalog_number": "PC 3323?",
+      "label": "Columbia",
+      "spine_text": "PC 3323? BOB DYLAN BLOOD ON THE TRACKS  LITHO IN CANADA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "last catalog digit faded (likely PC 33235)"
+    },
+    {
+      "position": 10,
+      "artist": "Bob Dylan",
+      "title": "Desire",
+      "catalog_number": "C 33893",
+      "label": "Columbia",
+      "spine_text": "?C 33893 BOB DYLAN DESIRE",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "first catalog letter faded"
+    },
+    {
+      "position": 11,
+      "artist": "Bob Dylan",
+      "title": "Bringing It All Back Home",
+      "catalog_number": "CS 9128",
+      "label": "Columbia",
+      "spine_text": "CS 9128 BOB DYLAN BRINGING IT ALL BACK HOME",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 12,
+      "artist": "Bob Seger & The Silver Bullet Band",
+      "title": "Night Moves",
+      "catalog_number": "ST-11557",
+      "label": "Capitol",
+      "spine_text": "BOB SEGER & THE SILVER BULLET BAND • NIGHT MOVES  ST-11557",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 13,
+      "artist": "Bobby Darin",
+      "title": "Inside Out",
+      "catalog_number": "8142",
+      "label": "Atlantic",
+      "spine_text": "BOBBY DARIN  INSIDE OUT  ATLANTIC 8142 (0698)",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 14,
+      "artist": "Bob Marley and the Wailers",
+      "title": "The Birth of a Legend",
+      "catalog_number": "CAS 1240-2",
+      "label": "Calla",
+      "spine_text": "CAS 1240-2 BOB MARLEY AND THE WAILERS • THE BIRTH OF A LEGEND  LITHO IN CANADA  CALLA STEREO",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "2-LP"
+    },
+    {
+      "position": 15,
+      "artist": "Bob Marley & The Wailers",
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "BOB MARLEY & THE WAILERS",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "medium",
+      "notes": "white spine; only artist printed, no title or catalog visible on spine in any photo"
+    },
+    {
+      "position": 16,
+      "artist": "Boney M",
+      "title": "The Magic of Boney M - Golden Hits",
+      "catalog_number": null,
+      "label": "Atlantic",
+      "spine_text": "THE MAGIC OF BONEY M.  GOLDEN HITS",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "medium",
+      "notes": "gold-striped spine; catalog not legible"
+    },
+    {
+      "position": 17,
+      "artist": "Bread",
+      "title": "The Best of Bread",
+      "catalog_number": null,
+      "label": "Elektra",
+      "spine_text": "[top, faded] ..lektr. .OK..  the best of bread",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "label fragment at top looks like Elektra; catalog not legible"
+    },
+    {
+      "position": 18,
+      "artist": "Boney M",
+      "title": "Nightflight to Venus",
+      "catalog_number": "KSD 50498",
+      "label": "Atlantic",
+      "spine_text": "KSD 50498 — BONEY M — NIGHTFLIGHT TO VENUS",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 19,
+      "artist": "Boston",
+      "title": "Boston",
+      "catalog_number": "PE 34188",
+      "label": "Epic",
+      "spine_text": "PE 34188 BOSTON  EPIC STEREO",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 20,
+      "artist": "David Bowie",
+      "title": "Diamond Dogs",
+      "catalog_number": "CPL1-0576",
+      "label": "RCA",
+      "spine_text": "CPL1-0576  BOWIE — DIAMOND DOGS",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 21,
+      "artist": "David Bowie",
+      "title": "Space Oddity",
+      "catalog_number": "?SP-4813",
+      "label": "RCA",
+      "spine_text": "?SP-4813  SPACE ODDITY — DAVID BOWIE",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "faded pink spine; catalog prefix faded (RCA LSP-4813 reissue)"
+    },
+    {
+      "position": 22,
+      "artist": "Bruce Springsteen",
+      "title": "Darkness on the Edge of Town",
+      "catalog_number": "PC 35318",
+      "label": "Columbia",
+      "spine_text": "PC 35318 BRUCE SPRINGSTEEN DARKNESS ON THE EDGE OF TOWN  LITHO IN CANADA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 23,
+      "artist": "Bruce Springsteen",
+      "title": "Born to Run",
+      "catalog_number": "PC 33795",
+      "label": "Columbia",
+      "spine_text": "PC 33795 BRUCE SPRINGSTEEN BORN TO RUN",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 24,
+      "artist": "Bryan Adams",
+      "title": "Reckless",
+      "catalog_number": "SP-5013",
+      "label": "A&M",
+      "spine_text": "BRYAN ADAMS  RECKLESS  A&M SP-5013  (P)1984 A&M RECORDS INC.",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 25,
+      "artist": "Buddy Holly",
+      "title": "A Rock & Roll Collection",
+      "catalog_number": "MCA2-4009",
+      "label": "MCA",
+      "spine_text": "MCA2-4009 Buddy Holly · A Rock & Roll Collection",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "2-LP"
+    },
+    {
+      "position": 26,
+      "artist": "Bruce Springsteen",
+      "title": "Born in the U.S.A.",
+      "catalog_number": null,
+      "label": "Columbia",
+      "spine_text": "?? ????? [faded]  BORN IN THE U.S.A.  BRUCE SPRINGSTEEN",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "catalog number faded"
+    },
+    {
+      "position": 27,
+      "artist": "Bruce Cockburn",
+      "title": "Salt, Sun and Time",
+      "catalog_number": "TN 16",
+      "label": "True North",
+      "spine_text": "TN 16  SALT, SUN AND TIME — BRUCE COCKBURN",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 28,
+      "artist": "The Byrds",
+      "title": "Greatest Hits",
+      "catalog_number": "EMB 31381",
+      "label": "Embassy",
+      "spine_text": "EMB 31381 THE BYRDS GREATEST HITS",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 29,
+      "artist": "The Cars",
+      "title": "Greatest Hits",
+      "catalog_number": "96 04641",
+      "label": "Elektra",
+      "spine_text": "96 04641  THE CARS  THE CARS GREATEST HITS  ELEKTRA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 30,
+      "artist": "The Cars",
+      "title": "The Cars",
+      "catalog_number": "6E-135",
+      "label": "Elektra",
+      "spine_text": "ELEKTRA 6E-135 STEREO  T H E  C A R S",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 31,
+      "artist": "The Cars",
+      "title": "Shake It Up",
+      "catalog_number": "X5E-567",
+      "label": "Elektra",
+      "spine_text": "ELEKTRA X5E-567 STEREO  THE CARS  SHAKE IT UP",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 32,
+      "artist": "Cat Stevens",
+      "title": "Greatest Hits",
+      "catalog_number": "SP-4519",
+      "label": "A&M",
+      "spine_text": "CAT STEVENS  GREATEST HITS  A&M SP-4519",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 33,
+      "artist": "Cat Stevens",
+      "title": "Foreigner",
+      "catalog_number": "SP4391",
+      "label": "A&M",
+      "spine_text": "CAT STEVENS  FOREIGNER  A&M SP4391  0598",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 34,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[black spine, torn top, no legible text]",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "low",
+      "notes": "between Foreigner and Tea for the Tillerman"
+    },
+    {
+      "position": 35,
+      "artist": "Cat Stevens",
+      "title": "Tea for the Tillerman",
+      "catalog_number": "SP 4280",
+      "label": "A&M",
+      "spine_text": "..STEVENS · TEA FOR THE TILLERMAN  A&M SP 4280",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 36,
+      "artist": "Chuck Mangione",
+      "title": "Tarantella",
+      "catalog_number": "SP-6513",
+      "label": "A&M",
+      "spine_text": "CHUCK MANGIONE  TARANTELLA  A&M SP-6513  (P)1981 A&M RECORDS, INC.",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 37,
+      "artist": "The Cars",
+      "title": "Panorama",
+      "catalog_number": "X5E-514",
+      "label": "Elektra",
+      "spine_text": "ELEKTRA X5E-514 STEREO  THE CARS • PANORAMA",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 38,
+      "artist": "Cat Stevens",
+      "title": "Catch Bull at Four",
+      "catalog_number": "SP 4365",
+      "label": "A&M",
+      "spine_text": "CAT STEVENS  CATCH BULL AT FOUR  A&M SP 4365  (P)1972 A&M RECORDS, INC.",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 39,
+      "artist": "Creedence Clearwater Revival",
+      "title": "Cosmo's Factory",
+      "catalog_number": "8402",
+      "label": "Fantasy",
+      "spine_text": "FANTASY STEREO 8402  COSMO'S FACTORY",
+      "photo": "PXL_20261128_045835733.jpg",
+      "confidence": "high",
+      "notes": "artist not printed on visible spine portion"
+    },
+    {
+      "position": 40,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[thick black object at right end, torn cardboard top, no text]",
+      "photo": "PXL_20261128_045846779.jpg",
+      "confidence": "low",
+      "notes": "rightmost; much thicker than an LP spine and stands lower - possibly a box set or not a record"
+    }
+  ]
+}

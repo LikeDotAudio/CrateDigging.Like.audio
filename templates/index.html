@@ -1018,6 +1018,8 @@
                     <option value="In Both Collections">In Both Collections</option>
                     <option value="Google Drive Only">Google Drive Only</option>
                     <option value="HDD Only">HDD Only</option>
+                    <option value="Physical Vinyl (Record Collection)">📦 Physical Vinyl (Record Shelves)</option>
+                    <option value="Online Playlist (Google / YouTube)">☁️ Online Playlists (YouTube Music)</option>
                 </select>
 
                 <select id="limitFilter" class="select-filter" onchange="applyFilters()">
@@ -1367,7 +1369,14 @@
                         <button class="btn btn-sm rec-view-btn" id="recViewTable" onclick="setRecordsView('table')">&#9776; Table</button>
                         <button class="btn btn-sm rec-view-btn" id="recViewPlan" onclick="setRecordsView('plan')">A&rarr;Z Sort plan</button>
                     </div>
-                    <label id="recColsWrap" style="font-size: 0.75rem; color: var(--text-secondary);">Cubbies per row
+                    <label id="recordsRoomLayoutWrap" style="font-size: 0.75rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.35rem;">
+                        <span>Room Layout</span>
+                        <select id="recordsRoomLayoutSelect" class="select-filter" style="padding: 0.2rem 0.4rem; font-weight: 500;" onchange="recordsRoomLayoutMode = this.value; renderShelfWall();">
+                            <option value="room" selected>🏢 Physical Units (Tower 2×4 + Credenza 4×2)</option>
+                            <option value="flat">▦ Flat Grid (All Cubbies)</option>
+                        </select>
+                    </label>
+                    <label id="recColsWrap" style="font-size: 0.75rem; color: var(--text-secondary); display: none;">Cubbies per row
                         <select id="recCols" class="select-filter" style="padding: 0.2rem 0.4rem;" onchange="renderShelfWall(); if (recordsView === 'plan') renderSortPlan();">
                             <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
                         </select>
@@ -1762,6 +1771,22 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <button class="close-btn" onclick="closeSidecarModal()">&times;</button>
             </div>
             <pre id="sidecarJsonContent" style="background: var(--bg-primary); padding: 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; max-height: 480px; overflow-y: auto; color: #a5f3fc; border: 1px solid var(--border-color);"></pre>
+        </div>
+    </div>
+
+    <!-- Modal: Physical Room Shelving Unit Photo (Tower or Credenza) -->
+    <div class="modal-overlay" id="roomPhotoModal" onclick="if (event.target === this) this.style.display='none'">
+        <div class="modal-card" style="max-width: 960px; width: 95vw; max-height: 92vh; text-align: center;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="roomPhotoTitle" style="font-size: 1.15rem; color: var(--accent-orange); font-weight: 600; margin: 0;">Physical Shelving Unit Photo</h3>
+                    <div id="roomPhotoSub" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">Physical layout of your vinyl record crates</div>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('roomPhotoModal').style.display='none'">&times;</button>
+            </div>
+            <div style="padding: 0.5rem; max-height: 80vh; overflow-y: auto;">
+                <img id="roomPhotoImage" src="" style="max-width: 100%; height: auto; max-height: 75vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,0.5);" alt="Room Shelving Unit Photo" />
+            </div>
         </div>
     </div>
 
@@ -3603,11 +3628,13 @@ Select a song from the library list on the left to read and inspect its full lyr
             document.getElementById('recViewShelves').classList.toggle('active', v === 'shelves');
             document.getElementById('recViewTable').classList.toggle('active', v === 'table');
             document.getElementById('recordsWallWrap').style.display = v === 'shelves' ? 'block' : 'none';
-            document.getElementById('recColsWrap').style.display = v === 'shelves' ? '' : 'none';
+            const roomWrap = document.getElementById('recordsRoomLayoutWrap');
+            if (roomWrap) roomWrap.style.display = v === 'shelves' ? 'inline-flex' : 'none';
+            const colWrap = document.getElementById('recColsWrap');
+            if (colWrap) colWrap.style.display = (v === 'plan' || (v === 'shelves' && recordsRoomLayoutMode === 'flat')) ? '' : 'none';
             document.getElementById('recordsTableWrap').style.display = v === 'table' ? 'block' : 'none';
             document.getElementById('recViewPlan').classList.toggle('active', v === 'plan');
             document.getElementById('recordsPlanWrap').style.display = v === 'plan' ? 'block' : 'none';
-            if (v === 'plan') document.getElementById('recColsWrap').style.display = '';
             if (v === 'plan' && recordsData) renderSortPlan();
         }
 
@@ -3835,6 +3862,24 @@ Select a song from the library list on the left to read and inspect its full lyr
             renderShelfWall();
             if (recordsFocusFolder) document.getElementById('recordsFocus').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+        let recordsRoomLayoutMode = 'room';
+        function viewRoomPhoto(unit) {
+            const modal = document.getElementById('roomPhotoModal');
+            const img = document.getElementById('roomPhotoImage');
+            const title = document.getElementById('roomPhotoTitle');
+            const sub = document.getElementById('roomPhotoSub');
+            if (unit === 'tower') {
+                title.textContent = 'Unit 1: Vertical Tower (2×4) — Shelves 01 to 08';
+                sub.textContent = '8 Cubbies · Left column: Shelves 01, 03, 05, 07 · Right column: Shelves 02, 04, 06, 08';
+                img.src = '/api/records/room_photo?unit=tower';
+            } else {
+                title.textContent = 'Unit 2: Horizontal Credenza (4×2) — Shelves 09 to 16';
+                sub.textContent = '8 Cubbies · Top row: Shelves 09, 11, 13, 15 · Bottom row: Shelves 10, 12, 14, 16';
+                img.src = '/api/records/room_photo?unit=credenza';
+            }
+            modal.style.display = 'flex';
+        }
+
         function renderShelfWall() {
             if (!recordsData) return;
             const f = recordsFilterState();
@@ -3844,9 +3889,64 @@ Select a song from the library list on the left to read and inspect its full lyr
             const byFolder = {};
             recordsAll.forEach(r => (byFolder[r.folder] = byFolder[r.folder] || []).push(r));
             Object.values(byFolder).forEach(a => a.sort((x, y) => x.position - y.position));
-            let shelves = recordsData.shelves || [];
-            if (f.shelf) shelves = shelves.filter(s => s.folder === f.shelf);
-            wall.innerHTML = shelves.map(s => cubbyHTML(s, byFolder[s.folder] || [], f, false)).join('');
+
+            if (!f.shelf && recordsRoomLayoutMode === 'room') {
+                const colWrap = document.getElementById('recColsWrap');
+                if (colWrap) colWrap.style.display = 'none';
+                const towerShelves = ['Shelf 01', 'Shelf 02', 'Shelf 03', 'Shelf 04', 'Shelf 05', 'Shelf 06', 'Shelf 07', 'Shelf 08'];
+                const credenzaShelves = ['Shelf 09', 'Shelf 11', 'Shelf 13', 'Shelf 15', 'Shelf 10', 'Shelf 12', 'Shelf 14', 'Shelf 16'];
+
+                const shelfMap = {};
+                (recordsData.shelves || []).forEach(s => shelfMap[s.folder] = s);
+
+                const towerHTML = towerShelves.map(fId => {
+                    const s = shelfMap[fId] || { folder: fId, shelf: fId };
+                    return cubbyHTML(s, byFolder[fId] || [], f, false);
+                }).join('');
+
+                const credenzaHTML = credenzaShelves.map(fId => {
+                    const s = shelfMap[fId] || { folder: fId, shelf: fId };
+                    return cubbyHTML(s, byFolder[fId] || [], f, false);
+                }).join('');
+
+                wall.innerHTML = `
+                    <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start;">
+                        <!-- Unit 1: Vertical Tower (2x4) -->
+                        <div style="flex: 1 1 360px; max-width: 480px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <div>
+                                    <h3 style="font-size: 0.95rem; color: var(--accent-orange); margin: 0; font-weight: 600;">Tower Unit (2×4 Vertical)</h3>
+                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Shelves 01 – 08 · 8 Cubbies (Left: 1,3,5,7 | Right: 2,4,6,8)</span>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" onclick="viewRoomPhoto('tower')" title="View real photo of this shelving unit">📷 View Photo</button>
+                            </div>
+                            <div class="shelf-wall" style="--cols: 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                                ${towerHTML}
+                            </div>
+                        </div>
+
+                        <!-- Unit 2: Horizontal Credenza (4x2) -->
+                        <div style="flex: 2 1 650px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <div>
+                                    <h3 style="font-size: 0.95rem; color: #38bdf8; margin: 0; font-weight: 600;">Credenza Unit (4×2 Horizontal)</h3>
+                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Shelves 09 – 16 · 8 Cubbies (Top: 9, 11, 13, 15 | Bottom: 10, 12, 14, 16)</span>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" onclick="viewRoomPhoto('credenza')" title="View real photo of this shelving unit">📷 View Photo</button>
+                            </div>
+                            <div class="shelf-wall" style="--cols: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+                                ${credenzaHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const colWrap = document.getElementById('recColsWrap');
+                if (colWrap) colWrap.style.display = (!f.shelf && recordsView === 'shelves') ? '' : 'none';
+                let shelves = recordsData.shelves || [];
+                if (f.shelf) shelves = shelves.filter(s => s.folder === f.shelf);
+                wall.innerHTML = shelves.map(s => cubbyHTML(s, byFolder[s.folder] || [], f, false)).join('');
+            }
             const focusEl = document.getElementById('recordsFocus');
             const fs = recordsFocusFolder && (recordsData.shelves || []).find(s => s.folder === recordsFocusFolder);
             if (fs) {

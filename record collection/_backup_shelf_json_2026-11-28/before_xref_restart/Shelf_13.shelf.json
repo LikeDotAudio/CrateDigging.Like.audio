@@ -1,0 +1,674 @@
+{
+  "shelf": "Shelf 13",
+  "photos": [
+    "PXL_20261128_042302569.jpg",
+    "PXL_20261128_042307755.jpg"
+  ],
+  "record_count": 65,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "The Statler Brothers",
+      "title": "The Best of the Statler Brothers",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "THE BEST OF THE STA..ER BROTH..RS ... G2 (faint, at left edge)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "low"
+    },
+    {
+      "position": 2,
+      "artist": "Strawbs",
+      "title": "Ghosts",
+      "catalog_number": "SP-4506",
+      "label": "A&M",
+      "spine_text": "STRAWBS-GHOSTS A&M SP-4506 Litho in Canada",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 3,
+      "artist": "Sly & the Family Stone",
+      "title": "Greatest Hits",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "SLY & THE FAMILY STONE GREATEST HITS",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 4,
+      "artist": "Steely Dan",
+      "title": "Katy Lied",
+      "catalog_number": null,
+      "label": "ABC",
+      "spine_text": "STEELY DAN · KATY LIED ... LITHO IN CANADA ABC RECORDS, INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 5,
+      "artist": "Steely Dan",
+      "title": "Aja",
+      "catalog_number": "0076732168813",
+      "label": "ABC",
+      "spine_text": "0076732168813 STEELY DAN · AJA ABC RECORDS, INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 6,
+      "artist": "Steely Dan",
+      "title": "Can't Buy a Thrill",
+      "catalog_number": "MCA-37040",
+      "label": "MCA",
+      "spine_text": "MCA-37040 Steely Dan Can't Buy A Thrill (script) LITHO IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 7,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "(purple spine, no legible text)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 8,
+      "artist": "Steppenwolf",
+      "title": "Early Steppenwolf",
+      "catalog_number": "DS 50060",
+      "label": "Dunhill",
+      "spine_text": "EARLY STEPPENWOLF DS 50060 (faded)",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 9,
+      "artist": "Steppenwolf",
+      "title": "Steppenwolf 7",
+      "catalog_number": "DS 50090",
+      "label": "Dunhill",
+      "spine_text": "DS 50090 STEPPENWOLF 7 Printed in Canada",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 10,
+      "artist": "Steppenwolf",
+      "title": "For Ladies Only",
+      "catalog_number": "DSX 50110",
+      "label": "Dunhill",
+      "spine_text": "DSX 50110 STEPPENWOLF FOR LADIES ONLY Printed in Canada",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 11,
+      "artist": "Stephen Stills",
+      "title": "Stills",
+      "catalog_number": "PC 33575",
+      "label": "Columbia",
+      "spine_text": "PC 33575 STEPHEN ST... LITHO IN CANADA COLUMBIA STEREO 0798",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium",
+      "notes": "title inferred from catalog number; spine title worn"
+    },
+    {
+      "position": 12,
+      "artist": "Stephen Stills",
+      "title": "Stephen Stills 2",
+      "catalog_number": "SD-7206",
+      "label": "Atlantic",
+      "spine_text": "STEPHEN STILLS 2 ... ATLANTIC SD-72.. (faded)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 13,
+      "artist": "Steve Miller Band",
+      "title": "Fly Like an Eagle",
+      "catalog_number": "ST-11497",
+      "label": "Capitol",
+      "spine_text": "STEVE MILLER BAND · FLY LIKE AN EAGLE ... PRINTED IN CANADA ST-11497",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 14,
+      "artist": "Stevie Wonder",
+      "title": "Innervisions",
+      "catalog_number": "0050109052617",
+      "label": null,
+      "spine_text": "Stevie Wonder INNERVISIONS 0050109052617",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 15,
+      "artist": "Stevie Wonder",
+      "title": "Fulfillingness' First Finale",
+      "catalog_number": null,
+      "label": "Tamla",
+      "spine_text": "STEVIE WONDER  FULFILLINGNESS' FIRST FINALE (faded red, partly legible)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "low"
+    },
+    {
+      "position": 16,
+      "artist": "Stevie Wonder",
+      "title": "Songs in the Key of Life",
+      "catalog_number": null,
+      "label": "Tamla",
+      "spine_text": "Tamla(R)  Songs In The Key Of Life  Stevie Wonder  (catalog fragment illegible)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 17,
+      "artist": "Stevie Wonder",
+      "title": "Talking Book",
+      "catalog_number": "T6-319S1",
+      "label": "Tamla",
+      "spine_text": "T6-319S1 STEVIE WONDER TALKING BOOK STEREO",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 18,
+      "artist": "Stevie Wonder",
+      "title": "Journey Through the Secret Life of Plants",
+      "catalog_number": "T13-371N2",
+      "label": "Tamla",
+      "spine_text": "TAMLA T13-371N2 STEVIE WONDER'S JOURNEY THROUGH THE SECRET LIFE OF PLANTS (P)1979 Motown",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 19,
+      "artist": "The Steve Miller Band",
+      "title": "Greatest Hits 1974-78",
+      "catalog_number": "SO-11872",
+      "label": "Capitol",
+      "spine_text": "THE STEVE MILLER BAND · GREATEST HITS 1974-78 LITHO IN CANADA SO-11872",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 20,
+      "artist": "The Steve Miller Band",
+      "title": "Abracadabra",
+      "catalog_number": "ST-12216",
+      "label": "Capitol",
+      "spine_text": "THE STEVE MILLER BAND · ABRACADABRA ST-12216",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 21,
+      "artist": "Steve Miller Band",
+      "title": "Fly Like an Eagle",
+      "catalog_number": "SW-11497",
+      "label": "Capitol",
+      "spine_text": "STEVE MILLER BAND · FLY LIKE AN EAGLE PRINTED IN CANADA SW-11497",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "second copy"
+    },
+    {
+      "position": 22,
+      "artist": "The Steve Miller Band",
+      "title": "Book of Dreams",
+      "catalog_number": "SW-11630",
+      "label": "Capitol",
+      "spine_text": "THE STEVE MILLER BAND · BOOK OF DREAMS PRINTED IN CANADA SW-11630",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 23,
+      "artist": "Steve Winwood",
+      "title": "Chronicles",
+      "catalog_number": "W1 25660",
+      "label": "Island",
+      "spine_text": "STEVE WINWOOD  CHRONICLES 557462  W1 25660 LITHO IN CANADA ISLAND RECORDS LTD",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 24,
+      "artist": "Stonebolt",
+      "title": "Keep It Alive",
+      "catalog_number": "RKL1-0357",
+      "label": "Parachute",
+      "spine_text": "RKL1-0357 STONEBOLT/KEEP IT ALIVE PARACHUTE ... PRINTED IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 25,
+      "artist": "Stonebolt",
+      "title": null,
+      "catalog_number": null,
+      "label": "Parachute",
+      "spine_text": "STONEBOLT ... PARACHUTE RR.. PRINTED IN CANADA (worn)",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "medium",
+      "notes": "title not legible (possibly self-titled)"
+    },
+    {
+      "position": 26,
+      "artist": "Styx",
+      "title": "Cornerstone",
+      "catalog_number": "SP-3711",
+      "label": "A&M",
+      "spine_text": "STYX  CORNERSTONE  A&M SP-3711 (P)1979 A&M RECORDS INC PRINTED IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 27,
+      "artist": "Styx",
+      "title": "Equinox",
+      "catalog_number": "SP-4559",
+      "label": "A&M",
+      "spine_text": "STYX EQUINOX A&M SP-4559 (P)1975 A&M RECORDS INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 28,
+      "artist": "Styx",
+      "title": "The Grand Illusion",
+      "catalog_number": "SP-4637",
+      "label": "A&M",
+      "spine_text": "STYX  THE GRAND ILLUSION  A&M SP-4637 (P)1977 A&M RECORDS INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 29,
+      "artist": "Sufjan Stevens",
+      "title": "All Delighted People EP",
+      "catalog_number": "AKR 075",
+      "label": "Asthmatic Kitty",
+      "spine_text": "SUFJAN STEVENS ALL DELIGHTED PEOPLE EP ASTHMATIC KITTY RECORDS AKR 075",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 30,
+      "artist": "Supertramp",
+      "title": "...Famous Last Words...",
+      "catalog_number": "SP-3732",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP \"...famous last words...\" A&M SP-3732 (P)1982 A&M RECORDS",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 31,
+      "artist": "Supertramp",
+      "title": "Breakfast in America",
+      "catalog_number": "SP-3708",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP BREAKFAST IN AMERICA A&M SP-3708 (0898) (P)1979 A&M RECORDS, INC.",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 32,
+      "artist": "Supertramp",
+      "title": "Paris",
+      "catalog_number": "SP-6702",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP PARIS A&M SP-6702 (P)1980 A&M RECORDS, INC.",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 33,
+      "artist": "Supertramp",
+      "title": "Indelibly Stamped",
+      "catalog_number": "SP-4311",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP ... SP 4311 (P)1974 A&M RECORDS INC (worn)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium",
+      "notes": "title inferred from catalog number"
+    },
+    {
+      "position": 34,
+      "artist": "Supertramp",
+      "title": "Crime of the Century",
+      "catalog_number": "SP-3647",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP CRIME OF THE CENTURY A&M SP-3647 (P)1975 A&M RECORDS INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 35,
+      "artist": "Supertramp",
+      "title": "Crisis? What Crisis?",
+      "catalog_number": "SP-4560",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP CRISIS? WHAT CRISIS? A&M SP-4560 (P)1977(?) A&M",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 36,
+      "artist": "Supertramp",
+      "title": "Even in the Quietest Moments",
+      "catalog_number": "SP-4634",
+      "label": "A&M",
+      "spine_text": "SUPERTRAMP EVEN IN THE QUIETEST MOMENTS A&M SP-4634 (P)1977 A&M RECORDS INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 37,
+      "artist": "The Supremes",
+      "title": "At Their Best",
+      "catalog_number": "M7-904R1",
+      "label": "Motown",
+      "spine_text": "M7-904R1 MOTOWN \"THE SUPREMES . . . AT THEIR BEST\"",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 38,
+      "artist": "Synergy",
+      "title": "Electronic Realizations for Rock Orchestra",
+      "catalog_number": "9167-98009",
+      "label": "Passport",
+      "spine_text": "9167-98009(?) SYNERGY ELECTRONIC REALIZATIONS FOR ROCK ORCHESTRA LITHO IN CANADA PASSPORT RECORDS, INC.",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "catalog attribution uncertain"
+    },
+    {
+      "position": 39,
+      "artist": "Tame Impala",
+      "title": "Lonerism",
+      "catalog_number": "MODVL161",
+      "label": "Modular",
+      "spine_text": "TAME IMPALA · LONERISM MODVL161 MODULAR",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 40,
+      "artist": "Tammy Wynette",
+      "title": "Tammy's Greatest Hits",
+      "catalog_number": "BN 26486",
+      "label": "Epic",
+      "spine_text": "BN 26486 TAMMY WYNETTE · TAMMY'S GREATEST HITS EPIC LITHO IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 41,
+      "artist": "Technotronic",
+      "title": "Pump Up the Jam",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "...NOTRONIC  PUMP.. THE JAM (worn)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 42,
+      "artist": "Them Crooked Vultures",
+      "title": "Them Crooked Vultures",
+      "catalog_number": "B0013785-01",
+      "label": "DGC/Interscope",
+      "spine_text": "THEM CROOKED VULTURES B0013785-01",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 43,
+      "artist": "Ted Nugent",
+      "title": "State of Shock",
+      "catalog_number": "FE 36000",
+      "label": "Epic",
+      "spine_text": "FE 36000 TED NUGENT STATE OF SHOCK ... LITHO IN CANADA EPIC STEREO",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 44,
+      "artist": "Teenage Head",
+      "title": null,
+      "catalog_number": "PEC S0534",
+      "label": null,
+      "spine_text": "PEC S0534 TEENAGE HEAD ... Printed in Canada",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium",
+      "notes": "artist/title text may be the album title; catalog as read"
+    },
+    {
+      "position": 45,
+      "artist": "Three Dog Night",
+      "title": "It Ain't Easy",
+      "catalog_number": "DS 50078",
+      "label": "Dunhill",
+      "spine_text": "50078 THREE DOG NIGHT · IT AIN'T EASY ABC RECORDS INC",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 46,
+      "artist": "TLC",
+      "title": "Waterfalls",
+      "catalog_number": "73008-24108-1",
+      "label": "LaFace",
+      "spine_text": "LaFace 73008-24108-1 TLC waterfalls LITHO IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "12-inch single"
+    },
+    {
+      "position": 47,
+      "artist": "Tom Jones",
+      "title": "The Golden Hits",
+      "catalog_number": "MIP-L 9319",
+      "label": "London",
+      "spine_text": "TOM JONES  THE GOLDEN HITS ... LONDON MIP-L 9319 (partly obscured)",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 48,
+      "artist": "Three Dog Night",
+      "title": "Joy to the World - Their Greatest Hits",
+      "catalog_number": "DSD-50178",
+      "label": "Dunhill/ABC",
+      "spine_text": "DSD-50178 THREE DOG NIGHT · JOY TO THE WORLD - THEIR GREATEST HITS ABC RECORDS, INC.",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 49,
+      "artist": "Three Dog Night",
+      "title": "Hard Labor",
+      "catalog_number": "DSD 50168",
+      "label": "Dunhill",
+      "spine_text": "DSD 50168 THREE DOG NIGHT - HARD LABOR PRICE CODE G",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 50,
+      "artist": "Tom Waits",
+      "title": "Rain Dogs",
+      "catalog_number": "ISL-1065",
+      "label": "Island",
+      "spine_text": "ISLAND RECORDS, INC. ISL-1065 TOM WAITS · RAIN DOGS",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 51,
+      "artist": "Dolly Parton, Linda Ronstadt, Emmylou Harris",
+      "title": "Trio",
+      "catalog_number": "92 54911",
+      "label": "Warner Bros.",
+      "spine_text": "DOLLY PARTON, LINDA RONSTADT, EMMYLOU HARRIS · TRIO 92 5491? PRINTED IN CANADA WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 52,
+      "artist": "Three Dog Night",
+      "title": "Cyan",
+      "catalog_number": "DSX 50158",
+      "label": "Dunhill",
+      "spine_text": "DSX 50158 CYAN  THREE DOG NIGHT DUNHILL RECORDS",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 53,
+      "artist": "Vampire Weekend",
+      "title": "Contra",
+      "catalog_number": "XLLP429",
+      "label": "XL",
+      "spine_text": "VAMPIRE WEEKEND: CONTRA XL LP 429",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 54,
+      "artist": "Vampire Weekend",
+      "title": "Vampire Weekend",
+      "catalog_number": "XLLP318",
+      "label": "XL",
+      "spine_text": "XL VAMPIRE WEEKEND XLLP318 LITHO IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 55,
+      "artist": "Village People",
+      "title": "Go West",
+      "catalog_number": null,
+      "label": "Casablanca",
+      "spine_text": "VILLAGE PEOPLE ..GO WEST .. CASABLANCA RECORD AND FILMWORKS INC NBLP-71..",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 56,
+      "artist": "Van Morrison",
+      "title": "Moondance",
+      "catalog_number": "1835",
+      "label": "Warner Bros.",
+      "spine_text": "1835 MOON DANCE / VAN MORRISON",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 57,
+      "artist": "Van Halen",
+      "title": "Diver Down",
+      "catalog_number": "XBS 3677",
+      "label": "Warner Bros.",
+      "spine_text": "XBS 3677 VAN HALEN DIVER DOWN WARNER BROS. RECORDS INC. PRINTED IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "catalog first letters uncertain (BSK 3677?)"
+    },
+    {
+      "position": 58,
+      "artist": "Van Halen",
+      "title": "5150",
+      "catalog_number": "92 53941",
+      "label": "Warner Bros.",
+      "spine_text": "VAN HALEN 5150 92 53941 WARNER BROS. RECORDS INC. PRINTED IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 59,
+      "artist": "Vardi",
+      "title": "Hot Rocks",
+      "catalog_number": "SP-9034",
+      "label": "A&M",
+      "spine_text": "VARDI  HOT ROCKS  A&M SP-9034 (P)1978 A&M RECORDS OF CANADA, LTD.",
+      "photo": "PXL_20261128_042307755.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 60,
+      "artist": "U2",
+      "title": "The Joshua Tree",
+      "catalog_number": "ISX 1127",
+      "label": "Island",
+      "spine_text": "ISLAND RECORDS INC ISX 1127 T H E  J O S H U A  T R E E  U 2  PRICE CODE",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 61,
+      "artist": "U2",
+      "title": "Rattle and Hum",
+      "catalog_number": null,
+      "label": "Island",
+      "spine_text": "U2 RATTLE AND HUM PRICE CODE N IS2-...",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 62,
+      "artist": "Tom Rush",
+      "title": "The New Album",
+      "catalog_number": "EKL-308",
+      "label": "Elektra",
+      "spine_text": "TOM RUSH / THE NEW ALBUM ELEKTRA EKL-308",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 63,
+      "artist": "Tomita",
+      "title": "Pictures at an Exhibition",
+      "catalog_number": "ARL1-0838",
+      "label": "RCA",
+      "spine_text": "ARL1-0838 MOUSSORGSKY PICTURES AT AN EXHIBITION TOMITA LITHO IN CANADA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 64,
+      "artist": "Toto",
+      "title": "Toto IV",
+      "catalog_number": "FC 37728",
+      "label": "Columbia",
+      "spine_text": "FC 37728 TOTO IV COLUMBIA",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 65,
+      "artist": "Traveling Wilburys",
+      "title": "The Traveling Wilburys Collection",
+      "catalog_number": "RHI1 224316",
+      "label": "Rhino",
+      "spine_text": "THE TRAVELING WILBURYS COLLECTION · 3-LP SET RHI1 224316",
+      "photo": "PXL_20261128_042302569.jpg",
+      "confidence": "high",
+      "notes": "3-LP box set"
+    }
+  ]
+}

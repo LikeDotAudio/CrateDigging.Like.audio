@@ -1,0 +1,676 @@
+{
+  "shelf": "Shelf 01",
+  "photos": [
+    "PXL_20261128_041930664.jpg",
+    "PXL_20261128_041938234.jpg",
+    "PXL_20261128_041946332.jpg",
+    "PXL_20261128_045807866.jpg",
+    "PXL_20261128_045814182.jpg",
+    "PXL_20261128_045823604.jpg"
+  ],
+  "record_count": 64,
+  "albums": [
+    {
+      "position": 1,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] cream worn spine with black inner edge and gray band",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 2,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] pinkish-cream worn spine with red marks",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 3,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] magenta/pink glossy photo spine (dark hair, green/yellow image)",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 4,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] red spine with blocky red/blue image pattern",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 5,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] yellow polka-dot spine with light-blue patches, gray/white edge",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 6,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] dark brown glossy photo spine",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 7,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] black worn spine with white wear",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "checked in all 3 new close shots; no printed text visible"
+    },
+    {
+      "position": 8,
+      "artist": "ABBA",
+      "title": "Super Trouper",
+      "catalog_number": "XSD 16023",
+      "label": "Atlantic",
+      "spine_text": "XSD 16023 ABBA SUPER TROUPER ... PRINTED IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 9,
+      "artist": "Aretha Franklin",
+      "title": "The Best Of",
+      "catalog_number": "ATL 50 761",
+      "label": "Atlantic",
+      "spine_text": "ATL 50 761 (MS/MT 5565) ARETHA FRANKLIN/THE BEST OF ... STEREO",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 10,
+      "artist": "Alice Cooper",
+      "title": "Alice Cooper's Greatest Hits",
+      "catalog_number": "W2803",
+      "label": "Warner Bros.",
+      "spine_text": "W2803 ALICE COOPER'S GREATEST HITS (P)1974 WARNER BROS. RECORDS INC",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 11,
+      "artist": "Alice Cooper",
+      "title": "Welcome to My Nightmare",
+      "catalog_number": "SD 18130",
+      "label": "Atlantic",
+      "spine_text": "ALICE COOPER  WELCOME TO MY NIGHTMARE  ATLANTIC SD 18130  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 12,
+      "artist": "Alice Cooper",
+      "title": "Alice Cooper Goes to Hell",
+      "catalog_number": "BS 2896",
+      "label": "Warner Bros.",
+      "spine_text": "BS 2896 ALICE COOPER GOES TO HELL (P)1976 WARNER BROS. RECORDS INC",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 13,
+      "artist": "Alice Cooper",
+      "title": "Special Forces",
+      "catalog_number": "BSK 3581",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 358. ALICE COOPER SPECIAL FORCES (P)1981 WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 14,
+      "artist": "AC/DC",
+      "title": "Back in Black",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[catalog illegible] AC/DC·BACK IN BLACK",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 15,
+      "artist": "The Alan Parsons Project",
+      "title": "The Turn of a Friendly Card",
+      "catalog_number": "AL 9518",
+      "label": "Arista",
+      "spine_text": "AL 9518 THE ALAN PARSONS PROJECT  THE TURN OF A FRIENDLY CARD  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 16,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "QC LITY V : 786 (C) ... V 1786 [beige, heavily worn, only bottoms of letters]",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "unreadable in new and old shots"
+    },
+    {
+      "position": 17,
+      "artist": "Al Jarreau",
+      "title": "Ain't No Sunshine",
+      "catalog_number": null,
+      "label": "Warner (WEA logo)",
+      "spine_text": "AIN'T NO SUNSHINE  AL JARREAU  |W|A|A|",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "medium",
+      "notes": "white spine; the (P)1975 Warner text nearby belongs to History (pos 18)"
+    },
+    {
+      "position": 18,
+      "artist": "America",
+      "title": "History/America's Greatest Hits",
+      "catalog_number": "BSK 3110",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 3110 HISTORY/AMERICA'S GREATEST HITS (P)1975 WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 19,
+      "artist": "America",
+      "title": "America",
+      "catalog_number": "BS 2576",
+      "label": "Warner Bros.",
+      "spine_text": "BS 2576 AMERICA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 20,
+      "artist": "ABBA",
+      "title": "Voulez-Vous",
+      "catalog_number": "XSD 16000",
+      "label": "Atlantic",
+      "spine_text": "XSD 16000 ABBA VOULEZ-VOUS  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 21,
+      "artist": "ABBA",
+      "title": "Greatest Hits",
+      "catalog_number": "SD 18189",
+      "label": "Atlantic",
+      "spine_text": "ABBA  GREATEST HITS  LITHO IN CANADA  ATLANTIC SD 18189",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 22,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "A.E .. ..E BAND [beige, worn]  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "possibly another Average White Band title (fragment ends 'BAND'), not confirmed"
+    },
+    {
+      "position": 23,
+      "artist": "Average White Band",
+      "title": "Cut the Cake",
+      "catalog_number": null,
+      "label": "Atlantic",
+      "spine_text": "AVERAGE WHITE BAND  CUT THE CAKE  LITHO IN CANADA  ATLANTIC S..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 24,
+      "artist": "The Alan Parsons Project",
+      "title": "Tales of Mystery and Imagination",
+      "catalog_number": "T-539",
+      "label": "20th Century Records",
+      "spine_text": "T-539 TALES OF MYSTERY AND IMAGINATION - THE ALAN PARSONS PROJECT  PRINTED IN CANADA  20TH CENTURY RECORDS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 25,
+      "artist": "Art Garfunkel",
+      "title": "Fate for Breakfast",
+      "catalog_number": "JC 35780",
+      "label": "Columbia",
+      "spine_text": "JC 35780 C9 ART GARFUNKEL  FATE FOR BREAKFAST  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 26,
+      "artist": "April Wine",
+      "title": "The Best of April Wine Rock Ballads",
+      "catalog_number": "AQR532",
+      "label": "Aquarius",
+      "spine_text": "AQR532 THE BEST OF APRIL WINE ROCK BALLADS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 27,
+      "artist": "America",
+      "title": "Hideaway",
+      "catalog_number": "BS 2932",
+      "label": "Warner Bros.",
+      "spine_text": "BS 2932 AMERICA / HIDEAWAY (P)1976 WARNER BROS. RECORDS IN..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "catalog digit read as 2952/2932"
+    },
+    {
+      "position": 28,
+      "artist": "America",
+      "title": "Hearts",
+      "catalog_number": "BS 2852",
+      "label": "Warner Bros.",
+      "spine_text": "BS 2852 AMERICA / HEARTS ... Warner Bros. Re..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "cream/grey worn spine"
+    },
+    {
+      "position": 29,
+      "artist": "America",
+      "title": "Homecoming",
+      "catalog_number": "BS 2655",
+      "label": "Warner Bros.",
+      "spine_text": "(P)1972 Warner Bros. Records, Inc.  BS 2655 Ame.. [multicolour, worn]",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "medium",
+      "notes": "title inferred from catalog BS 2655 = America 'Homecoming' (1972); title itself not legible"
+    },
+    {
+      "position": 30,
+      "artist": "Alan Parsons Project",
+      "title": "Eye in the Sky",
+      "catalog_number": "88697 26943 1",
+      "label": null,
+      "spine_text": "88697 26943 1  ALAN PARSONS PROJECT ● EYE IN THE SKY [green]",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "green spine (reissue)"
+    },
+    {
+      "position": 31,
+      "artist": "The Allman Brothers Band",
+      "title": "Enlightened Rogues",
+      "catalog_number": null,
+      "label": "Capricorn",
+      "spine_text": "THE ALLMAN BROTHERS BAND/ENLIGHTENED ROGUES (P)1979 CAPRICORN RECORDS, INC.",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 32,
+      "artist": "The Alan Parsons Project",
+      "title": "Pyramid",
+      "catalog_number": null,
+      "label": "Arista",
+      "spine_text": "A. 4180 ALAN PARSONS. PYRAMID  ARISTA RECO..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "spine prints artist as 'ALAN PARSONS'"
+    },
+    {
+      "position": 33,
+      "artist": "Arcade Fire",
+      "title": "Reflektor",
+      "catalog_number": "MRG485A",
+      "label": "Sonovox",
+      "spine_text": "ARCADE FIRE ◆ REFLEKTOR ◆ SONOVOX ◆ MRG485A",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 34,
+      "artist": "Bachman-Turner Overdrive",
+      "title": "Bachman-Turner Overdrive II",
+      "catalog_number": null,
+      "label": "Mercury",
+      "spine_text": "S..-1-.96  BACHMAN-TURNER OVERDRIVE II  BACHMAN-TURNER OVERDRIVE  MERCURY",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 35,
+      "artist": "Bahamas",
+      "title": "Barchords",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "BAHAMAS BARCHORDS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 36,
+      "artist": "Bahamas",
+      "title": "Bahamas Is Afie",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "BAHAMAS IS AFIE",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 37,
+      "artist": "Julius Wechter & The Baja Marimba Band",
+      "title": "Greatest Hits",
+      "catalog_number": "SP 4248",
+      "label": "A&M",
+      "spine_text": "JULIUS WECHTER & THE BAJA MARIMBA BAND · GREATEST HITS · A&M SP 4248",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 38,
+      "artist": "The Band",
+      "title": "Cahoots",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "THE BAND · CAHOOTS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 39,
+      "artist": "The Band",
+      "title": "Music from Big Pink",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "MUSIC FROM BIG PINK · THE BAND  STEREOPHONIC  Capitol",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 40,
+      "artist": "Barry White",
+      "title": "Can't Get Enough",
+      "catalog_number": "209-444",
+      "label": null,
+      "spine_text": "209-444 BARRY WHITE  CAN'T GET ENOUGH",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 41,
+      "artist": "Barry White",
+      "title": "Let the Music Play",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "..LET THE MUSIC PLAY · BARRY WHITE",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 42,
+      "artist": "The Band",
+      "title": "Islands",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "THE BAND · ISLANDS  PRINTED IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 43,
+      "artist": "The Beach Boys",
+      "title": "Spirit of America",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "THE BEACH BOYS · SPIRIT OF AM..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 44,
+      "artist": "The Beach Boys",
+      "title": "Pet Sounds",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "PET SOUNDS · THE BEACH BOYS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 45,
+      "artist": "The Beach Boys",
+      "title": "Sunflower",
+      "catalog_number": "509996 98174 10",
+      "label": null,
+      "spine_text": "509996 98174 10  THE BEACH BOYS · SUN[FLOWER]",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 46,
+      "artist": "The Beach Boys",
+      "title": "Surfin' Safari",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "SURFIN' SAFARI · THE BEACH BOYS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 47,
+      "artist": "The Beach Boys",
+      "title": "Endless Summer",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "THE BEACH BOYS · ENDLESS SUMMER  Printed in Canada",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 48,
+      "artist": null,
+      "title": null,
+      "catalog_number": "JV-6613",
+      "label": "Jive/Arista",
+      "spine_text": "JIVE/ARISTA JV-6613 [blue spine, rest of text torn off]",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "artist/title not legible; only label/catalog"
+    },
+    {
+      "position": 49,
+      "artist": "Bee Gees",
+      "title": "Bee Gees Gold Volume One",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "G2  BEE GEES GOLD VOLUME ONE  BEE GEES  PRINTED..",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 50,
+      "artist": "Bee Gees",
+      "title": "Best of Bee Gees Vol. 2",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "F  BEST OF BEE GEES VOL. 2  THE BEE GEES",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 51,
+      "artist": "Bee Gees",
+      "title": "Best of Bee Gees",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "STEREO  BEST OF BEE GEES",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 52,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "[no text] wood-grain brown spine",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "low",
+      "notes": "no printed text visible in new shots"
+    },
+    {
+      "position": 53,
+      "artist": "Bing Crosby",
+      "title": "The Bing Crosby Collection / 22 Greatest Hits",
+      "catalog_number": "TA-1078",
+      "label": null,
+      "spine_text": "TA-1078 STEREO THE BING CROSBY CO[LLE]CTION/22 GREATEST HITS",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 54,
+      "artist": "Billie Holiday",
+      "title": "The Billie Holiday Story Volume I",
+      "catalog_number": "KG 32121",
+      "label": "Columbia",
+      "spine_text": "KG 32121 THE BILLIE HOLIDAY STORY VOLUME I  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 55,
+      "artist": "Billie Holiday",
+      "title": "Billie Holiday Volume III",
+      "catalog_number": "KG 32127",
+      "label": "Columbia",
+      "spine_text": "KG 32127 BILLIE HOLIDAY VOLUME III  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 56,
+      "artist": "Billy Joel",
+      "title": "Glass Houses",
+      "catalog_number": "FC 36384",
+      "label": null,
+      "spine_text": "FC 36384 B80 BILLY JOEL GLASS HOUSES  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 57,
+      "artist": "Billy Joel",
+      "title": "The Stranger",
+      "catalog_number": "JC 34987",
+      "label": null,
+      "spine_text": ".C 34987 BILLY JOEL THE STRANGER",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "catalog prefix not clear in new photo; JC from first pass"
+    },
+    {
+      "position": 58,
+      "artist": "Billy Joel",
+      "title": "An Innocent Man",
+      "catalog_number": "QC 38837",
+      "label": null,
+      "spine_text": "QC 38837 BILLY JOEL AN INNOCENT MAN  G 83  LITHO IN CANADA",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 59,
+      "artist": "Billy Joel",
+      "title": "52nd Street",
+      "catalog_number": null,
+      "label": "CBS",
+      "spine_text": "CBS  BILLY JOEL ● 52nd STREET",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "'G 83' printed at far end of this or adjacent spine"
+    },
+    {
+      "position": 60,
+      "artist": "Billy Preston",
+      "title": "Pressin' On",
+      "catalog_number": "6020ML",
+      "label": "Motown",
+      "spine_text": "6020ML MOTOWN  PRESSIN' ON · BILLY PRESTON",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 61,
+      "artist": "Billy Preston",
+      "title": "Encouraging Words",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "ENCOURAGING WORDS · BILLY PRESTON",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 62,
+      "artist": "Billy Preston",
+      "title": "That's the Way God Planned It",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "BILLY PRESTON  THAT'S THE WAY GOD PLANNED IT",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "no catalog visible; first-pass '..3359' appears to have come from the neighbouring spine"
+    },
+    {
+      "position": 63,
+      "artist": "Billy Preston",
+      "title": "Organ Transplant",
+      "catalog_number": "..-3515",
+      "label": null,
+      "spine_text": "..-3515 STEREO  BILLY PRESTON / ORGAN TRANSPLANT",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "last catalog digit uncertain (5 or 6)"
+    },
+    {
+      "position": 64,
+      "artist": "Bing Crosby",
+      "title": "Merry Christmas",
+      "catalog_number": "MCA-15024",
+      "label": "MCA",
+      "spine_text": "MCA-15024  MERRY CHRISTMAS  BING CROSBY",
+      "photo": "PXL_20261128_045823604.jpg",
+      "confidence": "high",
+      "notes": "rightmost"
+    }
+  ]
+}

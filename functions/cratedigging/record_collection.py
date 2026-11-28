@@ -27,6 +27,56 @@ REDO_THRESHOLD = 0.15
 EDITABLE_FIELDS = ("artist", "title", "catalog_number", "label", "notes", "confidence", "photo", "photo_x")
 CONFIDENCE_VALUES = ("high", "medium", "low")
 
+# Physical room shelving units (verified against physical photos)
+SHELF_ROOM_LAYOUT = {
+    # Unit 1: 2x4 Vertical Tower
+    "Shelf 01": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 1, "col": 1, "cubby_label": "Tower 1A (Top Left - Framed Photo)"},
+    "Shelf 02": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 1, "col": 2, "cubby_label": "Tower 1B (Top Right - Black Eyed Peas)"},
+    "Shelf 03": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 2, "col": 1, "cubby_label": "Tower 2A (Mid-Upper Left - Beatles)"},
+    "Shelf 04": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 2, "col": 2, "cubby_label": "Tower 2B (Mid-Upper Right - Coeur de pirate)"},
+    "Shelf 05": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 3, "col": 1, "cubby_label": "Tower 3A (Mid-Lower Left - Eagles & DeLorean)"},
+    "Shelf 06": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 3, "col": 2, "cubby_label": "Tower 3B (Mid-Lower Right - Genesis & George Harrison)"},
+    "Shelf 07": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 4, "col": 1, "cubby_label": "Tower 4A (Bottom Left - James Taylor & Joel Plaskett)"},
+    "Shelf 08": {"unit_id": "tower", "unit_name": "Vertical Tower (2×4)", "row": 4, "col": 2, "cubby_label": "Tower 4B (Bottom Right - Kenny Rogers)"},
+
+    # Unit 2: 4x2 Horizontal Credenza
+    "Shelf 09": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 1, "cubby_label": "Credenza 1A (Top Col 1 - Pop/Rock A-M)"},
+    "Shelf 11": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 2, "cubby_label": "Credenza 1B (Top Col 2 - Queen & Rock)"},
+    "Shelf 13": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 3, "cubby_label": "Credenza 1C (Top Col 3 - Wilburys & Toto)"},
+    "Shelf 15": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 1, "col": 4, "cubby_label": "Credenza 1D (Top Col 4 - Rock T-Z)"},
+    "Shelf 10": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 1, "cubby_label": "Credenza 2A (Bottom Col 1 - Kids & Shows)"},
+    "Shelf 12": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 2, "cubby_label": "Credenza 2B (Bottom Col 2 - Multi-LP Box Sets)"},
+    "Shelf 14": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 3, "cubby_label": "Credenza 2C (Bottom Col 3 - Compilations & DG Classical)"},
+    "Shelf 16": {"unit_id": "credenza", "unit_name": "Horizontal Credenza (4×2)", "row": 2, "col": 4, "cubby_label": "Credenza 2D (Bottom Col 4 - Classical Masters)"},
+}
+
+ROOM_UNITS = [
+    {
+        "id": "tower",
+        "name": "Tower Shelving Unit (2×4)",
+        "photo": "Unit_1_Tower_2x4.jpg",
+        "cols": 2,
+        "rows": 4,
+        "cubbies": [
+            "Shelf 01", "Shelf 02",
+            "Shelf 03", "Shelf 04",
+            "Shelf 05", "Shelf 06",
+            "Shelf 07", "Shelf 08"
+        ]
+    },
+    {
+        "id": "credenza",
+        "name": "Credenza Shelving Unit (4×2)",
+        "photo": "Unit_2_Credenza_4x2.jpg",
+        "cols": 4,
+        "rows": 2,
+        "cubbies": [
+            "Shelf 09", "Shelf 11", "Shelf 13", "Shelf 15",
+            "Shelf 10", "Shelf 12", "Shelf 14", "Shelf 16"
+        ]
+    }
+]
+
 records_bp = Blueprint("records", __name__)
 _write_lock = threading.Lock()
 _region_lock = threading.Lock()
@@ -101,6 +151,7 @@ def shelf_health(s):
         "user_edited": edited, "photos": s.get("photos") or [],
         "missing": bool(s.get("missing")), "error": s.get("error"),
         "needs_redo": bool(reasons), "redo_reasons": reasons,
+        "room_layout": SHELF_ROOM_LAYOUT.get(s["folder"], {}),
     }
 
 
@@ -225,10 +276,23 @@ def get_records():
     return jsonify({
         "total_records": total, "matched": len(items),
         "shelves": health,
+        "room_units": ROOM_UNITS,
         "needs_redo": [h for h in health if h["needs_redo"]],
         "redo_threshold_pct": round(REDO_THRESHOLD * 100),
         "items": items,
     })
+
+
+@records_bp.route("/api/records/room_photo")
+def get_room_photo():
+    """Serves the full overview photo of the physical shelving unit (tower or credenza)."""
+    unit = request.args.get("unit", "tower").lower()
+    fn = "Unit_1_Tower_2x4.jpg" if unit == "tower" else "Unit_2_Credenza_4x2.jpg"
+    p = os.path.join(RECORD_COLLECTION_DIR, fn)
+    if os.path.exists(p):
+        return send_file(p, mimetype="image/jpeg", max_age=3600)
+    from flask import abort
+    abort(404)
 
 
 @records_bp.route("/api/records/photo")

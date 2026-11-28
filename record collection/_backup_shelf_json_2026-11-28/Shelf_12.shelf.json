@@ -1,0 +1,468 @@
+{
+  "shelf": "Shelf 12",
+  "photos": [
+    "PXL_20261128_042244102.jpg",
+    "PXL_20261128_042253355.jpg"
+  ],
+  "record_count": 43,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "Benny Goodman",
+      "title": "The Swing Era: Into the '70s",
+      "catalog_number": "STA 354",
+      "label": "Time-Life",
+      "spine_text": "The Swing Era Benny Goodman – Into the '70s (Time-Life logo) STA 354",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "box set"
+    },
+    {
+      "position": 2,
+      "artist": "Various",
+      "title": "The Many Moods of Love",
+      "catalog_number": "P7M 5077",
+      "label": "Reader's Digest",
+      "spine_text": "THE MANY MOODS OF LOVE P7M 5077",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "box set"
+    },
+    {
+      "position": 3,
+      "artist": "Harry Belafonte",
+      "title": "Reader's Digest Presents Belafonte",
+      "catalog_number": null,
+      "label": "Reader's Digest",
+      "spine_text": "Reader's Digest ... BELAFONTE Reader's Digest presents...",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "box set"
+    },
+    {
+      "position": 4,
+      "artist": "Various",
+      "title": "Television's Greatest Hits: 70's & 80's",
+      "catalog_number": "TVT-1300",
+      "label": "TeeVee Toons",
+      "spine_text": "TVT-1300 TELEVISION'S GREATEST HITS 70's & 80's TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 5,
+      "artist": "Various",
+      "title": "Television's Greatest Hits, Volume II",
+      "catalog_number": "SP 91003",
+      "label": "TeeVee Toons",
+      "spine_text": "SP 91003 Television's Greatest Hits, Volume II PRINTED IN CANADA TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 6,
+      "artist": "Various",
+      "title": "Television's Greatest Hits",
+      "catalog_number": "SP 91002",
+      "label": "TeeVee Toons",
+      "spine_text": "SP 91002 Television's Greatest Hits PRINTED IN CANADA TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 7,
+      "artist": "Various",
+      "title": "Down Memory Lane",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "DOWN MEMORY LANE ... STEREO",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "box set; spine reads top-to-bottom"
+    },
+    {
+      "position": 8,
+      "artist": null,
+      "title": "The Ukraine in Song and Dance",
+      "catalog_number": "ST 1476(?)",
+      "label": "Fiesta",
+      "spine_text": "ST 1476 ... THE UKRAINE IN SONG AND DANCE ... FIESTA",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "catalog \"ST 1476\" may belong to an adjacent worn spine"
+    },
+    {
+      "position": 9,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 10,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 11,
+      "artist": "The Mormon Tabernacle Choir",
+      "title": "Sings Christmas Carols",
+      "catalog_number": "ML 6177",
+      "label": "Columbia",
+      "spine_text": "THE MORMON TABERNACLE CHOIR SINGS CHRISTMAS CAROLS ... ML 6177",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 12,
+      "artist": "Mussorgsky / Rachmaninoff; Yeresko",
+      "title": "Pictures at an Exhibition / Rachmaninoff",
+      "catalog_number": "SR-40162",
+      "label": "Melodiya/Angel",
+      "spine_text": "MUSSORGSKY: PICTURES AT AN EXHIBITION • RACHMANINOFF • VIKTOR(?) YERESKO MELODIYA / ANGEL SR-40162",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 13,
+      "artist": "New York Philharmonic / Bernstein",
+      "title": "Smetana: The Moldau and Other Favorites",
+      "catalog_number": null,
+      "label": "Columbia",
+      "spine_text": "SMETANA: THE MOLDAU AND OTHER FAVORITES N.Y. PHILHARMONIC/BERNSTEIN",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 14,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "white/teal spine; \"LITHO IN CANADA\" only",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 15,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "brown spine; \"LITHO IN CANADA\" only",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 16,
+      "artist": "Various",
+      "title": "22 Explosive Hits",
+      "catalog_number": "YC-206",
+      "label": null,
+      "spine_text": "YC-206 22 EXPLOSIVE HITS",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 17,
+      "artist": "Various",
+      "title": "70's Gold: Certified Gold Record Hits",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "70'S GOLD Certified Gold Record Hits",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 18,
+      "artist": "Various",
+      "title": "Absolutely Shocking",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "ABSOLUTELY SHOCKING LITHO IN CANADA",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 19,
+      "artist": "Various",
+      "title": "Clairtone Discotheque Sound",
+      "catalog_number": "CSPS 24084(?)",
+      "label": null,
+      "spine_text": "CSPS 24084 CLAIRTONE DISCOTHEQUE SOUND",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "catalog digits partly unclear"
+    },
+    {
+      "position": 20,
+      "artist": "Various",
+      "title": "... 24 Current Hits(?)",
+      "catalog_number": "9230-1007",
+      "label": "GRT",
+      "spine_text": "STEREO 9230-1007 ... 24 CURRENT HITS(?) ... GRT RECORDS",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "title faint"
+    },
+    {
+      "position": 21,
+      "artist": "Webley Edwards",
+      "title": "Webley Edwards Presents ...",
+      "catalog_number": "STAO1229",
+      "label": "Capitol",
+      "spine_text": "STAO1229 WEBLEY EDWARDS PRESENTS ... Capitol",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "title truncated"
+    },
+    {
+      "position": 22,
+      "artist": "Various",
+      "title": "Disco Heat",
+      "catalog_number": null,
+      "label": "Tee Vee Records",
+      "spine_text": "DISCO HEAT/VARIOUS ARTISTS (Printed in Canada) TEE VEE RECORDS INC.",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 23,
+      "artist": "Various",
+      "title": "Broadside at Newport",
+      "catalog_number": null,
+      "label": "Vanguard(?)",
+      "spine_text": "BROADSIDE AT NEWPORT",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "faint"
+    },
+    {
+      "position": 24,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": "Casablanca(?)",
+      "spine_text": "STEREO TA 32012",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title not legible; possibly paired with adjacent spine"
+    },
+    {
+      "position": 25,
+      "artist": "Johnny Carson",
+      "title": "Here's Johnny – Magic Moments from The Tonight Show",
+      "catalog_number": null,
+      "label": "Casablanca",
+      "spine_text": "HERE'S JOHNNY – Magic Moments from The Tonight Show ℗©NOV. 1974 CASABLANCA SPECIAL PRODUCTS, INC. LITHO IN CANADA",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "double LP"
+    },
+    {
+      "position": 26,
+      "artist": null,
+      "title": null,
+      "catalog_number": "SPNB 1296(?)",
+      "label": null,
+      "spine_text": "SPNB 1296 ... S-9",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title unreadable"
+    },
+    {
+      "position": 27,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": "Elektra",
+      "spine_text": "... ELEKTRA RECORDS",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title unreadable"
+    },
+    {
+      "position": 28,
+      "artist": "Various",
+      "title": "Folksong '65",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "FOLKSONG '65",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 29,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "cream/yellow spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 30,
+      "artist": "Oscar Brand & Orchestra",
+      "title": "Sing-A-Long Bawdy Songs",
+      "catalog_number": "AFLP 1971",
+      "label": "Audio Fidelity",
+      "spine_text": "AUDIO FIDELITY AFLP 1971 SING-A-LONG BAWDY SONGS, OSCAR BRAND & ORCHESTRA ... AFLP 1971",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 31,
+      "artist": "Various",
+      "title": "The Best of '65 Volume One",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "...THE BEST OF '65 VOLUME ONE",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 32,
+      "artist": "Perrey & Kingsley",
+      "title": "Kaleidoscopic Vibrations: Spotlight on the Moog",
+      "catalog_number": null,
+      "label": "Vanguard",
+      "spine_text": "SPOTLIGHT ON THE MOOG KALEIDOSCOPIC VIBRATIONS BY PERREY & KINGSLEY VANGUARD",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high"
+    },
+    {
+      "position": 33,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "... VSD-? ... LITHO IN CANADA",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 34,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "STEREO ... (blue spine) LITHO IN CANADA",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 35,
+      "artist": null,
+      "title": null,
+      "catalog_number": "AXE 3304(?)",
+      "label": null,
+      "spine_text": "AXE 3304(?)",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title unreadable"
+    },
+    {
+      "position": 36,
+      "artist": "Various",
+      "title": "Twelve Top Hits",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "TWELVE TOP HITS ... ?ES",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium"
+    },
+    {
+      "position": 37,
+      "artist": "Various",
+      "title": "Disco Super Hits",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "DISCO SUPER HITS",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "high",
+      "notes": "spine reads top-to-bottom"
+    },
+    {
+      "position": 38,
+      "artist": "Various",
+      "title": "Hits on Film",
+      "catalog_number": "P 121(?)",
+      "label": null,
+      "spine_text": "HITS ON FILM ... P 121",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "medium",
+      "notes": "spine reads top-to-bottom"
+    },
+    {
+      "position": 39,
+      "artist": null,
+      "title": null,
+      "catalog_number": "RONCO 3020",
+      "label": "Ronco",
+      "spine_text": "RONCO 3020 (multicolour spine)",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title not legible; label/catalog only"
+    },
+    {
+      "position": 40,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": "Quality Special Products",
+      "spine_text": "QUALITY SPECIAL PRODUCTS",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "title not legible"
+    },
+    {
+      "position": 41,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "tan spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 42,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "orange spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    },
+    {
+      "position": 43,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "blue spine, no legible text",
+      "photo": "PXL_20261128_042253355.jpg",
+      "confidence": "low",
+      "notes": "unreadable"
+    }
+  ]
+}

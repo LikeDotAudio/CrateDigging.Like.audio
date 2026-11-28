@@ -1,0 +1,956 @@
+{
+  "shelf": "Shelf 12",
+  "photos": [
+    "PXL_20261128_042244102.jpg",
+    "PXL_20261128_042253355.jpg",
+    "PXL_20261128_050104765.jpg",
+    "PXL_20261128_050110903.jpg",
+    "PXL_20261128_050117466.jpg"
+  ],
+  "record_count": 49,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "Benny Goodman",
+      "title": "The Swing Era: Into the '70s",
+      "catalog_number": "STA 354",
+      "label": "Time-Life",
+      "spine_text": "The Swing Era Benny Goodman – Into the '70s (Time-Life logo) STA 354",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "notes": "box set",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 2,
+      "artist": "Various",
+      "title": "The Many Moods of Love",
+      "catalog_number": "P7M 5077",
+      "label": null,
+      "spine_text": "THE MANY MOODS OF LOVE P7M 5077",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "notes": "box set",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "edacdb22-ac7c-4bfc-946b-5fdc8cdf0adc",
+        "release_group_mbid": "586085d4-8b6e-4d39-bcfd-4f981bc261c9",
+        "artist": "The Mantovani Orchestra",
+        "title": "The Many Moods of Love",
+        "date": "1991",
+        "country": "US",
+        "label": "Special Music Company",
+        "catalog_number": "SCD 5506",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/edacdb22-ac7c-4bfc-946b-5fdc8cdf0adc"
+      }
+    },
+    {
+      "position": 3,
+      "artist": "Harry Belafonte",
+      "title": "Reader's Digest Presents Belafonte",
+      "catalog_number": null,
+      "label": "Reader's Digest",
+      "spine_text": "Reader's Digest BELAFONTE Reader's Digest presents...",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "notes": "box set",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 4,
+      "artist": "Various",
+      "title": "Television's Greatest Hits: 70's & 80's",
+      "catalog_number": "TVT-1300",
+      "label": "TeeVee Toons",
+      "spine_text": "TVT-1300 TELEVISION'S GREATEST HITS 70's & 80's TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "bc5fddae-eeaf-4be9-af25-0c5511a5b31f",
+        "release_group_mbid": "62e359a3-c6ac-37c7-80ac-f82c168ce994",
+        "artist": "Various Artists",
+        "title": "Television’s Greatest Hits 70’s & 80’s",
+        "date": "1987",
+        "country": "US",
+        "label": "TeeVee Toons",
+        "catalog_number": "TVT1300 CD",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/bc5fddae-eeaf-4be9-af25-0c5511a5b31f"
+      }
+    },
+    {
+      "position": 5,
+      "artist": "Various",
+      "title": "Television's Greatest Hits, Volume II",
+      "catalog_number": "SP 91003",
+      "label": "TeeVee Toons",
+      "spine_text": "SP 91003 Television's Greatest Hits, Volume II PRINTED IN CANADA TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "30fc7e3e-6570-4b4e-baff-3d5dd9bff533",
+        "release_group_mbid": "ccf7adc5-ba73-37e5-9a23-8037cde64fad",
+        "artist": "Various Artists",
+        "title": "Television’s Greatest Hits",
+        "date": "1986",
+        "country": "US",
+        "label": "TeeVee Toons",
+        "catalog_number": "TVT 1100 CD",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/30fc7e3e-6570-4b4e-baff-3d5dd9bff533"
+      }
+    },
+    {
+      "position": 6,
+      "artist": "Various",
+      "title": "Television's Greatest Hits",
+      "catalog_number": "SP 91002",
+      "label": "TeeVee Toons",
+      "spine_text": "SP 91002 Television's Greatest Hits PRINTED IN CANADA TeeVee Toons, Inc.",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "9e319057-713d-47b8-b0f0-3e3b07d6d028",
+        "release_group_mbid": "599d1148-baa8-4722-82d8-7fe290c1b8ee",
+        "artist": "Various Artists",
+        "title": "Laurie Vocal Groups and More. Lost Masters & Hidden Treasures, Vol.2",
+        "date": "2008",
+        "country": "XE",
+        "label": "Sparkletone Records",
+        "catalog_number": "SP 91002",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/9e319057-713d-47b8-b0f0-3e3b07d6d028"
+      }
+    },
+    {
+      "position": 7,
+      "artist": "Various",
+      "title": "Down Memory Lane",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "DOWN MEMORY LANE ... STEREO",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "notes": "box set",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "06ad28a7-6ae9-4b95-bf64-5cbf4296959c",
+        "release_group_mbid": "f6b0b71a-9721-4790-b2ff-356e96f60960",
+        "artist": "Various Artists",
+        "title": "Down Memory Lane (65 Years of Song Hits)",
+        "date": "1966",
+        "country": "GB",
+        "label": "RCA",
+        "catalog_number": "RDS 615",
+        "format": "12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl, 12\" Vinyl",
+        "url": "https://musicbrainz.org/release/06ad28a7-6ae9-4b95-bf64-5cbf4296959c"
+      }
+    },
+    {
+      "position": 8,
+      "artist": "Various",
+      "title": "The Ukraine in Song and Dance",
+      "catalog_number": "ST 1476",
+      "label": "Fiesta",
+      "spine_text": "ST 1476 ... THE UKRAINE IN SONG AND DANCE ... FIESTA",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "247d6ae7-2a8e-4fc1-a7b3-74626e5ebb06",
+        "release_group_mbid": "c9aa4295-3e51-39a0-8f4b-a2c7bd8ea593",
+        "artist": "Evil Robot Us'",
+        "title": "In Song and in Dance",
+        "date": "2004",
+        "country": "US",
+        "label": "Fistolo Records",
+        "catalog_number": null,
+        "format": "Vinyl",
+        "url": "https://musicbrainz.org/release/247d6ae7-2a8e-4fc1-a7b3-74626e5ebb06"
+      }
+    },
+    {
+      "position": 9,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "tan spine; Cyrillic text (printed reversed direction) \"...Соломія Крушельницька\" (Solomiya Krushelnytska)",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "low",
+      "notes": "Ukrainian text names soprano Solomiya Krushelnytska; probably a record of/about her, title not readable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 10,
+      "artist": "Various",
+      "title": "Songs of Ukraine",
+      "catalog_number": "APON-2660",
+      "label": "Apon",
+      "spine_text": "APON-2660 • SONGS OF UKRAINE (torn) • APON-2660",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "medium",
+      "notes": "spine torn through the title",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "e7e85eac-0013-4ac9-9cc1-0477c819aa62",
+        "release_group_mbid": "fcd2abc4-5b46-4592-a8e1-904a12bc095e",
+        "artist": "Thomas Bergersen",
+        "title": "Songs for Ukraine",
+        "date": "2022-03-25",
+        "country": "US",
+        "label": "Nemesis Productions LLC",
+        "catalog_number": null,
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/e7e85eac-0013-4ac9-9cc1-0477c819aa62"
+      }
+    },
+    {
+      "position": 11,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "purple/grey spine, no legible text",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 12,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "light blue spine, no legible text",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 13,
+      "artist": "The Mormon Tabernacle Choir",
+      "title": "Sings Christmas Carols",
+      "catalog_number": "ML 6177",
+      "label": "Columbia",
+      "spine_text": "THE MORMON TABERNACLE CHOIR ||||| SINGS CHRISTMAS CAROLS (LP) ML 6177",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "4e69c230-fc8d-4dc3-b2e0-1d60135c0c8b",
+        "release_group_mbid": "831d78e1-d533-4608-8650-a581f8888311",
+        "artist": "Mormon Tabernacle Choir",
+        "title": "The Mormon Tabernacle Choir Sings Christmas Carols",
+        "date": "1957",
+        "country": "US",
+        "label": "Columbia Masterworks",
+        "catalog_number": "ML 5222",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/4e69c230-fc8d-4dc3-b2e0-1d60135c0c8b"
+      }
+    },
+    {
+      "position": 14,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "red spine, no legible text",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 15,
+      "artist": "Viktor Yeresko",
+      "title": "Mussorgsky: Pictures at an Exhibition / Rachmaninoff",
+      "catalog_number": "SR-40162",
+      "label": "Melodiya/Angel",
+      "spine_text": "MUSSORGSKY: PICTURES AT AN EXHIBITION • RACHMANINOFF • VIKTOR YERESKO MELODIYA/ANGEL SR-40162",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "e8c277e0-1d7f-4198-80fc-3a7674043c61",
+        "release_group_mbid": "b7ee287f-40a6-464e-9336-821fab860eb0",
+        "artist": "Simon Tedeschi",
+        "title": "Mussorgsky Pictures at an Exhibition",
+        "date": null,
+        "country": null,
+        "label": "ABC Classics",
+        "catalog_number": null,
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/e8c277e0-1d7f-4198-80fc-3a7674043c61"
+      }
+    },
+    {
+      "position": 16,
+      "artist": "New York Philharmonic / Leonard Bernstein",
+      "title": "Smetana: The Moldau and Other Favorites",
+      "catalog_number": "ML 6279(?)",
+      "label": "Columbia",
+      "spine_text": "SMETANA: THE MOLDAU AND O[TH]ER FAVORITES N.Y. PHILHARMONIC/BERNSTEIN ... PRINTED IN U.S.A. (LP) ML 6279",
+      "photo": "PXL_20261128_050104765.jpg",
+      "confidence": "high",
+      "notes": "catalog read at spine bottom, attribution to this spine fairly but not fully certain",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 17,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "red/yellow spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 18,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "white spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 19,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "white spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 20,
+      "artist": "Various",
+      "title": "22 Explosive Hits",
+      "catalog_number": "YC-206",
+      "label": null,
+      "spine_text": "YC-206 22 EXPLOSIVE HITS ... LITHO IN CANADA",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "d5ca8dfa-fcfe-4f26-a5d3-aa04408c7340",
+        "release_group_mbid": "abd28b26-b1cf-4c4d-bfba-735ae4187cbd",
+        "artist": "Various Artists",
+        "title": "22 Explosive Hits, Volume Two",
+        "date": "1972",
+        "country": "US",
+        "label": "K‐tel International (USA), Inc.",
+        "catalog_number": "TU 224",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/d5ca8dfa-fcfe-4f26-a5d3-aa04408c7340"
+      }
+    },
+    {
+      "position": 21,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "brown spine, worn mark at top end, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 22,
+      "artist": "Various",
+      "title": "70's Gold: Certified Gold Record Hits",
+      "catalog_number": "CSPS 2 1084",
+      "label": null,
+      "spine_text": "CSPS 2 1084 70'S GOLD - Certified Gold Record Hits LITHO IN CANADA",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "48f15c27-0b54-4f36-8b25-705a8b8cd563",
+        "release_group_mbid": "4a08fb46-f29a-443c-ada1-49c389f6f261",
+        "artist": "Various Artists",
+        "title": "70’s Gold",
+        "date": "1975",
+        "country": "CA",
+        "label": "Columbia Special Products",
+        "catalog_number": "CSPS 2 1084",
+        "format": "12\" Vinyl, 12\" Vinyl",
+        "url": "https://musicbrainz.org/release/48f15c27-0b54-4f36-8b25-705a8b8cd563"
+      }
+    },
+    {
+      "position": 23,
+      "artist": "Various",
+      "title": "Clairtone Discotheque Sound: Absolutely Shocking",
+      "catalog_number": null,
+      "label": "Clairtone",
+      "spine_text": "CLAIRTONE DISCOTHEQUE SOUND ... ABSOLUTELY SHOCKING",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "medium",
+      "notes": "both texts on one black spine (lean-corrected); old pass split them into two records",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "c0fe779c-459a-4ffd-9207-80df538a9e32",
+        "release_group_mbid": "86344da7-798f-440e-8d3c-84b335cb0d30",
+        "artist": "Aerospace",
+        "title": "Shocking",
+        "date": "2011-06-20",
+        "country": "GB",
+        "label": "Perfecto Fluoro",
+        "catalog_number": "PRFLU003",
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/c0fe779c-459a-4ffd-9207-80df538a9e32"
+      }
+    },
+    {
+      "position": 24,
+      "artist": "Various",
+      "title": "Country Gold: 24 Current Hits",
+      "catalog_number": "9230-1007",
+      "label": "GRT",
+      "spine_text": "STEREO 9230-1007 COUNTRY GOLD 24 CURRENT HITS ... GRT RECORDS",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "6f39426f-5d19-4630-96cb-7d6368792a64",
+        "release_group_mbid": "cc1dff6a-474c-437b-af2e-a3fe7dc52e23",
+        "artist": "Various Artists",
+        "title": "Country Gold 18 Golden Country Hits",
+        "date": null,
+        "country": null,
+        "label": null,
+        "catalog_number": null,
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/6f39426f-5d19-4630-96cb-7d6368792a64"
+      }
+    },
+    {
+      "position": 25,
+      "artist": "Webley Edwards",
+      "title": "Webley Edwards Presents Island Paradise",
+      "catalog_number": "STAO1229",
+      "label": "Capitol",
+      "spine_text": "STAO1229 WEBLEY EDWARDS PRESENTS - ISLAND PARADISE ... Capitol",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 26,
+      "artist": "Various",
+      "title": "Disco Heat",
+      "catalog_number": "TA 32012",
+      "label": "Tee Vee Records",
+      "spine_text": "STEREO TA 32012 ... DISCO HEAT/VARIOUS ARTISTS (Printed in Canada) TEE VEE RECORDS INC.",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "old pass split TA 32012 into a separate record",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "c98ddf52-613d-421b-ade3-a6e175b1fd33",
+        "release_group_mbid": "6636c4b1-0f94-4325-b96b-6ef638a3d77f",
+        "artist": "Various Artists",
+        "title": "Bargrooves: Disco Heat",
+        "date": "2008-09-22",
+        "country": "GB",
+        "label": "Bargrooves",
+        "catalog_number": "BARG03CD",
+        "format": "CD, CD, CD",
+        "url": "https://musicbrainz.org/release/c98ddf52-613d-421b-ade3-a6e175b1fd33"
+      }
+    },
+    {
+      "position": 27,
+      "artist": "Various",
+      "title": "Broadside at Newport",
+      "catalog_number": "VSD-79144(?)",
+      "label": "Vanguard(?)",
+      "spine_text": "VSD-79144 (faint) ... BROADSIDE AT NEWPORT",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "medium",
+      "notes": "catalog partly obscured",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 28,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "purple/black marbled spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 29,
+      "artist": "Johnny Carson",
+      "title": "Here's Johnny – Magic Moments from The Tonight Show",
+      "catalog_number": "SPNB 1296",
+      "label": "Casablanca",
+      "spine_text": "SPNB 1296 HERE'S JOHNNY – Magic Moments from The Tonight Show (P)(C)NOV. 1974 CASABLANCA SPECIAL PRODUCTS, INC. LITHO IN CANADA",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "25ba2303-f130-4e57-875f-c3cb51928c97",
+        "release_group_mbid": "5079e0a2-0687-4874-8860-6a893843a4e0",
+        "artist": "Johnny Carson",
+        "title": "Here's Johnny... Magic Moments From the Tonight Show",
+        "date": "1974",
+        "country": "US",
+        "label": "Casablanca Records",
+        "catalog_number": "SPNB 1296",
+        "format": "12\" Vinyl, 12\" Vinyl",
+        "url": "https://musicbrainz.org/release/25ba2303-f130-4e57-875f-c3cb51928c97"
+      }
+    },
+    {
+      "position": 30,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "black spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 31,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "black spine, very faint text, not legible",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 32,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "cream spine with black/marbled pattern, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 33,
+      "artist": "Various",
+      "title": "Folksong '65",
+      "catalog_number": "S-8",
+      "label": "Elektra",
+      "spine_text": "FOLKSONG '65 | ELEKTRA RECORDS S-8",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "old pass split ELEKTRA RECORDS into a separate record",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "8a4f184e-1dfc-4180-af2d-6042f4a8bcb0",
+        "release_group_mbid": "c7ba0eb2-8b01-4878-a9a3-f3f4694482ce",
+        "artist": "Sarah Lee Guthrie & Johnny Irion",
+        "title": "Folksong",
+        "date": null,
+        "country": null,
+        "label": "RTE 8 Records",
+        "catalog_number": null,
+        "format": "CD, DVD",
+        "url": "https://musicbrainz.org/release/8a4f184e-1dfc-4180-af2d-6042f4a8bcb0"
+      }
+    },
+    {
+      "position": 34,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "cream spine (orange edge), no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 35,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "yellow spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 36,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "cream spine with purple/red/blue blotches, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 37,
+      "artist": "Oscar Brand & Orchestra",
+      "title": "Sing-A-Long Bawdy Songs",
+      "catalog_number": "AFLP 1971",
+      "label": "Audio Fidelity",
+      "spine_text": "AUDIO FIDELITY AFLP 1971 SING-A-LONG BAWDY SONGS, OSCAR BRAND & ORCHESTRA (AF) AFLP 1971",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "d744f4ca-75d5-4238-85fb-7c14a3c62524",
+        "release_group_mbid": "73db2acf-7320-428b-9102-15630b6661b0",
+        "artist": "Oscar Brand",
+        "title": "Sing-Along Bawdy Songs & Backroom Ballads",
+        "date": "1956",
+        "country": "US",
+        "label": "Audio Fidelity",
+        "catalog_number": null,
+        "format": "Vinyl",
+        "url": "https://musicbrainz.org/release/d744f4ca-75d5-4238-85fb-7c14a3c62524"
+      }
+    },
+    {
+      "position": 38,
+      "artist": "Various",
+      "title": "The Best of '65 Volume One",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "...[TH]E BEST OF '65 VOLUME ONE (fragment at top end)",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "medium",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "e7dbfe3d-8a46-4cd3-902e-522779f45041",
+        "release_group_mbid": "1e6eac72-7168-4436-9cbf-14cdc06c7f0a",
+        "artist": "David Alexander",
+        "title": "Best of, Volume One",
+        "date": "",
+        "country": "GB",
+        "label": "D.A.R Ltd",
+        "catalog_number": "DARCD4",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/e7dbfe3d-8a46-4cd3-902e-522779f45041"
+      }
+    },
+    {
+      "position": 39,
+      "artist": "Perrey & Kingsley",
+      "title": "Kaleidoscopic Vibrations: Spotlight on the Moog",
+      "catalog_number": "VSD-65?? (partial)",
+      "label": "Vanguard",
+      "spine_text": "VSD-65[..] SPOTLIGHT ON THE MOOG KALEIDOSCOPIC VIBRATIONS BY PERREY & KINGSLEY VANGUARD",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "catalog digits worn",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "ab09d073-14f1-4429-9cdf-d158fda8ba3e",
+        "release_group_mbid": "b75ed4de-71d5-3cb7-8e04-b00d38075e07",
+        "artist": "Perrey & Kingsley",
+        "title": "Kaleidoscopic Vibrations",
+        "date": "1993-08-21",
+        "country": "JP",
+        "label": "KING",
+        "catalog_number": "KICP337",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/ab09d073-14f1-4429-9cdf-d158fda8ba3e"
+      }
+    },
+    {
+      "position": 40,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "purple/white marbled spine; LITHO IN CANADA",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "title unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 41,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "blue spine; LITHO IN CANADA",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "title unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 42,
+      "artist": "Various",
+      "title": "Twelve Top Hits",
+      "catalog_number": "AXE-3304(?)",
+      "label": null,
+      "spine_text": "AXE-3304 ... TWELVE TOP HITS ... STEREO",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "medium",
+      "notes": "old pass split AXE 3304 into a separate record",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "207e2eb7-8d5a-410e-a177-5c71b6659d0a",
+        "release_group_mbid": "250fd989-8be6-44ce-8e23-a7bab8d79684",
+        "artist": "J Álvarez",
+        "title": "Top Hits",
+        "date": "2020-06-17",
+        "country": "XW",
+        "label": "On Top of the World Music",
+        "catalog_number": null,
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/207e2eb7-8d5a-410e-a177-5c71b6659d0a"
+      }
+    },
+    {
+      "position": 43,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine; fragment \"...ES...\"",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 44,
+      "artist": "Various",
+      "title": "Disco Super Hits",
+      "catalog_number": "RONCO 3020",
+      "label": "Ronco",
+      "spine_text": "RONCO 3020 (multicolour) ... DISCO SUPER HITS",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "old pass split RONCO 3020 into a separate record",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "b5c263ef-8f00-4a24-b4cb-0bf851fa4630",
+        "release_group_mbid": "8cd3079d-3a88-46f0-ace6-58bd66015b77",
+        "artist": "Various Artists",
+        "title": "Disco Super Hits",
+        "date": "1998-02-24",
+        "country": "US",
+        "label": "Epic Dance",
+        "catalog_number": "EK 65504",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/b5c263ef-8f00-4a24-b4cb-0bf851fa4630"
+      }
+    },
+    {
+      "position": 45,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "thin red/yellow spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 46,
+      "artist": "Various",
+      "title": "Hits on Film",
+      "catalog_number": "RSP 121",
+      "label": "Quality Special Products",
+      "spine_text": "QUALITY SPECIAL PRODUCTS ... HITS ON FILM ... RSP 121",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "high",
+      "notes": "old pass split QUALITY SPECIAL PRODUCTS into a separate record",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "91585950-5cff-43e9-9373-978fec0c9dbd",
+        "release_group_mbid": "04c14c26-da91-43a1-9a34-4ea5d6462d44",
+        "artist": "Marc Jonson",
+        "title": "On Film",
+        "date": "2016-01-07",
+        "country": "US",
+        "label": "Radioghost Records",
+        "catalog_number": "00019",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/91585950-5cff-43e9-9373-978fec0c9dbd"
+      }
+    },
+    {
+      "position": 47,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "tan spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 48,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "orange/red spine, no legible text",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 49,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "blue spine, no legible text (rightmost)",
+      "photo": "PXL_20261128_050117466.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    }
+  ],
+  "musicbrainz_summary": {
+    "none": 27,
+    "possible": 10,
+    "matched": 12
+  }
+}

@@ -1,0 +1,1327 @@
+{
+  "shelf": "Shelf 10",
+  "photos": [
+    "PXL_20261128_042214036.jpg",
+    "PXL_20261128_042221378.jpg",
+    "PXL_20261128_045956366.jpg",
+    "PXL_20261128_050009328.jpg",
+    "PXL_20261128_050015613.jpg",
+    "PXL_20261128_050021614.jpg"
+  ],
+  "record_count": 66,
+  "albums": [
+    {
+      "position": 1,
+      "artist": "Sharon, Lois & Bram",
+      "title": "One Elephant, Deux Elephants",
+      "catalog_number": "LFN ...",
+      "label": "Elephant Records",
+      "spine_text": "SHARON, LOIS & BRAM • ONE ELEPHANT, DEUX ELEPHANTS ... ELEPHANT RECORDS LFN ...",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "notes": "catalog number cut off",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "2ef57d96-3c37-4257-9b7b-7156f9d1a069",
+        "release_group_mbid": "c34ea932-d437-42b1-a26b-1d740193a78e",
+        "artist": "Sharon, Lois & Bram",
+        "title": "One Elephant, Deux Elephants",
+        "date": null,
+        "country": null,
+        "label": null,
+        "catalog_number": null,
+        "format": "",
+        "url": "https://musicbrainz.org/release/2ef57d96-3c37-4257-9b7b-7156f9d1a069"
+      }
+    },
+    {
+      "position": 2,
+      "artist": "The Who",
+      "title": "Meaty Beaty Big and Bouncy",
+      "catalog_number": "DL 79184",
+      "label": "Decca",
+      "spine_text": "STEREO DL 79184 ... THE WHO / Meaty Beaty Big and Bouncy",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "d4748c28-b9be-39b3-8283-93300015fb20",
+        "release_group_mbid": "83dbefb5-920d-38bb-b614-3ba0311fbd79",
+        "artist": "The Who",
+        "title": "Meaty Beaty Big and Bouncy",
+        "date": "1971-10-30",
+        "country": "US",
+        "label": "Decca Records",
+        "catalog_number": "DL 79184",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/d4748c28-b9be-39b3-8283-93300015fb20"
+      }
+    },
+    {
+      "position": 3,
+      "artist": "Raffi",
+      "title": "More Singable Songs",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "more singable songs: sung by Raffi ... LITHO IN CANADA",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "37924a86-2131-462a-a1d1-faa398a498e3",
+        "release_group_mbid": "46cdf8e0-8089-3c02-879b-7452180f92cd",
+        "artist": "Raffi with Ken Whiteley",
+        "title": "More Singable Songs",
+        "date": "1977",
+        "country": "CA",
+        "label": "Troubadour",
+        "catalog_number": "TR-004",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/37924a86-2131-462a-a1d1-faa398a498e3"
+      }
+    },
+    {
+      "position": 4,
+      "artist": "Billy Joel",
+      "title": "52nd Street",
+      "catalog_number": null,
+      "label": "Columbia",
+      "spine_text": "BILLY JOEL 52ND STREET ... LITHO IN CANADA COLUMBIA",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "medium",
+      "notes": "worn",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "9c764ea5-cfe4-4537-9196-f538023e6f5c",
+        "release_group_mbid": "54e6b4a1-7a6a-3ead-b032-0912cfd49a1e",
+        "artist": "Billy Joel",
+        "title": "52nd Street",
+        "date": "1978-10-13",
+        "country": "US",
+        "label": "CBS",
+        "catalog_number": "PC 35609",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/9c764ea5-cfe4-4537-9196-f538023e6f5c"
+      }
+    },
+    {
+      "position": 5,
+      "artist": "Various",
+      "title": "Sesame Street Fever",
+      "catalog_number": "CTW 79005",
+      "label": null,
+      "spine_text": "CTW 79005 SESAME STREET FEVER",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "bc46adb1-0e24-42a2-93b4-98cc2878343a",
+        "release_group_mbid": "c93a39bf-4ef9-3de6-9232-5a78a93a84ed",
+        "artist": "Sesame Street",
+        "title": "Sesame Street Fever",
+        "date": "1978",
+        "country": "US",
+        "label": "Children’s Television Workshop",
+        "catalog_number": "CTW 79005",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/bc46adb1-0e24-42a2-93b4-98cc2878343a"
+      }
+    },
+    {
+      "position": 6,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn brown/black spine, no legible text",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 7,
+      "artist": "Sharon, Lois & Bram",
+      "title": "Happy Birthday",
+      "catalog_number": "LFN 8815",
+      "label": "Elephant Records",
+      "spine_text": "Sharon, Lois & Bram HAPPY BIRTHDAY ... Elephant Records LFN 8815 PRINTED IN CANADA",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "a52e0c5b-138e-46e7-8a62-712cd51b0e44",
+        "release_group_mbid": "2dce3365-71ca-3485-aad6-fb81a7460b1c",
+        "artist": "Pete Townshend & Ronnie Lane",
+        "title": "Happy Birthday",
+        "date": "1970",
+        "country": "GB",
+        "label": "Universal Spiritual League",
+        "catalog_number": "[none]",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/a52e0c5b-138e-46e7-8a62-712cd51b0e44"
+      }
+    },
+    {
+      "position": 8,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn brown/blue torn spine, no legible text",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 9,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "torn black/blue spine, no legible text",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 10,
+      "artist": "Canadian Brass",
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "(small faded text at top) ... CANADIAN BRASS ... STEREO",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "medium",
+      "notes": "title not on spine / not legible",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 11,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn brown spine, no legible text",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "low",
+      "notes": "unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 12,
+      "artist": null,
+      "title": "Greatest Hits of Walt Disney (?)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "RO.. ..OH 2101 (?) PRINTED IN CANADA ... [GR]EATEST HITS OF WALT DISNEY",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "medium",
+      "notes": "light blue/white spine with blue patches; title partly worn, first letters missing; '..OH 2101' fragment may be a catalog number",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 13,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "blue mottled spine ... LITHO IN CANADA",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "low",
+      "notes": "only 'LITHO IN CANADA' legible",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 14,
+      "artist": "Carlos Montoya",
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "CARLOS MONTOYA · RECITAL ... SUITE ESPAGNOLE (faint 'M 5017' nearby, spine assignment uncertain)",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "medium",
+      "notes": "flamenco guitar recital; exact title unclear",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 15,
+      "artist": null,
+      "title": "The King and I (Soundtrack)",
+      "catalog_number": "W740",
+      "label": "Capitol",
+      "spine_text": "THE KING AND I • SOUNDTRACK ... Capitol W740",
+      "photo": "PXL_20261128_050009328.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "bb66db28-831a-4160-ae5b-5b9a63934a24",
+        "release_group_mbid": "69fecc47-390d-3325-be6b-d4a6d4e6f2ac",
+        "artist": "Rodgers and Hammerstein",
+        "title": "The King and I: From the Sound Track of the Motion Picture",
+        "date": "1956",
+        "country": "GB",
+        "label": "Capitol Records",
+        "catalog_number": "W-740",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/bb66db28-831a-4160-ae5b-5b9a63934a24"
+      }
+    },
+    {
+      "position": 16,
+      "artist": null,
+      "title": "Hair (The Original Broadway Cast Recording)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "HAIR ~ THE ORIGINAL BROADWAY CAST RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 17,
+      "artist": null,
+      "title": "Cats (Complete Original Broadway Cast Recording)",
+      "catalog_number": "2GHS 2031",
+      "label": "Geffen",
+      "spine_text": "CATS COMPLETE ORIGINAL BROADWAY CAST RECORDING 2GHS 2031 GEFFEN RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "8f85ced7-bde4-3157-9d35-bb7b0dabc113",
+        "release_group_mbid": "7ff1b431-b45b-33b9-a170-4ae5fcf2bc9f",
+        "artist": "Andrew Lloyd Webber",
+        "title": "Cats: Complete Original Broadway Cast Recording",
+        "date": "2006-05-23",
+        "country": "XE",
+        "label": "Really Useful Records",
+        "catalog_number": "9874621",
+        "format": "CD, CD",
+        "url": "https://musicbrainz.org/release/8f85ced7-bde4-3157-9d35-bb7b0dabc113"
+      }
+    },
+    {
+      "position": 18,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Wedding Album",
+      "catalog_number": "BSK 3253",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 3253 CHEECH & CHONG'S WEDDING ALBUM",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "47a3f79c-3da8-45cd-a3b9-c61f9e1f4aad",
+        "release_group_mbid": "c68eb3e6-d327-30a7-9d10-bf56a4ef5fbc",
+        "artist": "Cheech & Chong",
+        "title": "Cheech & Chong’s Wedding Album",
+        "date": "1974",
+        "country": "US",
+        "label": "Ode Records",
+        "catalog_number": "SP 77025",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/47a3f79c-3da8-45cd-a3b9-c61f9e1f4aad"
+      }
+    },
+    {
+      "position": 19,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Greatest Hit",
+      "catalog_number": "XBS 3614",
+      "label": "Warner Bros.",
+      "spine_text": "XBS 3614 CHEECH & CHONG'S GREATEST HIT WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "0060d81d-318b-37d8-8bf1-e53b5c15c5a8",
+        "release_group_mbid": "77098ea9-1c59-3117-a187-4a4d6cd543f6",
+        "artist": "Cheech & Chong",
+        "title": "Cheech & Chong's Greatest Hit",
+        "date": "1981",
+        "country": "US",
+        "label": "Warner Bros. Records",
+        "catalog_number": "BSK 3614",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/0060d81d-318b-37d8-8bf1-e53b5c15c5a8"
+      }
+    },
+    {
+      "position": 20,
+      "artist": null,
+      "title": "Oliver! (Original Soundtrack Recording)",
+      "catalog_number": "COSD-5501",
+      "label": null,
+      "spine_text": "COSD-5501 OLIVER! ~ AN ORIGINAL SOUNDTRACK RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "35da6deb-da38-48f1-b31d-ac50fc71c2f4",
+        "release_group_mbid": "e67b1ee6-8755-3859-a4ab-f4633ea67056",
+        "artist": "Lionel Bart",
+        "title": "Oliver!",
+        "date": "1968",
+        "country": "CA",
+        "label": "RCA Victor",
+        "catalog_number": "COSD-5501",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/35da6deb-da38-48f1-b31d-ac50fc71c2f4"
+      }
+    },
+    {
+      "position": 21,
+      "artist": null,
+      "title": "Doctor Zhivago (Original Sound Track Album)",
+      "catalog_number": "SIE-6ST",
+      "label": "MGM",
+      "spine_text": "SIE-6ST DOCTOR ZHIVAGO ORIGINAL SOUND TRACK ALBUM",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 22,
+      "artist": null,
+      "title": "The Sting (Original Motion Picture Soundtrack)",
+      "catalog_number": "MCA-390",
+      "label": "MCA",
+      "spine_text": "MCA-390 ORIGINAL MOTION PICTURE SOUNDTRACK FEATURING THE MUSIC OF SCOTT JOPLIN/THE STING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "e02c28af-8f42-4ea4-928c-4c5244b7c10a",
+        "release_group_mbid": "646fb939-853a-47cf-89ff-529b146b9fa7",
+        "artist": "Scott Joplin, music conducted and adapted by Marvin Hamlisch",
+        "title": "The Sting: Original Motion Picture Soundtrack",
+        "date": "1974",
+        "country": "US",
+        "label": "MCA Records",
+        "catalog_number": "MCA-390",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/e02c28af-8f42-4ea4-928c-4c5244b7c10a"
+      }
+    },
+    {
+      "position": 23,
+      "artist": "Maurice Solway",
+      "title": "Music from the Film \"The Violin\"",
+      "catalog_number": "KXL1-0029",
+      "label": null,
+      "spine_text": "KXL1-0029 Music from the Film \"THE VIOLIN\" ... Printed in Canada ... MAURICE SOLWAY",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "4f5514e4-2b7d-4d2e-9b52-37d0a8c5cd34",
+        "release_group_mbid": "16131ce9-ea18-3585-8324-3274fc61ea34",
+        "artist": "Thomas Dolby",
+        "title": "Music from the film Gothic",
+        "date": "1987",
+        "country": "CA",
+        "label": "Virgin",
+        "catalog_number": "VL 2417",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/4f5514e4-2b7d-4d2e-9b52-37d0a8c5cd34"
+      }
+    },
+    {
+      "position": 24,
+      "artist": null,
+      "title": "Fiddler on the Roof (Original Motion Picture Soundtrack)",
+      "catalog_number": "UAS 10900",
+      "label": "United Artists",
+      "spine_text": "STEREO UAS • 10900 UNITED ARTISTS • FIDDLER ON THE ROOF • ORIGINAL MOTION PICTURE SOUNDTRACK ... Printed in Canada",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "0f4affb1-f3fd-4db8-956e-d8e672caf79d",
+        "release_group_mbid": "b8c42905-07e7-3970-9abd-1d91ce4af94c",
+        "artist": "Isaac Stern & John Williams",
+        "title": "Fiddler on the Roof: Original Motion Picture Soundtrack Recording",
+        "date": "1971-08-24",
+        "country": "US",
+        "label": "United Artists",
+        "catalog_number": "UAS-10900",
+        "format": "12\" Vinyl, 12\" Vinyl",
+        "url": "https://musicbrainz.org/release/0f4affb1-f3fd-4db8-956e-d8e672caf79d"
+      }
+    },
+    {
+      "position": 25,
+      "artist": null,
+      "title": "Fiddler on the Roof",
+      "catalog_number": "70030",
+      "label": "CBS",
+      "spine_text": "CBS ... FIDDLER ON THE ROOF ... 70030",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "worn",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "7e10dbe2-fd73-410f-85e3-98b32ef982a5",
+        "release_group_mbid": "3e0e9e3e-c9ec-3bc3-8375-19731d1d8965",
+        "artist": "Jerry Bock & Sheldon Harnick",
+        "title": "Fiddler on the Roof",
+        "date": "",
+        "country": "IL",
+        "label": "CBS",
+        "catalog_number": "70030",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/7e10dbe2-fd73-410f-85e3-98b32ef982a5"
+      }
+    },
+    {
+      "position": 26,
+      "artist": null,
+      "title": "Musical Favorites from Fiddler on the Roof",
+      "catalog_number": "SPC-3???",
+      "label": null,
+      "spine_text": "SPC 3?? ... MUSICAL FAVORITES FROM FIDDLER ON THE ROOF",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "medium",
+      "notes": "catalog digits unreadable",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 27,
+      "artist": null,
+      "title": "Silverado (Original Motion Picture Sound Track)",
+      "catalog_number": "XGHS 24080",
+      "label": "Geffen",
+      "spine_text": "SILVERADO Original Motion Picture Sound Track ... XGHS 24080 GEFFEN RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 28,
+      "artist": null,
+      "title": "Oklahoma! (Sound Track)",
+      "catalog_number": "WAO 595",
+      "label": "Capitol",
+      "spine_text": "OKLAHOMA! • SOUND TRACK ... Capitol WAO 595",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "3c5223fa-5195-42ad-a34c-efe9f3131450",
+        "release_group_mbid": "41757b85-afeb-3265-b98f-ec2b8594323a",
+        "artist": "Rodgers & Hammerstein",
+        "title": "Oklahoma! From the Sound Track of the Motion Picture",
+        "date": "1955",
+        "country": "CA",
+        "label": "Capitol Records",
+        "catalog_number": "WAO-595",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/3c5223fa-5195-42ad-a34c-efe9f3131450"
+      }
+    },
+    {
+      "position": 29,
+      "artist": null,
+      "title": "Paris After Dark",
+      "catalog_number": "AMP 20081",
+      "label": null,
+      "spine_text": "AMP 20081 PARIS AFTER DARK ... AMP 20081",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "5e5dbdc5-282e-47ee-beb6-67296b128fee",
+        "release_group_mbid": "261b05f6-ff0a-43ea-842c-b904dbce2fd4",
+        "artist": "Cyril Stapleton And His Orchestra",
+        "title": "Paris After Dark",
+        "date": "",
+        "country": "US",
+        "label": "MGM Records",
+        "catalog_number": "E3206",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/5e5dbdc5-282e-47ee-beb6-67296b128fee"
+      }
+    },
+    {
+      "position": 30,
+      "artist": null,
+      "title": "The Color Purple (Original Motion Picture Soundtrack)",
+      "catalog_number": null,
+      "label": "Qwest",
+      "spine_text": "THE COLOR PURPLE ORIGINAL MOTION PICTURE SO... QWEST RECORDS PRINTED IN CANADA",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "e5904e0c-dc5d-475c-b638-af43af147367",
+        "release_group_mbid": "64eef382-7946-3313-8707-b53073d16bc7",
+        "artist": "Quincy Jones",
+        "title": "The Color Purple (Original Motion Picture Soundtrack)",
+        "date": "2015-12-11",
+        "country": "XW",
+        "label": "Qwest Records",
+        "catalog_number": null,
+        "format": "Digital Media, Digital Media",
+        "url": "https://musicbrainz.org/release/e5904e0c-dc5d-475c-b638-af43af147367"
+      }
+    },
+    {
+      "position": 31,
+      "artist": "Andersson / Rice / Ulvaeus",
+      "title": "Chess",
+      "catalog_number": "PL2-70500",
+      "label": "RCA",
+      "spine_text": "PL2-70500 CHESS ... PRINTED ... ANDERSSON ULVAEUS",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 32,
+      "artist": "Lerner & Loewe",
+      "title": "Camelot (Original Broadway Cast)",
+      "catalog_number": "KOL 5620",
+      "label": "Columbia",
+      "spine_text": "LERNER & LOEWE: CAMELOT RICHARD BURTON, JULIE ANDREWS, RODDY McDOWALL & OTHER MEMBERS OF THE ORIGINAL B'WAY CAST KOL 5620",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "2abbfeb8-28cb-4579-82b6-cbf75c380f00",
+        "release_group_mbid": "bd51e8f2-b0ad-370c-9bed-6e340afa0d5a",
+        "artist": "Lerner & Loewe",
+        "title": "Camelot: Original Broadway Cast",
+        "date": "1960",
+        "country": "US",
+        "label": "Columbia Masterworks",
+        "catalog_number": "KOL 5620",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/2abbfeb8-28cb-4579-82b6-cbf75c380f00"
+      }
+    },
+    {
+      "position": 33,
+      "artist": null,
+      "title": "Hello, Dolly! (The Original Broadway Cast Recording)",
+      "catalog_number": "LSOD-1087",
+      "label": "RCA Victor",
+      "spine_text": "LSOD-1087 HELLO, DOLLY! ~ THE ORIGINAL BROADWAY CAST RECORDING DYNAGROOVE",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "88dfce0a-5d88-4ccb-9c08-043cef2ea875",
+        "release_group_mbid": "8494ff6d-a148-3a39-8ace-3c91dd57a157",
+        "artist": "Jerry Herman",
+        "title": "Hello, Dolly! (1964 original Broadway cast)",
+        "date": "1964",
+        "country": "US",
+        "label": "RCA Victor",
+        "catalog_number": "LSOD 1087",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/88dfce0a-5d88-4ccb-9c08-043cef2ea875"
+      }
+    },
+    {
+      "position": 34,
+      "artist": null,
+      "title": "Wildcat (An Original Cast Recording)",
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "WILDCAT ~ AN ORIGINAL CAST RECORDING",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 35,
+      "artist": "Gilbert & Sullivan",
+      "title": "The Mikado",
+      "catalog_number": "A-4231",
+      "label": "London",
+      "spine_text": "• THE MIKADO—GILBERT & SULLIVAN London A-4231 •",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "box set",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "173e5205-5ea9-4628-8ed9-7d076e204a40",
+        "release_group_mbid": "18ebefb8-92dd-33f2-96dd-e436402002b4",
+        "artist": "Gilbert & Sullivan",
+        "title": "The Mikado (1973 D’Oyly Carte cast)",
+        "date": null,
+        "country": null,
+        "label": "London Records",
+        "catalog_number": "OSA-12103",
+        "format": "12\" Vinyl, 12\" Vinyl",
+        "url": "https://musicbrainz.org/release/173e5205-5ea9-4628-8ed9-7d076e204a40"
+      }
+    },
+    {
+      "position": 36,
+      "artist": null,
+      "title": "Doctor Selavy's Magic Theatre or Swinging at the Stock Exchange (Original Cast Recording)",
+      "catalog_number": "UA-LA196-G",
+      "label": "United Artists",
+      "spine_text": "UA-LA196-G 0698 ORIGINAL CAST RECORDING DOCTOR SELAVY'S MAGIC THEATRE OR SWINGING AT THE STOCK EXCHANGE UNITED ARTISTS STEREO",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 37,
+      "artist": "Prince",
+      "title": "Batdance / 200 Balloons",
+      "catalog_number": "92 12570",
+      "label": "Warner Bros.",
+      "spine_text": "PRINCE \"BATDANCE\"/\"200 BALLOONS\" 92 12570 PRINTED IN CANADA WARNER BROS. RECORDS INC",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "notes": "12-inch single",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "2cf6e999-6024-4563-bd6d-0ddb5b0d35e8",
+        "release_group_mbid": "008e1019-4c8c-3798-abac-fe673f984381",
+        "artist": "Prince",
+        "title": "Batdance",
+        "date": "1989",
+        "country": "US",
+        "label": "Warner Bros. Records",
+        "catalog_number": "0-21257",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/2cf6e999-6024-4563-bd6d-0ddb5b0d35e8"
+      }
+    },
+    {
+      "position": 38,
+      "artist": "Vangelis",
+      "title": "Chariots of Fire",
+      "catalog_number": "PD-1-6335",
+      "label": "Polydor",
+      "spine_text": "CHARIOTS OF FIRE VANGELIS POLYDOR PD-1-6335",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "f53ec561-2c8d-3f12-ab36-f7a70f0be86b",
+        "release_group_mbid": "2a5ecb95-4c06-3386-a141-e60343ab5d26",
+        "artist": "Vangelis",
+        "title": "Chariots of Fire: Music From the Original Soundtrack",
+        "date": "1981",
+        "country": "US",
+        "label": "Polydor",
+        "catalog_number": "PD-1-6335",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/f53ec561-2c8d-3f12-ab36-f7a70f0be86b"
+      }
+    },
+    {
+      "position": 39,
+      "artist": null,
+      "title": null,
+      "catalog_number": "ENS-2-500?",
+      "label": "Enterprise",
+      "spine_text": "STEREO ENS-2-500? ... ENTERPRISE RECORDS",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "title not legible; catalog last digit hidden (ENS-2-5002 would be Isaac Hayes 'Shaft', not confirmed)",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 40,
+      "artist": null,
+      "title": "The Graduate (Original Sound Track Recording)",
+      "catalog_number": "OS 31?? (?)",
+      "label": null,
+      "spine_text": "OS 31?? THE GRADUATE ... ORIGINAL SOUND TRACK RECORDING",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "medium",
+      "notes": "thin spine between the Enterprise LP and The Big Chill; missed in first pass",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 41,
+      "artist": null,
+      "title": "The Big Chill (Music from the Original Motion Picture Soundtrack)",
+      "catalog_number": "MOT-6062",
+      "label": "Motown",
+      "spine_text": "MOT-6062 MOTOWN MUSIC FROM THE ORIGINAL MOTION PICTURE SOUNDTRACK \"THE BIG CHILL\" PRICE CODE G",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "482623e3-e4e8-4c1f-8e66-887b202e0788",
+        "release_group_mbid": "de806f96-59b4-3b67-a6f5-998ac5f31605",
+        "artist": "Various Artists",
+        "title": "The Big Chill: Music from the Original Motion Picture Soundtrack",
+        "date": "1983-09",
+        "country": "US",
+        "label": "Motown",
+        "catalog_number": "MOTD-6062",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/482623e3-e4e8-4c1f-8e66-887b202e0788"
+      }
+    },
+    {
+      "position": 42,
+      "artist": "Sir Adrian Boult",
+      "title": "The Seraphim Guide to the Instruments of the Orchestra",
+      "catalog_number": "S-60234",
+      "label": "Seraphim",
+      "spine_text": "THE SERAPHIM GUIDE TO THE INSTRUMENTS OF THE ORCHESTRA - BOULT SERAPHIM S-60234",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 43,
+      "artist": null,
+      "title": "West Side Story (Original Sound Track Recording)",
+      "catalog_number": "?S 2070",
+      "label": "Columbia",
+      "spine_text": "?S 2070 WEST SIDE STORY ORIGINAL SOUND TRACK RECORDING (LP logo)",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "c736cf53-f2ce-4d9c-b103-502e6479979e",
+        "release_group_mbid": "dd5d8373-4ae3-3908-9235-c871e49ebd76",
+        "artist": "Leonard Bernstein",
+        "title": "West Side Story (Original Sound Track Recording)",
+        "date": "2001",
+        "country": "FR",
+        "label": "Sony Classical",
+        "catalog_number": "SK 48211",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/c736cf53-f2ce-4d9c-b103-502e6479979e"
+      }
+    },
+    {
+      "position": 44,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine, no legible text",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "one of two blank tan spines between West Side Story and Brahms; could possibly be one gatefold",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 45,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "worn tan spine, no legible text",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "second blank tan spine before Brahms",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 46,
+      "artist": "Wilhelm Backhaus",
+      "title": "Brahms Piano Recital",
+      "catalog_number": "CS 6021",
+      "label": "London",
+      "spine_text": "CS 6021 BRAHMS PIANO RECITAL — WILHELM BACKHAUS ... LONDON FFSS STEREOPHONIC CS 6021",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "possible",
+        "matched_by": "artist_title",
+        "release_mbid": "524754d7-8015-46e2-85cc-e7dbde943a4a",
+        "release_group_mbid": "5a2220c0-62e5-3c71-a744-0340d9889d17",
+        "artist": "Rafał Blechacz",
+        "title": "Piano Recital",
+        "date": "2005-10-31",
+        "country": "PL",
+        "label": "CD Accord",
+        "catalog_number": "ACD 136-2",
+        "format": "CD",
+        "url": "https://musicbrainz.org/release/524754d7-8015-46e2-85cc-e7dbde943a4a"
+      }
+    },
+    {
+      "position": 47,
+      "artist": null,
+      "title": "Country Classics",
+      "catalog_number": "1003",
+      "label": null,
+      "spine_text": "STEREO ... COUNTRY CLASSICS ... 1003 LITHO'D IN CANADA",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "medium",
+      "notes": "various-artists compilation, label not legible",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "a5566b3e-e8b7-4127-9371-58385f098953",
+        "release_group_mbid": "d28e2d60-0cc2-42b6-9363-37219e9e8000",
+        "artist": "Kedma",
+        "title": "Facing East",
+        "date": "1988",
+        "country": "IL",
+        "label": "Jazzis Records",
+        "catalog_number": "1003",
+        "format": "Vinyl",
+        "url": "https://musicbrainz.org/release/a5566b3e-e8b7-4127-9371-58385f098953"
+      }
+    },
+    {
+      "position": 48,
+      "artist": null,
+      "title": "Beverly Hills Cop II (The Motion Picture Soundtrack Album)",
+      "catalog_number": "MCA-6207",
+      "label": "MCA",
+      "spine_text": "MCA-6207 553321 BEVERLY HILLS COP II • The Motion Picture Soundtrack Album LITHO IN CANADA",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "7c6a7b0a-39b0-47be-9253-420badd5ac8f",
+        "release_group_mbid": "0c5c34d6-2f07-3e3e-a973-fa98a9d66e34",
+        "artist": "Various Artists",
+        "title": "Beverly Hills Cop II",
+        "date": "1987",
+        "country": "US",
+        "label": "MCA Soundtracks",
+        "catalog_number": "MCA 6207",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/7c6a7b0a-39b0-47be-9253-420badd5ac8f"
+      }
+    },
+    {
+      "position": 49,
+      "artist": null,
+      "title": "\"Man on the Moon\" Apollo 11 Adventure",
+      "catalog_number": "CSP 160",
+      "label": "Columbia",
+      "spine_text": "\"MAN ON THE MOON\" APOLLO 11 ADVENTURE COLUMBIA CSP 160 Litho in Canada",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 50,
+      "artist": null,
+      "title": "The Unsinkable Molly Brown (MGM Sound Track Album)",
+      "catalog_number": "SE 4232 ST (E)",
+      "label": "MGM",
+      "spine_text": "SE 4232 ST (E) THE UNSINKABLE MOLLY BROWN - MGM Sound Track Album ... SE 4232 ST (E)",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 51,
+      "artist": null,
+      "title": "Goldfinger (Original Motion Picture Soundtrack)",
+      "catalog_number": null,
+      "label": "United Artists",
+      "spine_text": "GOLDFINGER · UNITED ARTISTS ... STEREO",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "medium",
+      "notes": "black worn spine; only title and label legible",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "2991bd17-323b-42f8-aea9-b3399e6c5789",
+        "release_group_mbid": "7590984a-6ecf-3268-a8b3-47e00f105e77",
+        "artist": "John Barry",
+        "title": "Goldfinger (Original Motion Picture Soundtrack / Expanded Edition)",
+        "date": null,
+        "country": null,
+        "label": "Capitol Records",
+        "catalog_number": null,
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/2991bd17-323b-42f8-aea9-b3399e6c5789"
+      }
+    },
+    {
+      "position": 52,
+      "artist": "Bob & Doug McKenzie",
+      "title": "The Great White North",
+      "catalog_number": "ANR-1-1036",
+      "label": "Anthem",
+      "spine_text": "BOB & DOUG McKENZIE GREAT WHITE NORTH ... ANTHEM ANR-1-1036",
+      "photo": "PXL_20261128_042221378.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "af000c21-358e-4055-a65b-8b5a8b68d73a",
+        "release_group_mbid": "e05a8e4d-163e-359a-983e-766f212f1e24",
+        "artist": "Bob and Doug McKenzie",
+        "title": "Great White North",
+        "date": "1981",
+        "country": "CA",
+        "label": "Anthem Records",
+        "catalog_number": "ANR-1-1036",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/af000c21-358e-4055-a65b-8b5a8b68d73a"
+      }
+    },
+    {
+      "position": 53,
+      "artist": "Monty Python",
+      "title": null,
+      "catalog_number": "?211-1103 (?)",
+      "label": "Warner Bros.(?)",
+      "spine_text": "?211-1103 ... MONTY PYTHON ... LITHO IN CANADA ... ©1976 WARNER BROS. RECORDS INC.",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "faded blue/orange spine; title not legible",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 54,
+      "artist": "Cheech & Chong",
+      "title": "Up in Smoke",
+      "catalog_number": "BSK 3249",
+      "label": "Warner Bros.",
+      "spine_text": "BSK 3249 • CHEECH & CHONG/UP IN SMOKE",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "3bb6b7a8-004e-4d75-a7de-9b3fbb2ccef6",
+        "release_group_mbid": "12627fb9-cad8-48c6-9ec9-eca032c9a0d2",
+        "artist": "Cheech & Chong",
+        "title": "Up in Smoke",
+        "date": "2018-04-21",
+        "country": "US",
+        "label": "Rhino",
+        "catalog_number": "R7 565971",
+        "format": "7\" Vinyl",
+        "url": "https://musicbrainz.org/release/3bb6b7a8-004e-4d75-a7de-9b3fbb2ccef6"
+      }
+    },
+    {
+      "position": 55,
+      "artist": "Cheech & Chong",
+      "title": "Cheech & Chong's Wedding Album",
+      "catalog_number": "SP 77025",
+      "label": "Ode",
+      "spine_text": "CHEECH & CHONG'S WEDDING ALBUM ODE SP 77025 ... ©1974 A&M/ODE RECORDS PRINTED IN U.S.A.",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "notes": "second copy (Ode pressing)",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "47a3f79c-3da8-45cd-a3b9-c61f9e1f4aad",
+        "release_group_mbid": "c68eb3e6-d327-30a7-9d10-bf56a4ef5fbc",
+        "artist": "Cheech & Chong",
+        "title": "Cheech & Chong’s Wedding Album",
+        "date": "1974",
+        "country": "US",
+        "label": "Ode Records",
+        "catalog_number": "SP 77025",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/47a3f79c-3da8-45cd-a3b9-c61f9e1f4aad"
+      }
+    },
+    {
+      "position": 56,
+      "artist": "Kenny Clare & Ronnie Stephenson",
+      "title": "Drum Spectacular",
+      "catalog_number": "STAW 15029",
+      "label": null,
+      "spine_text": "Drum Spectacular – Kenny Clare & Ronnie Stephenson STAW 15029",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "8bbf9900-44ae-4d77-9f0c-d636ade71e55",
+        "release_group_mbid": "9a4ca5e8-9988-412b-b0d6-5215478cb284",
+        "artist": "Kenny Clare & Ronnie Stephenson",
+        "title": "Drum Spectacular",
+        "date": "1966",
+        "country": "GB",
+        "label": "Columbia Records",
+        "catalog_number": "TWO 146",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/8bbf9900-44ae-4d77-9f0c-d636ade71e55"
+      }
+    },
+    {
+      "position": 57,
+      "artist": null,
+      "title": "La Bamba (Original Motion Picture Soundtrack)",
+      "catalog_number": "25605-1",
+      "label": "Slash/Warner Bros.",
+      "spine_text": "LA BAMBA, ORIGINAL MOTION PICTURE SOUNDTRACK ... 92 56051 ... SLASH/WARNER BROS. RECORDS",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "32e8ee6d-a0c8-4f85-ba94-8c104f85b701",
+        "release_group_mbid": "29b55737-a4ac-3fde-837d-de6e17d24cdc",
+        "artist": "Various Artists",
+        "title": "La Bamba: Original Motion Picture Soundtrack",
+        "date": "1987",
+        "country": "US",
+        "label": "Warner Bros. Records",
+        "catalog_number": "1-25605",
+        "format": "Vinyl",
+        "url": "https://musicbrainz.org/release/32e8ee6d-a0c8-4f85-ba94-8c104f85b701"
+      }
+    },
+    {
+      "position": 58,
+      "artist": null,
+      "title": "Last Tango in Paris (Original Motion Picture Score)",
+      "catalog_number": "UA-LA045-F",
+      "label": "United Artists",
+      "spine_text": "UA-LA045-F UNITED ARTISTS ORIGINAL MOTION PICTURE SCORE ... LAST TANGO IN PARIS",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "medium",
+      "notes": "worn",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 59,
+      "artist": null,
+      "title": "Dirty Dancing (Original Soundtrack)",
+      "catalog_number": "6408-1-R",
+      "label": "RCA",
+      "spine_text": "6408-1-R \"DIRTY DANCING\" ORIGINAL SOUNDTRACK FROM THE VESTRON MOTION PICTURE ... PRINTED IN CANADA",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "1f0e6c69-cd39-4a23-96b6-86bb77a003e1",
+        "release_group_mbid": "8f693eb5-d2f0-39fc-9e2f-b5b210d492fa",
+        "artist": "Various Artists",
+        "title": "Dirty Dancing: Original Soundtrack From the Vestron Motion Picture",
+        "date": "1987",
+        "country": "CA",
+        "label": "RCA",
+        "catalog_number": "6408-1-R",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/1f0e6c69-cd39-4a23-96b6-86bb77a003e1"
+      }
+    },
+    {
+      "position": 60,
+      "artist": null,
+      "title": "How the West Was Won (Original Sound Track)",
+      "catalog_number": "1E5",
+      "label": "MGM",
+      "spine_text": "HOW THE WEST WAS WON - Original Sound Track MGM ... 1E5",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 61,
+      "artist": null,
+      "title": "The Rocky Horror Picture Show (Original Sound Track)",
+      "catalog_number": "ODE 21653",
+      "label": "Ode",
+      "spine_text": "THE ROCKY HORROR PICTURE SHOW - ORIGINAL SOUND TRACK - ODE 21653 ℗ 1975 Ode Records",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 62,
+      "artist": "Rodriguez",
+      "title": "Searching for Sugar Man (Original Motion Picture Soundtrack)",
+      "catalog_number": "LITA 089",
+      "label": "Light in the Attic",
+      "spine_text": "(bulb logo) RODRIGUEZ Searching For Sugar Man ORIGINAL MOTION PICTURE SOUNDTRACK ... LITA 089",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "notes": "label inferred from LITA catalog prefix",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "artist_title",
+        "release_mbid": "26e73bb7-ae17-41ba-9dfa-934c32f968da",
+        "release_group_mbid": "832a126e-875b-4b72-abc3-7276f1320d73",
+        "artist": "Rodriguez",
+        "title": "Searching for Sugar Man",
+        "date": "2012-07-24",
+        "country": "US",
+        "label": "Legacy",
+        "catalog_number": null,
+        "format": "Digital Media",
+        "url": "https://musicbrainz.org/release/26e73bb7-ae17-41ba-9dfa-934c32f968da"
+      }
+    },
+    {
+      "position": 63,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "black spine, no legible text",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "between Rodriguez and Back to the Future; unreadable",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    },
+    {
+      "position": 64,
+      "artist": null,
+      "title": "Back to the Future (Original Motion Picture Soundtrack)",
+      "catalog_number": "MCA-6144",
+      "label": "MCA",
+      "spine_text": "★★★ MCA-6144 ... Music From The Motion Picture Soundtrack - BACK TO THE FUTURE PRINTED IN CANADA",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "musicbrainz": {
+        "match": "matched",
+        "matched_by": "catalog_number",
+        "release_mbid": "16f44fd9-8636-43af-91a1-148cb31d4cad",
+        "release_group_mbid": "67a53e83-0012-34cd-8af6-bec33d6cdc44",
+        "artist": "Various Artists",
+        "title": "Back to the Future: Music From the Motion Picture Soundtrack",
+        "date": "1985",
+        "country": "US",
+        "label": "MCA Records",
+        "catalog_number": "MCA-6144",
+        "format": "12\" Vinyl",
+        "url": "https://musicbrainz.org/release/16f44fd9-8636-43af-91a1-148cb31d4cad"
+      }
+    },
+    {
+      "position": 65,
+      "artist": null,
+      "title": "Les Misérables (Original Broadway Cast Recording)",
+      "catalog_number": "GHS 24151",
+      "label": "Geffen",
+      "spine_text": "GHS 24151 Les Misérables © CML 1986 ORIGINAL BROADWAY CAST RECORDING GEFFEN RECORDS",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "high",
+      "notes": "double LP",
+      "musicbrainz": {
+        "match": "none"
+      }
+    },
+    {
+      "position": 66,
+      "artist": null,
+      "title": null,
+      "catalog_number": null,
+      "label": null,
+      "spine_text": "plain tan/cardboard spine, no text",
+      "photo": "PXL_20261128_050015613.jpg",
+      "confidence": "low",
+      "notes": "at far right end against the cubby wall; may be a blank sleeve/cover",
+      "musicbrainz": {
+        "match": "none",
+        "reason": "spine unreadable"
+      }
+    }
+  ],
+  "musicbrainz_summary": {
+    "matched": 34,
+    "none": 29,
+    "possible": 3
+  }
+}
