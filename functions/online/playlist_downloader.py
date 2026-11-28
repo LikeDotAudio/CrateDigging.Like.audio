@@ -314,6 +314,7 @@ def export_all_playlists() -> Dict[str, Any]:
 def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Music") -> Dict[str, Any]:
     """
     Downloads a single track as MP3 and generates companion sidecars.
+    Returns status: 'downloaded' or 'error' with descriptive message.
     """
     clean_title = "".join(c for c in playlist_title if c.isalnum() or c in " ._-").strip() or "Liked Music"
     target_dir = os.path.join(DOWNLOADS_DIR, clean_title)
@@ -323,6 +324,9 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
         url = video_id_or_url
     else:
         url = f"https://www.youtube.com/watch?v={video_id_or_url}"
+
+    # Snapshot existing files before download
+    before_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
 
     out_template = os.path.join(target_dir, "%(artist,creator,uploader)s - %(album,playlist_title)s - %(title)s.%(ext)s")
     archive_file = os.path.join(target_dir, ".download_archive.txt")
@@ -342,31 +346,67 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
     print(f"Downloading single track {url} into {target_dir}...")
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
-    new_file = None
-    for f in list(os.listdir(target_dir)):
-        if f.endswith(".mp3"):
-            old_path = os.path.join(target_dir, f)
-            try:
-                from mutagen.easyid3 import EasyID3
-                tags = EasyID3(old_path)
-                art = (tags.get('artist', [''])[0]).strip() or 'Unknown Artist'
-                alb = (tags.get('album', [''])[0]).strip() or clean_title
-                tit = (tags.get('title', [''])[0]).strip() or os.path.splitext(f)[0]
-                std_name = f"{art} - {alb} - {tit}.mp3"
-                clean_name = "".join(c for c in std_name if c not in '<>:"/\\|?*').strip()
-                if clean_name and clean_name != f:
-                    new_path = os.path.join(target_dir, clean_name)
-                    if not os.path.exists(new_path):
-                        os.rename(old_path, new_path)
-                        for ext in [".json", ".lyrics.json", ".COVER.jpg"]:
-                            if os.path.exists(old_path + ext):
-                                os.rename(old_path + ext, new_path + ext)
-                        old_path = new_path
-                new_file = old_path
-            except Exception as e:
-                pass
+    after_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
+    new_files = [os.path.join(target_dir, f) for f in (after_files - before_files) if f.endswith(".mp3")]
+
+    # Check for download failure
+    if proc.returncode != 0 and not new_files:
+        err_msg = ""
+        output_text = (proc.stderr or "") + "\n" + (proc.stdout or "")
+        for line in output_text.splitlines():
+            line_str = line.strip()
+            if "ERROR:" in line_str:
+                err_msg = line_str
+                break
+        if not err_msg:
+            err_msg = (proc.stderr or proc.stdout or "").strip()[:350] or "yt-dlp exited with non-zero status"
+        print(f"Download single track failed: {err_msg}")
+        return {
+            "status": "error",
+            "success": False,
+            "error": err_msg,
+            "stderr": proc.stderr,
+            "url": url,
+            "playlist": clean_title
+        }
+
+    # Find the downloaded file
+    new_file = new_files[0] if new_files else None
+    if not new_file:
+        # Check if already present in archive
+        for f in after_files:
+            if f.endswith(".mp3") and (video_id_or_url in f or (video_id_or_url not in ("LM", "LL") and len(video_id_or_url) == 11 and video_id_or_url in open(archive_file, "r", errors="ignore").read())):
+                new_file = os.path.join(target_dir, f)
+                break
+
+    if not new_file:
+        # Fallback to the newest mp3 in target_dir if modified in the last 60 seconds
+        now = time.time()
+        recent = [os.path.join(target_dir, f) for f in after_files if f.endswith(".mp3") and (now - os.path.getmtime(os.path.join(target_dir, f))) < 60]
+        if recent:
+            recent.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+            new_file = recent[0]
 
     if new_file and os.path.exists(new_file):
+        try:
+            from mutagen.easyid3 import EasyID3
+            tags = EasyID3(new_file)
+            art = (tags.get('artist', [''])[0]).strip() or 'Unknown Artist'
+            alb = (tags.get('album', [''])[0]).strip() or clean_title
+            tit = (tags.get('title', [''])[0]).strip() or os.path.splitext(os.path.basename(new_file))[0]
+            std_name = f"{art} - {alb} - {tit}.mp3"
+            clean_name = "".join(c for c in std_name if c not in '<>:"/\\|?*').strip()
+            if clean_name and clean_name != os.path.basename(new_file):
+                renamed_path = os.path.join(target_dir, clean_name)
+                if not os.path.exists(renamed_path):
+                    os.rename(new_file, renamed_path)
+                    for ext in [".json", ".lyrics.json", ".COVER.jpg"]:
+                        if os.path.exists(new_file + ext):
+                            os.rename(new_file + ext, renamed_path + ext)
+                    new_file = renamed_path
+        except Exception:
+            pass
+
         try:
             from mutagen.id3 import ID3, COMM
             id3 = ID3(new_file)
@@ -374,10 +414,35 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
             id3.save(v2_version=3)
         except Exception:
             pass
+
         write_sidecar(new_file, generate_lyrics=True)
         write_album_sidecar(target_dir)
 
+        # Extract embedded artwork to <Artist>.<Album>.Album.Cover.jpg
+        try:
+            from mutagen import File as MutagenFile
+            mf = MutagenFile(new_file)
+            art_bytes = None
+            if mf and hasattr(mf, "tags") and mf.tags:
+                for k in ["APIC:", "APIC:Cover", "APIC:front"]:
+                    if k in mf.tags:
+                        art_bytes = mf.tags[k].data
+                        break
+            if art_bytes:
+                from mutagen.easyid3 import EasyID3
+                tags = EasyID3(new_file)
+                c_art = "".join(c for c in (tags.get('artist', [''])[0] or 'Unknown Artist') if c not in '<>:"/\\|?*').strip()
+                c_alb = "".join(c for c in (tags.get('album', [''])[0] or clean_title) if c not in '<>:"/\\|?*').strip()
+                cov_name = f"{c_art}.{c_alb}.Album.Cover.jpg"
+                cov_path = os.path.join(target_dir, cov_name)
+                if not os.path.exists(cov_path):
+                    with open(cov_path, "wb") as cf:
+                        cf.write(art_bytes)
+        except Exception:
+            pass
+
     return {
+        "status": "downloaded" if new_file else ("already_downloaded" if proc.returncode == 0 else "error"),
         "success": proc.returncode == 0 or (new_file is not None),
         "file": new_file,
         "playlist": clean_title,

@@ -52,6 +52,79 @@ UA = "MusicSortCoverArt/1.0 ( https://musicbrainz.org )"
 ALBUM_COVER = "album.COVER.jpg"
 
 
+def get_folder_artist_album(folder, files=None):
+    """Determine clean artist and album names for a folder."""
+    if files is None:
+        try: files = os.listdir(folder)
+        except OSError: files = []
+    artist, album = None, None
+    audio = [f for f in files if os.path.splitext(f)[1].lower() in AUDIO]
+    for f in audio:
+        try:
+            from mutagen.easyid3 import EasyID3
+            t = EasyID3(os.path.join(folder, f))
+            if not artist:
+                artist = (t.get("albumartist", [""])[0] or t.get("artist", [""])[0]).strip()
+            if not album:
+                album = (t.get("album", [""])[0]).strip()
+            if artist and album:
+                break
+        except Exception:
+            try:
+                mf = MutagenFile(os.path.join(folder, f))
+                if mf and mf.tags:
+                    if not artist:
+                        for k in ["albumartist", "album artist", "artist", "ARTIST"]:
+                            if k in mf.tags:
+                                v = mf.tags[k]
+                                artist = str(v[0] if isinstance(v, list) else v).strip()
+                                break
+                    if not album:
+                        for k in ["album", "ALBUM"]:
+                            if k in mf.tags:
+                                v = mf.tags[k]
+                                album = str(v[0] if isinstance(v, list) else v).strip()
+                                break
+                if artist and album:
+                    break
+            except Exception:
+                pass
+
+    if not album:
+        album = os.path.basename(folder)
+    if not artist:
+        parent = os.path.basename(os.path.dirname(folder))
+        artist = parent if parent and parent not in ("Music", "downloads", "iTunes Music", "SORTED LIBRARY") else "Various Artists"
+
+    def clean(s):
+        return "".join(c for c in s if c not in '<>:"/\\|?*').strip() or "Unknown"
+
+    return clean(artist), clean(album)
+
+
+def get_album_cover_path(folder, files=None):
+    """
+    Returns path to <Artist>.<Album>.Album.Cover.jpg for the folder.
+    Migrates legacy album.COVER.jpg if found.
+    """
+    if files is None:
+        try: files = os.listdir(folder)
+        except OSError: files = []
+    # If already named *.Album.Cover.jpg
+    for f in files:
+        if f.endswith(".Album.Cover.jpg"):
+            return os.path.join(folder, f)
+    artist, album = get_folder_artist_album(folder, files)
+    target = os.path.join(folder, f"{artist}.{album}.Album.Cover.jpg")
+    legacy = os.path.join(folder, "album.COVER.jpg")
+    if os.path.exists(legacy) and not os.path.exists(target):
+        try:
+            os.rename(legacy, target)
+        except OSError:
+            pass
+    return target
+
+
 def embedded_art(path):
     """Raw bytes of the front-cover picture embedded in an audio file, or None."""
     try:
@@ -234,7 +307,7 @@ def run(force=False, network=True):
         for n, (folder, files) in enumerate(folders, 1):
             st["current"] = os.path.relpath(folder, "/home/anthony/Music")
             audio = [f for f in files if os.path.splitext(f)[1].lower() in AUDIO]
-            album_path = os.path.join(folder, ALBUM_COVER)
+            album_path = get_album_cover_path(folder, files)
 
             # every song's own artwork
             song_art = {}

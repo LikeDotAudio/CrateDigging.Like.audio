@@ -213,7 +213,7 @@ def extract_metadata_for_cover(cover_path: str) -> Dict[str, str]:
     album = os.path.basename(folder)
     song_title = ""
     audio_file = ""
-    cover_type = "album" if base == "album.COVER.jpg" else "song"
+    cover_type = "album" if (base.endswith(".Album.Cover.jpg") or base == "album.COVER.jpg") else "song"
     
     if cover_type == "song":
         # Remove .COVER.jpg
@@ -245,7 +245,17 @@ def extract_metadata_for_cover(cover_path: str) -> Dict[str, str]:
             except Exception:
                 pass
     else:
-        # Album cover: check folder's album.json
+        # Album cover: parse artist & album from <Artist>.<Album>.Album.Cover.jpg
+        if base.endswith(".Album.Cover.jpg"):
+            prefix = base[:-16]  # strip .Album.Cover.jpg
+            parts = prefix.split(".", 1)
+            if len(parts) == 2:
+                artist = parts[0].strip() or artist
+                album = parts[1].strip() or album
+            elif len(parts) == 1:
+                album = parts[0].strip() or album
+        
+        # Check folder's album.json for enrichment
         album_json = os.path.join(folder, "album.json")
         if os.path.exists(album_json):
             try:
@@ -303,7 +313,7 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
                         if ext in (".jpg", ".jpeg", ".png", ".webp") and not f.startswith("."):
                             found_covers.append(os.path.join(r, f))
                     else:
-                        if f.endswith(".COVER.jpg"):
+                        if f.endswith(".COVER.jpg") or f.endswith(".Album.Cover.jpg"):
                             found_covers.append(os.path.join(r, f))
                         
     indexed = 0

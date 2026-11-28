@@ -4534,7 +4534,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     body: JSON.stringify({ video_id: videoId, playlist_title: plTitle })
                 });
                 const data = await res.json();
-                if (data.status === 'downloaded' || data.status === 'already_downloaded') {
+                if (data.status === 'downloaded' || data.status === 'already_downloaded' || data.success) {
                     btn.className = 'btn btn-sm btn-secondary';
                     btn.innerHTML = '✓ Downloaded';
                     btn.disabled = false;
@@ -4548,8 +4548,9 @@ Select a song from the library list on the left to read and inspect its full lyr
                 } else {
                     btn.disabled = false;
                     btn.innerHTML = origBtnText;
-                    if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-red); font-size: 0.75rem;">Failed</span>`;
-                    alert('Download failed: ' + (data.error || 'Unknown error'));
+                    const errDetail = data.error || data.stderr || 'Download failed (unspecified error)';
+                    if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-red); font-size: 0.75rem;" title="${escapeHtml(errDetail)}">Failed</span>`;
+                    alert('Download failed:\n' + errDetail);
                 }
             } catch (e) {
                 btn.disabled = false;

@@ -217,9 +217,14 @@ def _build():
         if not sidecar:
             return ""
         audio = sidecar[:-5]
-        for c in (audio + ".COVER.jpg", os.path.join(os.path.dirname(audio), "album.COVER.jpg")):
-            if os.path.exists(c):
-                return c
+        sc_jpg = audio + ".COVER.jpg"
+        if os.path.exists(sc_jpg):
+            return sc_jpg
+        folder = os.path.dirname(audio)
+        if os.path.isdir(folder):
+            for f in os.listdir(folder):
+                if f.endswith(".Album.Cover.jpg") or f == "album.COVER.jpg":
+                    return os.path.join(folder, f)
         return ""
     m["Cover"] = [cover_for(x) for x in sc]
 
@@ -454,7 +459,7 @@ def api_covers_status():
         for root in cover_art_worker.ROOTS:
             for _d, _dirs, files in os.walk(root):
                 for f in files:
-                    if f == cover_art_worker.ALBUM_COVER:
+                    if f.endswith(".Album.Cover.jpg") or f == cover_art_worker.ALBUM_COVER:
                         a += 1
                     elif f.endswith(".COVER.jpg"):
                         s += 1
@@ -545,7 +550,7 @@ def api_cover():
     from flask import abort, send_file
     import cover_art_worker
     p = os.path.realpath(request.args.get("path", ""))
-    is_cover = p.endswith(".COVER.jpg")
+    is_cover = p.endswith(".COVER.jpg") or p.endswith(".Album.Cover.jpg")
     is_scan = p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and ("/scans/" in p or "/record collection/" in p)
     if not (is_cover or is_scan):
         abort(404)
