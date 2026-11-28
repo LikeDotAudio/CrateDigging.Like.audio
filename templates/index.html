@@ -185,13 +185,20 @@
         .sidebar-micro-status {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
-            padding: 0.45rem 0.5rem;
+            padding: 0.35rem 0.5rem;
             background: #090a0f;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 6px;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.4rem;
             box-sizing: border-box;
+            height: 74px;
+            min-height: 74px;
+            max-height: 74px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .sidebar-micro-status:hover {
+            border-color: rgba(244, 144, 44, 0.4);
         }
 
         .micro-engine-row {
@@ -1929,76 +1936,17 @@
                 </div>
             </div>
 
-            <!-- Sidebar Footer: High-Density Micro Status (Width of Left Menu) -->
+            <!-- Sidebar Footer: High-Density Micro Status Slideshow (Half-Size, Active-Only Ticker) -->
             <div class="sidebar-footer">
-                <div class="sidebar-micro-status">
-                    <!-- Engine 1: MusicBrainz Crawler -->
-                    <div class="micro-engine-row">
-                        <div class="micro-engine-header">
-                            <span class="micro-engine-name">
+                <div class="sidebar-micro-status" id="sidebarMicroStatusSlideshow" style="height: 74px; min-height: 74px; max-height: 74px; padding: 0.35rem 0.5rem; justify-content: space-between; overflow: hidden; position: relative;">
+                    <!-- Dynamically rendered active task slide -->
+                    <div id="statsSlideshowContainer" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: 100%;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 0.15rem;">
+                            <div style="display: flex; align-items: center; gap: 0.4rem;">
                                 <span class="pulse-dot green" id="sidebarCrawlerDot"></span>
-                                <span>Crawler</span>
-                            </span>
-                            <span id="liveCrawlerBadge" class="micro-status-badge badge-active">Running</span>
-                        </div>
-                        <div class="micro-progress-container" title="Ingestion Progress">
-                            <div class="micro-progress-bar" id="liveCrawlerBar" style="width: 26.86%;"></div>
-                        </div>
-                        <div class="micro-engine-sub">
-                            <span id="liveCrawlerCounts" class="micro-counts">16.8k / 62.5k (26.9%)</span>
-                            <span id="liveCrawlerRate" class="micro-rate">~52 req/min</span>
-                        </div>
-                        <div id="liveCrawlerTrack" class="micro-current-track" title="Current track">Idle</div>
-                    </div>
-
-                    <!-- Engine 2: Google Drive Mover Pipeline -->
-                    <div class="micro-engine-row">
-                        <div class="micro-engine-header">
-                            <span class="micro-engine-name">
-                                <span class="pulse-dot blue"></span>
-                                <span>Mover</span>
-                            </span>
-                            <span id="liveWorkerBadge" class="micro-status-badge badge-idle">Idle / Waiting</span>
-                        </div>
-                        <div class="micro-pipeline-steps">
-                            <span class="step-chip" id="stepTag">Tag</span>
-                            <span class="step-chip" id="stepUpload">Upload</span>
-                            <span class="step-chip" id="stepVerify">Verify</span>
-                            <span class="step-chip" id="stepDelete">Delete</span>
-                        </div>
-                        <div id="liveWorkerTrack" class="micro-current-track" title="Active pipeline job">No job actively running</div>
-                        <span id="liveWorkerCounts" style="display: none;">Queue Active</span>
-                    </div>
-
-                    <!-- Engine 3 & 4: Artwork & Vinyl Augmenter -->
-                    <div class="micro-engine-row micro-dual-row">
-                        <div class="micro-sub-col">
-                            <div class="micro-engine-header">
-                                <span class="micro-engine-name" onclick="switchTab('artwork')" style="cursor: pointer;" title="Album Artwork">
-                                    <span class="pulse-dot pink"></span>
-                                    <span>Art</span>
-                                </span>
-                                <span id="liveCoverBadge" class="micro-status-badge badge-active" style="cursor: pointer;" onclick="toggleCoverWorker()">Active</span>
+                                <span style="font-size: 0.72rem; color: #e2e8f0; font-weight: 600;">System Ready</span>
                             </div>
-                            <div id="liveCoverCounts" class="micro-counts" style="font-size: 0.58rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">1,105 covers</div>
-                            <div style="display: flex; gap: 0.2rem; align-items: center; margin-top: 0.1rem;">
-                                <button class="btn-micro-action" id="btnCoverRun" onclick="startCoverWorker()" title="Start cover scanner">▶</button>
-                                <button class="btn-micro-action" id="btnCoverStop" onclick="stopCoverWorker()" title="Stop cover scanner" style="display:none;">■</button>
-                                <span id="liveCoverTrack" class="micro-current-track" style="flex: 1; font-size: 0.56rem;">Scanning</span>
-                            </div>
-                        </div>
-
-                        <div class="micro-sub-col">
-                            <div class="micro-engine-header">
-                                <span class="micro-engine-name" onclick="switchTab('records')" style="cursor: pointer;" title="Vinyl Metadata Augmenter">
-                                    <span class="pulse-dot yellow"></span>
-                                    <span>Vinyl</span>
-                                </span>
-                                <button class="btn-micro-action btn-enrich" onclick="triggerAugmenterRun()" title="Trigger vinyl enrichment pass">⚡ Pass</button>
-                            </div>
-                            <div id="liveAugmenterCounts" class="micro-counts" style="color: rgb(244, 144, 44); font-size: 0.58rem;">661 / 952 (69%)</div>
-                            <div id="liveAugmenterStatus" class="micro-current-track" style="font-size: 0.56rem;" title="Augmentation status">Dual-Pass Z→A</div>
-                            <span id="liveAugmenterBadge" style="display:none;">Dual-Pass</span>
+                            <span id="liveCrawlerBadge" class="micro-status-badge badge-active" style="font-size: 0.58rem;">Monitoring</span>
                         </div>
                     </div>
                 </div>
@@ -2011,6 +1959,29 @@
                     <button class="sidebar-action-btn logs-btn" onclick="toggleConsoleLogs()" id="btnToggleConsole" title="Toggle Crawler & Worker live log viewer">
                         📟 Logs
                     </button>
+                </div>
+
+                <!-- Hidden Telemetry Anchor Spans (Preserves JS Bindings for Legacy Calls) -->
+                <div style="display: none;" aria-hidden="true">
+                    <span id="liveCrawlerBar"></span>
+                    <span id="liveCrawlerCounts"></span>
+                    <span id="liveCrawlerRate"></span>
+                    <span id="liveCrawlerTrack"></span>
+                    <span id="liveWorkerBadge"></span>
+                    <span id="liveWorkerTrack"></span>
+                    <span id="liveWorkerCounts"></span>
+                    <span id="stepTag"></span>
+                    <span id="stepUpload"></span>
+                    <span id="stepVerify"></span>
+                    <span id="stepDelete"></span>
+                    <span id="liveCoverBadge"></span>
+                    <span id="liveCoverCounts"></span>
+                    <span id="liveCoverTrack"></span>
+                    <span id="btnCoverRun"></span>
+                    <span id="btnCoverStop"></span>
+                    <span id="liveAugmenterCounts"></span>
+                    <span id="liveAugmenterStatus"></span>
+                    <span id="liveAugmenterBadge"></span>
                 </div>
 
                 <!-- Hidden Telemetry Anchor Spans (Preserves JS Bindings for Legacy Calls) -->
@@ -4516,6 +4487,7 @@ Select a song from the library list on the left to read and inspect its full lyr
             pollCoverWorker();
             setInterval(pollLiveActivity, 2000);
             setInterval(pollCoverWorker, 2000);
+            setInterval(advanceStatsSlideshow, 4000);
             setInterval(() => {
                 pollBatchStatus();
                 pollCrawlerStatus();
@@ -4543,10 +4515,160 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (btn) btn.textContent = consoleLogsVisible ? '📟 Hide Logs' : '📟 Logs';
         }
 
+        // ==============================================================================
+        // High-Density Micro Status Slideshow Controller (Active-Only Tasks, 1/2 Size)
+        // ==============================================================================
+        let currentStatsSlideIdx = 0;
+        let lastKnownLiveActivity = null;
+
+        function renderStatsSlideshow() {
+            const container = document.getElementById('statsSlideshowContainer');
+            if (!container) return;
+
+            const data = lastKnownLiveActivity || {};
+            const c = data.crawler || {};
+            const dl = data.downloader || {};
+            const art = data.artwork || {};
+            const w = data.worker || {};
+
+            const activeSlides = [];
+
+            // 1. Crawler: active only if running and not idle
+            if (c.running && c.current_track && c.current_track !== 'Idle' && c.current_track !== 'Idle / Waiting') {
+                activeSlides.push({
+                    id: 'crawler',
+                    title: 'Crawler',
+                    dot: 'green',
+                    badge: `PID ${c.pid || 'MB'}`,
+                    badgeClass: 'badge-active',
+                    percent: c.percent || 0,
+                    counts: `${(c.analyzed || 0).toLocaleString()} / ${(c.total_songs || 0).toLocaleString()} (${c.percent || 0}%)`,
+                    rate: c.rate || '~52 req/min',
+                    current: c.current_track,
+                    tab: 'musicbrainz'
+                });
+            }
+
+            // 2. Download Manager: active only when downloading
+            if (dl.running) {
+                activeSlides.push({
+                    id: 'downloader',
+                    title: 'Downloader',
+                    dot: 'orange',
+                    badge: 'Downloading',
+                    badgeClass: 'badge-crawl',
+                    percent: dl.percent || 0,
+                    counts: `${dl.downloaded_count || 0} / ${dl.total_count || 0} tracks (${dl.percent || 0}%)`,
+                    rate: dl.source || 'Offline MP3',
+                    current: dl.current_track || 'Downloading stream...',
+                    tab: 'cbc_playlogs'
+                });
+            }
+
+            // 3. Album Artwork Scanner: active only when scanning
+            if (art.running) {
+                const artPct = art.total_folders > 0 ? Math.round((art.done_folders / art.total_folders) * 100) : 0;
+                activeSlides.push({
+                    id: 'artwork',
+                    title: 'Art Ingestion',
+                    dot: 'pink',
+                    badge: 'Scanning',
+                    badgeClass: 'badge-active',
+                    percent: artPct,
+                    counts: `${(art.total_covers || 0).toLocaleString()} covers (${artPct}%)`,
+                    rate: `${art.done_folders || 0}/${art.total_folders || 0} dirs`,
+                    current: (art.current || 'Scanning folder artwork...').split('/').slice(-2).join(' / '),
+                    tab: 'artwork'
+                });
+            }
+
+            // 4. Mover Pipeline: only if running with an active job (IDLE IS NEVER DISPLAYED)
+            if (w.running && w.current_job) {
+                activeSlides.push({
+                    id: 'mover',
+                    title: 'Cloud Mover',
+                    dot: 'blue',
+                    badge: w.pipeline_step || 'Processing',
+                    badgeClass: 'badge-active',
+                    percent: 50,
+                    counts: 'Active Job',
+                    rate: w.pipeline_step || 'Moving',
+                    current: `[#${w.current_job.id}] ${w.current_job.raw_artist || ''} - ${w.current_job.raw_title || ''}`,
+                    tab: 'queue'
+                });
+            }
+
+            // If ALL engines are idle: show sleek 1-line idle status (nothing idle takes up big cards!)
+            if (activeSlides.length === 0) {
+                container.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 0.2rem;">
+                        <div style="display: flex; align-items: center; gap: 0.45rem;">
+                            <span class="pulse-dot" style="background: #475569; box-shadow: none;"></span>
+                            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 600;">All Systems Idle</span>
+                        </div>
+                        <span class="micro-status-badge badge-idle" style="font-size: 0.58rem;">Standby</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const slideIdx = currentStatsSlideIdx % activeSlides.length;
+            const s = activeSlides[slideIdx];
+
+            let dotsHtml = '';
+            if (activeSlides.length > 1) {
+                dotsHtml = `
+                    <div style="display: flex; gap: 3px; align-items: center;" title="Slideshow (${slideIdx + 1} of ${activeSlides.length})">
+                        ${activeSlides.map((_, i) => `
+                            <span onclick="setStatsSlide(${i}, event)" style="width: ${i === slideIdx ? '9px' : '4px'}; height: 4px; border-radius: 2px; background: ${i === slideIdx ? 'rgb(244, 144, 44)' : 'rgba(255,255,255,0.2)'}; cursor: pointer; transition: all 0.2s;"></span>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; cursor: pointer;" onclick="switchTab('${s.tab}')" title="Click to open ${s.title} tab (${slideIdx + 1}/${activeSlides.length})">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 600;">
+                        <div style="display: flex; align-items: center; gap: 0.35rem; color: #e2e8f0;">
+                            <span class="pulse-dot ${s.dot}"></span>
+                            <span>${s.title}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.35rem;">
+                            ${dotsHtml}
+                            <span class="micro-status-badge ${s.badgeClass}">${s.badge}</span>
+                        </div>
+                    </div>
+                    <div style="width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; margin: 0.15rem 0;">
+                        <div style="height: 100%; width: ${s.percent}%; background: linear-gradient(90deg, #f4902c, #fbbf24); transition: width 0.3s ease;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.62rem; color: #94a3b8; font-family: var(--font-mono);">
+                        <span>${s.counts}</span>
+                        <span style="color: #64748b;">${s.rate}</span>
+                    </div>
+                    <div style="font-size: 0.6rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic;" title="${escapeHtml(s.current)}">
+                        ${escapeHtml(s.current)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setStatsSlide(idx, event) {
+            if (event) event.stopPropagation();
+            currentStatsSlideIdx = idx;
+            renderStatsSlideshow();
+        }
+
+        function advanceStatsSlideshow() {
+            currentStatsSlideIdx++;
+            renderStatsSlideshow();
+        }
+
         async function pollLiveActivity() {
             try {
                 const res = await fetch('/api/live_activity');
                 const data = await res.json();
+                lastKnownLiveActivity = data;
+                renderStatsSlideshow();
 
                 // Crawler card update
                 const c = data.crawler || {};

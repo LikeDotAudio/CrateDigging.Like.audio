@@ -787,6 +787,75 @@ def get_live_activity():
         except Exception:
             pass
 
+    # Downloader live status across CBC & YouTube playlists
+    downloader_status = {
+        "running": False,
+        "current_track": None,
+        "downloaded_count": 0,
+        "total_count": 0,
+        "percent": 0.0,
+        "source": None
+    }
+    try:
+        from functions.online import cbc_playlogs
+        if hasattr(cbc_playlogs, 'BATCH_DOWNLOAD_STATUS') and cbc_playlogs.BATCH_DOWNLOAD_STATUS.get("running"):
+            bst = cbc_playlogs.BATCH_DOWNLOAD_STATUS
+            dl_cnt = bst.get("downloaded_count", 0)
+            tot_cnt = bst.get("total_count", 0)
+            pct = round((dl_cnt / tot_cnt * 100), 1) if tot_cnt > 0 else 0.0
+            downloader_status = {
+                "running": True,
+                "current_track": bst.get("current_track") or "Downloading CBC song...",
+                "downloaded_count": dl_cnt,
+                "total_count": tot_cnt,
+                "percent": pct,
+                "source": "CBC Radio Show"
+            }
+        else:
+            import playlist_downloader
+            if hasattr(playlist_downloader, 'BATCH_STATUS') and playlist_downloader.BATCH_STATUS.get("running"):
+                pst = playlist_downloader.BATCH_STATUS
+                curr_idx = pst.get("current_index", 0)
+                tot_pl = pst.get("total_playlists", 0)
+                pct = round((curr_idx / tot_pl * 100), 1) if tot_pl > 0 else 0.0
+                downloader_status = {
+                    "running": True,
+                    "current_track": pst.get("current_title") or f"Playlist #{curr_idx + 1}",
+                    "downloaded_count": curr_idx,
+                    "total_count": tot_pl,
+                    "percent": pct,
+                    "source": "YouTube Music"
+                }
+            else:
+                act = globals().get("active_downloads", {})
+                active_items = [v for v in act.values() if isinstance(v, dict) and v.get("status") == "downloading"]
+                if active_items:
+                    downloader_status = {
+                        "running": True,
+                        "current_track": active_items[0].get("title") or "Downloading track...",
+                        "downloaded_count": 1,
+                        "total_count": len(active_items),
+                        "percent": 50.0,
+                        "source": "Direct Download"
+                    }
+    except Exception:
+        pass
+
+    # Artwork live status
+    artwork_status = {"running": False, "done_folders": 0, "total_folders": 0, "current": None, "total_covers": 0}
+    try:
+        from album_artwork_fetcher import get_status as get_art_status
+        art_st = get_art_status()
+        artwork_status = {
+            "running": bool(art_st.get("running")),
+            "done_folders": art_st.get("done_folders", 0),
+            "total_folders": art_st.get("total_folders", 0),
+            "current": art_st.get("current"),
+            "total_covers": (art_st.get("album_covers_on_disk", 0) + art_st.get("song_covers_on_disk", 0))
+        }
+    except Exception:
+        pass
+
     return jsonify({
         "crawler": crawler_status,
         "worker": {
@@ -794,6 +863,8 @@ def get_live_activity():
             "pid": worker_pid,
             "current_job": active_worker_job
         },
+        "downloader": downloader_status,
+        "artwork": artwork_status,
         "crawler_log": "\n".join(crawler_lines),
         "worker_log": "\n".join(worker_lines)
     })
