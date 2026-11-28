@@ -643,38 +643,78 @@
         }
         /* Live Synchronized Teleprompter Player Styling */
         .prompter-line {
-            padding: 0.7rem 1.25rem;
-            margin: 0.4rem auto;
-            max-width: 90%;
-            border-radius: 8px;
+            position: relative;
+            padding: 0.75rem 1.4rem;
+            margin: 0.5rem auto;
+            max-width: 92%;
+            border-radius: 10px;
             cursor: pointer;
             transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-            color: rgba(226, 232, 240, 0.5);
-            font-size: 1.15rem;
-            line-height: 1.5;
+            color: rgba(161, 161, 170, 0.45);
+            font-size: 1.25rem;
+            line-height: 1.6;
             text-align: center;
             user-select: none;
             font-weight: 500;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.45rem;
         }
         .prompter-line:hover {
             color: #f8fafc;
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.05);
             transform: translateY(-1px);
         }
         .prompter-line.active {
-            color: #38bdf8;
-            font-size: 1.5rem;
+            font-size: 1.65rem;
             font-weight: 800;
-            text-shadow: 0 0 16px rgba(56, 189, 248, 0.8), 0 0 35px rgba(16, 185, 129, 0.45);
-            transform: scale(1.06);
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+            transform: scale(1.04);
+            background: rgba(244, 144, 44, 0.08);
+            border: 1px solid rgba(244, 144, 44, 0.35);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(244, 144, 44, 0.2);
         }
         .prompter-line.past {
-            color: rgba(148, 163, 184, 0.28);
-            font-size: 1.0rem;
+            color: rgba(113, 113, 122, 0.35);
+            font-size: 1.05rem;
             transform: scale(0.97);
+        }
+        /* Word-level Karaoke Highlighting */
+        .prompter-word {
+            display: inline-block;
+            position: relative;
+            transition: color 0.12s ease, text-shadow 0.12s ease, transform 0.12s ease;
+            color: inherit;
+        }
+        .prompter-word.word-active {
+            color: rgb(244, 144, 44) !important;
+            text-shadow: 0 0 16px rgba(244, 144, 44, 0.95), 0 0 32px rgba(244, 144, 44, 0.6);
+            transform: scale(1.18) translateY(-2px);
+            font-weight: 900;
+        }
+        .prompter-word.word-sung {
+            color: #ffffff !important;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+            font-weight: 700;
+        }
+        .prompter-line.active .prompter-word:not(.word-active):not(.word-sung) {
+            color: #71717a;
+            opacity: 0.7;
+        }
+        /* Glowing Bouncing Ball */
+        .karaoke-bouncing-ball {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffffff, rgb(244, 144, 44) 60%, #c2410c 100%);
+            box-shadow: 0 0 16px 5px rgba(244, 144, 44, 0.95), 0 0 30px rgba(244, 144, 44, 0.6);
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.2s ease;
         }
         .spine-text {
             position: absolute; inset: 4px 0;
@@ -2377,22 +2417,24 @@
                                 <span id="prompterAudioBadge" class="status-tag status-both" style="font-size: 0.65rem; padding: 0.08rem 0.35rem;">Checking Audio...</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 0.45rem;">
+                                <button class="btn btn-secondary btn-sm" onclick="toggleKaraokeBall()" id="btnPrompterKaraokeBall" title="Toggle bouncing ball karaoke mode" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); font-weight: 700; background: rgba(244, 144, 44, 0.1);">⚽ Ball: ON</button>
                                 <label style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; cursor: pointer;">
-                                    <input type="checkbox" id="prompterAutoCenter" checked style="accent-color: #38bdf8;"> Auto-Center
+                                    <input type="checkbox" id="prompterAutoCenter" checked style="accent-color: rgb(244, 144, 44);"> Auto-Center
                                 </label>
                                 <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" id="btnPrompterSpeed" title="Teleprompter scroll speed" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">1.0x</button>
-                                <button class="btn btn-secondary btn-sm" onclick="openTheaterPrompter()" title="Launch full-screen teleprompter stage" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);">⛶ Theater Stage</button>
+                                <button class="btn btn-secondary btn-sm" onclick="openTheaterPrompter()" title="Launch full-screen teleprompter stage" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); font-weight: 700;">⛶ Theater Stage</button>
                             </div>
                         </div>
 
                         <!-- Raw Text Container (Plain Text or Raw LRC) -->
-                        <div id="readerContent" style="flex: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; color: #f8fafc; font-family: var(--font-sans); white-space: pre-wrap; padding: 0.75rem; background: #0b1120; border-radius: 6px; border: 1px solid var(--border-color); max-height: 460px;">
+                        <div id="readerContent" style="flex: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; color: #f8fafc; font-family: var(--font-sans); white-space: pre-wrap; padding: 0.75rem; background: #060608; border-radius: 6px; border: 1px solid var(--border-color); max-height: 460px;">
 Select a song from the library list on the left to read and inspect its full lyrics here.
                         </div>
 
-                        <!-- Live Teleprompter Stage Viewport (Smooth Scrolling, Apple/Spotify Lyrics Style) -->
-                        <div id="prompterStage" style="display: none; flex: 1; overflow-y: auto; padding: 2rem 0.85rem 4rem 0.85rem; background: radial-gradient(circle at center, #0b1528 0%, #030712 100%); border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4); max-height: 460px; scroll-behavior: smooth; position: relative;">
-                            <div id="prompterLinesContainer">
+                        <!-- Live Teleprompter Stage Viewport (Smooth Scrolling, Apple/Spotify Lyrics Style + Bouncing Ball) -->
+                        <div id="prompterStage" style="display: none; flex: 1; overflow-y: auto; padding: 2.5rem 0.85rem 4rem 0.85rem; background: radial-gradient(circle at center, #0e0e13 0%, #030305 100%); border-radius: 6px; border: 1px solid rgba(244, 144, 44, 0.35); max-height: 460px; scroll-behavior: smooth; position: relative;">
+                            <div id="prompterBouncingBall" class="karaoke-bouncing-ball"></div>
+                            <div id="prompterLinesContainer" style="position: relative;">
                                 <div style="text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 3rem 1rem;">Select a song with synchronized lyrics to launch the teleprompter.</div>
                             </div>
                         </div>
@@ -4307,6 +4349,40 @@ Select a song from the library list on the left to read and inspect its full lyr
             pane.scrollTop = 0;
         }
 
+        let karaokeBallEnabled = true;
+        let prompterRafId = null;
+        let lastVirtualTimeMs = 0;
+
+        function toggleKaraokeBall() {
+            karaokeBallEnabled = !karaokeBallEnabled;
+            const b1 = document.getElementById('btnPrompterKaraokeBall');
+            const b2 = document.getElementById('thBtnKaraokeBall');
+            const label = karaokeBallEnabled ? '⚽ Ball: ON' : '⚽ Ball: OFF';
+            if (b1) {
+                b1.textContent = label;
+                b1.style.background = karaokeBallEnabled ? 'rgba(244, 144, 44, 0.15)' : 'transparent';
+            }
+            if (b2) {
+                b2.textContent = label;
+                b2.style.background = karaokeBallEnabled ? 'rgba(244, 144, 44, 0.15)' : 'transparent';
+            }
+            if (!karaokeBallEnabled) {
+                const ball1 = document.getElementById('prompterBouncingBall');
+                const ball2 = document.getElementById('thPrompterBouncingBall');
+                if (ball1) ball1.style.display = 'none';
+                if (ball2) ball2.style.display = 'none';
+            } else {
+                const cur = (globalAudioElement && !globalAudioElement.paused) ? globalAudioElement.currentTime : prompterVirtualTime;
+                updatePrompterSync(cur);
+            }
+        }
+
+        function renderWordsSpans(text, prefix, lineIdx) {
+            if (!text) return '';
+            const words = text.trim().split(/\s+/);
+            return words.map((w, wIdx) => `<span class="prompter-word" id="${prefix}Word-${lineIdx}-${wIdx}" data-widx="${wIdx}">${escapeHtml(w)}</span>`).join(' ');
+        }
+
         function renderPrompterLines() {
             const container = document.getElementById('prompterLinesContainer');
             const thContainer = document.getElementById('thPrompterLinesContainer');
@@ -4319,18 +4395,27 @@ Select a song from the library list on the left to read and inspect its full lyr
                 return;
             }
 
-            const html = parsedLrcLines.map((line, idx) => {
+            container.innerHTML = parsedLrcLines.map((line, idx) => {
                 const min = Math.floor(line.time / 60);
                 const sec = Math.floor(line.time % 60).toString().padStart(2, '0');
                 return `
                     <div class="prompter-line" id="pLine-${idx}" data-idx="${idx}" data-time="${line.time}" onclick="seekToPrompterLine(${line.time}, ${idx})" title="Click to seek audio to ${min}:${sec}">
-                        ${escapeHtml(line.text)}
+                        ${renderWordsSpans(line.text, 'p', idx)}
                     </div>
                 `;
             }).join('');
 
-            container.innerHTML = html;
-            if (thContainer) thContainer.innerHTML = html;
+            if (thContainer) {
+                thContainer.innerHTML = parsedLrcLines.map((line, idx) => {
+                    const min = Math.floor(line.time / 60);
+                    const sec = Math.floor(line.time % 60).toString().padStart(2, '0');
+                    return `
+                        <div class="prompter-line" id="thLine-${idx}" data-idx="${idx}" data-time="${line.time}" onclick="seekToPrompterLine(${line.time}, ${idx})" title="Click to seek audio to ${min}:${sec}">
+                            ${renderWordsSpans(line.text, 'th', idx)}
+                        </div>
+                    `;
+                }).join('');
+            }
 
             // Highlight first line
             updatePrompterSync(0);
@@ -4340,6 +4425,37 @@ Select a song from the library list on the left to read and inspect its full lyr
             const m = Math.floor(seconds / 60);
             const s = Math.floor(seconds % 60).toString().padStart(2, '0');
             return `${m}:${s}`;
+        }
+
+        function updateStageBouncingBall(ballId, stageId, prefix, activeIdx, wIdx, tau, wordCount) {
+            const ball = document.getElementById(ballId);
+            const stage = document.getElementById(stageId);
+            if (!ball || !stage || !karaokeBallEnabled || stage.offsetParent === null) {
+                if (ball) ball.style.display = 'none';
+                return;
+            }
+            const curWEl = document.getElementById(`${prefix}Word-${activeIdx}-${wIdx}`);
+            if (!curWEl) {
+                ball.style.display = 'none';
+                return;
+            }
+            const nextWEl = (wIdx + 1 < wordCount) ? document.getElementById(`${prefix}Word-${activeIdx}-${wIdx + 1}`) : curWEl;
+            const sRect = stage.getBoundingClientRect();
+            const curRect = curWEl.getBoundingClientRect();
+            const nextRect = nextWEl ? nextWEl.getBoundingClientRect() : curRect;
+
+            const curX = ((curRect.left + curRect.right) / 2) - sRect.left + stage.scrollLeft;
+            const nextX = ((nextRect.left + nextRect.right) / 2) - sRect.left + stage.scrollLeft;
+            const x = curX + (nextX - curX) * tau;
+
+            const curY = curRect.top - sRect.top + stage.scrollTop;
+            const bounceHeight = 22; // px peak arc
+            const arc = 4 * bounceHeight * tau * (1 - tau);
+            const y = curY - 14 - arc;
+
+            ball.style.left = `${Math.round(x)}px`;
+            ball.style.top = `${Math.round(y)}px`;
+            ball.style.display = 'block';
         }
 
         function updatePrompterSync(currentTime) {
@@ -4366,16 +4482,61 @@ Select a song from the library list on the left to read and inspect its full lyr
                 }
             }
 
-            // Update classes
+            // Timing metrics for active line
+            const tStart = parsedLrcLines[activeIdx].time;
+            const tNext = (activeIdx + 1 < parsedLrcLines.length) ? parsedLrcLines[activeIdx + 1].time : (tStart + 4.5);
+            const lineDuration = Math.max(0.6, Math.min(tNext - tStart, 6.5));
+            const elapsed = Math.max(0, currentTime - tStart);
+            const lineProgress = Math.min(1.0, elapsed / lineDuration);
+
+            // Update lines & word states
             for (let i = 0; i < parsedLrcLines.length; i++) {
-                const el = document.getElementById(`pLine-${i}`);
-                if (el) {
-                    if (i === activeIdx) {
-                        el.className = 'prompter-line active';
-                    } else if (i < activeIdx) {
-                        el.className = 'prompter-line past';
-                    } else {
-                        el.className = 'prompter-line';
+                const pEl = document.getElementById(`pLine-${i}`);
+                const thEl = document.getElementById(`thLine-${i}`);
+                const rawWords = (parsedLrcLines[i].text || '').trim().split(/\s+/).filter(Boolean);
+                const numWords = rawWords.length;
+
+                if (i < activeIdx) {
+                    if (pEl) pEl.className = 'prompter-line past';
+                    if (thEl) thEl.className = 'prompter-line past';
+                    for (let w = 0; w < numWords; w++) {
+                        const pw = document.getElementById(`pWord-${i}-${w}`);
+                        const thw = document.getElementById(`thWord-${i}-${w}`);
+                        if (pw) pw.className = 'prompter-word word-sung';
+                        if (thw) thw.className = 'prompter-word word-sung';
+                    }
+                } else if (i > activeIdx) {
+                    if (pEl) pEl.className = 'prompter-line';
+                    if (thEl) thEl.className = 'prompter-line';
+                    for (let w = 0; w < numWords; w++) {
+                        const pw = document.getElementById(`pWord-${i}-${w}`);
+                        const thw = document.getElementById(`thWord-${i}-${w}`);
+                        if (pw) pw.className = 'prompter-word';
+                        if (thw) thw.className = 'prompter-word';
+                    }
+                } else {
+                    // Active Line
+                    if (pEl) pEl.className = 'prompter-line active';
+                    if (thEl) thEl.className = 'prompter-line active';
+
+                    if (numWords > 0) {
+                        const activeWIdx = Math.min(numWords - 1, Math.floor(lineProgress * numWords));
+                        const tau = (lineProgress * numWords) - activeWIdx;
+
+                        for (let w = 0; w < numWords; w++) {
+                            const pw = document.getElementById(`pWord-${i}-${w}`);
+                            const thw = document.getElementById(`thWord-${i}-${w}`);
+                            let cls = 'prompter-word';
+                            if (w < activeWIdx) cls = 'prompter-word word-sung';
+                            else if (w === activeWIdx) cls = 'prompter-word word-active';
+
+                            if (pw) pw.className = cls;
+                            if (thw) thw.className = cls;
+                        }
+
+                        // Position Bouncing Balls
+                        updateStageBouncingBall('prompterBouncingBall', 'prompterStage', 'p', activeIdx, activeWIdx, tau, numWords);
+                        updateStageBouncingBall('thPrompterBouncingBall', 'thPrompterViewport', 'th', activeIdx, activeWIdx, tau, numWords);
                     }
                 }
             }
@@ -4385,7 +4546,7 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (!autoCenter || autoCenter.checked) {
                 const activeEl = document.getElementById(`pLine-${activeIdx}`);
                 const stage = document.getElementById('prompterStage');
-                if (activeEl && stage) {
+                if (activeEl && stage && stage.offsetParent !== null) {
                     const stageHeight = stage.clientHeight;
                     const lineTop = activeEl.offsetTop;
                     const lineHeight = activeEl.clientHeight;
@@ -4394,12 +4555,39 @@ Select a song from the library list on the left to read and inspect its full lyr
                 }
 
                 // Also scroll theater stage if open
+                const thActiveEl = document.getElementById(`thLine-${activeIdx}`);
                 const thStage = document.getElementById('thPrompterViewport');
-                if (activeEl && thStage && thStage.offsetParent !== null) {
-                    const thTarget = lineTop - (thStage.clientHeight / 2) + (lineHeight / 2);
+                if (thActiveEl && thStage && thStage.offsetParent !== null) {
+                    const thTarget = thActiveEl.offsetTop - (thStage.clientHeight / 2) + (thActiveEl.clientHeight / 2);
                     thStage.scrollTo({ top: Math.max(0, thTarget), behavior: 'smooth' });
                 }
             }
+        }
+
+        function prompterAnimFrame(now) {
+            if (isPrompterVirtualPlaying) {
+                if (!lastVirtualTimeMs) lastVirtualTimeMs = now;
+                const dt = (now - lastVirtualTimeMs) / 1000;
+                lastVirtualTimeMs = now;
+                prompterVirtualTime += dt * prompterPlaybackSpeed;
+                updatePrompterSync(prompterVirtualTime);
+                if (parsedLrcLines.length && prompterVirtualTime > parsedLrcLines[parsedLrcLines.length - 1].time + 20) {
+                    prompterVirtualTime = 0;
+                }
+                prompterRafId = requestAnimationFrame(prompterAnimFrame);
+            } else if (globalAudioElement && !globalAudioElement.paused && readerMode === 'prompter') {
+                updatePrompterSync(globalAudioElement.currentTime);
+                prompterRafId = requestAnimationFrame(prompterAnimFrame);
+            } else {
+                prompterRafId = null;
+                lastVirtualTimeMs = 0;
+            }
+        }
+
+        function startPrompterAnimLoop() {
+            if (prompterRafId) cancelAnimationFrame(prompterRafId);
+            lastVirtualTimeMs = performance.now();
+            prompterRafId = requestAnimationFrame(prompterAnimFrame);
         }
 
         function seekToPrompterLine(seconds, idx) {
@@ -4429,10 +4617,12 @@ Select a song from the library list on the left to read and inspect its full lyr
                     );
                     if (btn) btn.innerHTML = '⏸ Pause';
                     if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                    startPrompterAnimLoop();
                 } else if (globalAudioElement.paused) {
                     globalAudioElement.play();
                     if (btn) btn.innerHTML = '⏸ Pause';
                     if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                    startPrompterAnimLoop();
                 } else {
                     globalAudioElement.pause();
                     if (btn) btn.innerHTML = '▶ Play & Sync';
@@ -4441,7 +4631,6 @@ Select a song from the library list on the left to read and inspect its full lyr
             } else {
                 // Autonomous Virtual Teleprompter Timer
                 if (isPrompterVirtualPlaying) {
-                    clearInterval(prompterVirtualTimer);
                     isPrompterVirtualPlaying = false;
                     if (btn) btn.innerHTML = '▶ Start Prompter';
                     if (thBtn) thBtn.innerHTML = '▶ Start Prompter';
@@ -4449,13 +4638,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     isPrompterVirtualPlaying = true;
                     if (btn) btn.innerHTML = '⏸ Pause';
                     if (thBtn) thBtn.innerHTML = '⏸ Pause';
-                    prompterVirtualTimer = setInterval(() => {
-                        prompterVirtualTime += 0.25 * prompterPlaybackSpeed;
-                        updatePrompterSync(prompterVirtualTime);
-                        if (parsedLrcLines.length && prompterVirtualTime > parsedLrcLines[parsedLrcLines.length - 1].time + 20) {
-                            prompterVirtualTime = 0;
-                        }
-                    }, 250);
+                    startPrompterAnimLoop();
                 }
             }
         }
@@ -4465,7 +4648,9 @@ Select a song from the library list on the left to read and inspect its full lyr
             let idx = speeds.indexOf(prompterPlaybackSpeed);
             prompterPlaybackSpeed = speeds[(idx + 1) % speeds.length];
             const btn = document.getElementById('btnPrompterSpeed');
+            const thBtn = document.getElementById('thPrompterSpeedBtn');
             if (btn) btn.textContent = `${prompterPlaybackSpeed}x`;
+            if (thBtn) thBtn.textContent = `${prompterPlaybackSpeed}x`;
             if (globalAudioElement) globalAudioElement.playbackRate = prompterPlaybackSpeed;
         }
 
@@ -4479,6 +4664,9 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             modal.style.display = 'flex';
             renderPrompterLines();
+            if (isPrompterVirtualPlaying || (globalAudioElement && !globalAudioElement.paused)) {
+                startPrompterAnimLoop();
+            }
         }
 
         function closeTheaterPrompter() {
@@ -4500,6 +4688,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     const thBtn = document.getElementById('thPrompterPlayBtn');
                     if (btn) btn.innerHTML = '⏸ Pause';
                     if (thBtn) thBtn.innerHTML = '⏸ Pause';
+                    if (readerMode === 'prompter') startPrompterAnimLoop();
                 });
                 audioEl.addEventListener('pause', () => {
                     const btn = document.getElementById('btnPrompterPlay');
@@ -9374,23 +9563,25 @@ Select a song from the library list on the left to read and inspect its full lyr
         <div id="shcSpineText" style="margin-top: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
     </div>
     <!-- Fullscreen Theater Teleprompter Modal (Cinema / Rehearsal Prompter Stage) -->
-    <div id="teleprompterModal" style="display: none; position: fixed; inset: 0; z-index: 100000; background: #030712; flex-direction: column; justify-content: space-between;">
+    <div id="teleprompterModal" style="display: none; position: fixed; inset: 0; z-index: 100000; background: #030305; flex-direction: column; justify-content: space-between;">
         <!-- Theater Stage Navigation Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 2rem; background: rgba(10, 10, 14, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.35); flex-wrap: wrap; gap: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 2rem; background: rgba(7, 7, 10, 0.98); border-bottom: 1px solid rgba(244, 144, 44, 0.4); flex-wrap: wrap; gap: 0.75rem;">
             <div>
-                <div id="thPrompterTitle" style="font-size: 1.25rem; font-weight: 700; color: #38bdf8;">Teleprompter Stage</div>
+                <div id="thPrompterTitle" style="font-size: 1.25rem; font-weight: 700; color: rgb(244, 144, 44);">Teleprompter Stage</div>
                 <div id="thPrompterArtist" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">-</div>
             </div>
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-                <span id="thPrompterTime" style="font-family: var(--font-mono); font-size: 1.1rem; color: #fbbf24; font-weight: 700;">0:00 / 0:00</span>
-                <button class="btn btn-primary" onclick="togglePrompterPlay()" id="thPrompterPlayBtn" style="padding: 0.35rem 1.1rem; font-weight: 700; background: #10b981; border: none; box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);">▶ Play & Sync</button>
-                <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" style="font-size: 0.75rem;">Speed</button>
+            <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+                <span id="thPrompterTime" style="font-family: var(--font-mono); font-size: 1.1rem; color: rgb(244, 144, 44); font-weight: 700;">0:00 / 0:00</span>
+                <button class="btn btn-secondary btn-sm" onclick="toggleKaraokeBall()" id="thBtnKaraokeBall" style="font-size: 0.78rem; padding: 0.3rem 0.7rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.5); font-weight: 700; background: rgba(244, 144, 44, 0.12);" title="Toggle Bouncing Ball Karaoke Mode">⚽ Ball: ON</button>
+                <button class="btn btn-primary" onclick="togglePrompterPlay()" id="thPrompterPlayBtn" style="padding: 0.35rem 1.1rem; font-weight: 700; background: rgb(244, 144, 44); color: #000; border: none; box-shadow: 0 0 12px rgba(244, 144, 44, 0.45);">▶ Play & Sync</button>
+                <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" id="thPrompterSpeedBtn" style="font-size: 0.75rem;">1.0x</button>
                 <button class="close-btn" onclick="closeTheaterPrompter()" style="font-size: 1.6rem; color: #f87171;" title="Exit Theater Stage">&times;</button>
             </div>
         </div>
-        <!-- Theater Canvas (Centered Teleprompter with Glowing Active Lyrics) -->
-        <div id="thPrompterViewport" style="flex: 1; overflow-y: auto; padding: 12vh 2rem 35vh 2rem; text-align: center; scroll-behavior: smooth; background: radial-gradient(circle at center, #0f1d38 0%, #030712 100%);">
-            <div id="thPrompterLinesContainer" style="max-width: 960px; margin: 0 auto;"></div>
+        <!-- Theater Canvas (Centered Teleprompter with Glowing Active Lyrics + Bouncing Ball) -->
+        <div id="thPrompterViewport" style="flex: 1; overflow-y: auto; padding: 14vh 2rem 35vh 2rem; text-align: center; scroll-behavior: smooth; background: radial-gradient(circle at center, #0f0f15 0%, #020204 100%); position: relative;">
+            <div id="thPrompterBouncingBall" class="karaoke-bouncing-ball"></div>
+            <div id="thPrompterLinesContainer" style="max-width: 960px; margin: 0 auto; position: relative;"></div>
         </div>
     </div>
     <div id="shelfToast"></div>

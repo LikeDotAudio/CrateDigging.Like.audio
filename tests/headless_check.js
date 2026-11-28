@@ -108,10 +108,50 @@ async function runHeadlessAudit() {
             await page.evaluate(() => window.closeRecordViewer());
         }
 
-        // 4. Test switching to Lyrics tab
-        console.log('🔄 Switching to "lyrics" tab...');
+        // 4. Test switching to Lyrics tab & Karaoke Bouncing Ball
+        console.log('🔄 Switching to "lyrics" tab & testing Bouncing Ball...');
         await page.evaluate(() => window.switchTab('lyrics'));
-        await new Promise(r => setTimeout(r, 1000));
+        await new Promise(r => setTimeout(r, 1200));
+
+        const karaokeState = await page.evaluate(() => {
+            // Load dummy song into teleprompter to test bouncing ball
+            window.readLyricsInPane({
+                title: 'Mellow Yellow',
+                artist: 'Donovan',
+                album: "Donovan's Greatest Hits",
+                synced_lyrics: `[00:01.00] I'm just mad about saffron\n[00:04.00] A-saffron's mad about me\n[00:07.00] They call me mellow yellow`
+            });
+            window.setReaderMode('prompter');
+            window.updatePrompterSync(2.0); // 2.0s is inside first line
+
+            const activeWord = document.querySelector('.prompter-word.word-active');
+            const ball = document.getElementById('prompterBouncingBall');
+            return {
+                ballDisplayed: ball && ball.style.display !== 'none',
+                ballPosition: ball ? { left: ball.style.left, top: ball.style.top } : null,
+                activeWordText: activeWord ? activeWord.textContent.trim() : null
+            };
+        });
+        console.log('🎤 Karaoke Bouncing Ball Check:', karaokeState);
+
+        // Also test Theater stage prompter
+        console.log('🎭 Testing Theater Prompter Modal...');
+        await page.evaluate(() => {
+            window.openTheaterPrompter();
+            window.updatePrompterSync(2.0);
+        });
+        const thState = await page.evaluate(() => {
+            const thModal = document.getElementById('teleprompterModal');
+            const thBall = document.getElementById('thPrompterBouncingBall');
+            const thWord = document.querySelector('#thPrompterLinesContainer .prompter-word.word-active');
+            return {
+                modalVisible: thModal && thModal.style.display === 'flex',
+                thBallDisplayed: thBall && thBall.style.display !== 'none',
+                thActiveWord: thWord ? thWord.textContent.trim() : null
+            };
+        });
+        console.log('🎪 Theater Stage Karaoke State:', thState);
+        await page.evaluate(() => window.closeTheaterPrompter());
 
         // 5. Test switching to Genre Crates tab
         console.log('🔄 Switching to "crates" tab...');
