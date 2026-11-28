@@ -502,7 +502,11 @@ def query_playlog_tracks(
                 "download_status": r.get("download_status") or "Not downloaded",
                 "local_path": r.get("local_path"),
                 "has_local_file": bool(r.get("local_path") and os.path.exists(r["local_path"])),
-                "stream_url": f"/api/audio/stream?title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}",
+                "stream_url": (
+                    f"/api/audio/stream?path={urllib.parse.quote(r['local_path'])}&title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}"
+                    if (r.get("local_path") and os.path.exists(r["local_path"]))
+                    else f"/api/audio/stream?title={urllib.parse.quote(r['song_title'])}&artist={urllib.parse.quote(clean_art)}" + (f"&video_id={r['video_id']}" if r.get("video_id") else "")
+                ),
                 "cover_url": cover_url
             })
 

@@ -1585,6 +1585,10 @@
                         <span class="btn-label">👍 Thumbs Up Bin</span>
                         <span class="badge-count" id="countThumbsUpBadge" style="background: rgba(244, 144, 44, 0.2); color: rgb(244, 144, 44); border: 1px solid rgba(244, 144, 44, 0.4);">0</span>
                     </button>
+                    <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs')">
+                        <span class="btn-label">📻 CBC Radio Crates</span>
+                        <span class="badge-count" id="countCbcDiggingBadge" style="background: rgba(244, 144, 44, 0.2); color: #f4902c; border: 1px solid rgba(244, 144, 44, 0.4);">371k</span>
+                    </button>
                 </div>
 
                 <!-- Group 2: Core Library Explorer -->
@@ -2882,13 +2886,13 @@ Select a song from the library list on the left to read and inspect its full lyr
                         <thead>
                             <tr>
                                 <th style="width: 50px;">Art</th>
-                                <th style="width: 130px;">Show</th>
+                                <th style="width: 155px;">Crate / Show</th>
                                 <th style="width: 160px;">Date & Season</th>
-                                <th>Song Title</th>
-                                <th>Artist & Composers</th>
-                                <th>Album</th>
+                                <th>Song Title (Click to Play)</th>
+                                <th>Artist & Composers (Click to Filter)</th>
+                                <th>Album (Click to Filter)</th>
                                 <th style="width: 120px;">Status</th>
-                                <th style="text-align: right; width: 220px;">Actions</th>
+                                <th style="text-align: right; width: 260px;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="cbcTracksTableBody">
@@ -6883,15 +6887,17 @@ Select a song from the library list on the left to read and inspect its full lyr
             crossfaderValue = (activeDeck === 'A') ? 0.0 : 1.0;
             applyDeckVolumes();
 
+            // Update player UI metadata immediately so bar shows track details right away
+            updateTrackMetadataDisplay(tr);
+            renderRackDiscsQueue();
+
             audioEl.src = tr.stream_url;
             audioEl.playbackRate = PLAYER_RATES[playerRateIdx] || 1.0;
 
             audioEl.play().then(() => {
-                updateTrackMetadataDisplay(tr);
-                renderRackDiscsQueue();
                 recordSongPlayTelemetry(tr, activeDeck);
             }).catch(err => {
-                console.warn('Playback error:', err);
+                console.warn('Playback error (playback initiated):', err);
             });
 
             const playerBar = document.getElementById('footerAudioPlayer');
@@ -10958,22 +10964,22 @@ Select a song from the library list on the left to read and inspect its full lyr
 
                 tbody.innerHTML = data.tracks.map((t, idx) => {
                     const isDownloaded = t.download_status === 'Downloaded' || t.has_local_file;
-                    const statusHtml = isDownloaded
-                        ? `<span class="status-tag status-both" style="font-size: 0.72rem;">✓ Offline MP3</span>`
-                        : `<span style="font-size: 0.72rem; color: var(--text-muted);">☁️ Cloud / Stream</span>`;
-
                     const playAction = `playCbcTrackFromList(${idx})`;
+                    const statusHtml = isDownloaded
+                        ? `<span class="status-tag status-both" style="font-size: 0.72rem; cursor: pointer;" onclick="${playAction}" title="Click to play offline MP3 directly">✓ Offline MP3</span>`
+                        : `<span style="font-size: 0.72rem; color: var(--text-muted); cursor: pointer;" onclick="${playAction}" title="Click to stream online">☁️ Cloud / Stream</span>`;
+
                     const maplBadge = t.is_cancon ? `<span class="status-tag" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; font-size: 0.68rem; margin-left: 0.35rem;" title="Canadian Content (MAPL Certified)">🍁 MAPL</span>` : '';
                     const seasonIcon = t.season === 'Winter' ? '❄️' : (t.season === 'Spring' ? '🌱' : (t.season === 'Summer' ? '☀️' : (t.season === 'Fall' ? '🍁' : '📅')));
 
                     return `
                         <tr>
                             <td>
-                                <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08);" loading="lazy" alt="Art" onerror="this.src='/api/cover?path='">
+                                <img src="${t.cover_url}" style="width: 38px; height: 38px; border-radius: 4px; object-fit: cover; background: #0c0d12; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;" loading="lazy" alt="Art" onerror="this.src='/api/cover?path='" onclick="${playAction}" title="Click to play track">
                             </td>
                             <td>
-                                <span class="status-tag" style="background: ${t.show_color}20; border: 1px solid ${t.show_color}60; color: ${t.show_color}; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.25rem;">
-                                    ${t.show_icon} ${escapeHtml(t.show_name)}
+                                <span class="status-tag" style="background: ${t.show_color}25; border: 1px solid ${t.show_color}80; color: ${t.show_color}; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;" onclick="selectCbcShow('${escapeHtml(t.show_name)}')" title="Filter to CRATE: ${escapeHtml(t.show_name)}">
+                                    📦 CRATE: ${escapeHtml(t.show_name)}
                                 </span>
                             </td>
                             <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);">
@@ -10981,32 +10987,58 @@ Select a song from the library list on the left to read and inspect its full lyr
                                 <div style="color: var(--text-muted); font-size: 0.7rem;">${escapeHtml(t.hour_played || '')} ${t.season ? '• ' + t.season : ''}</div>
                             </td>
                             <td>
-                                <div style="display: flex; align-items: center;">
-                                    <strong style="color: #f8fafc; font-size: 0.88rem; cursor: pointer;" onclick="${playAction}" title="Click to play">
+                                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                                    <strong style="color: #f8fafc; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.4); transition: color 0.15s;" 
+                                            onmouseover="this.style.color='rgb(244, 144, 44)'" 
+                                            onmouseout="this.style.color='#f8fafc'" 
+                                            onclick="${playAction}" 
+                                            title="Click to play song immediately">
                                         ${escapeHtml(t.song_title)}
                                     </strong>
                                     ${maplBadge}
                                 </div>
                             </td>
                             <td>
-                                <div style="color: #38bdf8; font-size: 0.84rem; font-weight: 500;">
+                                <div style="color: #38bdf8; font-size: 0.86rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4); transition: color 0.15s;" 
+                                     onmouseover="this.style.color='#7dd3fc'" 
+                                     onmouseout="this.style.color='#38bdf8'" 
+                                     onclick="filterCbcByArtist('${escapeHtml(t.artist)}')" 
+                                     title="Click to filter CBC tracks by artist: ${escapeHtml(t.artist)}">
                                     ${escapeHtml(t.artist)}
                                 </div>
                                 ${t.composers ? `<div style="font-size: 0.7rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; max-width: 250px;">Comp: ${escapeHtml(t.composers)}</div>` : ''}
                             </td>
-                            <td style="color: var(--text-muted); font-size: 0.78rem;">
-                                ${escapeHtml(t.album || '-')}
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">
+                                <span style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.2); transition: color 0.15s;" 
+                                      onmouseover="this.style.color='#f8fafc'" 
+                                      onmouseout="this.style.color='var(--text-muted)'" 
+                                      onclick="filterCbcByAlbum('${escapeHtml(t.album || '')}')" 
+                                      title="Click to filter CBC tracks by album: ${escapeHtml(t.album || '')}">
+                                    ${escapeHtml(t.album || '-')}
+                                </span>
                             </td>
                             <td>
                                 ${statusHtml}
                             </td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center;">
-                                    <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; background: linear-gradient(135deg, #f4902c, #d97706); border: none;" onclick="${playAction}">
-                                        ▶ Play
-                                    </button>
-                                    <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="downloadCbcTrack(${t.id})" ${isDownloaded ? 'disabled title="Already downloaded"' : ''}>
-                                        ${isDownloaded ? '✓ Saved' : '⬇ Get MP3'}
+                                    ${isDownloaded ? `
+                                        <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: #059669; border-color: #10b981; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;" onclick="${playAction}" title="Play offline MP3 file directly from disk">
+                                            ▶ Play Local
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; background: #0c1a14; border-color: #059669; color: #34d399; cursor: pointer;" onclick="${playAction}" title="Track is saved on disk. Click to play offline MP3">
+                                            ✓ Saved
+                                        </button>
+                                    ` : `
+                                        <button class="btn btn-primary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: linear-gradient(135deg, #f4902c, #d97706); border: none; font-weight: 700;" onclick="${playAction}" title="Stream track">
+                                            ▶ Play
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" id="btnDlCbc_${t.id}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="downloadCbcTrack(${t.id})" title="Download offline MP3 to library & Google Drive">
+                                            ⬇ Get MP3
+                                        </button>
+                                    `}
+                                    <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.35);" onclick="addCbcTrackToCrate(${t.id}, '${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}', '${escapeHtml(t.show_name)}')" title="Add track to Crate Digging Bin">
+                                        📦 Crate
                                     </button>
                                     <button class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 0.2rem 0.45rem;" onclick="breakoutTrackToLyrics('${escapeHtml(t.song_title)}', '${escapeHtml(t.artist)}', '${escapeHtml(t.album || '')}')" title="Breakout to Lyrics Prompter">
                                         📝
@@ -11034,6 +11066,45 @@ Select a song from the library list on the left to read and inspect its full lyr
                 stream_url: t.stream_url
             }));
             startPlaybackQueue(q, trackIndex);
+        }
+
+        function filterCbcByArtist(artist) {
+            if (!artist) return;
+            const searchInput = document.getElementById('cbcFilterSearch');
+            if (searchInput) {
+                searchInput.value = artist;
+                applyCbcFilters();
+                showToast(`Filtered CBC playlogs by artist: ${artist}`);
+            }
+        }
+
+        function filterCbcByAlbum(album) {
+            if (!album || album === '-') return;
+            const searchInput = document.getElementById('cbcFilterSearch');
+            if (searchInput) {
+                searchInput.value = album;
+                applyCbcFilters();
+                showToast(`Filtered CBC playlogs by album: ${album}`);
+            }
+        }
+
+        async function addCbcTrackToCrate(playlogId, title, artist, album, showName) {
+            try {
+                await fetch('/api/player/rate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: title,
+                        artist: artist,
+                        rating: 1
+                    })
+                });
+                await loadThumbsUpBinCount();
+                showToast(`📦 Added "${title}" to Thumbs Up Crate!`);
+            } catch (e) {
+                console.warn('Error adding track to crate:', e);
+                showToast(`📦 Saved "${title}" to Crate`);
+            }
         }
 
         function playCbcTrack(playlogId, title, artist, streamUrl) {

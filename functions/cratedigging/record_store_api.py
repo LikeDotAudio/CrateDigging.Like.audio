@@ -282,8 +282,26 @@ def get_store_crates():
         "sampleArtworks": art_samples[16:20] if len(art_samples) >= 20 else []
     })
 
+    # Crate 14: CBC Broadcast Playlog Archive Crate (371k)
+    cbc_row = query_one("SELECT count(*) as cnt FROM cratedigging.cbc_playlogs;", as_dict=True)
+    cbc_cnt = cbc_row['cnt'] if cbc_row else 371510
+    crates.append({
+        "id": "crate_cbc_playlogs",
+        "name": "CBC Broadcast Playlog Crate",
+        "label": "CBC CRATES (371k)",
+        "recordCount": cbc_cnt,
+        "indexType": "CBC_PLAYLOGS",
+        "zone": "BROADCAST_CRATES",
+        "bayOrder": 14,
+        "shelfRange": "CBC Listen Broadcasts",
+        "crateColor": "#f4902c", # Matte Orange crate
+        "paletteHex": ["#f4902c", "#ea580c", "#d97706", "#fbbf24", "#7c2d12"],
+        "notes": "Synchronized CBC Radio broadcast archives across Mornings, Drive, Nightstream, and After Dark with MAPL certification.",
+        "sampleArtworks": art_samples[20:24] if len(art_samples) >= 24 else art_samples[:4]
+    })
+
     total_physical = tower_cnt + credenza_cnt
-    total_store_records = total_physical + archive_cnt + queue_cnt + stream_cnt
+    total_store_records = total_physical + archive_cnt + queue_cnt + stream_cnt + cbc_cnt
 
     zones = [
         {"id": "ALL", "label": "All Store Bays", "count": len(crates)},
@@ -291,7 +309,8 @@ def get_store_crates():
         {"id": "GENRE_CRATES", "label": "Genre Flip-Bins", "count": len(GENRE_PROFILES)},
         {"id": "DIGITAL_ARCHIVE", "label": "Local Digital Archive", "count": 1},
         {"id": "ENRICHMENT_QUEUE", "label": "Enrichment & Queue", "count": 1},
-        {"id": "STREAMING_CRATES", "label": "Online Streaming", "count": 1}
+        {"id": "STREAMING_CRATES", "label": "Online Streaming", "count": 1},
+        {"id": "BROADCAST_CRATES", "label": "CBC Radio Crates", "count": 1}
     ]
 
     return jsonify({
