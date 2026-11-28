@@ -41,8 +41,7 @@ SCANS_DIR = os.path.join(BASE_DIR, "scans")
 ROOTS = [
     "/home/anthony/Music/SORTED LIBRARY",
     "/home/anthony/Music/itunes and wav files",
-    "/home/anthony/Music/ONLINE PLAYLISTS/downloads",
-    SCANS_DIR
+    "/home/anthony/Music/ONLINE PLAYLISTS/downloads"
 ]
 
 COLOR_FAMILIES = [
@@ -315,16 +314,13 @@ def index_all_covers(force: bool = False) -> Dict[str, int]:
     found_covers = []
     for root in ROOTS:
         if os.path.exists(root):
-            is_scans = ("scans" in root)
             for r, _, files in os.walk(root, followlinks=True):
+                # Skip any raw scan folders
+                if "scans" in r.lower():
+                    continue
                 for f in files:
-                    ext = os.path.splitext(f)[1].lower()
-                    if is_scans:
-                        if ext in (".jpg", ".jpeg", ".png", ".webp") and not f.startswith("."):
-                            found_covers.append(os.path.join(r, f))
-                    else:
-                        if f.endswith(".COVER.jpg") or f.endswith(".Album.Cover.jpg"):
-                            found_covers.append(os.path.join(r, f))
+                    if f.endswith(".COVER.jpg") or f.endswith(".Album.Cover.jpg") or f.lower() in ("cover.jpg", "folder.jpg", "front.jpg"):
+                        found_covers.append(os.path.join(r, f))
 
     indexed = 0
     updated = 0

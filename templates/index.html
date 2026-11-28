@@ -579,6 +579,29 @@
         .spine.edited { outline: 2px solid #38bdf8; outline-offset: -2px; }
         .spine.dim { opacity: 0.16; }
         .spine.hit { box-shadow: 0 0 0 2px #fde047; z-index: 1; }
+        .spine.spine-mb-glow {
+            box-shadow: 0 0 6px 1px #38bdf8, inset 0 0 4px rgba(56, 189, 248, 0.45) !important;
+            border-top: 2px solid #38bdf8 !important;
+        }
+        .spine.spine-mb-glow:hover {
+            box-shadow: 0 0 14px 2px #38bdf8, 0 -4px 10px rgba(56, 189, 248, 0.8) !important;
+            transform: translateY(-8px);
+        }
+        /* Floating Tactile Spine Hover Card */
+        #spineHoverCard {
+            position: fixed;
+            z-index: 10000;
+            display: none;
+            pointer-events: auto;
+            width: 295px;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 10px;
+            padding: 0.75rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.25);
+            transition: opacity 0.15s ease;
+        }
         .spine-text {
             position: absolute; inset: 4px 0;
             writing-mode: vertical-rl; transform: rotate(180deg);
@@ -1409,10 +1432,6 @@
                         <span class="btn-label">🛒 Record Store 3D</span>
                         <span class="badge-count" id="countStoreCratesBadge">13</span>
                     </button>
-                    <button class="tab-btn sidebar-btn" onclick="switchTab('artwork')">
-                        <span class="btn-label">🎨 Album Artwork</span>
-                        <span class="badge-count" id="countArtworkBadge">1,029</span>
-                    </button>
                     <button class="tab-btn sidebar-btn" onclick="switchTab('records')">
                         <span class="btn-label">📦 Record Shelves</span>
                         <span class="badge-count" id="countRecordsBadge">952</span>
@@ -1468,6 +1487,10 @@
                     <div class="sidebar-group-title" style="color: var(--accent-green);">
                         <span>✨ Enrichment</span>
                     </div>
+                    <button class="tab-btn sidebar-btn" onclick="switchTab('artwork')">
+                        <span class="btn-label">🎨 Album Artwork</span>
+                        <span class="badge-count" id="countArtworkBadge">1,021</span>
+                    </button>
                     <button class="tab-btn sidebar-btn" onclick="switchTab('lyrics')">
                         <span class="btn-label">📝 Lyrics Library</span>
                         <span class="badge-count" id="countLyricsBadge">0</span>
@@ -2065,20 +2088,33 @@
         <!-- Record Collection Panel (reads every record collection/Shelf NN/shelf.json) -->
         <div id="recordsSection" style="display: none;">
             <div class="mb-panel" style="margin-bottom: 1.5rem;">
-                <div style="margin-bottom: 1rem;">
-                    <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-orange);">
-                        <span>&#128191; Vinyl Record Collection</span>
-                        <span class="status-tag status-both" id="recordsSummaryBadge">-</span>
-                    </h2>
-                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
-                        Every record transcribed from the shelf photos. Location = shelf + position counted from the left of the cubby.
-                        Click a row (or "View") to see it highlighted on the shelf photo with a magnifier, and to correct anything that was misread.
-                    </p>
+                <!-- Header (Title + Summary Badge) -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-orange); margin: 0;">
+                            <span>💿 Vinyl Record Collection</span>
+                            <span class="status-tag status-both" id="recordsSummaryBadge">-</span>
+                        </h2>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">
+                            Tower Unit (Shelves 01–08) & Credenza Unit (Shelves 09–16). Hover any spine for live cover art & metadata.
+                        </span>
+                    </div>
+                    <div style="display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
+                        <button class="btn btn-sm rec-view-btn" id="recViewShelves" onclick="setRecordsView('shelves')">&#9638; Shelf illustration</button>
+                        <button class="btn btn-sm rec-view-btn" id="recViewTable" onclick="setRecordsView('table')">&#9776; Table</button>
+                        <button class="btn btn-sm rec-view-btn" id="recViewPlan" onclick="setRecordsView('plan')">A&rarr;Z Sort plan</button>
+                    </div>
                 </div>
-                <div id="recordsRedoBanner" style="display: none; margin-bottom: 0.75rem; padding: 0.65rem 1rem; border-radius: 6px; border: 1px solid rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.08); font-size: 0.82rem;"></div>
-                <div id="recordsShelfHealth" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;"></div>
-                <div class="controls-row" style="margin-bottom: 1rem; padding: 0.65rem 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                    <div class="search-box">
+
+                <!-- 1. TOP OF THE PAGE: Illustrated Shelf Wall (Physical Units) -->
+                <div id="recordsWallWrap" style="margin-bottom: 1rem;">
+                    <div id="recordsFocus" style="display: none; margin-bottom: 1rem;"></div>
+                    <div id="recordsWall" class="shelf-wall"></div>
+                </div>
+
+                <!-- 2. Controls & Filter Bar (Below Shelves) -->
+                <div class="controls-row" style="margin-bottom: 0.85rem; padding: 0.5rem 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div class="search-box" style="flex: 1 1 240px;">
                         <span class="search-icon">&telrec;</span>
                         <input type="text" id="recordsSearchInput" class="search-input" placeholder="Search artist, title, spine text, catalog #, label..." oninput="debounceRecordsSearch()">
                     </div>
@@ -2093,24 +2129,7 @@
                         <option value="unidentified">Unidentified</option>
                         <option value="edited">Edited by you</option>
                     </select>
-                    <span id="recordsCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">0 records</span>
-                    <button class="btn btn-secondary btn-sm" onclick="loadRecords()">Refresh</button>
-                    <span style="display: inline-flex; gap: 0.3rem; align-items: center; font-size: 0.75rem; color: var(--text-muted);">Export
-                        <a class="btn btn-secondary btn-sm" href="/api/records/export/xlsx" title="Excel workbook: all records, sorted by artist, shelf summary">XLSX</a>
-                        <a class="btn btn-secondary btn-sm" href="/api/records/export/csv">CSV</a>
-                        <a class="btn btn-secondary btn-sm" href="/api/records/export/json" title="Every shelf with all fields">JSON</a>
-                    </span>
-                </div>
-
-                <!-- View switch + legend -->
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                    <div style="display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
-                        <button class="btn btn-sm rec-view-btn" id="recViewShelves" onclick="setRecordsView('shelves')">&#9638; Shelf illustration</button>
-                        <button class="btn btn-sm rec-view-btn" id="recViewTable" onclick="setRecordsView('table')">&#9776; Table</button>
-                        <button class="btn btn-sm rec-view-btn" id="recViewPlan" onclick="setRecordsView('plan')">A&rarr;Z Sort plan</button>
-                    </div>
                     <label id="recordsRoomLayoutWrap" style="font-size: 0.75rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.35rem;">
-                        <span>Room Layout</span>
                         <select id="recordsRoomLayoutSelect" class="select-filter" style="padding: 0.2rem 0.4rem; font-weight: 500;" onchange="recordsRoomLayoutMode = this.value; renderShelfWall();">
                             <option value="room" selected>🏢 Physical Units (Tower 2×4 + Credenza 4×2)</option>
                             <option value="flat">▦ Flat Grid (All Cubbies)</option>
@@ -2121,20 +2140,24 @@
                             <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
                         </select>
                     </label>
-                    <span style="display: inline-flex; gap: 0.75rem; font-size: 0.72rem; color: var(--text-secondary); align-items: center;">
-                        <span><i class="rec-swatch zone-high"></i>High confidence</span>
-                        <span><i class="rec-swatch zone-medium"></i>Medium</span>
-                        <span><i class="rec-swatch zone-low"></i>Low</span>
-                        <span><i class="rec-swatch zone-unid"></i>Unidentified</span>
-                        <span><i class="rec-swatch zone-high" style="outline: 2px solid #38bdf8; outline-offset: 1px;"></i>Edited by you</span>
+                    <span id="recordsCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">0 records</span>
+                    <button class="btn btn-secondary btn-sm" onclick="loadRecords()">Refresh</button>
+                    <span style="display: inline-flex; gap: 0.3rem; align-items: center; font-size: 0.75rem; color: var(--text-muted);">Export
+                        <a class="btn btn-secondary btn-sm" href="/api/records/export/xlsx" title="Excel workbook: all records, sorted by artist, shelf summary">XLSX</a>
+                        <a class="btn btn-secondary btn-sm" href="/api/records/export/csv">CSV</a>
+                        <a class="btn btn-secondary btn-sm" href="/api/records/export/json" title="Every shelf with all fields">JSON</a>
                     </span>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">Hover a spine for details, click to open it on the photo. Click a shelf's name to zoom in.</span>
                 </div>
 
-                <!-- Illustrated shelf wall -->
-                <div id="recordsWallWrap">
-                    <div id="recordsFocus" style="display: none; margin-bottom: 1rem;"></div>
-                    <div id="recordsWall" class="shelf-wall"></div>
+                <!-- Legend & Instructions -->
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; font-size: 0.72rem; color: var(--text-secondary);">
+                    <span><i class="rec-swatch zone-high"></i>High confidence</span>
+                    <span><i class="rec-swatch zone-medium"></i>Medium</span>
+                    <span><i class="rec-swatch zone-low"></i>Low</span>
+                    <span><i class="rec-swatch zone-unid"></i>Unidentified</span>
+                    <span><i class="rec-swatch zone-high" style="outline: 2px solid #38bdf8; outline-offset: 1px;"></i>Edited by you</span>
+                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; box-shadow: 0 0 6px #38bdf8; border: 1px solid #38bdf8; background: #0284c7;"></span> <b>Neon Cyan Glow = MusicBrainz Enriched</b></span>
+                    <span style="color: var(--text-muted); margin-left: auto;">Hover a spine to preview artwork & tracks. Click artist to drill down.</span>
                 </div>
 
                 <!-- A-Z re-shelving plan -->
@@ -2167,6 +2190,7 @@
                     </div>
                 </div>
 
+                <!-- Table View -->
                 <div class="table-container" id="recordsTableWrap" style="display: none;">
                     <table class="data-table">
                         <thead>
@@ -2182,6 +2206,13 @@
                         </thead>
                         <tbody id="recordsTableBody"></tbody>
                     </table>
+                </div>
+
+                <!-- 3. ERRORS & SHELF HEALTH LAST (At the bottom of the page) -->
+                <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;">Shelf Health & Correction Audits (Errors Last)</div>
+                    <div id="recordsRedoBanner" style="display: none; margin-bottom: 0.75rem; padding: 0.65rem 1rem; border-radius: 6px; border: 1px solid rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.08); font-size: 0.82rem;"></div>
+                    <div id="recordsShelfHealth" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
                 </div>
             </div>
         </div>
@@ -3078,7 +3109,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 <div style="min-width: 0; flex: 1;">
                     <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
                     <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; color: var(--text-secondary);">
-                        <span id="fPlayerArtist" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</span>
+                        <span id="fPlayerArtist" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="filterByArtist(this.textContent)" title="Click to view all songs & albums by this artist">-</span>
                         <span class="status-tag status-both" style="font-size: 0.58rem; padding: 0.05rem 0.35rem; font-weight: 600;">✓ Local Audio</span>
                     </div>
                 </div>
@@ -3700,7 +3731,7 @@ Select a song from the library list on the left to read and inspect its full lyr
 
             const tabMeta = {
                 'record_store': { group: '📦 Crate Digging', title: '🛒 Record Store 3D' },
-                'artwork': { group: '📦 Crate Digging', title: '🎨 Album Artwork' },
+                'artwork': { group: '✨ Enrichment', title: '🎨 Album Artwork' },
                 'records': { group: '📦 Crate Digging', title: '📦 Record Shelves' },
                 'pristine': { group: '📦 Crate Digging', title: '💎 Pristine Mothers' },
                 'timeline': { group: '📦 Crate Digging', title: '⏳ Timeline & Delta' },
@@ -5074,8 +5105,16 @@ Select a song from the library list on the left to read and inspect its full lyr
         }
 
         function filterByArtist(artist) {
-            document.getElementById('searchInput').value = artist;
+            if (!artist || artist === 'Unknown Artist') return;
+            const cleanArtist = artist.trim();
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.value = cleanArtist;
+            }
             switchTab('master');
+            if (typeof loadTabData === 'function') {
+                loadTabData();
+            }
         }
 
         function openModal(track) {
@@ -5665,12 +5704,26 @@ Select a song from the library list on the left to read and inspect its full lyr
             const spines = recs.map(r => {
                 const z = recordZone(r);
                 const hit = filtering && recordMatches(r, f.search, '', f.conf);
-                const cls = ['spine', 'zone-' + z, r.user_edited ? 'edited' : '', filtering ? (hit ? 'hit' : 'dim') : ''].join(' ');
+                const isMb = !!r.mb_enriched;
+                const cls = ['spine', 'zone-' + z, r.user_edited ? 'edited' : '', isMb ? 'spine-mb-glow' : '', filtering ? (hit ? 'hit' : 'dim') : ''].filter(Boolean).join(' ');
                 const name = `${r.artist || 'Unknown artist'} — ${r.title || 'Unknown title'}`;
-                const tip = `${shelf.shelf} #${r.position}: ${name}\nConfidence: ${r.confidence || '-'}${r.user_edited ? ' (edited by you)' : ''}\nSpine: ${r.spine_text || ''}`;
+                const tip = `${shelf.shelf} #${r.position}: ${name}\nConfidence: ${r.confidence || '-'}${r.user_edited ? ' (edited by you)' : ''}${isMb ? '\n🧠 MusicBrainz Enriched' : ''}`;
                 const txt = focus ? `<span class="spine-text">${escapeHtml(r.artist || '?')}${r.title ? ' · ' + escapeHtml(r.title) : ''}</span>` : '';
                 const spineId = `record-spine-${escapeHtml(shelf.folder.replace(/\s+/g, '_'))}-${r.position}`;
-                return `<div class="${cls}" id="${spineId}" data-folder="${escapeHtml(shelf.folder)}" data-position="${r.position}" style="--w: ${spineWeight(r)}; --h: ${spineHeight(r)}%;" title="${escapeHtml(tip)}"
+                const rDataJson = escapeHtml(JSON.stringify({
+                    artist: r.artist || 'Unknown Artist',
+                    title: r.title || 'Unknown Title',
+                    shelf: shelf.shelf,
+                    position: r.position,
+                    cover_url: r.cover_url || '',
+                    confidence: r.confidence || '-',
+                    mb_enriched: isMb,
+                    spine_text: r.spine_text || '',
+                    catalog_number: r.catalog_number || '',
+                    label: r.label || ''
+                }));
+                return `<div class="${cls}" id="${spineId}" data-folder="${escapeHtml(shelf.folder)}" data-position="${r.position}" data-rec="${rDataJson}" style="--w: ${spineWeight(r)}; --h: ${spineHeight(r)}%;" title="${escapeHtml(tip)}"
+                            onmouseenter="showSpineHoverCard(event, this)" onmouseleave="hideSpineHoverCard()"
                             onclick="openRecordViewer('${escapeHtml(r.folder)}', ${r.position})">${txt}</div>`;
             }).join('');
             return `<div class="cubby${focus ? ' focus' : ''}">
@@ -8181,6 +8234,91 @@ Select a song from the library list on the left to read and inspect its full lyr
             container.innerHTML = feedHTML;
         }
 
+        // ---- Tactile Spine Hover Card for Record Shelves ----
+        let spineHoverTimer = null;
+        function showSpineHoverCard(event, el) {
+            if (spineHoverTimer) clearTimeout(spineHoverTimer);
+            const card = document.getElementById('spineHoverCard');
+            if (!card) return;
+
+            let rec = null;
+            try {
+                const raw = el.getAttribute('data-rec');
+                if (raw) rec = JSON.parse(raw);
+            } catch (e) {
+                console.error('Failed to parse spine data-rec', e);
+            }
+            if (!rec) return;
+
+            const coverEl = document.getElementById('shcCover');
+            const titleEl = document.getElementById('shcTitle');
+            const artistEl = document.getElementById('shcArtist');
+            const locEl = document.getElementById('shcLocation');
+            const mbEl = document.getElementById('shcMbBadge');
+            const metaLabel = document.getElementById('shcLabel');
+            const metaConf = document.getElementById('shcConf');
+            const spineTextEl = document.getElementById('shcSpineText');
+
+            titleEl.textContent = rec.title || 'Unknown Title';
+            titleEl.title = rec.title || 'Unknown Title';
+
+            artistEl.textContent = rec.artist || 'Unknown Artist';
+            artistEl.title = `Click to filter library by ${rec.artist || 'this artist'}`;
+            artistEl.onclick = () => filterByArtist(rec.artist || '');
+
+            locEl.textContent = `${rec.shelf} · Slot #${rec.position}`;
+
+            if (rec.mb_enriched) {
+                mbEl.style.display = 'inline-flex';
+            } else {
+                mbEl.style.display = 'none';
+            }
+
+            const labelCat = [rec.label, rec.catalog_number].filter(Boolean).join(' · ');
+            metaLabel.textContent = labelCat || '12" LP Vinyl Record';
+            metaConf.textContent = `Confidence: ${rec.confidence || '-'}`;
+
+            spineTextEl.textContent = rec.spine_text ? `Spine: ${rec.spine_text}` : '';
+            spineTextEl.style.display = rec.spine_text ? 'block' : 'none';
+
+            if (rec.cover_url) {
+                coverEl.src = rec.cover_url;
+            } else {
+                coverEl.src = `/api/record_store/sleeve_art?title=${encodeURIComponent(rec.title || 'Vinyl')}&artist=${encodeURIComponent(rec.artist || 'Record')}`;
+            }
+
+            const rect = el.getBoundingClientRect();
+            card.style.display = 'block';
+            card.style.opacity = '1';
+
+            const cardWidth = 310;
+            const cardHeight = card.offsetHeight || 135;
+
+            let left = rect.left + (rect.width / 2) - (cardWidth / 2);
+            let top = rect.top - cardHeight - 12;
+
+            if (top < 10) {
+                top = rect.bottom + 12;
+            }
+            if (left < 10) left = 10;
+            if (left + cardWidth > window.innerWidth - 10) {
+                left = window.innerWidth - cardWidth - 10;
+            }
+
+            card.style.left = `${Math.round(left)}px`;
+            card.style.top = `${Math.round(top)}px`;
+        }
+
+        function hideSpineHoverCard() {
+            if (spineHoverTimer) clearTimeout(spineHoverTimer);
+            spineHoverTimer = setTimeout(() => {
+                const card = document.getElementById('spineHoverCard');
+                if (card) {
+                    card.style.display = 'none';
+                }
+            }, 180);
+        }
+
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -8191,6 +8329,25 @@ Select a song from the library list on the left to read and inspect its full lyr
                 .replace(/'/g, '&#039;');
         }
     </script>
+    <!-- Floating Tactile Spine Hover Card -->
+    <div id="spineHoverCard" onmouseenter="if (spineHoverTimer) clearTimeout(spineHoverTimer);" onmouseleave="hideSpineHoverCard()">
+        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+            <img id="shcCover" src="" style="width: 64px; height: 64px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.6); flex-shrink: 0; background: #0f172a;" alt="Album Cover" onerror="this.onerror=null; this.src='/api/record_store/sleeve_art?title=Vinyl&artist=Album';">
+            <div style="min-width: 0; flex: 1;">
+                <div id="shcTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">-</div>
+                <div id="shcArtist" style="font-size: 0.8rem; color: #38bdf8; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(56, 189, 248, 0.4); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Click to view all songs & albums by this artist">-</div>
+                <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.72rem; font-family: var(--font-mono);">
+                    <span id="shcLocation" style="color: #fbbf24; font-weight: 700;">-</span>
+                    <span id="shcMbBadge" class="status-tag status-both" style="font-size: 0.6rem; padding: 0.1rem 0.35rem; display: none; background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);">🧠 MusicBrainz</span>
+                </div>
+            </div>
+        </div>
+        <div id="shcMetaRow" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.4rem; display: flex; justify-content: space-between;">
+            <span id="shcLabel">-</span>
+            <span id="shcConf" style="text-transform: capitalize;">-</span>
+        </div>
+        <div id="shcSpineText" style="margin-top: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+    </div>
     <div id="shelfToast"></div>
 </body>
 </html>

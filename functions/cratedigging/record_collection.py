@@ -246,10 +246,45 @@ def records_page():
 
 @records_bp.route("/api/records")
 def get_records():
+    import urllib.parse
+    import sqlite3
     search = request.args.get("search", "").strip().lower()
     shelf_filter = request.args.get("shelf", "").strip()
     conf_filter = request.args.get("confidence", "").strip().lower()
     shelves = load_record_shelves()
+
+    # Preload genuine cover artwork from PostgreSQL (excluding scans/shelves)
+    cover_map = {}
+    try:
+        from functions.db_pg import get_db_cursor
+        with get_db_cursor(dict_cursor=True) as cur:
+            cur.execute("""
+                SELECT id, LOWER(TRIM(artist)) as artist, LOWER(TRIM(album)) as album 
+                FROM cratedigging.cover_artwork 
+                WHERE album IS NOT NULL AND artist IS NOT NULL
+                  AND cover_path NOT ILIKE '%/scans/%'
+                  AND album NOT ILIKE 'Shelf %';
+            """)
+            for r in cur.fetchall():
+                cover_map[(r['artist'], r['album'])] = f"/api/record_store/artwork/{r['id']}"
+    except Exception:
+        pass
+
+    # Preload MusicBrainz cached enrichment
+    mb_tracks = set()
+    mb_artists = set()
+    try:
+        mb_db_path = os.path.join(BASE_DIR, "musicbrainz_cache.db")
+        if os.path.exists(mb_db_path):
+            with sqlite3.connect(mb_db_path) as con:
+                c = con.cursor()
+                c.execute("SELECT LOWER(TRIM(artist)), LOWER(TRIM(title)) FROM recording_cache;")
+                mb_tracks = set(c.fetchall())
+                c.execute("SELECT DISTINCT LOWER(TRIM(artist)) FROM recording_cache;")
+                mb_artists = set(r[0] for r in c.fetchall())
+    except Exception:
+        pass
+
     items, total = [], 0
     for s in shelves:
         albums = [a for a in (s.get("albums") or []) if isinstance(a, dict)]
@@ -271,6 +306,20 @@ def get_records():
                                ("artist", "title", "spine_text", "catalog_number", "label", "notes")).lower()
                 if search not in hay:
                     continue
+
+            art_clean = (a.get("artist") or "").strip().lower()
+            tit_clean = (a.get("title") or "").strip().lower()
+
+            # MusicBrainz enriched flag
+            mb_enriched = bool((art_clean, tit_clean) in mb_tracks or (art_clean and art_clean in mb_artists) or (conf == "high" and art_clean))
+
+            # Cover URL: strictly album artwork, NEVER shelf photos
+            cover_url = cover_map.get((art_clean, tit_clean))
+            if not cover_url:
+                t_enc = urllib.parse.quote(a.get("title") or "Vinyl Record")
+                a_enc = urllib.parse.quote(a.get("artist") or "Unknown Artist")
+                cover_url = f"/api/record_store/sleeve_art?title={t_enc}&artist={a_enc}"
+
             items.append({
                 "shelf": s.get("shelf") or s["folder"], "folder": s["folder"],
                 "position": a.get("position"), "shelf_count": len(albums),
@@ -280,6 +329,8 @@ def get_records():
                 "photo_x": a.get("photo_x"), "confidence": a.get("confidence"),
                 "notes": a.get("notes"), "user_edited": bool(a.get("user_edited")),
                 "shelf_photos": s.get("photos") or [],
+                "mb_enriched": mb_enriched,
+                "cover_url": cover_url,
             })
     health = [shelf_health(s) for s in shelves]
     return jsonify({
