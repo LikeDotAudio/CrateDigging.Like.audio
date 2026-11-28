@@ -803,7 +803,7 @@ if __name__ == '__main__':
     load_data()
     port = int(os.environ.get('PORT', 8080))
     print(f"\n============================================================")
-    print(f"MUSIC SORT INTERACTIVE WEB APPLICATION")
+    print(f"CrateDigging.Like.audio — INTERACTIVE MUSIC PLATFORM")
     print(f"Open your browser at: http://localhost:{port}")
     print(f"============================================================\n")
     app.run(host='0.0.0.0', port=port, debug=False)
