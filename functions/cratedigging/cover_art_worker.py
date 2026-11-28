@@ -30,6 +30,9 @@ import json
 import os
 import sys
 import time
+import random
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
 
 import requests
@@ -355,11 +358,76 @@ def save_state(st):
         pass
 
 
-def run(force=False, network=True, continuous=True):
+def process_single_folder(folder, files, session, force, network, st, lock):
+    """Processes a single folder asynchronously: extracts, writes, and ingests directly to PostgreSQL."""
+    try:
+        audio = [f for f in files if os.path.splitext(f)[1].lower() in AUDIO]
+        if not audio:
+            return
+        album_path = get_album_cover_path(folder, files)
+        f_artist, f_album = get_folder_artist_album(folder, files)
+
+        # 1. Inspect audio files for embedded artwork
+        song_art = {}
+        for f in audio:
+            raw = embedded_art(os.path.join(folder, f))
+            jpg = to_jpeg(raw) if raw else None
+            if jpg:
+                song_art[f] = (jpg, pixels_key(jpg))
+
+        # 2. Extract or discover album cover
+        album_jpg, source = None, None
+        if os.path.exists(album_path) and not force:
+            with open(album_path, "rb") as fh:
+                album_jpg = fh.read()
+            with lock:
+                st["album_covers_existing"] += 1
+        else:
+            if song_art:
+                common = Counter(k for _j, k in song_art.values()).most_common(1)[0][0]
+                album_jpg = next(j for j, k in song_art.values() if k == common)
+                source = "from_embedded"
+            if album_jpg is None:
+                album_jpg = folder_image(folder, files)
+                source = "from_folder_image" if album_jpg else None
+            if album_jpg is None and network:
+                mbid = release_mbid(folder, files)
+                if mbid:
+                    album_jpg = cover_art_archive(mbid, session)
+                    source = "from_cover_art_archive" if album_jpg else None
+            if album_jpg:
+                write(album_path, album_jpg)
+                ingest_cover_to_pg(album_path, album_jpg, artist=f_artist, album=f_album, cover_type="album")
+                with lock:
+                    st["album_covers"] += 1
+                    st[source] = st.get(source, 0) + 1
+            else:
+                with lock:
+                    st["no_artwork"] += 1
+
+        # 3. Process standalone song covers that differ from album cover
+        album_small = small_gray(album_jpg) if album_jpg else None
+        for f, (jpg, key) in song_art.items():
+            out = os.path.join(folder, f + ".COVER.jpg")
+            if not same_picture(album_small, jpg) and (force or not os.path.exists(out)):
+                write(out, jpg)
+                ingest_cover_to_pg(out, jpg, artist=f_artist, album=f_album, song_title=os.path.splitext(f)[0], cover_type="song")
+                with lock:
+                    st["song_covers"] += 1
+    except Exception:
+        pass
+    finally:
+        with lock:
+            st["done_folders"] += 1
+            st["current"] = os.path.relpath(folder, "/home/anthony/Music")
+
+
+def run(force=False, network=True, continuous=True, batch_size=20, workers=4):
     with open(PID_FILE, "w") as fh:
         fh.write(str(os.getpid()))
     session = requests.Session()
     session.headers["User-Agent"] = UA
+    lock = threading.Lock()
 
     cycle = 0
     try:
@@ -371,70 +439,37 @@ def run(force=False, network=True, continuous=True):
                     for d, _dirs, files in os.walk(root):
                         if any(os.path.splitext(f)[1].lower() in AUDIO for f in files):
                             folders.append((d, sorted(files)))
+
+            # Randomize candidate folders so we start at random places each cycle (asynchronous batching)
+            random.shuffle(folders)
+
             st = {
                 "running": True, "pid": os.getpid(), "cycle": cycle,
+                "mode": "asynchronous_random_batch",
                 "total_folders": len(folders), "done_folders": 0,
                 "album_covers": 0, "album_covers_existing": 0, "song_covers": 0, "no_artwork": 0,
                 "from_embedded": 0, "from_folder_image": 0, "from_cover_art_archive": 0,
-                "current": "", "started": time.strftime("%Y-%m-%d %H:%M:%S")
+                "current": f"Cycle {cycle}: Randomized batch processing across {len(folders)} directories",
+                "started": time.strftime("%Y-%m-%d %H:%M:%S")
             }
             save_state(st)
 
-            for n, (folder, files) in enumerate(folders, 1):
-                if not os.path.exists(PID_FILE):
-                    return  # graceful termination when PID file removed
-
-                st["current"] = os.path.relpath(folder, "/home/anthony/Music")
-                audio = [f for f in files if os.path.splitext(f)[1].lower() in AUDIO]
-                album_path = get_album_cover_path(folder, files)
-                f_artist, f_album = get_folder_artist_album(folder, files)
-
-                # every song's own artwork
-                song_art = {}
-                for f in audio:
-                    raw = embedded_art(os.path.join(folder, f))
-                    jpg = to_jpeg(raw) if raw else None
-                    if jpg:
-                        song_art[f] = (jpg, pixels_key(jpg))
-
-                # the album's cover
-                album_jpg, source = None, None
-                if os.path.exists(album_path) and not force:
-                    with open(album_path, "rb") as fh:
-                        album_jpg = fh.read()
-                    st["album_covers_existing"] += 1
-                else:
-                    if song_art:
-                        common = Counter(k for _j, k in song_art.values()).most_common(1)[0][0]
-                        album_jpg = next(j for j, k in song_art.values() if k == common)
-                        source = "from_embedded"
-                    if album_jpg is None:
-                        album_jpg = folder_image(folder, files)
-                        source = "from_folder_image" if album_jpg else None
-                    if album_jpg is None and network:
-                        mbid = release_mbid(folder, files)
-                        if mbid:
-                            album_jpg = cover_art_archive(mbid, session)
-                            source = "from_cover_art_archive" if album_jpg else None
-                    if album_jpg:
-                        write(album_path, album_jpg)
-                        ingest_cover_to_pg(album_path, album_jpg, artist=f_artist, album=f_album, cover_type="album")
-                        st["album_covers"] += 1
-                        st[source] += 1
-                    else:
-                        st["no_artwork"] += 1
-
-                # songs whose artwork is not the album's
-                album_small = small_gray(album_jpg) if album_jpg else None
-                for f, (jpg, key) in song_art.items():
-                    out = os.path.join(folder, f + ".COVER.jpg")
-                    if not same_picture(album_small, jpg) and (force or not os.path.exists(out)):
-                        write(out, jpg)
-                        ingest_cover_to_pg(out, jpg, artist=f_artist, album=f_album, song_title=os.path.splitext(f)[0], cover_type="song")
-                        st["song_covers"] += 1
-
-                st["done_folders"] = n
-                if n % 10 == 0 or n == len(folders):
+            # Process folders in asynchronous concurrent batches
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                for i in range(0, len(folders), batch_size):
+                    if not os.path.exists(PID_FILE):
+                        return
+                    batch = folders[i:i + batch_size]
+                    futures = [
+                        executor.submit(process_single_folder, folder, files, session, force, network, st, lock)
+                        for folder, files in batch
+                    ]
+                    for fut in as_completed(futures):
+                        try:
+                            fut.result()
+                        except Exception:
+                            pass
+                    # Save state telemetry after each batch
                     save_state(st)
 
             # Sync any new or modified covers into PostgreSQL cratedigging.cover_artwork
@@ -447,10 +482,10 @@ def run(force=False, network=True, continuous=True):
             if not continuous:
                 break
 
-            # Continuous mode: wait 45 seconds before rescanning for new music
-            st["current"] = f"Cycle {cycle} complete. Continuous mode active: watching for new tracks (next scan in 45s)..."
+            # Continuous mode: wait 30 seconds before next random batch pass
+            st["current"] = f"Cycle {cycle} complete. Continuous mode active (next random batch in 30s)..."
             save_state(st)
-            for _ in range(45):
+            for _ in range(30):
                 time.sleep(1)
                 if not os.path.exists(PID_FILE):
                     return
