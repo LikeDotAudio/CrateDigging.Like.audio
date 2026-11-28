@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CrateDigging.Like.audio — Music Library & Metadata Explorer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         ::selection {
@@ -173,11 +174,231 @@
         }
 
         .sidebar-footer {
-            padding: 0.6rem 0.75rem;
+            padding: 0.5rem 0.55rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(10, 10, 14, 0.95);
+            background: #06070a;
             flex-shrink: 0;
+            width: 100%;
+            box-sizing: border-box;
         }
+
+        .sidebar-micro-status {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 0.45rem 0.5rem;
+            background: #090a0f;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            margin-bottom: 0.45rem;
+            box-sizing: border-box;
+        }
+
+        .micro-engine-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .micro-engine-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .micro-engine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .micro-engine-name {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #e2e8f0;
+        }
+
+        .micro-status-badge {
+            font-size: 0.58rem;
+            padding: 0.05rem 0.3rem;
+            border-radius: 3px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+        .badge-active {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        .badge-idle {
+            background: rgba(148, 163, 184, 0.1);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .badge-crawl {
+            background: rgba(244, 144, 44, 0.15);
+            color: rgb(244, 144, 44);
+            border: 1px solid rgba(244, 144, 44, 0.3);
+        }
+
+        .micro-progress-container {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0.1rem 0;
+        }
+        .micro-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f4902c, #fbbf24);
+            transition: width 0.3s ease;
+        }
+
+        .micro-engine-sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .micro-counts {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .micro-rate {
+            font-size: 0.58rem;
+            color: var(--text-muted);
+        }
+
+        .micro-current-track {
+            font-size: 0.6rem;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            font-family: var(--font-mono);
+        }
+
+        .micro-pipeline-steps {
+            display: flex;
+            gap: 0.2rem;
+            align-items: center;
+            margin: 0.1rem 0;
+        }
+        .step-chip {
+            font-size: 0.55rem;
+            padding: 0.04rem 0.25rem;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0.4;
+            transition: opacity 0.2s;
+        }
+
+        .micro-dual-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+        .micro-sub-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.25rem 0.35rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-micro-action {
+            padding: 0.08rem 0.32rem;
+            font-size: 0.58rem;
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-micro-action:hover {
+            background: rgba(244, 144, 44, 0.25);
+            border-color: rgba(244, 144, 44, 0.5);
+        }
+        .btn-enrich {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.3);
+            font-weight: 700;
+        }
+
+        .sidebar-footer-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+        }
+        .sidebar-action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 0.32rem 0.4rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            border-radius: 4px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+        }
+        .sidebar-action-btn.export-btn {
+            background: rgba(74, 222, 128, 0.1);
+            color: #4ade80;
+            border-color: rgba(74, 222, 128, 0.25);
+        }
+        .sidebar-action-btn.export-btn:hover {
+            background: rgba(74, 222, 128, 0.22);
+            color: #86efac;
+        }
+        .sidebar-action-btn.logs-btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+        .sidebar-action-btn.logs-btn:hover {
+            background: rgba(56, 189, 248, 0.22);
+            color: #7dd3fc;
+        }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.9); }
+        }
+        .pulse-dot.green { background: #4ade80; box-shadow: 0 0 5px #4ade80; }
+        .pulse-dot.blue { background: #38bdf8; box-shadow: 0 0 5px #38bdf8; }
+        .pulse-dot.orange { background: rgb(244, 144, 44); box-shadow: 0 0 5px rgb(244, 144, 44); }
+        .pulse-dot.pink { background: #f472b6; box-shadow: 0 0 5px #f472b6; }
+        .pulse-dot.yellow { background: #fbbf24; box-shadow: 0 0 5px #fbbf24; }
 
         .sidebar-export-link {
             display: block;
@@ -1708,119 +1929,131 @@
                 </div>
             </div>
 
-            <!-- Sidebar Footer -->
+            <!-- Sidebar Footer: High-Density Micro Status (Width of Left Menu) -->
             <div class="sidebar-footer">
-                <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.45rem;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="display: flex; align-items: center; gap: 0.35rem;"><span class="dot-indicator green"></span> Artwork:</span>
-                        <strong style="color: #4ade80;" id="sidebarArtworkStatus">Always Active</strong>
+                <div class="sidebar-micro-status">
+                    <!-- Engine 1: MusicBrainz Crawler -->
+                    <div class="micro-engine-row">
+                        <div class="micro-engine-header">
+                            <span class="micro-engine-name">
+                                <span class="pulse-dot green" id="sidebarCrawlerDot"></span>
+                                <span>Crawler</span>
+                            </span>
+                            <span id="liveCrawlerBadge" class="micro-status-badge badge-active">Running</span>
+                        </div>
+                        <div class="micro-progress-container" title="Ingestion Progress">
+                            <div class="micro-progress-bar" id="liveCrawlerBar" style="width: 26.86%;"></div>
+                        </div>
+                        <div class="micro-engine-sub">
+                            <span id="liveCrawlerCounts" class="micro-counts">16.8k / 62.5k (26.9%)</span>
+                            <span id="liveCrawlerRate" class="micro-rate">~52 req/min</span>
+                        </div>
+                        <div id="liveCrawlerTrack" class="micro-current-track" title="Current track">Idle</div>
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="display: flex; align-items: center; gap: 0.35rem;"><span class="dot-indicator blue"></span> Crawler:</span>
-                        <strong style="color: #38bdf8;" id="sidebarCrawlerStatus">Running</strong>
+
+                    <!-- Engine 2: Google Drive Mover Pipeline -->
+                    <div class="micro-engine-row">
+                        <div class="micro-engine-header">
+                            <span class="micro-engine-name">
+                                <span class="pulse-dot blue"></span>
+                                <span>Mover</span>
+                            </span>
+                            <span id="liveWorkerBadge" class="micro-status-badge badge-idle">Idle / Waiting</span>
+                        </div>
+                        <div class="micro-pipeline-steps">
+                            <span class="step-chip" id="stepTag">Tag</span>
+                            <span class="step-chip" id="stepUpload">Upload</span>
+                            <span class="step-chip" id="stepVerify">Verify</span>
+                            <span class="step-chip" id="stepDelete">Delete</span>
+                        </div>
+                        <div id="liveWorkerTrack" class="micro-current-track" title="Active pipeline job">No job actively running</div>
+                        <span id="liveWorkerCounts" style="display: none;">Queue Active</span>
+                    </div>
+
+                    <!-- Engine 3 & 4: Artwork & Vinyl Augmenter -->
+                    <div class="micro-engine-row micro-dual-row">
+                        <div class="micro-sub-col">
+                            <div class="micro-engine-header">
+                                <span class="micro-engine-name" onclick="switchTab('artwork')" style="cursor: pointer;" title="Album Artwork">
+                                    <span class="pulse-dot pink"></span>
+                                    <span>Art</span>
+                                </span>
+                                <span id="liveCoverBadge" class="micro-status-badge badge-active" style="cursor: pointer;" onclick="toggleCoverWorker()">Active</span>
+                            </div>
+                            <div id="liveCoverCounts" class="micro-counts" style="font-size: 0.58rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">1,105 covers</div>
+                            <div style="display: flex; gap: 0.2rem; align-items: center; margin-top: 0.1rem;">
+                                <button class="btn-micro-action" id="btnCoverRun" onclick="startCoverWorker()" title="Start cover scanner">▶</button>
+                                <button class="btn-micro-action" id="btnCoverStop" onclick="stopCoverWorker()" title="Stop cover scanner" style="display:none;">■</button>
+                                <span id="liveCoverTrack" class="micro-current-track" style="flex: 1; font-size: 0.56rem;">Scanning</span>
+                            </div>
+                        </div>
+
+                        <div class="micro-sub-col">
+                            <div class="micro-engine-header">
+                                <span class="micro-engine-name" onclick="switchTab('records')" style="cursor: pointer;" title="Vinyl Metadata Augmenter">
+                                    <span class="pulse-dot yellow"></span>
+                                    <span>Vinyl</span>
+                                </span>
+                                <button class="btn-micro-action btn-enrich" onclick="triggerAugmenterRun()" title="Trigger vinyl enrichment pass">⚡ Pass</button>
+                            </div>
+                            <div id="liveAugmenterCounts" class="micro-counts" style="color: rgb(244, 144, 44); font-size: 0.58rem;">661 / 952 (69%)</div>
+                            <div id="liveAugmenterStatus" class="micro-current-track" style="font-size: 0.56rem;" title="Augmentation status">Dual-Pass Z→A</div>
+                            <span id="liveAugmenterBadge" style="display:none;">Dual-Pass</span>
+                        </div>
                     </div>
                 </div>
-                <a href="/api/download/excel" class="sidebar-export-link" title="Download Complete Excel Library Workbook">
-                    📥 Download Excel (.xlsx)
-                </a>
+
+                <!-- Footer Quick Actions: Excel Export & Console Logs Toggle -->
+                <div class="sidebar-footer-actions">
+                    <a href="/api/download/excel" class="sidebar-action-btn export-btn" title="Download Complete Excel Library Workbook">
+                        📥 Excel (.xlsx)
+                    </a>
+                    <button class="sidebar-action-btn logs-btn" onclick="toggleConsoleLogs()" id="btnToggleConsole" title="Toggle Crawler & Worker live log viewer">
+                        📟 Logs
+                    </button>
+                </div>
+
+                <!-- Hidden Telemetry Anchor Spans (Preserves JS Bindings for Legacy Calls) -->
+                <div style="display: none;" aria-hidden="true">
+                    <span id="sidebarArtworkStatus">Always Active</span>
+                    <span id="sidebarCrawlerStatus">Running</span>
+                    <span id="microTotalRecords">79,188</span>
+                    <span id="microTotalVinyl">952</span>
+                    <span id="microTotalLocal">68,353</span>
+                    <span id="kpiGDrive">55,124</span>
+                    <span id="kpiHDD">33,890</span>
+                    <span id="kpiBoth">8,308</span>
+                    <span id="kpiExact">13,350</span>
+                    <span id="kpiArtists">3,129</span>
+                </div>
             </div>
         </aside>
 
         <!-- MAIN VIEWPORT (Max Vertical Space, Screen-Fitted) -->
         <div class="main-content-viewport">
-            <!-- App Header Container (Matte Black, Orange Accents, 2 Status Rows) -->
+            <!-- App Header Container (Sleek Single-Line Bar, Max Vertical Space for Data) -->
             <header class="app-header-container">
-                <!-- Top Header Row: Breadcrumb & Master Collection Telemetry -->
+                <!-- Sleek Top Bar: Dynamic Breadcrumbs & Quick Header Actions -->
                 <div class="micro-header-bar">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; flex-shrink: 0;">
                         <span id="microGroupTitle" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">📚 Core Library</span>
                         <span style="color: rgba(255,255,255,0.2);">/</span>
                         <strong id="microTabTitle" style="color: rgb(244, 144, 44); font-weight: 700;">🎵 All Songs</strong>
                     </div>
 
-                    <!-- Complete Library Telemetry in Header -->
-                    <div class="header-telemetry-cluster" style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); overflow-x: auto; white-space: nowrap;">
-                        <span>Total: <strong style="color: #f8fafc;" id="microTotalRecords">79,188</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span>Vinyl: <strong style="color: #fbbf24;" id="microTotalVinyl">952</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span>Local: <strong style="color: #4ade80;" id="microTotalLocal">68,353</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span title="Total in Google Drive Cloud Backup">GDrive: <strong style="color: rgb(244, 144, 44);" id="kpiGDrive">55,124</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span title="Total on Local HDD">HDD: <strong style="color: #fb923c;" id="kpiHDD">33,890</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span title="Present in Both Collections">In Both: <strong style="color: #4ade80;" id="kpiBoth">8,308</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span title="Exact Identical Name and Size">Identical: <strong style="color: #a78bfa;" id="kpiExact">13,350</strong></span>
-                        <span style="color: rgba(255,255,255,0.2);">&bull;</span>
-                        <span title="Unique Artists Across All Collections">Artists: <strong style="color: #f472b6;" id="kpiArtists">3,129</strong></span>
+                    <!-- Right-aligned clean indicator & header actions -->
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.72rem;">
+                        <span style="color: var(--text-muted); font-family: var(--font-mono); display: flex; align-items: center; gap: 0.35rem;">
+                            <span class="pulse-dot green" style="width: 5px; height: 5px;"></span>
+                            <span style="color: #94a3b8;">Engines Active</span>
+                        </span>
+                        <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.55rem; font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem;" onclick="toggleConsoleLogs()">
+                            <span>📟</span><span>Console Logs</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Header Status Row 1: High-Speed Ingestion & Pipeline Engines -->
-                <div class="ft-row" style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0.25rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto; background: #07070a;">
-                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
-                        <span class="ft-live" title="Workers Live Polling"><span class="ft-dot"></span>LIVE</span>
-
-                        <!-- Crawler Engine -->
-                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
-                            <span class="ft-label" style="color: rgb(244, 144, 44);" title="MusicBrainz crawler (1 req/sec)">Crawler</span>
-                            <span id="liveCrawlerBadge" class="status-tag status-both ft-tag">Active</span>
-                            <span id="liveCrawlerTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
-                            <span class="progress-bar-bg" style="display: inline-block; width: 75px; height: 4px; margin: 0; flex: 0 0 auto;">
-                                <span class="progress-bar-fill" id="liveCrawlerBar" style="display: block; height: 100%; width: 0%; background: rgb(244, 144, 44);"></span>
-                            </span>
-                            <span id="liveCrawlerCounts" class="ft-muted">0 / 62,521</span>
-                            <span id="liveCrawlerRate" class="ft-muted" style="font-size: 0.68rem;">Rate: ~52 req/min</span>
-                        </div>
-
-                        <span style="color: rgba(255,255,255,0.15);">&bull;</span>
-
-                        <!-- Mover Engine -->
-                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
-                            <span class="ft-label" style="color: #4ade80;" title="Drive mover & tagging pipeline">Mover</span>
-                            <span id="liveWorkerBadge" class="status-tag status-both ft-tag">Active</span>
-                            <span id="liveWorkerTrack" class="ft-track" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Idle</span>
-                            <span class="status-tag ft-tag" id="stepTag" style="background: rgba(244, 144, 44, 0.15); color: rgb(244, 144, 44);">Tag</span>
-                            <span class="status-tag ft-tag" id="stepUpload" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">Upload</span>
-                            <span class="status-tag ft-tag" id="stepVerify" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">Verify</span>
-                            <span class="status-tag ft-tag" id="stepDelete" style="background: rgba(248, 113, 113, 0.15); color: #f87171;">Delete</span>
-                            <span id="liveWorkerCounts" class="ft-muted">Queue Active</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Header Status Row 2: Media Enrichment Engines & Console Controls -->
-                <div class="ft-row" style="padding: 0.25rem 0.85rem; display: flex; align-items: center; gap: 0.85rem; justify-content: space-between; flex-wrap: nowrap; overflow-x: auto; background: #07070a;">
-                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
-                        <!-- Artwork Engine -->
-                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 320px;">
-                            <span class="ft-label" style="color: #f472b6; cursor: pointer; flex-shrink: 0;" onclick="switchTab('artwork')" title="Click to open Album Artwork tab">Artwork</span>
-                            <span id="liveCoverBadge" class="status-tag status-hdd ft-tag" style="cursor: pointer; flex-shrink: 0;" onclick="toggleCoverWorker()" title="Click to start / stop">Stopped</span>
-                            <button class="btn btn-primary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; font-weight: bold; background: linear-gradient(135deg, rgb(244, 144, 44), #ec4899); border: none; cursor: pointer; flex-shrink: 0; white-space: nowrap;" id="btnCoverRun" onclick="startCoverWorker()">▶ Start / Resume</button>
-                            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.68rem; display: none; flex-shrink: 0; white-space: nowrap;" id="btnCoverStop" onclick="stopCoverWorker()">■ Stop</button>
-                            <span id="liveCoverTrack" class="ft-track" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;">Idle</span>
-                            <span id="liveCoverCounts" class="ft-muted" style="white-space: nowrap; flex-shrink: 0;">-</span>
-                        </div>
-
-                        <span style="color: rgba(255,255,255,0.15);">&bull;</span>
-
-                        <!-- Physical Vinyl Augmentation Engine (Dual Pass: Z->A, A->Z) -->
-                        <div class="ft-cell" style="display: flex; align-items: center; gap: 0.45rem; flex: 1 1 380px; min-width: 340px;">
-                            <span class="ft-label" style="color: #fbbf24; cursor: pointer; flex-shrink: 0;" onclick="switchTab('records')" title="Dual-Pass Vinyl Metadata Enrichment">Vinyl Augmenter</span>
-                            <span id="liveAugmenterBadge" class="status-tag status-both ft-tag" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); flex-shrink: 0;">Dual-Pass</span>
-                            <span id="liveAugmenterStatus" class="ft-track" style="color: #cbd5e1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Pass 1: Z→A &bull; Pass 2: A→Z</span>
-                            <span id="liveAugmenterCounts" class="ft-muted" style="color: rgb(244, 144, 44); font-weight: 600; flex-shrink: 0;">661 / 952 (69%)</span>
-                            <button class="btn btn-secondary btn-sm" style="padding: 0.12rem 0.45rem; font-size: 0.66rem; flex-shrink: 0;" onclick="triggerAugmenterRun()" title="Trigger next pass of physical record enrichment">⚡ Enrich Now</button>
-                        </div>
-                    </div>
-
-                    <!-- Console Log Window Trigger -->
-                    <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.7rem; white-space: nowrap; flex-shrink: 0;" onclick="toggleConsoleLogs()" id="btnToggleConsole">Show Console Logs</button>
-                </div>
-
-                <!-- Collapsible Streaming Console Log Windows (Inside the header container) -->
+                <!-- Collapsible Streaming Console Log Windows (Inside header, expands on click) -->
                 <div id="liveConsoleContainer" style="display: none; padding: 0.5rem 0.85rem 0.4rem; border-top: 1px solid rgba(244, 144, 44, 0.3); background: #050507;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
                         <div>
@@ -4294,8 +4527,10 @@ Select a song from the library list on the left to read and inspect its full lyr
         let consoleLogsVisible = false;
         function toggleConsoleLogs() {
             consoleLogsVisible = !consoleLogsVisible;
-            document.getElementById('liveConsoleContainer').style.display = consoleLogsVisible ? 'block' : 'none';
-            document.getElementById('btnToggleConsole').textContent = consoleLogsVisible ? 'Hide Console Logs' : 'Show Console Logs';
+            const container = document.getElementById('liveConsoleContainer');
+            if (container) container.style.display = consoleLogsVisible ? 'block' : 'none';
+            const btn = document.getElementById('btnToggleConsole');
+            if (btn) btn.textContent = consoleLogsVisible ? '📟 Hide Logs' : '📟 Logs';
         }
 
         async function pollLiveActivity() {
@@ -4306,32 +4541,45 @@ Select a song from the library list on the left to read and inspect its full lyr
                 // Crawler card update
                 const c = data.crawler || {};
                 const cBadge = document.getElementById('liveCrawlerBadge');
-                if (c.running) {
-                    cBadge.textContent = `Running (PID ${c.pid})`;
-                    cBadge.className = 'status-tag status-both';
-                } else {
-                    cBadge.textContent = 'Stopped';
-                    cBadge.className = 'status-tag status-hdd';
+                const cDot = document.getElementById('sidebarCrawlerDot');
+                if (cBadge) {
+                    if (c.running) {
+                        cBadge.textContent = `Running (PID ${c.pid})`;
+                        cBadge.className = 'micro-status-badge badge-active';
+                        if (cDot) cDot.className = 'pulse-dot green';
+                    } else {
+                        cBadge.textContent = 'Stopped';
+                        cBadge.className = 'micro-status-badge badge-idle';
+                        if (cDot) cDot.className = 'pulse-dot';
+                    }
                 }
-                document.getElementById('liveCrawlerTrack').textContent = c.current_track || 'Idle / Waiting';
-                document.getElementById('liveCrawlerBar').style.width = `${c.percent || 0}%`;
-                document.getElementById('liveCrawlerCounts').textContent = `${(c.analyzed || 0).toLocaleString()} / ${(c.total_songs || 0).toLocaleString()} (${c.percent || 0}%)`;
+                const cTrack = document.getElementById('liveCrawlerTrack');
+                if (cTrack) cTrack.textContent = c.current_track || 'Idle / Waiting';
+                const cBar = document.getElementById('liveCrawlerBar');
+                if (cBar) cBar.style.width = `${c.percent || 0}%`;
+                const cCounts = document.getElementById('liveCrawlerCounts');
+                if (cCounts) cCounts.textContent = `${(c.analyzed || 0).toLocaleString()} / ${(c.total_songs || 0).toLocaleString()} (${c.percent || 0}%)`;
 
                 // Worker card update
                 const w = data.worker || {};
                 const wBadge = document.getElementById('liveWorkerBadge');
-                if (w.running) {
-                    wBadge.textContent = `Running (PID ${w.pid})`;
-                    wBadge.className = 'status-tag status-both';
-                } else {
-                    wBadge.textContent = 'Idle / Waiting';
-                    wBadge.className = 'status-tag status-hdd';
+                if (wBadge) {
+                    if (w.running) {
+                        wBadge.textContent = `PID ${w.pid}`;
+                        wBadge.className = 'micro-status-badge badge-active';
+                    } else {
+                        wBadge.textContent = 'Idle / Waiting';
+                        wBadge.className = 'micro-status-badge badge-idle';
+                    }
                 }
                 const cur = w.current_job;
-                if (cur && cur.artist) {
-                    document.getElementById('liveWorkerTrack').textContent = `[#${cur.id}] ${cur.artist} - ${cur.title}`;
-                } else {
-                    document.getElementById('liveWorkerTrack').textContent = 'No job actively running';
+                const wTrack = document.getElementById('liveWorkerTrack');
+                if (wTrack) {
+                    if (cur && cur.artist) {
+                        wTrack.textContent = `[#${cur.id}] ${cur.artist} - ${cur.title}`;
+                    } else {
+                        wTrack.textContent = 'No job actively running';
+                    }
                 }
 
                 // Reset step tags
@@ -4340,10 +4588,10 @@ Select a song from the library list on the left to read and inspect its full lyr
                     if (el) el.style.opacity = '0.35';
                 });
                 const step = w.pipeline_step;
-                if (step === 'tagging') document.getElementById('stepTag').style.opacity = '1';
-                else if (step === 'uploading') document.getElementById('stepUpload').style.opacity = '1';
-                else if (step === 'verifying') document.getElementById('stepVerify').style.opacity = '1';
-                else if (step === 'deleting') document.getElementById('stepDelete').style.opacity = '1';
+                if (step === 'tagging') { const el = document.getElementById('stepTag'); if (el) { el.style.opacity = '1'; el.style.color = '#f4902c'; } }
+                else if (step === 'uploading') { const el = document.getElementById('stepUpload'); if (el) { el.style.opacity = '1'; el.style.color = '#c084fc'; } }
+                else if (step === 'verifying') { const el = document.getElementById('stepVerify'); if (el) { el.style.opacity = '1'; el.style.color = '#4ade80'; } }
+                else if (step === 'deleting') { const el = document.getElementById('stepDelete'); if (el) { el.style.opacity = '1'; el.style.color = '#f87171'; } }
 
                 // Stream terminal logs if open
                 if (consoleLogsVisible) {
@@ -4437,11 +4685,16 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const data = await res.json();
                 const m = data.metrics || {};
                 
-                document.getElementById('kpiGDrive').textContent = (m['Total Google Drive Audio Files'] || 0).toLocaleString();
-                document.getElementById('kpiHDD').textContent = (m['Total Local HDD Audio Files'] || 0).toLocaleString();
-                document.getElementById('kpiBoth').textContent = (m['Songs Present in Both Collections'] || 0).toLocaleString();
-                document.getElementById('kpiExact').textContent = (m['Exact Identical Files (Same Name & Size)'] || 0).toLocaleString();
-                document.getElementById('kpiArtists').textContent = (m['Total Unique Artists'] || 0).toLocaleString();
+                const elGDrive = document.getElementById('kpiGDrive');
+                if (elGDrive) elGDrive.textContent = (m['Total Google Drive Audio Files'] || 0).toLocaleString();
+                const elHDD = document.getElementById('kpiHDD');
+                if (elHDD) elHDD.textContent = (m['Total Local HDD Audio Files'] || 0).toLocaleString();
+                const elBoth = document.getElementById('kpiBoth');
+                if (elBoth) elBoth.textContent = (m['Songs Present in Both Collections'] || 0).toLocaleString();
+                const elExact = document.getElementById('kpiExact');
+                if (elExact) elExact.textContent = (m['Exact Identical Files (Same Name & Size)'] || 0).toLocaleString();
+                const elArtists = document.getElementById('kpiArtists');
+                if (elArtists) elArtists.textContent = (m['Total Unique Artists'] || 0).toLocaleString();
 
 
                 loadLibraryCounts();
@@ -5308,7 +5561,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     if (st.running) {
                         if (b) {
                             b.textContent = 'Enriching...';
-                            b.className = 'status-tag status-both ft-tag';
+                            b.className = 'micro-status-badge badge-active';
                         }
                         if (txt) {
                             const p1 = st.pass1_mb_z_to_a.current_record ? `Z→A: ${st.pass1_mb_z_to_a.current_record}` : '';
@@ -5318,7 +5571,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                     } else {
                         if (b) {
                             b.textContent = 'Dual-Pass';
-                            b.className = 'status-tag status-both ft-tag';
+                            b.className = 'micro-status-badge badge-idle';
                         }
                     }
                     if (counts) {
@@ -5738,8 +5991,8 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const st = await (await fetch('/api/covers/status')).json();
                 const badge = document.getElementById('liveCoverBadge');
                 if (badge) {
-                    badge.textContent = st.running ? '🟢 Always Active' : 'Auto-Starting...';
-                    badge.className = `status-tag ft-tag ${st.running ? 'status-both' : 'status-hdd'}`;
+                    badge.textContent = st.running ? 'Active' : 'Stopped';
+                    badge.className = `micro-status-badge ${st.running ? 'badge-active' : 'badge-idle'}`;
                     badge.title = 'Artwork Daemon: Continuous Background Ingestion into PostgreSQL BYTEA';
                 }
                 if (!st.running) {
@@ -5765,9 +6018,7 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const countsEl = document.getElementById('liveCoverCounts');
                 if (countsEl) {
                     const totalCovers = (st.album_covers_on_disk || 0) + (st.song_covers_on_disk || 0);
-                    countsEl.textContent = st.total_folders
-                        ? `${(st.done_folders || 0).toLocaleString()} / ${st.total_folders.toLocaleString()} dirs · ${totalCovers.toLocaleString()} covers`
-                        : '-';
+                    countsEl.textContent = `${totalCovers.toLocaleString()} covers`;
                     countsEl.title = `${st.done_folders || 0} / ${st.total_folders || 0} folders scanned, ${st.album_covers_on_disk || 0} album covers, ${st.song_covers_on_disk || 0} song covers, ${st.no_artwork || 0} without art`;
                 }
 

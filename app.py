@@ -21,6 +21,7 @@ CSV_DIR = os.path.join(APP_DIR, "csv_deltas")
 EXCEL_PATH = os.path.join(APP_DIR, "Music_Comparison_Library.xlsx")
 
 app = Flask(__name__, template_folder=os.path.join(APP_DIR, "templates"), static_folder=os.path.join(APP_DIR, "static"))
+app.config['TEMPLATES_AUTO_RELOAD'] = True
 enricher = MusicBrainzEnricher()
 
 import library_view
