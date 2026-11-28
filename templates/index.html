@@ -1242,6 +1242,9 @@
             <button class="tab-btn" onclick="switchTab('analytics')">
                 📊 Stats: Vinyl to Hi-Res
             </button>
+            <button class="tab-btn" onclick="switchTab('timeline')">
+                ⏳ Timeline: Eras & Delta
+            </button>
         </div>
 
         <!-- Function 3: Online Streaming Downloader -->
@@ -2726,6 +2729,62 @@ Select a song from the library list on the left to read and inspect its full lyr
             </div>
         </div>
 
+        <!-- Section: Musical Chronology & Pressing Delta Timeline -->
+        <div id="timelineSection" style="display: none;">
+            <div class="mb-panel" style="margin-bottom: 1.5rem;">
+                <!-- Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.4rem; display: flex; align-items: center; gap: 0.6rem; color: #38bdf8;">
+                            <span>⏳ Musical Chronology & Pressing Delta Timeline</span>
+                            <span id="timelineCountBadge" class="status-tag status-both" style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8;">Loading...</span>
+                        </h2>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 900px; line-height: 1.45;">
+                            Journey through recorded music history from the 1950s High-Fidelity vinyl boom to contemporary masters.
+                            Track the <strong>Release vs. Pressing Delta</strong> (&Delta; gap) between when an album was first cut and when your physical vinyl was pressed, 
+                            and click any shelf badge to jump directly into your record bins.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.6rem; align-items: center;">
+                        <button class="btn btn-secondary btn-sm" onclick="loadTimeline()">🔄 Refresh Timeline</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Decade Navigation Ribbon -->
+                <div style="margin-bottom: 1.25rem; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem 1rem;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 0.5px;">
+                        Quick-Jump to Musical Era:
+                    </div>
+                    <div id="timelineEraRibbon" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                        <!-- Dynamically populated era buttons -->
+                    </div>
+                </div>
+
+                <!-- Secondary Filter Bar & Search -->
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; background: rgba(15, 23, 42, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;" id="timelineFilterChips">
+                        <button class="pristine-chip active" data-filter="" onclick="setTimelineFilter('')">All Chronology</button>
+                        <button class="pristine-chip" data-filter="vintage" onclick="setTimelineFilter('vintage')">🌟 Vintage Originals (&Delta; &le; 3 yrs)</button>
+                        <button class="pristine-chip" data-filter="reissue" onclick="setTimelineFilter('reissue')">🔄 Catalog Reissues (&Delta; 4–25 yrs)</button>
+                        <button class="pristine-chip" data-filter="audiophile" onclick="setTimelineFilter('audiophile')">💎 Audiophile Remasters (&Delta; 26+ yrs)</button>
+                        <button class="pristine-chip" data-filter="lossless" onclick="setTimelineFilter('lossless')">💎 Lossless Masters</button>
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem; align-items: center; min-width: 260px; flex: 1 1 280px; max-width: 450px;">
+                        <div class="search-box" style="flex: 1;">
+                            <span class="search-icon">&telrec;</span>
+                            <input type="text" id="timelineSearchInput" class="search-input" placeholder="Search artist, title, label, shelf..." oninput="debounceTimelineSearch()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Chronological Feed -->
+                <div id="timelineContainer" style="display: flex; flex-direction: column; gap: 1.75rem;">
+                    <!-- Dynamically populated era streams -->
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- Footer: live work monitor + KPI summary + Audio Player -->
@@ -3310,6 +3369,7 @@ Select a song from the library list on the left to read and inspect its full lyr
             'records': 'cratedigging',
             'pristine': 'cratedigging',
             'analytics': 'cratedigging',
+            'timeline': 'cratedigging',
             'playlists': 'online',
             'genre_playlists': 'online',
             'lyrics': 'enrichment',
@@ -3359,16 +3419,18 @@ Select a song from the library list on the left to read and inspect its full lyr
             if (activeFilter !== 'all' && TAB_TO_FN_MAP[tab] && TAB_TO_FN_MAP[tab] !== activeFilter) {
                 filterFunctionGroup('all');
             }
-            // Shareable URL for the record collection tab: /records, record store: /record_store, analytics: /analytics
-            const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : '/';
+            // Shareable URL for the record collection tab: /records, record store: /record_store, analytics: /analytics, timeline: /timeline
+            const wantPath = (tab === 'records') ? '/records' : (tab === 'record_store') ? '/record_store' : (tab === 'analytics') ? '/analytics' : (tab === 'timeline') ? '/timeline' : '/';
             if (window.location.pathname !== wantPath) history.replaceState(null, '', wantPath + window.location.search);
 
-            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'analytics') ? 'block' : 'none';
+            document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'analytics' && tab !== 'timeline') ? 'block' : 'none';
             document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
             document.getElementById('recordsSection').style.display = (tab === 'records') ? 'block' : 'none';
             document.getElementById('pristineSection').style.display = (tab === 'pristine') ? 'block' : 'none';
             const analyticsEl = document.getElementById('analyticsSection');
             if (analyticsEl) analyticsEl.style.display = (tab === 'analytics') ? 'block' : 'none';
+            const timelineEl = document.getElementById('timelineSection');
+            if (timelineEl) timelineEl.style.display = (tab === 'timeline') ? 'block' : 'none';
             document.getElementById('mbSection').style.display = (tab === 'musicbrainz') ? 'block' : 'none';
             document.getElementById('queueSection').style.display = (tab === 'queue') ? 'block' : 'none';
             document.getElementById('discoveriesSection').style.display = (tab === 'discoveries') ? 'block' : 'none';
@@ -3378,7 +3440,9 @@ Select a song from the library list on the left to read and inspect its full lyr
             document.getElementById('artworkSection').style.display = (tab === 'artwork') ? 'block' : 'none';
             document.getElementById('alphaRail').style.display = (document.getElementById('tableSection').style.display === 'block') ? 'flex' : 'none';
 
-            if (tab === 'analytics') {
+            if (tab === 'timeline') {
+                loadTimeline();
+            } else if (tab === 'analytics') {
                 loadComprehensiveAnalytics();
             } else if (tab === 'pristine') {
                 loadPristineSummary();
@@ -7388,6 +7452,236 @@ Select a song from the library list on the left to read and inspect its full lyr
                     </div>
                 `).join('');
             }
+        }
+
+        // ---- Musical Chronology & Pressing Delta Timeline Logic ----
+        let timelineDataCache = null;
+        let timelineCurrentEra = 'all';
+        let timelineCurrentFilter = '';
+        let timelineSearchDebounceTimer = null;
+
+        async function loadTimeline() {
+            const searchVal = (document.getElementById('timelineSearchInput') ? document.getElementById('timelineSearchInput').value : '').trim();
+            const badge = document.getElementById('timelineCountBadge');
+            if (badge) badge.textContent = "Loading...";
+
+            try {
+                const params = new URLSearchParams({
+                    era: timelineCurrentEra,
+                    filter: timelineCurrentFilter,
+                    search: searchVal,
+                    limit: '400'
+                });
+                const res = await fetch(`/api/timeline?${params.toString()}`);
+                const data = await res.json();
+
+                if (data.status === 'ok' && data.timeline) {
+                    timelineDataCache = data.timeline;
+                    renderTimeline(data.timeline);
+                } else {
+                    console.error("Timeline load failed:", data);
+                }
+            } catch (e) {
+                console.error("Error loading timeline:", e);
+                const container = document.getElementById('timelineContainer');
+                if (container) container.innerHTML = `<div style="text-align: center; color: var(--accent-red); padding: 2rem;">Failed to load timeline: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        function setTimelineEra(eraId) {
+            timelineCurrentEra = eraId;
+            document.querySelectorAll('#timelineEraRibbon button').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-era') === eraId);
+            });
+            loadTimeline();
+        }
+
+        function setTimelineFilter(filterType) {
+            timelineCurrentFilter = filterType;
+            document.querySelectorAll('#timelineFilterChips button').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-filter') === filterType);
+            });
+            loadTimeline();
+        }
+
+        function debounceTimelineSearch() {
+            if (timelineSearchDebounceTimer) clearTimeout(timelineSearchDebounceTimer);
+            timelineSearchDebounceTimer = setTimeout(() => {
+                loadTimeline();
+            }, 300);
+        }
+
+        function renderTimeline(timeline) {
+            if (!timeline) return;
+            const container = document.getElementById('timelineContainer');
+            const ribbon = document.getElementById('timelineEraRibbon');
+            const countBadge = document.getElementById('timelineCountBadge');
+
+            if (countBadge) {
+                countBadge.textContent = `${(timeline.total_items || 0).toLocaleString()} Works Across Eras`;
+            }
+
+            // Render Era Ribbon
+            if (ribbon && timeline.eras) {
+                const eraCounts = timeline.era_counts || {};
+                const allTotal = Object.values(eraCounts).reduce((a, b) => a + b, 0);
+
+                let ribbonHTML = `
+                    <button class="pristine-chip ${timelineCurrentEra === 'all' ? 'active' : ''}" 
+                            data-era="all" onclick="setTimelineEra('all')">
+                        🌍 All Eras (${allTotal})
+                    </button>
+                `;
+
+                ribbonHTML += timeline.eras.map(e => {
+                    const c = eraCounts[e.id] || 0;
+                    return `
+                        <button class="pristine-chip ${timelineCurrentEra === e.id ? 'active' : ''}" 
+                                data-era="${e.id}" onclick="setTimelineEra('${e.id}')">
+                            ${e.name} <span style="font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.85;">(${c})</span>
+                        </button>
+                    `;
+                }).join('');
+
+                ribbon.innerHTML = ribbonHTML;
+            }
+
+            // Render Chronological Feed
+            if (!container) return;
+            const items = timeline.items || [];
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: rgba(15, 23, 42, 0.4); border-radius: 8px;">
+                        No albums or physical records match the selected era/filter criteria.
+                    </div>
+                `;
+                return;
+            }
+
+            // Group items by era
+            const groups = {};
+            for (const it of items) {
+                if (!groups[it.era_id]) groups[it.era_id] = [];
+                groups[it.era_id].push(it);
+            }
+
+            let feedHTML = '';
+            for (const era of timeline.eras) {
+                const eraItems = groups[era.id];
+                if (!eraItems || eraItems.length === 0) continue;
+
+                feedHTML += `
+                    <div class="timeline-era-block" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <!-- Era Divider Header -->
+                        <div style="background: linear-gradient(90deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.6)); border-left: 4px solid #38bdf8; border-radius: 6px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                            <div>
+                                <h3 style="font-size: 1.05rem; color: #f8fafc; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span>${era.title}</span>
+                                    <span class="status-tag status-both" style="font-size: 0.68rem;">${era.years[0]}–${era.years[1]}</span>
+                                </h3>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem;">${era.desc}</div>
+                            </div>
+                            <span style="font-family: var(--font-mono); font-size: 0.82rem; color: #38bdf8; font-weight: 700;">
+                                ${eraItems.length} records in collection
+                            </span>
+                        </div>
+
+                        <!-- Grid of Timeline Cards for this Era -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.85rem;">
+                            ${eraItems.map(it => {
+                                const delta = it.delta_years || 0;
+                                let deltaColor = '#fbbf24'; // Vintage
+                                let deltaBadgeBg = 'rgba(245, 158, 11, 0.15)';
+                                let deltaBorder = 'rgba(245, 158, 11, 0.4)';
+
+                                if (it.delta_class === 'MID_PERIOD_REISSUE') {
+                                    deltaColor = '#38bdf8';
+                                    deltaBadgeBg = 'rgba(56, 189, 248, 0.15)';
+                                    deltaBorder = 'rgba(56, 189, 248, 0.4)';
+                                } else if (it.delta_class === 'AUDIOPHILE_REMASTER') {
+                                    deltaColor = '#c084fc';
+                                    deltaBadgeBg = 'rgba(192, 132, 252, 0.15)';
+                                    deltaBorder = 'rgba(192, 132, 252, 0.4)';
+                                }
+
+                                const coverSrc = it.cover_id ? `/api/cover/${it.cover_id}` : '';
+                                const coverEl = coverSrc 
+                                    ? `<img src="${coverSrc}" style="width: 54px; height: 54px; border-radius: 4px; object-fit: cover; background: #0f172a; border: 1px solid rgba(255,255,255,0.15);" alt="Album Jacket">`
+                                    : `<div style="width: 54px; height: 54px; border-radius: 4px; background: #1e293b; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💿</div>`;
+
+                                const motherFmt = it.mother_copy && it.mother_copy.format ? it.mother_copy.format.toUpperCase() : '';
+                                const motherBit = it.mother_copy && it.mother_copy.bitrate ? `${it.mother_copy.bitrate}k` : '';
+                                const isLossless = it.mother_copy && it.mother_copy.source === 'LOCAL_LOSSLESS';
+
+                                return `
+                                    <div style="background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.85rem; display: flex; gap: 0.75rem; transition: transform 0.2s ease, border-color 0.2s ease;"
+                                         onmouseover="this.style.borderColor='${deltaColor}'; this.style.transform='translateY(-2px)';"
+                                         onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='none';">
+                                        
+                                        <!-- Artwork Thumbnail -->
+                                        <div>
+                                            ${coverEl}
+                                        </div>
+
+                                        <!-- Card Info -->
+                                        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                                            <div>
+                                                <!-- Chronological Delta Header -->
+                                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; flex-wrap: wrap; gap: 0.3rem;">
+                                                    <div style="display: flex; align-items: center; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;">
+                                                        <span style="color: #f8fafc;" title="Original Album Release Year">📅 ${it.release_year}</span>
+                                                        <span style="color: var(--text-muted);">➔</span>
+                                                        <span style="color: ${deltaColor};" title="Physical Vinyl Pressing Year">📀 ${it.pressing_year}</span>
+                                                    </div>
+                                                    <span style="background: ${deltaBadgeBg}; border: 1px solid ${deltaBorder}; color: ${deltaColor}; font-size: 0.65rem; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 600;">
+                                                        +${delta}y ${it.delta_class === 'VINTAGE_ORIGINAL' ? 'Original' : it.delta_class === 'MID_PERIOD_REISSUE' ? 'Reissue' : 'Remaster'}
+                                                    </span>
+                                                </div>
+
+                                                <!-- Artist & Title -->
+                                                <div style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(it.title)}">
+                                                    ${escapeHtml(it.title)}
+                                                </div>
+                                                <div style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.35rem;">
+                                                    ${escapeHtml(it.artist)}
+                                                </div>
+
+                                                <!-- Label & Catalog -->
+                                                <div style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                                    ${escapeHtml(it.label)} ${it.catalog_number ? '• ' + escapeHtml(it.catalog_number) : ''}
+                                                </div>
+                                            </div>
+
+                                            <!-- Card Footer: Clickable Shelf Location + Audio Preview -->
+                                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.4rem; margin-top: 0.2rem;">
+                                                <a href="javascript:void(0)" onclick="jumpToShelfSlot('${escapeHtml(it.shelf_id)}', ${it.position})"
+                                                   class="clickable-shelf-link" style="color: #fbbf24; font-size: 0.74rem; font-weight: 700; font-family: var(--font-mono);"
+                                                   title="Click to jump directly to this physical slot on ${escapeHtml(it.shelf_id)}">
+                                                    <span>📀 ${escapeHtml(it.shelf_id)}, #${it.position} ↗</span>
+                                                </a>
+
+                                                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                                    ${isLossless ? `<span class="fidelity-tag lossless" style="font-size: 0.65rem; padding: 0.1rem 0.35rem;" title="Lossless Audio Master">💎 ${motherFmt}</span>` : ''}
+                                                    ${it.mother_copy && it.mother_copy.work_id ? `
+                                                        <button class="btn btn-sm btn-secondary" style="font-size: 0.68rem; padding: 0.15rem 0.45rem;"
+                                                                onclick="playPristineTrack('${it.mother_copy.work_id}')" title="Play preview in persistent audio player">
+                                                            ▶ Play
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = feedHTML;
         }
 
         function escapeHtml(str) {

@@ -1163,6 +1163,21 @@ def get_comprehensive_analytics():
         app.logger.error(f"Error computing comprehensive analytics: {e}")
         return jsonify({"status": "error", "error": str(e)}), 500
 
+@app.route('/api/timeline')
+def get_timeline():
+    """Returns chronologically indexed release & pressing timeline dataset."""
+    from functions.library.timeline_engine import get_timeline_data
+    try:
+        era_id = request.args.get('era', 'all')
+        filter_type = request.args.get('filter', '')
+        search = request.args.get('search', '')
+        limit = request.args.get('limit', 300, type=int)
+        data = get_timeline_data(era_id=era_id, filter_type=filter_type, search=search, limit=limit)
+        return jsonify({"status": "ok", "timeline": data})
+    except Exception as e:
+        app.logger.error(f"Error generating timeline: {e}")
+        return jsonify({"status": "error", "error": str(e)}), 500
+
 @app.route('/api/download/<file_type>')
 def download_file(file_type):
     if file_type == 'excel':
