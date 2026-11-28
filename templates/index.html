@@ -3949,8 +3949,13 @@ Select a song from the library list on the left to read and inspect its full lyr
                 const st = await (await fetch('/api/covers/status')).json();
                 const badge = document.getElementById('liveCoverBadge');
                 if (badge) {
-                    badge.textContent = st.running ? 'Running' : 'Stopped';
+                    badge.textContent = st.running ? '🟢 Always Active' : 'Auto-Starting...';
                     badge.className = `status-tag ft-tag ${st.running ? 'status-both' : 'status-hdd'}`;
+                    badge.title = 'Artwork Daemon: Continuous Background Ingestion into PostgreSQL BYTEA';
+                }
+                if (!st.running) {
+                    // The artwork should ALWAYS be starting!
+                    fetch('/api/covers/start', { method: 'POST' }).catch(() => {});
                 }
                 const btnRun = document.getElementById('btnCoverRun');
                 const btnStop = document.getElementById('btnCoverStop');

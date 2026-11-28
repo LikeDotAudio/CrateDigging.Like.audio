@@ -454,6 +454,18 @@ def api_covers_status():
     import time as _t
     import cover_art_worker
     st = cover_art_worker.status()
+
+    # The artwork worker should ALWAYS be starting / running in the background
+    if not st.get("running"):
+        try:
+            log = open(os.path.join(APP_DIR, "cover_worker.log"), "a")
+            subprocess.Popen([sys.executable, "-u", os.path.join(APP_DIR, "cover_art_worker.py"), "--run"],
+                             stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+            st["running"] = True
+            st["current"] = "Auto-starting artwork ingestion daemon..."
+        except Exception:
+            pass
+
     if _t.time() - _cover_count["t"] > 30:  # count the files on disk at most every 30 s
         a = s = 0
         for root in cover_art_worker.ROOTS:

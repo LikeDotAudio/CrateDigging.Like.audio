@@ -1188,8 +1188,34 @@ def download_file(file_type):
             return send_file(csv_path, as_attachment=True, download_name=file_type)
     return jsonify({'error': 'File not found'}), 404
 
+def start_artwork_supervisor():
+    """Artwork Worker Supervisor: Ensures the artwork worker is ALWAYS running in the background."""
+    import time
+    import subprocess
+    import cover_art_worker
+
+    def supervisor_loop():
+        time.sleep(2)  # initial brief delay on server boot
+        while True:
+            try:
+                st = cover_art_worker.status()
+                if not st.get("running"):
+                    log_file = open(os.path.join(APP_DIR, "cover_worker.log"), "a")
+                    proc = subprocess.Popen(
+                        [sys.executable, "-u", os.path.join(APP_DIR, "cover_art_worker.py"), "--run"],
+                        stdout=log_file, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True
+                    )
+                    app.logger.info(f"Artwork Supervisor: Started cover_art_worker (PID {proc.pid})")
+            except Exception as e:
+                app.logger.error(f"Artwork Supervisor Error: {e}")
+            time.sleep(12)  # Check every 12 seconds to guarantee artwork worker is always active
+
+    sup_thread = threading.Thread(target=supervisor_loop, daemon=True, name="ArtworkSupervisorThread")
+    sup_thread.start()
+
 if __name__ == '__main__':
     load_data()
+    start_artwork_supervisor()
     port = int(os.environ.get('PORT', 33333))
     print(f"\n============================================================")
     print(f"CrateDigging.Like.audio — INTERACTIVE MUSIC PLATFORM")
