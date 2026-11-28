@@ -27,6 +27,11 @@ MASTER_DATA_DIR = os.path.join(DATA_DIR, "master")
 DELTAS_DATA_DIR = os.path.join(DATA_DIR, "deltas")
 DATABASES_DIR = os.path.join(DATA_DIR, "databases")
 MANIFESTS_DIR = os.path.join(DATA_DIR, "manifests")
+DATASETS_DIR = os.path.join(DATA_DIR, "datasets")
+BASELINE_DATASET_DIR = os.path.join(DATASETS_DIR, "baseline")
+BASELINE_GDRIVE_SCAN = os.path.join(BASELINE_DATASET_DIR, "folder_and_files.json")
+BASELINE_HDD_SCAN = os.path.join(BASELINE_DATASET_DIR, "FROM_HDD.json")
+BASELINE_MANIFEST_MD = os.path.join(BASELINE_DATASET_DIR, "list_of_things_to_go_to_google_drive.md")
 
 # Scans & Media
 SCANS_DIR = os.path.join(PROJECT_ROOT, "scans")

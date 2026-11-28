@@ -543,3 +543,26 @@ def api_cover():
         abort(404)
     mime = "image/png" if p.lower().endswith(".png") else "image/webp" if p.lower().endswith(".webp") else "image/jpeg"
     return send_file(p, mimetype=mime)
+
+
+@bp.route("/api/datasets/baseline")
+def api_datasets_baseline():
+    """Return metadata about the archived baseline scan dataset."""
+    import config
+    meta_path = os.path.join(config.BASELINE_DATASET_DIR, "dataset_metadata.json")
+    if os.path.exists(meta_path):
+        with open(meta_path, "r", encoding="utf-8") as f:
+            return jsonify(json.load(f))
+    return jsonify({"error": "Baseline dataset metadata not found"}), 404
+
+
+@bp.route("/api/datasets/delta")
+def api_datasets_delta():
+    """Return the latest scan delta relative to the baseline dataset."""
+    import config
+    delta_path = os.path.join(config.DELTAS_DATA_DIR, "latest_scan_delta.json")
+    if os.path.exists(delta_path):
+        with open(delta_path, "r", encoding="utf-8") as f:
+            return jsonify(json.load(f))
+    return jsonify({"error": "No scan delta report found"}), 404
+

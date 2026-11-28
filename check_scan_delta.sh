@@ -1,0 +1,1 @@
+scripts/check_scan_delta.sh
