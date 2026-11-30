@@ -202,13 +202,14 @@ def execute_full_rip(days: int = 7) -> Dict[str, Any]:
         AGENT_STATUS["running"] = False
 
 
-def capture_stations(days: int = 2) -> Dict[str, int]:
+def capture_stations(days: int = 2, only=None) -> Dict[str, int]:
     """The other stations with public playlists (Boom 97.3, Q107, CHUM 104.5, QC Indie …) → cbc_playlogs, one show each."""
     from ingest.radio import radio_fetch as rf
     from process.text_case import smart_title
     out = {}
     known = None
-    if any(v.get("ads_in_log") for v in rf.STATIONS.values()):    # artists heard on the other stations (CFOX lists its ads too)
+    names = [n for n in rf.STATIONS if n != "Indie88" and (only is None or n in only)]
+    if any(rf.STATIONS[n].get("ads_in_log") for n in names):    # artists heard on the other stations (CFOX lists its ads too)
         try:
             with get_db_cursor() as cur:
                 cur.execute("SELECT DISTINCT artist FROM cratedigging.cbc_playlogs WHERE play_date > current_date - 180 AND show_name <> ALL(%s)",
@@ -216,9 +217,7 @@ def capture_stations(days: int = 2) -> Dict[str, int]:
                 known = {rf.artist_tag(r["artist"] if isinstance(r, dict) else r[0]) for r in cur.fetchall()}
         except Exception as e:
             logger.warning(f"known artists: {e}")
-    for name in rf.STATIONS:
-        if name == "Indie88":
-            continue                                       # captured above (its own tables too)
+    for name in names:                                     # (Indie88 has its own capture and tables)
         n = 0
         for d in range(days):
             try:
@@ -247,23 +246,28 @@ def capture_stations(days: int = 2) -> Dict[str, int]:
 
 
 def _daily_scheduler_loop():
-    """Background loop that executes Indie88 capture daily at regular intervals."""
-    logger.info("Indie88 Daily Capture Agent thread started.")
+    """Home doesn't grab the station playlists any more — the site's cron does (every station every 30 minutes, round robin).
+    Every 10 minutes home pulls the plays the site collected into its own play log (storage/radio_pull.py); once an hour
+    the 4-weekly prune check (a person approves it)."""
+    logger.info("Radio pull thread started (the site grabs; home pulls).")
+    n = 0
     while True:
         try:
-            # Rip today's live playlogs and recent offsets
-            execute_full_rip(days=2)
-            capture_stations(days=2)
-            try:                                           # every 4 weeks: a prune of the play log, for a person to approve
-                from storage import radio_counts
-                if radio_counts.propose_if_due():
-                    logger.info("radio prune proposed — waiting for approval (Radio Playlogs)")
-            except Exception as e:
-                logger.warning(f"radio prune check: {e}")
+            from storage import radio_pull
+            r = radio_pull.pull()
+            if r and r["read"]:
+                logger.info(f"radio pull: {r['read']} plays from the site, {r['new']} new here")
+            if n % 6 == 0:
+                try:                                       # every 4 weeks: a prune of the play log, for a person to approve
+                    from storage import radio_counts
+                    if radio_counts.propose_if_due():
+                        logger.info("radio prune proposed — waiting for approval (Radio Playlogs)")
+                except Exception as e:
+                    logger.warning(f"radio prune check: {e}")
         except Exception as e:
-            logger.error(f"Error in daily scheduler: {e}")
-        # every hour, so a station's missing songs are picked up within the hour
-        time.sleep(3600)
+            logger.error(f"Error in radio pull: {e}")
+        n += 1
+        time.sleep(600)
 
 
 def start_daily_agent_if_needed():

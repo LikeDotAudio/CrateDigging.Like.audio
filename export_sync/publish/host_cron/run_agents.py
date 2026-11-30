@@ -8,7 +8,7 @@ then the site agents and the 🌐 World Composite); once a week it also refreshe
 cPanel → Cron Jobs (two lines):
   0 0,12 * * *  /opt/alt/python311/bin/python3 <site folder>/_cron/run_agents.py              ← midnight and noon
   */5 * * * *   /opt/alt/python311/bin/python3 <site folder>/_cron/run_agents.py --on-request ← "run now" requests,
-                                                                                    the hourly radio pass, weekly awards
+                                                                                    the radio round robin, weekly awards
 "Run now": the gateway (/_api/charts.php?action=refresh, token) drops _cron/request.flag; the 5-minute check runs the
 agents only when that flag is there (and removes it), otherwise it exits at once.
 It writes _cron/last_run.txt (what every agent did). db.ini (DB_NAME / DB_USER / DB_PASS) sits beside it; the folder is
@@ -111,24 +111,34 @@ def awards_lane():
             fh.write("\n".join(lines) + "\n")
 
 
+RR_TICKS = 6                     # the 5-minute check reads 1/6 of the radio sources each time: every one every 30 min
+
+
 def radio_lane():
-    """Every hour: the radio playlists only (the charts stay at midnight / noon), so gaps in the play log fill in within
-    the hour. Its own lock; it stays out of the way of a full run (which reads the radio too)."""
-    lock, stamp = os.path.join(HERE, "radio.lock"), os.path.join(HERE, "radio_ok.txt")
-    if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 55 * 60:
-        return
+    """Round robin: every 5 minutes the next slice of the radio sources (CBC Music shows + every station), so each one is
+    read every 30 minutes and no run hits them all at once. Its own lock; stays out of the way of a full run."""
+    import math
+    lock, cur_f = os.path.join(HERE, "radio.lock"), os.path.join(HERE, "radio_rr.json")
     if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 1800:
         return
     run = os.path.join(HERE, "running.lock")
     if os.path.exists(run) and time.time() - os.path.getmtime(run) < 1800:
         return
+    from ingest.radio import radio_fetch as rf
+    sources = [s for s, c in rf.SHOWS_CONFIG.items() if str(c["id"]).isdigit()] + list(rf.STATIONS)
+    try:
+        i = int(json.load(open(cur_f)).get("i", 0)) % len(sources)
+    except Exception:
+        i = 0
+    n = math.ceil(len(sources) / RR_TICKS)
+    pick = (sources + sources)[i:i + n]
     open(lock, "w").write(str(os.getpid()))
-    lines = [time.strftime("%Y-%m-%d %H:%M:%S") + " host radio (hourly)"]
+    lines = [time.strftime("%Y-%m-%d %H:%M:%S") + f" host radio (round robin {i // n + 1}/{RR_TICKS}): " + ", ".join(pick)]
     try:
         conn = connect()
-        run_radio(lines, conn, days=2 if time.localtime().tm_hour < 2 else 1)   # just after midnight: yesterday's last hours too
+        run_radio(lines, conn, days=2 if time.localtime().tm_hour < 1 else 1, only=set(pick))   # after midnight: yesterday's end too
         conn.close()
-        open(stamp, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+        json.dump({"i": (i + n) % len(sources), "at": time.time()}, open(cur_f, "w"))
     except Exception:
         lines.append(traceback.format_exc()[-600:])
     finally:
@@ -143,7 +153,7 @@ def main():
         if not os.path.exists(flag):
             if os.path.exists(os.path.join(HERE, "pause.flag")) and time.time() - os.path.getmtime(os.path.join(HERE, "pause.flag")) < 1800:
                 return
-            radio_lane()                             # hourly: the radio playlists (its own lock)
+            radio_lane()                             # every 5 min: the next 1/6 of the radio sources (round robin)
             awards_lane()                            # weekly, when due (its own lock)
             return                                   # nothing asked for: exit
     if os.path.exists(flag):
@@ -195,7 +205,7 @@ def run_sources(lines):
     lines.append(f"✓ chart sources: {ok} fetched, {bad} failed")
 
 
-def run_radio(lines, conn, days=2):
+def run_radio(lines, conn, days=2, only=None):
     """Radio playlists: yesterday + today for every CBC Music show and Indie88 → radio_plays (new plays only)."""
     import datetime
     from ingest.radio import radio_fetch as rf
@@ -204,6 +214,8 @@ def run_radio(lines, conn, days=2):
     for show, cfg in rf.SHOWS_CONFIG.items():
         if not str(cfg["id"]).isdigit():
             continue                                             # Indie88 below; Radio 3 archives are history only
+        if only is not None and show not in only:
+            continue
         for d in range(days):
             day = today - datetime.timedelta(days=d)
             try:
@@ -216,7 +228,10 @@ def run_radio(lines, conn, days=2):
             time.sleep(1)
     from process.text_case import smart_title
     known = None                                                 # artists heard elsewhere or in the library (CFOX lists its ads too)
+    names = [n for n in rf.STATIONS if only is None or n in only]
     try:
+        if not any(rf.STATIONS[n].get("ads_in_log") for n in names):
+            raise LookupError("not needed")
         conn.ping(reconnect=True)
         with conn.cursor() as cur:
             ads = [k for k, v in rf.STATIONS.items() if v.get("ads_in_log")]
@@ -225,9 +240,11 @@ def run_radio(lines, conn, days=2):
             known = {rf.artist_tag(r[0] if not isinstance(r, dict) else r["artist"]) for r in cur.fetchall()}
             cur.execute("SELECT DISTINCT artist FROM songs")
             known |= {rf.artist_tag(r[0] if not isinstance(r, dict) else r["artist"]) for r in cur.fetchall()}
+    except LookupError:
+        pass
     except Exception as e:
         lines.append(f"· radio: known artists: {str(e)[:80]}")
-    for name in rf.STATIONS:                                     # Indie88, Boom 97.3, Q107, CHUM 104.5, QC Indie, Rock 102 …
+    for name in names:                                     # Indie88, Boom 97.3, Q107, CHUM 104.5, QC Indie, Rock 102 …
         for off in range(days):
             try:
                 plays = rf.station_day(name, off, known=known)
@@ -253,14 +270,18 @@ def run_radio(lines, conn, days=2):
         if not cur.fetchone():
             lines.append("· radio: the hosted database has no radio table yet (publish once from home)")
             return
-        keyed = [(rf.play_key(r[1], r[2], r[3], r[4], r[5], r[8]), *r) for r in rows]
+        cur.execute("SHOW COLUMNS FROM radio_plays LIKE 'added'")   # when each play arrived: home pulls the new ones by it
+        if not cur.fetchone():
+            cur.execute("ALTER TABLE radio_plays ADD COLUMN added DOUBLE NULL, ADD INDEX radio_added (added)")
+        now = time.time()
+        keyed = [(rf.play_key(r[1], r[2], r[3], r[4], r[5], r[8]), *r, now) for r in rows]
         have = set()                                         # which of these plays are new: only those add to the counters
         for i in range(0, len(keyed), 500):
             ks = [k[0] for k in keyed[i:i + 500]]
             cur.execute("SELECT play_key FROM radio_plays WHERE play_key IN (" + ",".join(["%s"] * len(ks)) + ")", ks)
             have |= {(x[0] if not isinstance(x, dict) else x["play_key"]) for x in cur.fetchall()}
         n = cur.executemany("INSERT IGNORE INTO radio_plays (play_key, station, show_name, play_date, hour_played, title, artist, album, "
-                            "is_cancon, broadcast_epoch, in_library) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0)", keyed)
+                            "is_cancon, broadcast_epoch, added, in_library) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0)", keyed)
         new = {}                                             # song → its new plays (artist + title, like the home counters)
         for k in keyed:
             if k[0] in have or not (k[6] or "").strip() or not (k[5] or "").strip():

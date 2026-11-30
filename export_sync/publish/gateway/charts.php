@@ -44,6 +44,12 @@ try {
         $st = $pdo->prepare('SELECT position, video_id, title, artist, in_library, local_path, drive_id FROM playlist_tracks WHERE playlist_id = ? ORDER BY position');
         $st->execute([(string)($_GET['id'] ?? '')]);
         echo json_encode(['tracks' => $st->fetchAll(PDO::FETCH_NUM)]);
+    } elseif ($a === 'radio_since') {                     // token only: the plays the host cron added after a point (home pulls them)
+        $t = (float)($_GET['t'] ?? 0); $k = (string)($_GET['k'] ?? '');
+        $st = $pdo->prepare('SELECT play_key, station, show_name, play_date, hour_played, title, artist, album, is_cancon, broadcast_epoch, added
+                             FROM radio_plays WHERE added > ? OR (added = ? AND play_key > ?) ORDER BY added, play_key LIMIT 4000');
+        $st->execute([$t, $t, $k]);
+        echo json_encode(['plays' => $st->fetchAll(PDO::FETCH_NUM)]);
     } elseif ($a === 'listen') {                          // ▶ plays / ⏭ skips from home, as they happen (token only)
         $pdo->exec("CREATE TABLE IF NOT EXISTS listen_events (home_id VARCHAR(40) PRIMARY KEY, kind VARCHAR(8) NOT NULL, artist TEXT, title TEXT,
                     at VARCHAR(40), position DOUBLE NULL, duration DOUBLE NULL, KEY le_kind (kind)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");

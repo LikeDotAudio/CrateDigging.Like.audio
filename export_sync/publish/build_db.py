@@ -269,6 +269,12 @@ def radio_rows(songs):
     sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
     from storage.db_pg import get_db_cursor
     from ingest.radio.radio_fetch import play_key, norm_hour, clean_text, is_noise
+    try:                                                   # first the plays the site collected since the last pull: the
+        from storage import radio_pull                     # reload replaces the site's table with this copy
+        r = radio_pull.pull()
+        print(f"· radio: pulled {r['read']} plays from the site ({r['new']} new)" if r else "· radio: site not reachable for the pull")
+    except Exception as e:
+        print(f"· radio pull: {e}")
     lib = {}
     for r in songs:
         lib.setdefault(((r[1] or "").lower(), (r[2] or "").lower()), (r[7], r[9]))
