@@ -198,6 +198,21 @@ if ($path === '/api/radio/weave') {
         $lanes[$r['show_name']] = ($lanes[$r['show_name']] ?? 0) + 1;
     }
     usort($plays, fn($a, $b) => $a[1] <=> $b[1]);
+    // p[6] = the song's genre (radio_genres, written each publish by process/song_genre.py); new songs: Holiday by title, else Other
+    $gk = []; foreach ($plays as $p) $gk[mb_strtolower(trim((string)$p[3])) . '|' . mb_strtolower(trim((string)$p[2]))] = 1;
+    $gm = [];
+    try {
+        foreach (array_chunk(array_keys($gk), 800) as $ch) {
+            $st = db()->prepare('SELECT song_key, genre FROM radio_genres WHERE song_key IN (' . implode(',', array_fill(0, count($ch), '?')) . ')');
+            $st->execute($ch); foreach ($st->fetchAll(PDO::FETCH_NUM) as [$k, $g]) $gm[$k] = $g;
+        }
+    } catch (Throwable $e) {}
+    $hol = '/\b(christmas|xmas|x-mas|santa|jingle|sleigh|reindeer|mistletoe|noel|navidad|holly jolly|winter wonderland|let it snow|silent night|holy night|deck the hall|frosty|rudolph|little drummer|hanukkah|chanukah|auld lang syne|happy holidays|merry|nutcracker|yuletide|o come all ye|joy to the world|hark the herald|silver bells)\b/i';
+    foreach ($plays as &$p) {
+        $k = mb_strtolower(trim((string)$p[3])) . '|' . mb_strtolower(trim((string)$p[2]));
+        $p[] = $gm[$k] ?? (preg_match($hol, (string)$p[2]) ? 'Holiday' : 'Other');
+    }
+    unset($p);
     arsort($lanes);
     out_json(['from' => $frs, 'to' => $tos, 'lanes' => array_map(fn($k, $n) => ['name' => $k, 'plays' => $n, 'kind' => in_array($k, $LIVE, true) ? 'station' : 'show', 'country' => radio_country($k), 'call' => radio_call($k), 'style' => radio_style($k)], array_keys($lanes), array_values($lanes)),
               'plays' => $plays, 'truncated' => count($rows) > 40000], 200, 300);

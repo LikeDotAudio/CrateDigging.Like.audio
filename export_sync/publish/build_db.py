@@ -43,6 +43,9 @@ RADIO = ("radio_plays", ["play_key VARCHAR(40) PRIMARY KEY", "station TEXT", "sh
                          "artist TEXT", "album TEXT", "is_cancon INTEGER", "broadcast_epoch DOUBLE", "in_library INTEGER", "local_path TEXT", "drive_id TEXT"])
 
 # every song heard on the radio and how many times (storage/radio_counts.py); outlives the 4-week prune of radio_plays
+# the genre of every radio song (process/song_genre.py) — the Radio Weaver's genre filters on the site
+RADIO_GENRES = ("radio_genres", ["song_key VARCHAR(255) PRIMARY KEY", "genre VARCHAR(32)"])
+
 RADIO_COUNTS = ("radio_song_counts", ["song_key VARCHAR(255) PRIMARY KEY", "artist TEXT", "title TEXT", "plays BIGINT"])
 
 
@@ -298,6 +301,28 @@ def radio_rows(songs):
     return out
 
 
+def radio_genre_rows(radio):
+    """song_key (lower artist|lower title, like the PHP side) → genre, with the formats of the stations that played it."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+    from process.song_genre import genre
+    from ingest.radio.radio_fetch import STATIONS
+    styles = {}
+    for r in radio:
+        st = (STATIONS.get(r[2]) or {}).get("style")
+        if st:
+            d = styles.setdefault((r[6] or "", r[5] or ""), {})
+            d[st] = d.get(st, 0) + 1
+    out, seen = [], set()
+    for r in radio:
+        a, t = r[6] or "", r[5] or ""
+        k = f"{a.strip().lower()}|{t.strip().lower()}"[:255]
+        if k in seen or k == "|":
+            continue
+        seen.add(k)
+        out.append((k, genre(a, t, styles.get((a, t)))))
+    return out
+
+
 def chart_song_key(artist, title):
     """The same recording on different charts (process/song_keys.py) — stored so the site's chart Venn needs no rules of its own."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
@@ -489,6 +514,11 @@ def main():
     extra, schema = {}, list(SCHEMA)
     if radio:
         extra["radio_plays"] = radio; schema.append(RADIO)
+        try:
+            extra["radio_genres"] = radio_genre_rows(radio); schema.append(RADIO_GENRES)
+            print(f"  radio genres: {len(extra['radio_genres']):,} songs (hosted database only)")
+        except Exception as e:
+            print(f"⚠ radio genres not exported: {e}")
         try:
             extra["radio_song_counts"] = radio_count_rows(); schema.append(RADIO_COUNTS)
             print(f"  radio song counters: {len(extra['radio_song_counts']):,} songs (hosted database only)")

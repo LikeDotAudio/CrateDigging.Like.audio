@@ -36,6 +36,26 @@
         return null;
     }
     let tl = null, data = null, lanes = [], on = null, view = null, hover = null, loading = 0;
+    // Filters ▸ Genres: every genre on, except Holiday (remembered per browser)
+    let gOff = new Set(['Holiday']);
+    try { const g = JSON.parse(localStorage.getItem('rwGenresOff') || 'null'); if (Array.isArray(g)) gOff = new Set(g); } catch (e) {}
+    const gOf = p => p[6] || 'Other';
+    const shown = p => on.includes(p[0]) && !gOff.has(gOf(p));
+    const GENRES = ['Rock', 'Alternative', 'Pop', 'Hip-Hop', 'Soul/R&B', 'Electronic', 'Folk/Country', 'Metal', 'Punk', 'Jazz', 'Blues', 'Reggae/Ska',
+                    'Classical', 'Soundtrack', 'Ambient', 'World/International', 'Spoken/Podcast', 'Other', 'Holiday'];
+    function renderGenres() {
+        const el = $('rwGenres'); if (!el || !data) return;
+        const n = {}; data.plays.forEach(p => { if (on.includes(p[0])) n[gOf(p)] = (n[gOf(p)] || 0) + 1; });
+        const list = GENRES.filter(g => n[g]).concat(Object.keys(n).filter(g => !GENRES.includes(g)));
+        el.innerHTML = list.map(g => `<label class="rw-type"><input type="checkbox" data-g="${esc(g)}" ${gOff.has(g) ? '' : 'checked'}>
+            <span>${g === 'Holiday' ? '🎄 ' : ''}${esc(g)}</span><small>${n[g].toLocaleString()}</small></label>`).join('')
+            || '<span class="ft-muted" style="font-size:.75rem">No plays in this window.</span>';
+        el.querySelectorAll('input').forEach(c => c.onchange = () => {
+            if (c.checked) gOff.delete(c.dataset.g); else gOff.add(c.dataset.g);
+            try { localStorage.setItem('rwGenresOff', JSON.stringify([...gOff])); } catch (e) {}
+            if (topOn) buildTop(); rwDraw();
+        });
+    }
     let topOn = true, top = [], topHover = null;              // the Top list is on by default (the button turns it off)
     const colourOf = {};                                     // song key → its cover's dominant colour
 
@@ -83,7 +103,7 @@
     function buildTop() {
         if (!data) return;
         const by = {};
-        data.plays.forEach(p => { if (!on.includes(p[0])) return; const x = by[p.k] = by[p.k] || { k: p.k, title: p[2], artist: p[3], n: 0, st: {}, have: 0 }; x.n++; x.st[p[0]] = (x.st[p[0]] || 0) + 1; if (p[5]) x.have = 1; });
+        data.plays.forEach(p => { if (!shown(p)) return; const x = by[p.k] = by[p.k] || { k: p.k, title: p[2], artist: p[3], n: 0, st: {}, have: 0 }; x.n++; x.st[p[0]] = (x.st[p[0]] || 0) + 1; if (p[5]) x.have = 1; });
         // across the station logs: songs on the most stations first, then the most plays (one station's repeats don't win)
         const N = parseInt(($('rwTopN') || {}).value, 10) || 20;
         top = Object.values(by).sort((a, b) => Object.keys(b.st).length - Object.keys(a.st).length || b.n - a.n).slice(0, N);
@@ -164,6 +184,7 @@
     };
 
     function renderSets() {                                   // Filters ▸ Station types: one checkbox per style (the lane names switch single lanes)
+        renderGenres();
         const el = $('rwSets'); if (!el || !data) return;
         const styles = [...new Set(lanes.map(l => styleOf[l] || ''))];
         el.innerHTML = styles.map(st => {
@@ -240,7 +261,7 @@
         if (now > view[0] && now < view[1]) { ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(X(now), 0); ctx.lineTo(X(now), H); ctx.stroke(); }
         // lanes
         const pxMs = (W - LABEL - 8) / (view[1] - view[0]);
-        const vis = data.plays.filter(p => p[1] + CLIP_MS >= view[0] && p[1] <= view[1] && on.includes(p[0]));
+        const vis = data.plays.filter(p => p[1] + CLIP_MS >= view[0] && p[1] <= view[1] && shown(p));
         shownLanes.forEach((l, i) => {
             const y = LY(i, shownLanes), c = COL[lanes.indexOf(l) % COL.length];
             if (newStyle(shownLanes, i)) {                                       // the style's label, over its group (a switch for all of it)
@@ -301,7 +322,7 @@
         if (i < 0) return null;
         const pxMs = (r.width - LABEL - 8) / (view[1] - view[0]);
         let best = null;
-        data.plays.forEach(p => { if (p[0] !== shownLanes[i]) return; const x = X(p[1]); if (mx >= x - 2 && mx <= x + Math.max(3, CLIP_MS * pxMs)) best = p; });
+        data.plays.forEach(p => { if (p[0] !== shownLanes[i] || gOff.has(gOf(p))) return; const x = X(p[1]); if (mx >= x - 2 && mx <= x + Math.max(3, CLIP_MS * pxMs)) best = p; });
         return best;
     }
 

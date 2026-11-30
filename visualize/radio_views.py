@@ -217,6 +217,19 @@ def api_weave():
     except Exception:
         for p in plays:
             p.append(0)
+    from process.song_genre import genre as _genre          # p[6] = the song's genre (Holiday, Rock, Pop …)
+    styles = {}                                            # per song: the formats of the stations that played it
+    for p in plays:
+        st = _style(p[0])
+        if st:
+            d = styles.setdefault((p[3] or "", p[2] or ""), {})
+            d[st] = d.get(st, 0) + 1
+    gm = {}
+    for p in plays:
+        k = (p[3] or "", p[2] or "")
+        if k not in gm:
+            gm[k] = _genre(*k, styles=styles.get(k))
+        p.append(gm[k])
     lanes = {}
     for p in plays:
         lanes[p[0]] = lanes.get(p[0], 0) + 1
