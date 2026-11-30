@@ -298,3 +298,10 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .rw-call { font-family: var(--font-mono); font-size: 0.68em; opacity: 0.75; letter-spacing: 0.04em; }
 .rv-pickall { display: flex; gap: 0.35rem; margin: 0.25rem 0 0.4rem; }
 .rv-pickall .btn { flex: 1; font-size: 0.72rem; padding: 0.2rem 0.4rem; }
+
+/* Radio Venn: add to cart beside each most-shared song */
+.rv-cart { cursor: pointer; font-size: 0.72rem; padding: 0.1rem 0.4rem; border: 1px solid #f4902c; border-radius: 4px; color: #f4902c; white-space: nowrap; margin-left: 0.3rem; }
+.rv-cart:hover { background: #f4902c; color: #000; }
+.rv-cart.done { border-color: var(--border-color); color: var(--text-muted); cursor: default; background: none; }
+.rv-cart-all { font-size: 0.66rem; text-transform: none; letter-spacing: 0; }
+.rv-have { color: #34d399; font-weight: 700; margin-left: 0.3rem; font-size: 0.8rem; }

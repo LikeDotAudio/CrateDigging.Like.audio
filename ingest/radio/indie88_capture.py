@@ -207,13 +207,22 @@ def capture_stations(days: int = 2) -> Dict[str, int]:
     from ingest.radio import radio_fetch as rf
     from process.text_case import smart_title
     out = {}
+    known = None
+    if any(v.get("ads_in_log") for v in rf.STATIONS.values()):    # artists heard on the other stations (CFOX lists its ads too)
+        try:
+            with get_db_cursor() as cur:
+                cur.execute("SELECT DISTINCT artist FROM cratedigging.cbc_playlogs WHERE play_date > current_date - 180 AND show_name <> ALL(%s)",
+                            ([k for k, v in rf.STATIONS.items() if v.get("ads_in_log")],))
+                known = {rf.artist_tag(r["artist"] if isinstance(r, dict) else r[0]) for r in cur.fetchall()}
+        except Exception as e:
+            logger.warning(f"known artists: {e}")
     for name in rf.STATIONS:
         if name == "Indie88":
             continue                                       # captured above (its own tables too)
         n = 0
         for d in range(days):
             try:
-                plays = rf.station_day(name, d)
+                plays = rf.station_day(name, d, known=known)
             except Exception as e:
                 logger.warning(f"{name} day {d}: {e}")
                 continue

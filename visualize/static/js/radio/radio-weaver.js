@@ -6,7 +6,15 @@
     const $ = id => document.getElementById(id);
     const esc = s => (window.escapeHtml ? escapeHtml(s ?? '') : String(s ?? ''));
     const COL = ['#f4902c', '#38bdf8', '#a78bfa', '#34d399', '#f472b6', '#facc15', '#f87171', '#22d3ee', '#c084fc', '#4ade80', '#fb923c', '#60a5fa', '#e879f9', '#a3e635', '#94a3b8', '#fda4af'];
-    const LANE = 30, RULER = 30, LABEL = 120, CLIP_MS = 3.5 * 60e3;
+    const LANE = 30, RULER = 30, LABEL = 120, CLIP_MS = 3.5 * 60e3, GAP = 18;   // GAP: the labelled space above each style group
+    const STYLES = ['Alternative', 'Rock', 'Classic Rock', 'Classic Hits', 'Pop / CHR', 'Hot AC', 'AC', 'Indie / Public', ''];
+    let styleOf = {};
+    // the top of lane i (of the shown lanes): every new style starts with a labelled gap
+    function LY(i, shown) {
+        let g = 0;
+        for (let j = 0; j <= Math.min(i, shown.length - 1); j++) if (j === 0 || styleOf[shown[j]] !== styleOf[shown[j - 1]]) g++;
+        return RULER + i * LANE + g * GAP;
+    }
     let tl = null, data = null, lanes = [], on = null, view = null, hover = null, loading = 0;
     let topOn = true, top = [], topHover = null;              // the Top list is on by default (the button turns it off)
     const colourOf = {};                                     // song key → its cover's dominant colour
@@ -112,7 +120,10 @@
         lanes = d.lanes.map(l => l.name);
         const kind = {}; d.lanes.forEach(l => { kind[l.name] = l.kind || 'station'; });
         data.kind = kind;
-        const ctry = {}; d.lanes.forEach(l => { ctry[l.name] = l.country || 'CA'; });
+        const ctry = {}; d.lanes.forEach(l => { ctry[l.name] = l.country || 'CA'; styleOf[l.name] = l.style || ''; });
+        const so = n => { const i = STYLES.indexOf(styleOf[n] || ''); return i < 0 ? STYLES.length : i; };
+        d.lanes.sort((a, b) => so(a.name) - so(b.name) || b.plays - a.plays);      // stations of one style side by side
+        lanes = d.lanes.map(l => l.name);
         lanes = lanes.filter(l => kind[l] === 'station' && ctry[l] === country);   // live stations of this country only
         data.lanes = d.lanes.filter(l => kind[l.name] === 'station' && ctry[l.name] === country);
         data.plays = data.plays.filter(p => kind[p[0]] === 'station' && ctry[p[0]] === country);
@@ -146,7 +157,7 @@
 
     function layout() {
         const cv = $('rwCanvas'), shownLanes = lanes.filter(l => on.includes(l));
-        const W = cv.parentElement.clientWidth || 1000, H = RULER + shownLanes.length * LANE + 8;
+        const W = cv.parentElement.clientWidth || 1000, H = (shownLanes.length ? LY(shownLanes.length - 1, shownLanes) + LANE : RULER) + 8;
         const dpr = window.devicePixelRatio || 1;
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {     // only when the size really changes
             cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -186,7 +197,12 @@
         const pxMs = (W - LABEL - 8) / (view[1] - view[0]);
         const vis = data.plays.filter(p => p[1] + CLIP_MS >= view[0] && p[1] <= view[1] && on.includes(p[0]));
         shownLanes.forEach((l, i) => {
-            const y = RULER + i * LANE, c = COL[lanes.indexOf(l) % COL.length];
+            const y = LY(i, shownLanes), c = COL[lanes.indexOf(l) % COL.length];
+            if (i === 0 || styleOf[l] !== styleOf[shownLanes[i - 1]]) {          // the style's label, over its group
+                ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '700 9.5px system-ui, sans-serif';
+                ctx.fillText((styleOf[l] || 'Other').toUpperCase(), 6, y - 5);
+                ctx.strokeStyle = 'rgba(244,144,44,.35)'; ctx.beginPath(); ctx.moveTo(6 + ctx.measureText((styleOf[l] || 'Other').toUpperCase()).width + 6, y - 8); ctx.lineTo(W, y - 8); ctx.stroke();
+            }
             ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)'; ctx.fillRect(0, y, W, LANE);
             ctx.fillStyle = c; ctx.font = '700 11px system-ui, sans-serif'; ctx.fillText(l.length > 17 ? l.slice(0, 16) + '…' : l, 6, y + 19);
         });
@@ -194,7 +210,7 @@
         const hk = hover && hover.k;
         vis.forEach(p => {
             const i = shownLanes.indexOf(p[0]); if (i < 0) return;
-            const x = X(p[1]), w = Math.max(2, CLIP_MS * pxMs - 1), y = RULER + i * LANE + 4, c = COL[lanes.indexOf(p[0]) % COL.length];
+            const x = X(p[1]), w = Math.max(2, CLIP_MS * pxMs - 1), y = LY(i, shownLanes) + 4, c = COL[lanes.indexOf(p[0]) % COL.length];
             const match = q && `${p[2]} ${p[3]}`.toLowerCase().includes(q), lit = hk && p.k === hk;
             ctx.globalAlpha = q && !match ? 0.25 : 1;            // hovering never dims the rest: the song itself lights up
             if (p[5] && !lit) {                                // in the library: an outlined box · missing: a filled clip (they stand out)
@@ -209,16 +225,16 @@
                 if (!same.length) return;
                 ctx.globalAlpha = 0.95; ctx.strokeStyle = t.colour; ctx.fillStyle = t.colour; ctx.lineWidth = topHover === t.k ? 3 : 1.8;
                 ctx.beginPath();
-                same.forEach((p, j) => { const x = X(p[1]) + 2, y = RULER + shownLanes.indexOf(p[0]) * LANE + LANE / 2; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+                same.forEach((p, j) => { const x = X(p[1]) + 2, y = LY(shownLanes.indexOf(p[0]), shownLanes) + LANE / 2; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
                 ctx.stroke();
-                same.forEach(p => { ctx.beginPath(); ctx.arc(X(p[1]) + 2, RULER + shownLanes.indexOf(p[0]) * LANE + LANE / 2, topHover === t.k ? 4 : 3, 0, 7); ctx.fill(); });
+                same.forEach(p => { ctx.beginPath(); ctx.arc(X(p[1]) + 2, LY(shownLanes.indexOf(p[0]), shownLanes) + LANE / 2, topHover === t.k ? 4 : 3, 0, 7); ctx.fill(); });
             });
             ctx.globalAlpha = 1; ctx.lineWidth = 1;
         }
         if (hk) {                                              // the thread: the same song on every station, in airing order
             const same = vis.filter(p => p.k === hk && shownLanes.includes(p[0]));
             ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath();
-            same.forEach((p, j) => { const x = X(p[1]) + 2, y = RULER + shownLanes.indexOf(p[0]) * LANE + LANE / 2; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+            same.forEach((p, j) => { const x = X(p[1]) + 2, y = LY(shownLanes.indexOf(p[0]), shownLanes) + LANE / 2; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
             ctx.stroke(); ctx.lineWidth = 1;
         }
         const f = d => new Date(d).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -229,7 +245,8 @@
         const cv = $('rwCanvas'), r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
         const shownLanes = lanes.filter(l => on.includes(l));
         const X = t => LABEL + (t - view[0]) / (view[1] - view[0]) * (r.width - LABEL - 8);
-        const i = Math.floor((my - RULER) / LANE); if (i < 0 || i >= shownLanes.length) return null;
+        let i = -1; shownLanes.forEach((l, j) => { const y = LY(j, shownLanes); if (my >= y && my < y + LANE) i = j; });
+        if (i < 0) return null;
         const pxMs = (r.width - LABEL - 8) / (view[1] - view[0]);
         let best = null;
         data.plays.forEach(p => { if (p[0] !== shownLanes[i]) return; const x = X(p[1]); if (mx >= x - 2 && mx <= x + Math.max(3, CLIP_MS * pxMs)) best = p; });

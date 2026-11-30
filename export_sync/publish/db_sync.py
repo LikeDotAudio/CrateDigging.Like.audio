@@ -38,6 +38,12 @@ def _award_families():
                       ensure_ascii=False).encode()
 
 
+def _stations_json():
+    from ingest.radio.radio_fetch import STATIONS
+    return json.dumps({n: {"call": v.get("call") or v.get("station") or "", "country": v.get("country", "CA"), "style": v.get("style", "")} for n, v in STATIONS.items()},
+                      ensure_ascii=False).encode()
+
+
 def install_gateway(env):
     """The read-only charts gateway (/_api/charts.php) the app at home uses while port 3306 is closed."""
     tok = env.get("GATEWAY_TOKEN")
@@ -57,7 +63,8 @@ def install_gateway(env):
                        ("charts.php", open(os.path.join(HERE, "gateway", "charts.php"), "rb").read()),
                        ("app.php", open(os.path.join(HERE, "gateway", "app.php"), "rb").read()),
                        ("radio_noise.txt", _noise_pattern()),
-                       ("awards_families.json", _award_families())):
+                       ("awards_families.json", _award_families()),
+                       ("stations.json", _stations_json())):
         f.storbinary(f"STOR _api/{name}", io.BytesIO(data))
     f.quit()
     return tok
@@ -73,7 +80,7 @@ def install_cron(env):
                 "ingest/audible/__init__.py", "process/__init__.py",
                 "process/dates.py", "process/text_case.py", "process/song_keys.py",
                 "ingest/charts/world_charts.py", "ingest/charts/ytmusic_charts.py", "ingest/charts/time_lock.py",
-                "ingest/awards/awards.py", "ingest/awards/awards_lists.py", "ingest/radio/radio_fetch.py", "ingest/audible/audible_library.py"):
+                "ingest/awards/awards.py", "ingest/awards/awards_lists.py", "ingest/radio/radio_fetch.py", "ingest/radio/iheart.py", "ingest/audible/audible_library.py"):
         if not os.path.exists(os.path.join(app, rel)):
             continue
         files["_cron/app/" + rel] = os.path.join(app, rel)

@@ -63,6 +63,14 @@ def _call(name):
         return ""
 
 
+def _style(name):
+    try:
+        from ingest.radio.radio_fetch import STATIONS
+        return (STATIONS.get(name) or {}).get("style", "")
+    except Exception:
+        return ""
+
+
 def _country(name):
     """CA or US — which Radio Weaver (Canada / USA) a station's lane belongs to. CBC shows are Canadian."""
     try:
@@ -213,7 +221,7 @@ def api_weave():
     for p in plays:
         lanes[p[0]] = lanes.get(p[0], 0) + 1
     live = _live()
-    return jsonify({"from": frs, "to": tos, "lanes": sorted(({"name": k, "plays": n, "kind": "station" if k in live else "show", "country": _country(k), "call": _call(k)} for k, n in lanes.items()), key=lambda x: -x["plays"]),
+    return jsonify({"from": frs, "to": tos, "lanes": sorted(({"name": k, "plays": n, "kind": "station" if k in live else "show", "country": _country(k), "call": _call(k), "style": _style(k)} for k, n in lanes.items()), key=lambda x: -x["plays"]),
                     "plays": plays, "truncated": len(rows) > 40000})
 
 

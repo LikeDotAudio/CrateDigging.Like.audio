@@ -92,9 +92,27 @@
         $('rvSvg').innerHTML = svg;
         const open = s => s && window.openSongCard && openSongCard({ title: s.title, artist: s.artist, stream_url: s.hdd_path ? `/api/audio/stream?path=${encodeURIComponent(s.hdd_path)}` : '' });
         $('rvSvg').querySelectorAll('.rv-dot').forEach(g => g.onclick = () => open(shown.find(s => s.key === g.dataset.k)));
-        $('rvKey').innerHTML = `<div class="wcv-key-title">Most-shared songs</div>` + top.map((s, i) => `<button class="wcv-key-row" data-k="${esc(s.key)}">
+        const miss = top.filter(s => !s.in_library);
+        $('rvKey').innerHTML = `<div class="wcv-key-title" style="display:flex;justify-content:space-between;align-items:center;gap:.4rem">Most-shared songs
+            ${miss.length ? `<span class="rv-cart rv-cart-all" role="button" title="Put every song of this list that isn't in your library into the Download Cart">🛒 Add ${miss.length} missing</span>` : ''}</div>` + top.map((s, i) => `<button class="wcv-key-row" data-k="${esc(s.key)}">
             <span class="n">${i + 1}</span><span class="tx"><b>${esc(s.title)}</b><br><small>${esc(s.artist)} · ${s.stations.length} station${s.stations.length > 1 ? 's' : ''} · ${s.plays}×</small></span>
-            <span>${s.stations.map(st => `<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${COL[chosen.indexOf(st) % COL.length]}"></i>`).join('')}</span></button>`).join('');
+            <span>${s.stations.map(st => `<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${COL[chosen.indexOf(st) % COL.length]}"></i>`).join('')}</span>
+            ${s.in_library ? '<span class="rv-have" title="In your library">✓</span>' : `<span class="rv-cart" role="button" data-k="${esc(s.key)}" title="Add to the Download Cart">🛒</span>`}</button>`).join('');
+        const toCart = async (list, el) => {                     // songs not in the library → the Download Cart
+            const items = list.map(s => ({ artist: s.artist, title: s.title, album: '', reason: `Radio Venn: ${s.stations.length} stations, ${s.plays} plays` }));
+            try {
+                const d = await (await fetch('/api/download_cart/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) })).json();
+                if (window.showToast) showToast(d.read_only ? (d.error || "🔒 Can't be done remotely") : `🛒 ${items.length === 1 ? `“${items[0].title}”` : items.length + ' songs'} added to the Download Cart`);
+                if (!d.read_only) (el ? [el] : [...$('rvKey').querySelectorAll('.rv-cart:not(.rv-cart-all)')]).forEach(x => { x.textContent = '✓ In cart'; x.classList.add('done'); });
+                if (typeof loadDownloadCart === 'function') loadDownloadCart();
+            } catch (e) { if (window.showToast) showToast('Could not add to the cart: ' + e.message); }
+        };
+        $('rvKey').querySelectorAll('.rv-cart').forEach(c => c.onclick = ev => {
+            ev.stopPropagation();
+            if (c.classList.contains('done')) return;
+            if (c.classList.contains('rv-cart-all')) { toCart(miss); c.textContent = '✓ In cart'; c.classList.add('done'); }
+            else toCart([top.find(s => s.key === c.dataset.k)].filter(Boolean), c);
+        });
         $('rvKey').querySelectorAll('.wcv-key-row').forEach(r => {
             r.onclick = () => open(shown.find(s => s.key === r.dataset.k));
             r.onmouseenter = () => $('rvSvg').querySelectorAll('.rv-dot').forEach(g => g.style.opacity = g.dataset.k === r.dataset.k ? 1 : .15);

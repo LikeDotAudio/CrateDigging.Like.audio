@@ -135,40 +135,75 @@ def fetch_cbc_day(show_name: str, target_date: datetime.date) -> Dict[str, Any]:
     return {"status": 200, "plays": plays, "web_url": data.get("webURL") or ""}
 
 
+# style: the station's format — the Radio Weaver groups its lanes by it (in STYLE_ORDER), stations of a style side by side
+STYLE_ORDER = ["Alternative", "Rock", "Classic Rock", "Classic Hits", "Pop / CHR", "Hot AC", "AC", "Indie / Public"]
 # Commercial stations with a public playlist: SoCast (the station's own site) or OnlineRadioBox (orb).
 # key: show name in the radio playlists · station: the code stored with each play
 STATIONS = {
-    "Indie88": {"station": "INDIE88", "call": "CIND", "socast": ("https://www.indie88.com", "3446"), "orb": "cind", "icon": "🎸", "color": "#38bdf8"},
-    "Boom 97.3": {"station": "CHBM", "call": "CHBM", "socast": ("https://www.boom973.com", "749"), "orb": None, "icon": "💥", "color": "#f59e0b"},
-    "Q107": {"station": "CILQ", "call": "CILQ", "socast": None, "orb": "cilq", "icon": "🤘", "color": "#ef4444"},
-    "CHUM 104.5": {"station": "CHUM", "call": "CHUM", "socast": None, "orb": "chum", "icon": "📻", "color": "#a855f7"},
-    "QC Indie": {"station": "QCINDIE", "call": "online", "socast": None, "orb": "qcindiecom", "icon": "🌾", "color": "#22c55e"},
-    "Rock 102": {"station": "CJDJ", "call": "CJDJ", "socast": None, "orb": "rock102", "icon": "🎸", "color": "#64748b"},
-    "Prog Frog": {"station": "PROGFROG", "call": "online", "socast": None, "orb": "progfrog", "icon": "🐸", "color": "#84cc16"},
-    "101.3 Giant FM": {"station": "CKOT", "call": "CKOT", "socast": None, "orb": "ckot", "icon": "🗻", "color": "#0ea5e9"},
-    "X 92.9": {"station": "CFEX", "call": "CFEX", "socast": None, "orb": "x", "icon": "❌", "color": "#e11d48"},
-    "Mix 97.1": {"station": "CIGL", "call": "CIGL", "socast": None, "orb": "cigl", "icon": "🎶", "color": "#d946ef"},
-    "The Fox 99.9": {"station": "CFGX", "call": "CFGX", "socast": None, "orb": "cfgx", "icon": "🦊", "color": "#f97316"},
+    "Indie88": {"style": "Alternative", "station": "INDIE88", "call": "CIND", "socast": ("https://www.indie88.com", "3446"), "orb": "cind", "icon": "🎸", "color": "#38bdf8"},
+    "Boom 97.3": {"style": "Classic Hits", "station": "CHBM", "call": "CHBM", "socast": ("https://www.boom973.com", "749"), "orb": None, "icon": "💥", "color": "#f59e0b"},
+    "Q107": {"style": "Classic Rock", "station": "CILQ", "call": "CILQ", "socast": None, "orb": "cilq", "icon": "🤘", "color": "#ef4444"},
+    "CHUM 104.5": {"style": "Hot AC", "station": "CHUM", "call": "CHUM", "socast": None, "orb": "chum", "icon": "📻", "color": "#a855f7"},
+    "QC Indie": {"style": "Indie / Public", "station": "QCINDIE", "call": "online", "socast": None, "orb": "qcindiecom", "icon": "🌾", "color": "#22c55e"},
+    "Rock 102": {"style": "Rock", "station": "CJDJ", "call": "CJDJ", "socast": None, "orb": "rock102", "icon": "🎸", "color": "#64748b"},
+    "Prog Frog": {"style": "Rock", "station": "PROGFROG", "call": "online", "socast": None, "orb": "progfrog", "icon": "🐸", "color": "#84cc16"},
+    "101.3 Giant FM": {"style": "Classic Hits", "station": "CKOT", "call": "CKOT", "socast": None, "orb": "ckot", "icon": "🗻", "color": "#0ea5e9"},
+    "X 92.9": {"style": "Alternative", "station": "CFEX", "call": "CFEX", "socast": None, "orb": "x", "icon": "❌", "color": "#e11d48"},
+    "Mix 97.1": {"style": "Hot AC", "station": "CIGL", "call": "CIGL", "socast": None, "orb": "cigl", "icon": "🎶", "color": "#d946ef"},
+    "The Fox 99.9": {"style": "Hot AC", "station": "CFGX", "call": "CFGX", "socast": None, "orb": "cfgx", "icon": "🦊", "color": "#f97316"},
+    # Canada, added Nov 2026
+    "CHOM 97.7": {"style": "Rock", "station": "CHOM", "call": "CHOM", "socast": None, "orb": "chom", "icon": "🎸", "color": "#dc2626", "city": "Montreal"},
+    "CFOX 99.3": {"style": "Rock", "ads_in_log": True, "station": "CFOX", "call": "CFOX", "socast": None, "orb": "cfox", "icon": "🦊", "color": "#ea580c", "city": "Vancouver"},
+    "CJAY 92": {"style": "Rock", "station": "CJAY", "call": "CJAY", "socast": None, "orb": "cjay", "icon": "🤘", "color": "#b45309", "city": "Calgary"},
+    "97.7 HTZ-FM": {"style": "Rock", "station": "CHTZ", "call": "CHTZ", "socast": None, "orb": "chtz", "icon": "⚡", "color": "#65a30d", "city": "St. Catharines"},
+    "Virgin Radio 99.9": {"style": "Pop / CHR", "station": "CKFM", "call": "CKFM", "socast": None, "orb": "ckfm", "icon": "💋", "color": "#e11d48", "city": "Toronto"},
+    "Virgin Radio 94.5": {"style": "Pop / CHR", "station": "CFBT", "call": "CFBT", "socast": None, "orb": "cfbt", "icon": "💋", "color": "#be185d", "city": "Vancouver"},
+    "Move 103.5": {"style": "Hot AC", "station": "CHQM", "call": "CHQM", "socast": None, "orb": "chqm", "icon": "🌊", "color": "#0891b2", "city": "Vancouver"},
+    "CKUA": {"style": "Indie / Public", "station": "CKUA", "call": "CKUA", "socast": None, "orb": "ckua", "icon": "📡", "color": "#7c3aed", "city": "Edmonton"},
     # USA (OnlineRadioBox US)
-    "Magic 106.7": {"station": "WMJX", "socast": None, "orb": "us/wmjx", "icon": "✨", "color": "#c084fc", "country": "US", "city": "Boston"},
-    "Easy 93.1": {"station": "WFEZ", "socast": None, "orb": "us/wfez", "icon": "🌴", "color": "#2dd4bf", "country": "US", "city": "Miami"},
-    "KOSI 101.1": {"station": "KOSI", "socast": None, "orb": "us/kosi", "icon": "🏔", "color": "#93c5fd", "country": "US", "city": "Denver"},
-    "Q99.7": {"station": "WWWQ", "socast": None, "orb": "us/wwwq", "icon": "🍑", "color": "#fb7185", "country": "US", "city": "Atlanta"},
-    "95.5 KLOS": {"station": "KLOS", "socast": None, "orb": "us/klos", "icon": "🎸", "color": "#b91c1c", "country": "US", "city": "Los Angeles"},
-    "106.7 KROQ": {"station": "KROQ", "socast": None, "orb": "us/kroq", "icon": "🌀", "color": "#facc15", "country": "US", "city": "Los Angeles"},
-    "101 WKQX": {"station": "WKQX", "socast": None, "orb": "us/wkqx", "icon": "🌬", "color": "#60a5fa", "country": "US", "city": "Chicago"},
-    "KISW 99.9": {"station": "KISW", "socast": None, "orb": "us/kisw", "icon": "🤘", "color": "#78716c", "country": "US", "city": "Seattle"},
-    "KEXP 90.3": {"station": "KEXP", "socast": None, "orb": "us/kexpfm", "icon": "🎧", "color": "#f472b6", "country": "US", "city": "Seattle"},
+    "Magic 106.7": {"style": "AC", "station": "WMJX", "socast": None, "orb": "us/wmjx", "icon": "✨", "color": "#c084fc", "country": "US", "city": "Boston"},
+    "Easy 93.1": {"style": "AC", "station": "WFEZ", "socast": None, "orb": "us/wfez", "icon": "🌴", "color": "#2dd4bf", "country": "US", "city": "Miami"},
+    "KOSI 101.1": {"style": "AC", "station": "KOSI", "socast": None, "orb": "us/kosi", "icon": "🏔", "color": "#93c5fd", "country": "US", "city": "Denver"},
+    "Q99.7": {"style": "Pop / CHR", "station": "WWWQ", "socast": None, "orb": "us/wwwq", "icon": "🍑", "color": "#fb7185", "country": "US", "city": "Atlanta"},
+    "95.5 KLOS": {"style": "Classic Rock", "station": "KLOS", "socast": None, "orb": "us/klos", "icon": "🎸", "color": "#b91c1c", "country": "US", "city": "Los Angeles"},
+    "106.7 KROQ": {"style": "Alternative", "station": "KROQ", "socast": None, "orb": "us/kroq", "icon": "🌀", "color": "#facc15", "country": "US", "city": "Los Angeles"},
+    "101 WKQX": {"style": "Alternative", "station": "WKQX", "socast": None, "orb": "us/wkqx", "icon": "🌬", "color": "#60a5fa", "country": "US", "city": "Chicago"},
+    "KISW 99.9": {"style": "Rock", "station": "KISW", "socast": None, "orb": "us/kisw", "icon": "🤘", "color": "#78716c", "country": "US", "city": "Seattle"},
+    "KEXP 90.3": {"style": "Indie / Public", "station": "KEXP", "socast": None, "orb": "us/kexpfm", "icon": "🎧", "color": "#f472b6", "country": "US", "city": "Seattle"},    # USA (iHeartRadio's recently played)
+    "Q104.3": {"style": "Classic Rock", "station": "WAXQ", "socast": None, "orb": None, "iheart": 1465, "icon": "📻", "color": "#f87171", "country": "US", "city": "New York"},
+    "93.3 WMMR": {"style": "Rock", "station": "WMMR", "socast": None, "orb": None, "iheart": 5296, "icon": "📻", "color": "#fb923c", "country": "US", "city": "Philadelphia"},
+    "101 WRIF": {"style": "Rock", "station": "WRIF", "socast": None, "orb": None, "iheart": 5310, "icon": "📻", "color": "#fbbf24", "country": "US", "city": "Detroit"},
+    "106.7 Lite FM": {"style": "AC", "station": "WLTW", "socast": None, "orb": None, "iheart": 1477, "icon": "📻", "color": "#a3e635", "country": "US", "city": "New York"},
+    "KOST 103.5": {"style": "AC", "station": "KOST", "socast": None, "orb": None, "iheart": 193, "icon": "📻", "color": "#34d399", "country": "US", "city": "Los Angeles"},
+    "B101 Philly": {"style": "AC", "station": "WBEB", "socast": None, "orb": None, "iheart": 10996, "icon": "📻", "color": "#22d3ee", "country": "US", "city": "Philadelphia"},
+    "96.5 KOIT": {"style": "AC", "station": "KOIT", "socast": None, "orb": None, "iheart": 11614, "icon": "📻", "color": "#60a5fa", "country": "US", "city": "San Francisco"},
+    "Z100": {"style": "Pop / CHR", "station": "WHTZ", "socast": None, "orb": None, "iheart": 1469, "icon": "📻", "color": "#a78bfa", "country": "US", "city": "New York"},
+    "102.7 KIIS FM": {"style": "Pop / CHR", "station": "KIIS", "socast": None, "orb": None, "iheart": 185, "icon": "📻", "color": "#f472b6", "country": "US", "city": "Los Angeles"},
+    "106.1 Kiss FM": {"style": "Pop / CHR", "station": "KHKS", "socast": None, "orb": None, "iheart": 2245, "icon": "📻", "color": "#e879f9", "country": "US", "city": "Dallas"},
+    "Channel 95.5": {"style": "Pop / CHR", "station": "WKQI", "socast": None, "orb": None, "iheart": 1145, "icon": "📻", "color": "#facc15", "country": "US", "city": "Detroit"},
+    "Q102": {"style": "Pop / CHR", "station": "WIOQ", "socast": None, "orb": None, "iheart": 1997, "icon": "📻", "color": "#4ade80", "country": "US", "city": "Philadelphia"},
+    "104.1 KRBE": {"style": "Pop / CHR", "station": "KRBE", "socast": None, "orb": None, "iheart": 5531, "icon": "📻", "color": "#38bdf8", "country": "US", "city": "Houston"},
+    "100.7 WZLX": {"style": "Classic Rock", "station": "WZLX", "socast": None, "orb": None, "iheart": 7730, "icon": "📻", "color": "#c084fc", "country": "US", "city": "Boston"},
+    "102.9 MGK": {"style": "Classic Rock", "station": "WMGK", "socast": None, "orb": None, "iheart": 5297, "icon": "📻", "color": "#fda4af", "country": "US", "city": "Philadelphia"},
+    "102.3 WBAB": {"style": "Classic Rock", "station": "WBAB", "socast": None, "orb": None, "iheart": 5901, "icon": "📻", "color": "#86efac", "country": "US", "city": "Long Island"},
+    "102.5 KZOK": {"style": "Classic Rock", "station": "KZOK", "socast": None, "orb": None, "iheart": 7787, "icon": "📻", "color": "#fcd34d", "country": "US", "city": "Seattle"},
+    "92 KQRS": {"style": "Classic Rock", "station": "KQRS", "socast": None, "orb": None, "iheart": 5341, "icon": "📻", "color": "#93c5fd", "country": "US", "city": "Minneapolis"},
+    "98 Rock": {"style": "Rock", "station": "WIYY", "socast": None, "orb": None, "iheart": 12204, "icon": "📻", "color": "#f9a8d4", "country": "US", "city": "Baltimore"},
+    "93XRT": {"style": "Alternative", "station": "WXRT", "socast": None, "orb": None, "iheart": 10844, "icon": "📻", "color": "#5eead4", "country": "US", "city": "Chicago"},
+    "89.3 The Current": {"style": "Indie / Public", "station": "KCMP", "socast": None, "orb": None, "iheart": 6291, "icon": "📻", "color": "#d8b4fe", "country": "US", "city": "Minneapolis"},
+    "KSHE 95": {"style": "Classic Rock", "station": "KSHE", "socast": None, "orb": "us/kshe", "icon": "🐷", "color": "#ef4444", "country": "US", "city": "St. Louis"},
 }
-# USA, asked for but OnlineRadioBox's playlist is empty (mostly iHeart / Audacy stations): WLTW, KOST, WBEB, KOIT,
-# WASH, KRWM, WLYF, WHTZ, KIIS, WBBM, WHYI, KRBE, WXKS, WIOQ, KHKS, WKQI, WAXQ, WMMR, WRIF, WDRV, WZLX
+# Canada, asked for but no readable public playlist (missing or empty on OnlineRadioBox): CFNY (The Edge), CFMI (Rock 101),
+# CIRK (K-97), CHFI, CKIS (KiSS 92.5), CKBE (The Beat), CKOI, CITE (Rouge FM), CFGL (Rythme), CHOI (Radio X)
+# USA, asked for but no readable public playlist (not on iHeart, empty on OnlineRadioBox): KRWM, WDRV, KUPD, WNYL
 # asked for, but no public playlist we can read (OnlineRadioBox has only their live stream): KiSS 92.5 (CKIS),
 # Jack FM (CJAX), Moose FM (moose1065), C95 (CFMC), Z99, The Eagle (CKLR)
 
 
 _NOISE = re.compile(r"black friday|cyber monday|boxing day sale|\bon sale\b|shop canadian|shop local|\bsponsored\b|commercial break|"
                     r"\bpromo\b|station id|\bjingle\b|mcdonald'?s|money mart|cabela'?s|ozoon|fan days|today'?s best music|"
-                    r"\bcontest\b|advertis|^ad break$|traffic and weather|\bnews update\b", re.I)
+                    r"\bcontest\b|advertis|^ad break$|traffic and weather|\bnews update\b|legal id|\bimaging\b|music intro|\bID V\d|"
+                    r"\bsweeper\b|\bliner\b|\bbumper\b", re.I)
 # (words like save / shop / news / traffic are in real song titles and band names: the rule "one station airs it
 #  more than 12 times a day" in radio_views catches the rest of the ads and IDs)
 
@@ -183,12 +218,23 @@ def is_noise(title, artist, show=None):
     return bool(_NOISE.search(t) or _NOISE.search(a))
 
 
-def station_day(name, day_offset=0):
-    """One station's plays for a day (0 = today, 1 = yesterday …): its own SoCast history first, OnlineRadioBox if not."""
+def artist_tag(artist):
+    """The main artist, folded ("The Beaches feat. X" → "beaches"): how a play's artist is matched across stations."""
+    a = re.split(r",| & | feat\.? | ft\.? | featuring | x | with ", str(artist or ""), flags=re.I)[0].lower().strip()
+    a = re.sub(r"^the ", "", a)
+    return re.sub(r"[^a-z0-9]+", "", a)
+
+
+def station_day(name, day_offset=0, known=None):
+    """One station's plays for a day (0 = today, 1 = yesterday …): its own SoCast history, iHeartRadio (ingest/radio/iheart.py)
+    and / or OnlineRadioBox, merged."""
     cfg = STATIONS[name]
     plays = []
     if cfg.get("socast"):
         plays = rip_indie88_socast(-day_offset, site=cfg["socast"][0], player=cfg["socast"][1], album=f"{name} Broadcast")
+    if cfg.get("iheart"):                                   # iHeartRadio's own recently-played list
+        from ingest.radio import iheart
+        plays = iheart.day(cfg["iheart"], day_offset, album=f"{name} Broadcast")
     if cfg.get("orb"):                                      # both sources together: each fills the other's gaps
         seen = {play_key(name, p["play_date"], p["hour_played"], p["song_title"], p["artist"], p.get("broadcast_epoch")) for p in plays}
         for p in rip_onlineradiobox_day(day_offset, slug=cfg["orb"], album=f"{name} Broadcast"):
@@ -197,6 +243,8 @@ def station_day(name, day_offset=0):
                 seen.add(k); plays.append(p)
     plays = [p for p in plays if norm_hour(p.get("hour_played"), p.get("broadcast_epoch"))   # "Live" (still playing) comes back with its time
              and not is_noise(p.get("song_title"), p.get("artist"), name)]                    # ads and station IDs aren't songs
+    if cfg.get("ads_in_log") and known:                     # this log lists its ads too (advertiser as "artist"): keep a play
+        plays = [p for p in plays if artist_tag(p.get("artist")) in known]   # only when the artist airs elsewhere / is in the library
     for p in plays:
         p["show_name"], p["station"] = name, cfg["station"]
     return plays
@@ -285,6 +333,8 @@ def rip_onlineradiobox_day(day_offset: int = 0, slug: str = "cind", album: str =
                         parts = raw_text.split('-', 1)
                         artist = parts[0].strip()
                         title = parts[1].strip()
+                        if artist.strip(". -") == "" and " - " in title:      # ". - Beastie Boys - Sabotage" (CFOX writes some that way)
+                            artist, title = [x.strip() for x in title.split(" - ", 1)]
                         if "commercial" in artist.lower():
                             continue
                         extracted.append({

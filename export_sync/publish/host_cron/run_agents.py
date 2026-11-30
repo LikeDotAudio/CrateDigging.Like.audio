@@ -182,10 +182,22 @@ def run_radio(lines, conn, days=2):
                 lines.append(f"✗ radio {show} {day}: {str(e)[:100]}")
             time.sleep(1)
     from process.text_case import smart_title
+    known = None                                                 # artists heard elsewhere or in the library (CFOX lists its ads too)
+    try:
+        conn.ping(reconnect=True)
+        with conn.cursor() as cur:
+            ads = [k for k, v in rf.STATIONS.items() if v.get("ads_in_log")]
+            cur.execute("SELECT DISTINCT artist FROM radio_plays WHERE play_date > CURDATE() - INTERVAL 180 DAY"
+                        + (" AND show_name NOT IN (" + ",".join(["%s"] * len(ads)) + ")" if ads else ""), ads)
+            known = {rf.artist_tag(r[0] if not isinstance(r, dict) else r["artist"]) for r in cur.fetchall()}
+            cur.execute("SELECT DISTINCT artist FROM songs")
+            known |= {rf.artist_tag(r[0] if not isinstance(r, dict) else r["artist"]) for r in cur.fetchall()}
+    except Exception as e:
+        lines.append(f"· radio: known artists: {str(e)[:80]}")
     for name in rf.STATIONS:                                     # Indie88, Boom 97.3, Q107, CHUM 104.5, QC Indie, Rock 102 …
         for off in range(days):
             try:
-                plays = rf.station_day(name, off)
+                plays = rf.station_day(name, off, known=known)
             except Exception as e:
                 lines.append(f"✗ radio {name}: {str(e)[:100]}")
                 continue
