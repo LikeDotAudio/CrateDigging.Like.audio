@@ -433,7 +433,7 @@ def start_crawler_route():
     from functions.core.crawler_supervisor import _pid_alive
     if _pid_alive(os.path.join(APP_DIR, "mb_crawler.pid")):     # one crawler only
         return jsonify({"status": "already running"})
-    script = os.path.join(APP_DIR, "start_mb_crawler.sh")
+    script = os.path.join(APP_DIR, "scripts", "start_mb_crawler.sh")
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return jsonify({"status": "started"})
@@ -441,7 +441,7 @@ def start_crawler_route():
 @app.route('/api/musicbrainz/stop_crawler', methods=['POST'])
 def stop_crawler_route():
     import subprocess
-    script = os.path.join(APP_DIR, "stop_mb_crawler.sh")
+    script = os.path.join(APP_DIR, "scripts", "stop_mb_crawler.sh")
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return jsonify({"status": "stopped"})
@@ -668,7 +668,7 @@ def get_worker_status():
 
 @app.route('/api/queue/start_worker', methods=['POST'])
 def start_worker():
-    script = os.path.join(APP_DIR, "start_worker.sh")
+    script = os.path.join(APP_DIR, "scripts", "start_worker.sh")
     import subprocess
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -676,7 +676,7 @@ def start_worker():
 
 @app.route('/api/queue/stop_worker', methods=['POST'])
 def stop_worker():
-    script = os.path.join(APP_DIR, "stop_worker.sh")
+    script = os.path.join(APP_DIR, "scripts", "stop_worker.sh")
     import subprocess
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -2150,5 +2150,5 @@ if __name__ == '__main__':
     print(f"CrateDigging.Like.audio — INTERACTIVE MUSIC PLATFORM")
     print(f"Open your browser at: http://localhost:{port}")
     print(f"============================================================\n")
-    # B-01: loopback only by default; CRATE_HOST=0.0.0.0 ./start_web_app.sh opens it to the LAN
+    # B-01: loopback only by default; CRATE_HOST=0.0.0.0 scripts/start_web_app.sh opens it to the LAN
     app.run(host=os.environ.get('CRATE_HOST', '127.0.0.1'), port=port, debug=False)

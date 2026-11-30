@@ -24,7 +24,7 @@ dirs=(
 for d in "${dirs[@]}"; do
     if [ -d "$d" ]; then
         echo "[$(date)] Starting batch on: $d"
-        python3 -u "$PROJECT_ROOT/batch_generate_sidecars.py" "$d"
+        python3 -u "$PROJECT_ROOT/functions/enrichment/batch_generate_sidecars.py" "$d"
     fi
 done
 

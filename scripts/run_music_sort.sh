@@ -12,4 +12,4 @@ HDD_INDEX="/home/anthony/Music/FROM HDD.json"
 OUTPUT_DIR="$SCRIPT_DIR"
 
 echo "Running Music Sort Comparison Engine..."
-python3 "$PROJECT_ROOT/music_sort_engine.py" "$GDRIVE_INDEX" "$HDD_INDEX" "$OUTPUT_DIR"
+python3 "$PROJECT_ROOT/functions/pipeline/music_sort_engine.py" "$GDRIVE_INDEX" "$HDD_INDEX" "$OUTPUT_DIR"

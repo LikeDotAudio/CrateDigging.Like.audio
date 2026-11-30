@@ -1,1 +1,0 @@
-functions/enrichment/batch_generate_sidecars.py

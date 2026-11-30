@@ -1,1 +1,0 @@
-functions/pipeline/generate_manifest_md.py

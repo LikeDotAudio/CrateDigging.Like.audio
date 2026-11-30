@@ -14,6 +14,6 @@ if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
 fi
 
 echo "Starting Music Pipeline Worker in background..."
-nohup python3 -u "$PROJECT_ROOT/music_pipeline_worker.py" --loop > "$LOG_FILE" 2>&1 &
+nohup python3 -u "$PROJECT_ROOT/functions/pipeline/music_pipeline_worker.py" --loop > "$LOG_FILE" 2>&1 &
 echo $! > "$PID_FILE"
 echo "Worker started with PID $(cat "$PID_FILE"). Logs: $LOG_FILE"

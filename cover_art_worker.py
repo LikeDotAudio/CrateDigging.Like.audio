@@ -1,1 +1,0 @@
-functions/cratedigging/cover_art_worker.py

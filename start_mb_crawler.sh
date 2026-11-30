@@ -1,1 +1,0 @@
-scripts/start_mb_crawler.sh

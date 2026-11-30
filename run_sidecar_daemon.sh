@@ -1,1 +1,0 @@
-scripts/run_sidecar_daemon.sh

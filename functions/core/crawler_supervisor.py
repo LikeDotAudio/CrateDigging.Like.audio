@@ -30,7 +30,7 @@ def check_once(app_dir, logger=None):
     st = mb_library_crawler.get_crawler_status()
     if st.get("running") or not _work_pending(st):
         return False
-    script = os.path.join(app_dir, "start_mb_crawler.sh")
+    script = os.path.join(app_dir, "scripts", "start_mb_crawler.sh")
     if not os.path.exists(script):
         return False
     # the script nohup/setsid's the crawler and returns at once; timeout so a stuck script can't wedge us

@@ -1,1 +1,0 @@
-functions/cratedigging/artwork_manager.py

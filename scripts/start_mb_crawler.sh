@@ -14,6 +14,6 @@ if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
 fi
 
 echo "Starting MusicBrainz Full Library Background Crawler at 1 req/sec..."
-nohup setsid python3 -u "$PROJECT_ROOT/mb_library_crawler.py" --run </dev/null > "$LOG_FILE" 2>&1 &
+nohup setsid python3 -u "$PROJECT_ROOT/functions/enrichment/mb_library_crawler.py" --run </dev/null > "$LOG_FILE" 2>&1 &
 echo $! > "$PID_FILE"
 echo "Crawler started with PID $(cat "$PID_FILE"). Logs: $LOG_FILE"
