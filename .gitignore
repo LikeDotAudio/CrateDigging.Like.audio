@@ -67,3 +67,4 @@ export_sync/publish/**/__pycache__/
 /data/archives/*.gz
 /data/hosted_listen_queue.jsonl*
 /data/online_playlists_hidden.json
+/node_modules
