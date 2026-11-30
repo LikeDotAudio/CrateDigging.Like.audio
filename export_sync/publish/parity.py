@@ -264,8 +264,8 @@ def _main():
             a = sorted((x["key"], x["mask"], x["n_wins"]) for x in h["artists"]); b = sorted((x["key"], x["mask"], x["n_wins"]) for x in s_.get("artists", []))
             ok, why = a == b, f"artists home {len(a)} · site {len(b)}"
         else:
-            a = sorted((w["category"], w.get("year"), w["title"] or "", w["artist"] or "", w.get("result")) for w in h.get("wins", []))
-            b = sorted((w["category"], w.get("year"), w["title"] or "", w["artist"] or "", w.get("result")) for w in s_.get("wins", []))
+            a = sorted((w["category"] or "", w.get("year") or 0, w["title"] or "", w["artist"] or "", w.get("result") or "") for w in h.get("wins", []))
+            b = sorted((w["category"] or "", w.get("year") or 0, w["title"] or "", w["artist"] or "", w.get("result") or "") for w in s_.get("wins", []))
             ok, why = a == b, f"rows home {len(a)} · site {len(b)}"
         (same if ok else diff).append(item if ok else dict(item, why=why))
 

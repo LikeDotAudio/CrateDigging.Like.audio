@@ -291,6 +291,7 @@ function switchTab(tab, btnEl, updateUrl = true) {
     } else if (tab === 'genre_playlists') {
         loadGenrePlaylistsData();
     } else if (tab === 'cbc_playlogs') {
+        if (window.loadRadioPrune) loadRadioPrune();
         loadCbcPlaylogsSummary();
         loadCbcPlaylogTracks(1);
     } else if (tab === 'artwork') {

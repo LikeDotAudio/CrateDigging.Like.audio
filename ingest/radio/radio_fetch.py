@@ -215,6 +215,9 @@ def is_noise(title, artist, show=None):
         return True
     if show and (show.lower() in a.lower() or show.lower() in t.lower()):
         return True
+    cfg = STATIONS.get(show) if show else None                # the station itself as the "artist": its IDs and ads ("Kosi")
+    if cfg and artist_tag(a) in {artist_tag(cfg.get("call") or ""), artist_tag(cfg.get("station") or "")} - {""}:
+        return True
     return bool(_NOISE.search(t) or _NOISE.search(a))
 
 

@@ -320,3 +320,10 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .rw-years { font-size: .75rem; color: var(--text-secondary); margin-left: auto; }
 .rw-years b { color: #facc15; font-family: var(--font-mono); }
 .rw-years small { color: var(--text-muted); }
+
+/* 🧹 radio prune banner (Radio Playlogs) */
+.radio-prune { border: 1px solid #f4902c; background: rgba(244,144,44,.08); border-radius: 8px; padding: .7rem .9rem; margin: 0 0 1rem; display: grid; gap: .35rem; }
+.radio-prune .rp-t { font-weight: 800; color: #f4902c; }
+.radio-prune .rp-d { font-size: .82rem; color: var(--text-secondary); }
+.radio-prune .rp-b { display: flex; gap: .4rem; }
+.radio-prune .rp-ok { background: #f4902c; border-color: #c2410c; color: #000; font-weight: 800; }

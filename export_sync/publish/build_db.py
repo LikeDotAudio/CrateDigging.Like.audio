@@ -42,6 +42,15 @@ LOC = {0: "", 1: "this computer", 2: "Google Drive", 3: "both"}
 RADIO = ("radio_plays", ["play_key VARCHAR(40) PRIMARY KEY", "station TEXT", "show_name TEXT", "play_date TEXT", "hour_played TEXT", "title TEXT",
                          "artist TEXT", "album TEXT", "is_cancon INTEGER", "broadcast_epoch DOUBLE", "in_library INTEGER", "local_path TEXT", "drive_id TEXT"])
 
+# every song heard on the radio and how many times (storage/radio_counts.py); outlives the 4-week prune of radio_plays
+RADIO_COUNTS = ("radio_song_counts", ["song_key VARCHAR(255) PRIMARY KEY", "artist TEXT", "title TEXT", "plays BIGINT"])
+
+
+def radio_count_rows():
+    from storage.db_pg import query_all
+    return [(r["song_key"][:255], r["artist"], r["title"], int(r["plays"]))
+            for r in query_all("SELECT song_key, artist, title, plays FROM cratedigging.radio_song_counts", as_dict=True)]
+
 
 def playlist_rows(songs):
     """Your YouTube playlists, the crates pushed to YouTube and 👍 Liked Music — names, links, tracks (read-only copy;
@@ -474,6 +483,11 @@ def main():
     extra, schema = {}, list(SCHEMA)
     if radio:
         extra["radio_plays"] = radio; schema.append(RADIO)
+        try:
+            extra["radio_song_counts"] = radio_count_rows(); schema.append(RADIO_COUNTS)
+            print(f"  radio song counters: {len(extra['radio_song_counts']):,} songs (hosted database only)")
+        except Exception as e:
+            print(f"⚠ radio counters not exported: {e}")
     app = app_rows()
     if app:
         extra["app_rows"], extra["app_view"] = app; schema += [APP_ROWS, APP_VIEW]

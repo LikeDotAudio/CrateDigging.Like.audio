@@ -220,9 +220,26 @@ def run_radio(lines, conn, days=2):
         if not cur.fetchone():
             lines.append("· radio: the hosted database has no radio table yet (publish once from home)")
             return
+        keyed = [(rf.play_key(r[1], r[2], r[3], r[4], r[5], r[8]), *r) for r in rows]
+        have = set()                                         # which of these plays are new: only those add to the counters
+        for i in range(0, len(keyed), 500):
+            ks = [k[0] for k in keyed[i:i + 500]]
+            cur.execute("SELECT play_key FROM radio_plays WHERE play_key IN (" + ",".join(["%s"] * len(ks)) + ")", ks)
+            have |= {(x[0] if not isinstance(x, dict) else x["play_key"]) for x in cur.fetchall()}
         n = cur.executemany("INSERT IGNORE INTO radio_plays (play_key, station, show_name, play_date, hour_played, title, artist, album, "
-                            "is_cancon, broadcast_epoch, in_library) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0)",
-                            [(rf.play_key(r[1], r[2], r[3], r[4], r[5], r[8]), *r) for r in rows])
+                            "is_cancon, broadcast_epoch, in_library) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0)", keyed)
+        new = {}                                             # song → its new plays (artist + title, like the home counters)
+        for k in keyed:
+            if k[0] in have or not (k[6] or "").strip() or not (k[5] or "").strip():
+                continue
+            have.add(k[0])
+            sk = f"{k[6].strip().lower()}|{k[5].strip().lower()}"[:255]
+            a = new.setdefault(sk, [k[6], k[5], 0]); a[2] += 1
+        cur.execute("SHOW TABLES LIKE 'radio_song_counts'")
+        if new and cur.fetchone():
+            cur.executemany("INSERT INTO radio_song_counts (song_key, artist, title, plays) VALUES (%s,%s,%s,%s) "
+                            "ON DUPLICATE KEY UPDATE plays = plays + VALUES(plays)", [(sk, a, t, c) for sk, (a, t, c) in new.items()])
+            lines.append(f"✓ radio counters: +{sum(v[2] for v in new.values())} plays on {len(new)} songs")
         since = (today - datetime.timedelta(days=days)).isoformat()
         cur.execute("UPDATE radio_plays r JOIN songs s ON LOWER(s.title) = LOWER(r.title) AND LOWER(s.artist) = LOWER(r.artist) "
                     "SET r.in_library = 1, r.local_path = s.local_path, r.drive_id = s.drive_id WHERE r.play_date >= %s AND r.in_library = 0", (since,))

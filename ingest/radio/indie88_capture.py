@@ -254,6 +254,12 @@ def _daily_scheduler_loop():
             # Rip today's live playlogs and recent offsets
             execute_full_rip(days=2)
             capture_stations(days=2)
+            try:                                           # every 4 weeks: a prune of the play log, for a person to approve
+                from storage import radio_counts
+                if radio_counts.propose_if_due():
+                    logger.info("radio prune proposed — waiting for approval (Radio Playlogs)")
+            except Exception as e:
+                logger.warning(f"radio prune check: {e}")
         except Exception as e:
             logger.error(f"Error in daily scheduler: {e}")
         # Sleep 4 hours between checks

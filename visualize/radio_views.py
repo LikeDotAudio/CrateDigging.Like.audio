@@ -225,6 +225,18 @@ def api_weave():
                     "plays": plays, "truncated": len(rows) > 40000})
 
 
+@bp.route("/api/radio/prune", methods=["GET", "POST"])
+def api_prune():
+    """GET: the play counters and any prune waiting for a person. POST {id, approve: true|false}: that person's answer."""
+    from storage import radio_counts as rc
+    if request.method == "GET":
+        return jsonify(rc.status())
+    d = request.get_json(silent=True) or {}
+    if not d.get("id"):
+        return jsonify({"error": "id required"}), 400
+    return jsonify(rc.decide(int(d["id"]), bool(d.get("approve"))))
+
+
 @bp.route("/api/radio/years", methods=["POST"])
 def api_years():
     """Release years for songs ({items: [{artist, title}]}) — the recording's first release, from the MusicBrainz data kept
