@@ -312,3 +312,8 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .rw-type input { accent-color: #f4902c; }
 .rw-type span { flex: 1; }
 .rw-type small { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+
+/* Radio Weaver: the lanes scroll on their own, so the toolbar and the Top table below stay in reach */
+#radioWeaverSection .rw-wrap { max-height: 62vh; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #f4902c55 transparent; }
+#radioWeaverSection .rw-wrap::-webkit-scrollbar { width: 9px; }
+#radioWeaverSection .rw-wrap::-webkit-scrollbar-thumb { background: #f4902c55; border-radius: 5px; }

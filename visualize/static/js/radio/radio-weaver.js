@@ -296,8 +296,16 @@
 
     function wire() {
         const cv = $('rwCanvas');
-        cv.addEventListener('wheel', ev => {                   // zoom around the pointer
-            if (!view) return; ev.preventDefault();
+        cv.addEventListener('wheel', ev => {                   // Ctrl / ⌘ / Shift + wheel zooms around the pointer; the plain wheel scrolls the page
+            if (!view) return;
+            if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
+                if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {  // a sideways trackpad swipe pans the time
+                    ev.preventDefault(); const ms = ev.deltaX / (cv.getBoundingClientRect().width - LABEL - 8) * (view[1] - view[0]);
+                    view = [view[0] + ms, view[1] + ms]; rwDraw();
+                }
+                return;
+            }
+            ev.preventDefault();
             const r = cv.getBoundingClientRect(), f = Math.min(1, Math.max(0, (ev.clientX - r.left - LABEL) / (r.width - LABEL - 8)));
             const t = view[0] + f * (view[1] - view[0]), z = ev.deltaY > 0 ? 1.25 : 0.8;
             const span = Math.max(20 * 60e3, Math.min((view[1] - view[0]) * z, 400 * 864e5));
