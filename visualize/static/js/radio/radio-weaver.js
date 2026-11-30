@@ -6,14 +6,34 @@
     const $ = id => document.getElementById(id);
     const esc = s => (window.escapeHtml ? escapeHtml(s ?? '') : String(s ?? ''));
     const COL = ['#f4902c', '#38bdf8', '#a78bfa', '#34d399', '#f472b6', '#facc15', '#f87171', '#22d3ee', '#c084fc', '#4ade80', '#fb923c', '#60a5fa', '#e879f9', '#a3e635', '#94a3b8', '#fda4af'];
-    const LANE = 30, RULER = 30, LABEL = 120, CLIP_MS = 3.5 * 60e3, GAP = 18;   // GAP: the labelled space above each style group
+    const LANE = 21, RULER = 30, LABEL = 120, CLIP_MS = 3.5 * 60e3, GAP = 15;   // GAP: the labelled space above each style group
     const STYLES = ['Alternative', 'Rock', 'Classic Rock', 'Classic Hits', 'Pop / CHR', 'Hot AC', 'AC', 'Indie / Public', ''];
     let styleOf = {};
-    // the top of lane i (of the shown lanes): every new style starts with a labelled gap
+    const HID = 12;                                          // a switched-off lane folds to a thin row (its name stays: click to show it again)
+    const LH = l => (on || []).includes(l) ? LANE : HID;
+    const newStyle = (shown, j) => j === 0 || styleOf[shown[j]] !== styleOf[shown[j - 1]];
+    // the top of lane i: the heights above it, and a labelled gap where each style starts
     function LY(i, shown) {
-        let g = 0;
-        for (let j = 0; j <= Math.min(i, shown.length - 1); j++) if (j === 0 || styleOf[shown[j]] !== styleOf[shown[j - 1]]) g++;
-        return RULER + i * LANE + g * GAP;
+        let y = RULER;
+        for (let j = 0; j <= Math.min(i, shown.length - 1); j++) { if (newStyle(shown, j)) y += GAP; if (j < i) y += LH(shown[j]); }
+        return y;
+    }
+    // the lane names are the show / hide switches (one lane, or a whole style by its label)
+    function toggleLanes(names) {
+        const all = names.every(n => on.includes(n));
+        on = all ? on.filter(x => !names.includes(x)) : [...new Set([...on, ...names])];
+        on = lanes.filter(l => on.includes(l));
+        if (window.ViewUrl) ViewUrl.set(TAB(), { sets: on.length === lanes.length ? '' : on.join(',') });
+        renderSets(); if (topOn) buildTop(); rwDraw();
+    }
+    function labelAt(mx, my) {                                // a lane name or a style label under the pointer (left column)
+        if (mx > LABEL) return null;
+        for (let j = 0; j < lanes.length; j++) {
+            const y = LY(j, lanes);
+            if (newStyle(lanes, j) && my >= y - GAP && my < y) return { style: styleOf[lanes[j]] || '' };
+            if (my >= y && my < y + LH(lanes[j])) return { lane: lanes[j] };
+        }
+        return null;
     }
     let tl = null, data = null, lanes = [], on = null, view = null, hover = null, loading = 0;
     let topOn = true, top = [], topHover = null;              // the Top list is on by default (the button turns it off)
@@ -96,8 +116,6 @@
     window.rwLoad = async function () {
         const want = (typeof currentTab !== 'undefined' && currentTab === 'radio_weaver_usa') ? 'US' : 'CA';
         if (want !== country) { country = want; on = null; view = null; }       // 🇨🇦 Canada ⇄ 🇺🇸 USA: its own lanes
-        const h = document.querySelector('#radioWeaverSection h2');
-        if (h) h.textContent = country === 'US' ? '🧵 Radio Weaver USA' : '🧵 Radio Weaver Canada';
         if (!tl && window.LogTimeline) {
             const u = window.ViewUrl && ViewUrl.tab() === TAB(), t = new Date();
             const asDate = v => new Date(v.length > 10 ? v : v + 'T00:00');
@@ -134,7 +152,23 @@
         if (!view) rwFit(); else rwDraw();
     };
 
-    function renderSets() {
+    function renderSets() {                                   // Filters ▸ Station types: one checkbox per style (the lane names switch single lanes)
+        const el = $('rwSets'); if (!el || !data) return;
+        const styles = [...new Set(lanes.map(l => styleOf[l] || ''))];
+        el.innerHTML = styles.map(st => {
+            const grp = lanes.filter(l => (styleOf[l] || '') === st), n = grp.filter(l => on.includes(l)).length;
+            return `<label class="rw-type"><input type="checkbox" data-st="${esc(st)}" ${n ? 'checked' : ''}${n && n < grp.length ? ' data-part="1"' : ''}>
+                <span>${esc(st || 'Other')}</span><small>${n}/${grp.length}</small></label>`;
+        }).join('');
+        el.querySelectorAll('input[data-part]').forEach(c => { c.indeterminate = true; });
+        el.querySelectorAll('input').forEach(c => c.onchange = () => {
+            const grp = lanes.filter(l => (styleOf[l] || '') === c.dataset.st);
+            on = c.checked ? [...new Set([...on, ...grp])] : on.filter(x => !grp.includes(x));
+            on = lanes.filter(l => on.includes(l));
+            if (window.ViewUrl) ViewUrl.set(TAB(), { sets: on.length === lanes.length ? '' : on.join(',') });
+            renderSets(); if (topOn) buildTop(); rwDraw();
+        });
+        return;
         $('rwSets').innerHTML = `<span class="wcv-sets-title">Lanes (live stations)</span>` + data.lanes.map((l) => { const i = lanes.indexOf(l.name);
             const sel = on.includes(l.name), c = COL[i % COL.length];
             return `<button class="wcv-set ${sel ? 'on' : ''}" data-k="${esc(l.name)}" style="${sel ? `border-color:${c};color:${c}` : ''}">${sel ? '●' : '○'} ${data.kind[l.name] === 'show' ? '🎙 ' : ''}${esc(l.name)}${l.call ? ` <span class="rw-call">${esc(l.call)}</span>` : ''} <small>${l.plays.toLocaleString()}</small></button>`;
@@ -156,8 +190,8 @@
     };
 
     function layout() {
-        const cv = $('rwCanvas'), shownLanes = lanes.filter(l => on.includes(l));
-        const W = cv.parentElement.clientWidth || 1000, H = (shownLanes.length ? LY(shownLanes.length - 1, shownLanes) + LANE : RULER) + 8;
+        const cv = $('rwCanvas'), shownLanes = lanes.slice();
+        const W = cv.parentElement.clientWidth || 1000, H = (shownLanes.length ? LY(shownLanes.length - 1, shownLanes) + LH(shownLanes[shownLanes.length - 1]) : RULER) + 8;
         const dpr = window.devicePixelRatio || 1;
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {     // only when the size really changes
             cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -198,25 +232,31 @@
         const vis = data.plays.filter(p => p[1] + CLIP_MS >= view[0] && p[1] <= view[1] && on.includes(p[0]));
         shownLanes.forEach((l, i) => {
             const y = LY(i, shownLanes), c = COL[lanes.indexOf(l) % COL.length];
-            if (i === 0 || styleOf[l] !== styleOf[shownLanes[i - 1]]) {          // the style's label, over its group
-                ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '700 9.5px system-ui, sans-serif';
-                ctx.fillText((styleOf[l] || 'Other').toUpperCase(), 6, y - 5);
-                ctx.strokeStyle = 'rgba(244,144,44,.35)'; ctx.beginPath(); ctx.moveTo(6 + ctx.measureText((styleOf[l] || 'Other').toUpperCase()).width + 6, y - 8); ctx.lineTo(W, y - 8); ctx.stroke();
+            if (newStyle(shownLanes, i)) {                                       // the style's label, over its group (a switch for all of it)
+                const grp = shownLanes.filter(x => styleOf[x] === styleOf[l]), gOn = grp.some(x => on.includes(x));
+                ctx.fillStyle = gOn ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.25)'; ctx.font = '700 9.5px system-ui, sans-serif';
+                ctx.fillText((gOn ? '▾ ' : '▸ ') + (styleOf[l] || 'Other').toUpperCase(), 6, y - 4);
+                ctx.strokeStyle = 'rgba(244,144,44,.35)'; ctx.beginPath(); ctx.moveTo(6 + ctx.measureText('▾ ' + (styleOf[l] || 'Other').toUpperCase()).width + 6, y - 7); ctx.lineTo(W, y - 7); ctx.stroke();
             }
-            ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)'; ctx.fillRect(0, y, W, LANE);
-            ctx.fillStyle = c; ctx.font = '700 11px system-ui, sans-serif'; ctx.fillText(l.length > 17 ? l.slice(0, 16) + '…' : l, 6, y + 19);
+            const lit = on.includes(l), nm = l.length > 16 ? l.slice(0, 15) + '…' : l;
+            if (lit) {
+                ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)'; ctx.fillRect(0, y, W, LANE);
+                ctx.fillStyle = c; ctx.font = '700 11px system-ui, sans-serif'; ctx.fillText('● ' + nm, 6, y + LANE / 2 + 4);
+            } else {                                                             // switched off: a thin, dim row
+                ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.font = '9.5px system-ui, sans-serif'; ctx.fillText('○ ' + nm, 6, y + HID / 2 + 3);
+            }
         });
         ctx.font = '10px system-ui, sans-serif';
         const hk = hover && hover.k;
         vis.forEach(p => {
             const i = shownLanes.indexOf(p[0]); if (i < 0) return;
-            const x = X(p[1]), w = Math.max(2, CLIP_MS * pxMs - 1), y = LY(i, shownLanes) + 4, c = COL[lanes.indexOf(p[0]) % COL.length];
+            const x = X(p[1]), w = Math.max(2, CLIP_MS * pxMs - 1), y = LY(i, shownLanes) + 3, c = COL[lanes.indexOf(p[0]) % COL.length];
             const match = q && `${p[2]} ${p[3]}`.toLowerCase().includes(q), lit = hk && p.k === hk;
             ctx.globalAlpha = q && !match ? 0.25 : 1;            // hovering never dims the rest: the song itself lights up
             if (p[5] && !lit) {                                // in the library: an outlined box · missing: a filled clip (they stand out)
-                ctx.strokeStyle = c; ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, Math.max(1, w - 1.2), LANE - 9.2); ctx.lineWidth = 1;
-            } else { ctx.fillStyle = lit ? '#ffffff' : c; ctx.fillRect(x, y, w, LANE - 8); }
-            if (w > 46) { ctx.fillStyle = p[5] && !lit ? c : '#000'; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w - 2, LANE - 8); ctx.clip(); ctx.fillText(`${p[2]} — ${p[3]}`, x + 3, y + 14); ctx.restore(); }
+                ctx.strokeStyle = c; ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, Math.max(1, w - 1.2), LANE - 7.2); ctx.lineWidth = 1;
+            } else { ctx.fillStyle = lit ? '#ffffff' : c; ctx.fillRect(x, y, w, LANE - 6); }
+            if (w > 46) { ctx.fillStyle = p[5] && !lit ? c : '#000'; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w - 2, LANE - 6); ctx.clip(); ctx.fillText(`${p[2]} — ${p[3]}`, x + 3, y + LANE / 2 + 1); ctx.restore(); }
         });
         ctx.globalAlpha = 1;
         if (topOn && top.length) {                             // each top song: its plays joined across the lanes, in its cover's colour
@@ -243,9 +283,10 @@
 
     function at(ev) {                                          // the clip under the pointer (measures only: resizing a canvas wipes it)
         const cv = $('rwCanvas'), r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
-        const shownLanes = lanes.filter(l => on.includes(l));
+        const shownLanes = lanes.slice();
         const X = t => LABEL + (t - view[0]) / (view[1] - view[0]) * (r.width - LABEL - 8);
-        let i = -1; shownLanes.forEach((l, j) => { const y = LY(j, shownLanes); if (my >= y && my < y + LANE) i = j; });
+        if (mx < LABEL) return null;
+        let i = -1; shownLanes.forEach((l, j) => { const y = LY(j, shownLanes); if (on.includes(l) && my >= y && my < y + LANE) i = j; });
         if (i < 0) return null;
         const pxMs = (r.width - LABEL - 8) / (view[1] - view[0]);
         let best = null;
@@ -270,6 +311,7 @@
                 const ms = dx / (cv.getBoundingClientRect().width - LABEL - 8) * (drag.v[1] - drag.v[0]);
                 view = [drag.v[0] - ms, drag.v[1] - ms]; rwDraw(); return;
             }
+            { const r = cv.getBoundingClientRect(); cv.style.cursor = labelAt(ev.clientX - r.left, ev.clientY - r.top) ? 'pointer' : ''; }
             const p = at(ev), tip = $('rwTip');
             if ((p && p.k) !== (hover && hover.k)) { hover = p; rwDraw(); }
             tip.hidden = true;                                 // no floating tooltip: the song lights up on every lane, details on the info line
@@ -280,7 +322,11 @@
         });
         cv.addEventListener('pointerup', ev => {
             const was = drag; drag = null;
-            if (was && !was.moved) { const p = at(ev); if (p && window.openSongCard) openSongCard({ title: p[2], artist: p[3], album: p[4] }); }
+            if (was && !was.moved) {
+                const r = cv.getBoundingClientRect(), lb = labelAt(ev.clientX - r.left, ev.clientY - r.top);
+                if (lb) { toggleLanes(lb.lane ? [lb.lane] : lanes.filter(l => (styleOf[l] || '') === lb.style)); return; }
+                const p = at(ev); if (p && window.openSongCard) openSongCard({ title: p[2], artist: p[3], album: p[4] });
+            }
         });
         cv.addEventListener('pointerleave', () => { $('rwTip').hidden = true; if (hover) { hover = null; rwDraw(); } });
         cv.addEventListener('dblclick', () => rwFit());

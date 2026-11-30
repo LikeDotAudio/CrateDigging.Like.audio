@@ -305,3 +305,10 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .rv-cart.done { border-color: var(--border-color); color: var(--text-muted); cursor: default; background: none; }
 .rv-cart-all { font-size: 0.66rem; text-transform: none; letter-spacing: 0; }
 .rv-have { color: #34d399; font-weight: 700; margin-left: 0.3rem; font-size: 0.8rem; }
+
+/* Radio Weaver ▸ Filters ▸ Station types */
+.rw-type { display: flex; align-items: center; gap: 0.45rem; padding: 0.22rem 0.3rem; font-size: 0.8rem; cursor: pointer; border-radius: 4px; }
+.rw-type:hover { background: rgba(255,255,255,.05); }
+.rw-type input { accent-color: #f4902c; }
+.rw-type span { flex: 1; }
+.rw-type small { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.68rem; }
