@@ -7,9 +7,10 @@
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.45rem 0 .3rem;">
             <button class="btn btn-secondary btn-sm" onclick="rwFit()" title="Ctrl + mouse wheel zooms · drag pans · click a station name to show / hide it">⤢ Whole window</button>
             <button class="btn btn-primary btn-sm" id="rwTopBtn" onclick="rwToggleTop()" title="The most-played songs across the stations, joined in the colours of their covers — click to turn off">🔝 Top</button>
-            <select id="rwTopN" class="search-input" style="width:auto;padding:.15rem .4rem;font-size:.75rem;" onchange="rwTopSize()"><option value="20" selected>20</option><option value="40">40</option></select>
+            <select id="rwTopN" class="search-input" style="width:auto;padding:.15rem .4rem;font-size:.75rem;" onchange="rwTopSize()"><option value="20" selected>20</option><option value="40">40</option><option value="50">50</option></select>
             <button class="btn btn-sm" style="background:#f4902c;border-color:#d97706;color:#000;font-weight:800;" onclick="rwGetTop()" title="Put the Top songs that aren't in your library yet into the Download Cart">⬇ GET top</button>
             <span id="rwInfo" style="font-size:.75rem;color:var(--text-muted);"></span>
+            <span id="rwYears" class="rw-years"></span>
         </div>
         <div id="rwTop" class="rw-top"></div>
         <div id="rwTimeline" title="Drag the handles (or the band) to pick the days — today is on the right"></div>

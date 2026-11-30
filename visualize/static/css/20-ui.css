@@ -317,3 +317,6 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 #radioWeaverSection .rw-wrap { max-height: 62vh; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #f4902c55 transparent; }
 #radioWeaverSection .rw-wrap::-webkit-scrollbar { width: 9px; }
 #radioWeaverSection .rw-wrap::-webkit-scrollbar-thumb { background: #f4902c55; border-radius: 5px; }
+.rw-years { font-size: .75rem; color: var(--text-secondary); margin-left: auto; }
+.rw-years b { color: #facc15; font-family: var(--font-mono); }
+.rw-years small { color: var(--text-muted); }

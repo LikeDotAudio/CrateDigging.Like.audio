@@ -19,7 +19,7 @@ import os
 import re
 
 APP_DIR = config.PROJECT_ROOT
-SEED = os.path.join(APP_DIR, "audible_seed.tsv")
+SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "audible_seed.tsv")   # next to this module
 STORE = os.path.join(APP_DIR, "audible_library.json")
 
 HONORIFICS = r"\b(ph\.?\s?d\.?|m\.?d\.?|dr\.?|prof\.?|rabbi|ma|lcsw|pmp|jr\.?|iii)\b"

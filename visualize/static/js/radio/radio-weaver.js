@@ -45,7 +45,7 @@
         $('rwTopBtn').classList.toggle('btn-primary', topOn); $('rwTopBtn').classList.toggle('btn-secondary', !topOn);
         $('rwTopN').disabled = !topOn;
         $('rwTop').hidden = !topOn;
-        if (topOn) buildTop();
+        if (topOn) buildTop(); else renderYears();
         rwDraw();
     };
     // ⬇ GET top: the Top songs into the Download Cart (the cart skips what is already in the library)
@@ -96,7 +96,17 @@
                 body: JSON.stringify({ items: ask.map(t => ({ artist: t.artist, title: t.title })) }) })
             .then(r => r.json()).then(d => { ask.forEach(t => { t.year = (d.years || {})[`${t.artist}|${t.title}`] || null; }); renderTop(); }).catch(() => {});
     }
+    function renderYears() {                                  // beside the date and time: the Top's average release year
+        const el = $('rwYears'); if (!el) return;
+        const ys = top.filter(t => t.year && /^\d{4}/.test(String(t.year))).map(t => ({ y: parseInt(String(t.year).slice(0, 4), 10), n: t.n }));
+        if (!topOn || !ys.length) { el.textContent = ''; return; }
+        const avg = Math.round(ys.reduce((a, x) => a + x.y, 0) / ys.length);
+        const wavg = Math.round(ys.reduce((a, x) => a + x.y * x.n, 0) / ys.reduce((a, x) => a + x.n, 0));
+        const age = new Date().getFullYear() - avg;
+        el.innerHTML = `📅 Top ${top.length}: average release year <b>${avg}</b> · <b>${wavg}</b> by plays · about ${age} years old <small>(${ys.length} of ${top.length} with a year)</small>`;
+    }
     function renderTop() {
+        renderYears();
         $('rwTop').style.setProperty('--rows', Math.ceil(top.length / 4));        // 4 columns, read down each one
         $('rwTop').innerHTML = `<div class="wcv-key-title">🔝 Top ${top.length} across the stations in this window <small style="text-transform:none;font-weight:400">(most stations first, then most plays · (99)7p·4s = released 1999, 7 plays on 4 stations · number <b style="color:#34d399">green</b> = in your library, <b style="color:#f87171">red</b> = not)</small></div><div class="rw-top-cols">` + top.map((t, i) => `
             <div class="rw-top-row" data-k="${esc(t.k)}"><span class="n ${t.have ? 'have' : 'miss'}" title="${t.have ? 'In your library' : 'Not in your library'}">${i + 1}</span>
