@@ -1,0 +1,211 @@
+<!-- Radio Broadcast Playlogs Section (CBC Music & Indie88 Archive) -->
+<div id="cbcPlaylogsSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <div data-filter-group="Station" style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-sm station-tab-btn" id="btnStationAll" onclick="setPlaylogsStation('ALL')" style="font-weight: 700; background: rgba(244, 144, 44, 0.25); border: 1px solid #f4902c; color: #f4902c; cursor: pointer;">📻 All Broadcasts (373k)</button>
+                    <div class="pl-group-h">🎙 Shows <small>CBC Music programs (not live)</small></div>
+                    <button class="btn btn-sm station-tab-btn" id="btnStationCbc" onclick="setPlaylogsStation('CBC')" style="font-weight: 700; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; cursor: pointer;">🍁 CBC Music (371k)</button>
+                    <div class="cbc-station-shows" data-station="CBC"></div>
+                    <button class="btn btn-sm station-tab-btn" id="btnStationCbcR3" onclick="setPlaylogsStation('CBC_R3')" style="font-weight: 700; background: rgba(6, 182, 212, 0.1); border: 1px solid #06b6d4; color: #06b6d4; cursor: pointer;">🍁 CBC Radio 3 (398)</button>
+                    <div class="cbc-station-shows" data-station="CBC_R3"></div>
+                    <div class="pl-group-h">📡 Stations <small>live play logs</small></div>
+                    <div class="cbc-station-shows" data-station="STATIONS"></div>
+                    <span id="btnStationIndie88" hidden></span>
+                    <span class="status-tag" id="cbcArchiveTag" style="background: rgba(244, 144, 44, 0.2); border: 1px solid #f4902c; color: #f4902c; font-size: 0.75rem;">Connected</span>
+                    <span class="status-tag" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.72rem;">✓ Isolated from Crawler</span>
+                </div>
+                <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: #f4902c;" id="playlogsHeaderTitle">
+                    <span>📻 Radio Playlogs & Stream Archive</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;" id="playlogsHeaderSubtitle">
+                    Curated radio stream archives across broadcast projects (CBC Music, CBC Radio 3, Indie88 88.1 FM, and more). Listen on-demand, add tracks to the player queue, or download offline MP3s into your library.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #06b6d4, #0891b2); font-weight: bold; border: none; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.25);" onclick="openManualCsvModal()" title="Import any external playlog / playlist CSV">
+                    📥 Manual CSV Import
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnPlaylogsRipLive" onclick="triggerPlaylogsRipLive()">
+                    🔄 Rip Today's Live Playlog
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnPlaylogsRipArchive" onclick="triggerPlaylogsRipArchive()">
+                    ⚡ Rip 7-Day Archive
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnCbcImport" onclick="triggerCbcImport()">
+                    📁 Import Drive CSV
+                </button>
+                <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; border: none;" onclick="triggerCbcDownloadShow()">
+                    🛒 Add Filtered Songs to Cart
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="loadCbcPlaylogsSummary(); loadCbcPlaylogTracks(1);">
+                    &#8635; Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Batch Progress Banner for CBC / Indie88 -->
+        <div data-info-below id="cbcBatchProgressBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #f4902c; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span class="status-tag" id="cbcBatchPill" style="font-size: 0.75rem; background: rgba(244, 144, 44, 0.2); border: 1px solid #f4902c; color: #f4902c; animation: pulse 1.5s infinite;">🛒 SENT TO DOWNLOAD CART</span>
+                    <span id="cbcBatchProgressText" style="font-weight: 600; color: #f8fafc; font-size: 0.9rem;">Starting download worker...</span>
+                </div>
+                <span id="cbcBatchCountsText" style="font-family: var(--font-mono); font-size: 0.85rem; color: #f4902c;">0 / 0</span>
+            </div>
+            <div class="progress-bar-bg" style="width: 100%; height: 6px; margin: 0.35rem 0 0.5rem; border-radius: 3px; overflow: hidden; background: #0a0a0d;">
+                <div id="cbcBatchProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #f4902c, #d97706); transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+
+        <!-- Show Quick-Filter Cards (Placed upfront without top redundancy) -->
+        <div id="cbcShowsCardsGrid" style="display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+            <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Filter Controls Bar with Season, Year, Month, Sort, and MAPL filters -->
+        <div data-filter-group="Search &amp; Filters" style="background: rgba(10, 10, 14, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Show:</span>
+                <select id="cbcFilterShow" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="all">All Shows</option>
+                    <option value="Mornings">🌅 Mornings (280)</option>
+                    <option value="Drive">🚗 Drive (259)</option>
+                    <option value="Nightstream">🌙 Nightstream (284)</option>
+                    <option value="After Dark">🌌 After Dark (1051)</option>
+                    <option value="Indie88">🎸 Indie88 (1,100)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Season:</span>
+                <select id="cbcFilterSeason" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="all">All Seasons</option>
+                    <option value="Winter">❄️ Winter</option>
+                    <option value="Spring">🌱 Spring</option>
+                    <option value="Summer">☀️ Summer</option>
+                    <option value="Fall">🍁 Fall</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Year:</span>
+                <select id="cbcFilterYear" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="all">All Years</option>
+                    <!-- years filled by populateCbcYearOptions() in playlogs.js -->
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Month:</span>
+                <select id="cbcFilterMonth" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="all">All Months</option>
+                    <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+                    <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+                    <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+                    <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Sort:</span>
+                <select id="cbcFilterSort" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="date_desc">Play Date (Newest first)</option>
+                    <option value="date_asc">Play Date (Oldest first)</option>
+                    <option value="season">By Season</option>
+                    <option value="month">By Month</option>
+                    <option value="year_desc">By Year</option>
+                    <option value="title_asc">Song Title (A-Z)</option>
+                    <option value="artist_asc">Artist (A-Z)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Per page:</span>
+                <select id="cbcFilterPageSize" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="setCbcPageSize(this.value)">
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="400">400</option>
+                    <option value="1000">1,000</option>
+                    <option value="5000">All (up to 5,000)</option>
+                </select>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" id="btnCbcCanCon" onclick="toggleCbcCanCon()" style="background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.4); color: #f87171; font-weight: 600; padding: 0.3rem 0.6rem; font-size: 0.78rem;" title="Filter Canadian Content / MAPL status">
+                🍁 MAPL / CanCon
+            </button>
+
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Status:</span>
+                <select id="cbcFilterStatus" class="search-input" style="padding: 0.35rem 0.55rem; font-size: 0.8rem; background: #0e0e12;" onchange="applyCbcFilters()">
+                    <option value="all">All Statuses</option>
+                    <option value="downloaded">✓ Offline MP3 Only</option>
+                    <option value="not_downloaded">☁️ Not Downloaded Only</option>
+                    <option value="failed">⚠ Download errors</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.4rem; flex: 1; min-width: 180px;">
+                <input type="text" id="cbcFilterSearch" class="search-input" style="width: 100%; padding: 0.35rem 0.6rem; font-size: 0.8rem;" placeholder="Search artist, title, album, composers..." oninput="debounceCbcSearch()">
+                <label class="chk" title="Stations log their station ID, ads and jingles as if they were songs — hide them"><input type="checkbox" id="cbcHideNoise" checked onchange="applyCbcFilters()"> 🔇 Hide station IDs &amp; ads</label>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" onclick="resetCbcFilters()">Clear</button>
+            <span id="cbcFilterCountDisplay" style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); margin-left: auto;">Showing 0 tracks</span>
+        </div>
+
+        <!-- Tracks Table -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;">Art</th>
+                        <th style="width: 145px;">Crate / Show</th>
+                        <th style="width: 140px;">Date & Season</th>
+                        <th>Song Title (Click for Card)</th>
+                        <th>Artist & Composers</th>
+                        <th>Album</th>
+                        <th style="width: 130px;">Label / Cat#</th>
+                        <th style="width: 75px;">Duration</th>
+                        <th style="width: 105px;">Status</th>
+                        <th style="text-align: right; width: 285px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="cbcTracksTableBody">
+                    <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading broadcast playlogs...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="font-size: 0.8rem; color: var(--text-secondary);" id="cbcPaginationText">Page 1</div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" id="btnCbcPrev" onclick="changeCbcPage(-1)" disabled>← Previous</button>
+                <button class="btn btn-secondary btn-sm" id="btnCbcNext" onclick="changeCbcPage(1)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Metrics Summary Cards (Moved below table for zero redundancy) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Total Playlog Tracks</div>
+                <div id="cbcMetricTotalTracks" style="font-size: 1.35rem; font-weight: 700; color: #f4902c; font-family: var(--font-mono);">-</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Radio Broadcast Shows</div>
+                <div id="cbcMetricTotalShows" style="font-size: 1.35rem; font-weight: 700; color: #38bdf8; font-family: var(--font-mono);">-</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Offline MP3s Downloaded</div>
+                <div id="cbcMetricTotalDownloaded" style="font-size: 1.35rem; font-weight: 700; color: #10b981; font-family: var(--font-mono);">-</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Target Directories</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 0.35rem;" id="cbcTargetDirectoriesLabel">/Music/CBC Playlogs &bull; /Music/Indie88 Playlogs</div>
+            </div>
+        </div>
+    </div>
+</div>

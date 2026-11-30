@@ -1,0 +1,37 @@
+<!-- 3. Last 100 Played History Modal -->
+<div id="playbackHistoryModal" style="display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(2, 2, 4, 0.88); backdrop-filter: blur(10px); align-items: center; justify-content: center; padding: 1.5rem;">
+    <div style="background: #08080c; border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 12px; width: 100%; max-width: 800px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.85);">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #0c0a14; border-bottom: 1px solid rgba(192, 132, 252, 0.3);">
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <span style="font-size: 1.4rem;">📜</span>
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: #c084fc;">Playback History (Last 100 Played)</div>
+                    <div style="font-size: 0.75rem; color: #a1a1aa;">Stored persistently in PostgreSQL with play counters</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="toggleHistoryModal()" style="font-size: 1.5rem; color: #a1a1aa;">&times;</button>
+        </div>
+
+        <!-- Body -->
+        <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1;">
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 48px;">Art</th>
+                            <th>Song Title</th>
+                            <th>Artist</th>
+                            <th style="width: 70px;">Deck</th>
+                            <th style="width: 150px;">Played At</th>
+                            <th style="text-align: right; width: 100px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading playback history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

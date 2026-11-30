@@ -1,0 +1,54 @@
+::selection {
+    background: rgb(244, 144, 44) !important;
+    color: #000000 !important;
+}
+::-moz-selection {
+    background: rgb(244, 144, 44) !important;
+    color: #000000 !important;
+}
+
+:root {
+    --bg-primary: #050507;
+    --bg-secondary: #0b0b0e;
+    --bg-card: #111116;
+    --bg-hover: #191922;
+    --text-primary: #f8fafc;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent-orange: rgb(244, 144, 44);
+    --accent-theme: rgb(244, 144, 44);
+    --accent-theme-glow: rgba(244, 144, 44, 0.45);
+    --accent-blue: rgb(244, 144, 44);
+    --accent-green: #22c55e;
+    --accent-purple: #c084fc;
+    --accent-red: #f87171;
+    --border-color: #202026;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+html, body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.5;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden; /* Prevent window scrollbars completely */
+}

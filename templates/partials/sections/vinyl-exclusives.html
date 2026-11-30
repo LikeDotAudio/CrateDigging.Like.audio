@@ -1,0 +1,101 @@
+<!-- Vinyl Exclusives Section (Physical Vinyl Records NOT in Digital Library) -->
+<div id="vinylExclusivesSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: #fbbf24; margin: 0;">
+                    <span>📀 Undigitized Physical Vinyl Collection</span>
+                    <span class="status-tag status-both" id="veHeaderBadge" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">– Exclusives</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 950px;">
+                    <strong>Analog Exclusives & Acoustic Delta:</strong> Physical 12" LP vinyl albums in your Tower (Shelves 01–08) and Credenza (Shelves 09–16) that have <strong>no digital counterpart</strong> on disk or cloud. These represent unique pressings, rare regional Canadian masterings (Quality Records, GRT, London Records), and analog warmth waiting to be needle-dropped or archived.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <a href="/api/vinyl_exclusives/export_csv" class="btn btn-secondary btn-sm" download="vinyl_exclusives_manifest.csv" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                    📥 Download Needle-Drop Manifest (.csv)
+                </a>
+                <button class="btn btn-primary btn-sm" onclick="loadVinylExclusives()" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700;">
+                    &#8635; Refresh Exclusives
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Telemetry Cards -->
+        <div data-info-below style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Undigitized Vinyl</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #fbbf24;" id="veMetricExclusives">–</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Physical Vinyl</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #f8fafc;" id="veMetricTotal">–</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Digitized / In Library</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #4ade80;" id="veMetricDigitized">–</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Needle-Drop Studio Hours</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="veMetricHours">–</div>
+            </div>
+        </div>
+
+        <!-- Controls: Shelf Filter & Search -->
+        <div data-filter-group="Search &amp; Filters" class="controls-row" style="margin-bottom: 1rem; padding: 0.65rem 1rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <div class="search-box" style="flex: 1; min-width: 250px;">
+                <span class="search-icon">&telrec;</span>
+                <input type="text" id="veSearchInput" class="search-input" placeholder="Search exclusive vinyl by album, artist, label..." oninput="debounceVeSearch()">
+            </div>
+            <select id="veShelfFilter" class="select-filter" onchange="applyVeFilters()" style="width: 170px;">
+                <option value="all">All Shelves (01–16)</option>
+                <option value="Shelf 01">Shelf 01 (Tower 1A)</option>
+                <option value="Shelf 02">Shelf 02 (Tower 1B)</option>
+                <option value="Shelf 03">Shelf 03 (Tower 2A)</option>
+                <option value="Shelf 04">Shelf 04 (Tower 2B)</option>
+                <option value="Shelf 05">Shelf 05 (Tower 3A)</option>
+                <option value="Shelf 06">Shelf 06 (Tower 3B)</option>
+                <option value="Shelf 07">Shelf 07 (Tower 4A)</option>
+                <option value="Shelf 08">Shelf 08 (Tower 4B)</option>
+                <option value="Shelf 09">Shelf 09 (Credenza Top 1)</option>
+                <option value="Shelf 10">Shelf 10 (Credenza Top 2)</option>
+                <option value="Shelf 11">Shelf 11 (Credenza Top 3)</option>
+                <option value="Shelf 12">Shelf 12 (Credenza Top 4)</option>
+                <option value="Shelf 13">Shelf 13 (Credenza Bottom 1)</option>
+                <option value="Shelf 14">Shelf 14 (Credenza Bottom 2)</option>
+                <option value="Shelf 15">Shelf 15 (Credenza Bottom 3)</option>
+                <option value="Shelf 16">Shelf 16 (Credenza Bottom 4)</option>
+            </select>
+            <span id="veCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Loading…</span>
+        </div>
+
+        <!-- Table View -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Artwork</th>
+                        <th>Physical Shelf & Slot</th>
+                        <th>Album Title & Tracks</th>
+                        <th>Artist</th>
+                        <th>Digitize Priority</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="veTableBody">
+                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading undigitized physical vinyl...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+            <span id="vePageInfo">Showing page 1</span>
+            <div style="display: flex; gap: 0.4rem;">
+                <button class="btn btn-secondary btn-sm" id="btnVePrev" onclick="stepVePage(-1)">&larr; Prev</button>
+                <span id="vePageIndicator" style="padding: 0.2rem 0.5rem; font-family: var(--font-mono);">Page 1</span>
+                <button class="btn btn-secondary btn-sm" id="btnVeNext" onclick="stepVePage(1)">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+</div>

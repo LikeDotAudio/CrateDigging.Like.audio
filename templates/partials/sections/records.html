@@ -1,0 +1,131 @@
+<!-- Record Collection Panel (reads every record collection/Shelf NN/shelf.json) -->
+<div id="recordsSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <!-- Header (Title + Summary Badge) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-orange); margin: 0;">
+                    <span>💿 Vinyl Record Collection</span>
+                    <span class="status-tag status-both" id="recordsSummaryBadge">-</span>
+                </h2>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">
+                    Tower Unit (Shelves 01–08) & Credenza Unit (Shelves 09–16). Hover any spine for live cover art & metadata.
+                </span>
+            </div>
+            <div style="display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
+                <button class="btn btn-sm rec-view-btn" id="recViewShelves" onclick="setRecordsView('shelves')">&#9638; Shelf illustration</button>
+                <button class="btn btn-sm rec-view-btn" id="recViewTable" onclick="setRecordsView('table')">&#9776; Table</button>
+                <button class="btn btn-sm rec-view-btn" id="recViewPlan" onclick="setRecordsView('plan')">A&rarr;Z Sort plan</button>
+            </div>
+        </div>
+
+        <!-- 1. TOP OF THE PAGE: Illustrated Shelf Wall (Physical Units) -->
+        <div id="recordsWallWrap" style="margin-bottom: 1rem;">
+            <div id="recordsFocus" style="display: none; margin-bottom: 1rem;"></div>
+            <div id="recordsWall" class="shelf-wall"></div>
+        </div>
+
+        <!-- 2. Controls & Filter Bar (Below Shelves) -->
+        <div data-filter-group="Search &amp; Filters" class="controls-row" style="margin-bottom: 0.85rem; padding: 0.5rem 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div class="search-box" style="flex: 1 1 240px;">
+                <span class="search-icon">&telrec;</span>
+                <input type="text" id="recordsSearchInput" class="search-input" placeholder="Search artist, title, spine text, catalog #, label..." oninput="debounceRecordsSearch()">
+            </div>
+            <select id="recordsShelfFilter" class="search-input" style="width: auto;" onchange="applyRecordsFilter()">
+                <option value="">All shelves</option>
+            </select>
+            <select id="recordsConfFilter" class="search-input" style="width: auto;" onchange="applyRecordsFilter()">
+                <option value="">Any confidence</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="unidentified">Unidentified</option>
+                <option value="edited">Edited by you</option>
+            </select>
+            <label id="recordsRoomLayoutWrap" style="font-size: 0.75rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.35rem;">
+                <select id="recordsRoomLayoutSelect" class="select-filter" style="padding: 0.2rem 0.4rem; font-weight: 500;" onchange="recordsRoomLayoutMode = this.value; renderShelfWall();">
+                    <option value="room" selected>🏢 Physical Units (Tower 2×4 + Credenza 4×2)</option>
+                    <option value="flat">▦ Flat Grid (All Cubbies)</option>
+                </select>
+            </label>
+            <label id="recColsWrap" style="font-size: 0.75rem; color: var(--text-secondary); display: none;">Cubbies per row
+                <select id="recCols" class="select-filter" style="padding: 0.2rem 0.4rem;" onchange="renderShelfWall(); if (recordsView === 'plan') renderSortPlan();">
+                    <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
+                </select>
+            </label>
+            <span id="recordsCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">0 records</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadRecords()">Refresh</button>
+            <span style="display: inline-flex; gap: 0.3rem; align-items: center; font-size: 0.75rem; color: var(--text-muted);">Export
+                <a class="btn btn-secondary btn-sm" href="/api/records/export/xlsx" title="Excel workbook: all records, sorted by artist, shelf summary">XLSX</a>
+                <a class="btn btn-secondary btn-sm" href="/api/records/export/csv">CSV</a>
+                <a class="btn btn-secondary btn-sm" href="/api/records/export/json" title="Every shelf with all fields">JSON</a>
+            </span>
+        </div>
+
+        <!-- Legend & Instructions -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; font-size: 0.72rem; color: var(--text-secondary);">
+            <span><i class="rec-swatch zone-high"></i>High confidence</span>
+            <span><i class="rec-swatch zone-medium"></i>Medium</span>
+            <span><i class="rec-swatch zone-low"></i>Low</span>
+            <span><i class="rec-swatch zone-unid"></i>Unidentified</span>
+            <span><i class="rec-swatch zone-high" style="outline: 2px solid #38bdf8; outline-offset: 1px;"></i>Edited by you</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; box-shadow: 0 0 6px #38bdf8; border: 1px solid #38bdf8; background: #0284c7;"></span> <b>Neon Cyan Glow = MusicBrainz Enriched</b></span>
+            <span style="color: var(--text-muted); margin-left: auto;">Hover a spine to preview artwork & tracks. Click artist to drill down.</span>
+        </div>
+
+        <!-- A-Z re-shelving plan -->
+        <div id="recordsPlanWrap" style="display: none;">
+            <div class="controls-row" style="margin-bottom: 0.75rem; padding: 0.55rem 1rem; flex-wrap: wrap; gap: 0.75rem; font-size: 0.78rem; color: var(--text-secondary);">
+                <label>Cubby capacity
+                    <select id="planCapMode" class="select-filter" style="padding: 0.2rem 0.4rem;" onchange="renderSortPlan()">
+                        <option value="keep" selected>Keep each cubby's current count</option>
+                        <option value="even">Spread evenly over all cubbies</option>
+                        <option value="fixed">Fixed number per cubby</option>
+                    </select>
+                </label>
+                <label id="planCapFixedWrap" style="display: none;">Records per cubby <input type="number" id="planCapFixed" class="search-input" style="width: 70px; padding: 0.2rem 0.4rem;" value="60" min="10" max="200" onchange="renderSortPlan()"></label>
+                <label><input type="checkbox" id="planIgnoreThe" checked onchange="renderSortPlan()"> Ignore "The" / "A" at the start</label>
+                <label><input type="checkbox" id="planUnknownLast" checked onchange="renderSortPlan()"> Unidentified records at the end</label>
+                <span id="planSummary" style="color: var(--text-muted); font-family: var(--font-mono);"></span>
+            </div>
+            <div style="display: flex; gap: 0.9rem; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 0.5rem; flex-wrap: wrap;">
+                <span><i class="rec-swatch" style="background: #22c55e;"></i>Already in the right cubby</span>
+                <span><i class="rec-swatch" style="background: #f59e0b;"></i>Moves to another cubby</span>
+                <span><i class="rec-swatch zone-unid"></i>Unidentified (needs a name before sorting)</span>
+                <span style="color: var(--text-muted);">Sorted by artist, then title. Spines are drawn in their new places.</span>
+            </div>
+            <div id="planWall" class="shelf-wall" style="margin-bottom: 1rem;"></div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>New location</th><th>Artist</th><th>Title</th><th>Currently at</th><th>Move</th></tr></thead>
+                    <tbody id="planTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Table View -->
+        <div class="table-container" id="recordsTableWrap" style="display: none;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Artist</th>
+                        <th>Title</th>
+                        <th>Spine Text (as read)</th>
+                        <th>Catalog # / Label</th>
+                        <th>Confidence</th>
+                        <th>Photo</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- 3. ERRORS & SHELF HEALTH LAST (At the bottom of the page) -->
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;">Shelf Health & Correction Audits (Errors Last)</div>
+            <div id="recordsRedoBanner" style="display: none; margin-bottom: 0.75rem; padding: 0.65rem 1rem; border-radius: 6px; border: 1px solid rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.08); font-size: 0.82rem;"></div>
+            <div id="recordsShelfHealth" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+        </div>
+    </div>
+</div>

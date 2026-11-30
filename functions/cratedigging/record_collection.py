@@ -823,47 +823,17 @@ def download_record_from_youtube():
     clean_title = title.replace("?", "").strip()
     clean_album = album.replace("?", "").strip() or clean_title
 
-    # Target download folder
-    folder_name = clean_artist or "Downloaded Singles"
-    clean_folder = "".join(c for c in folder_name if c.isalnum() or c in " ._-").strip() or "Downloaded Singles"
-    target_dir = os.path.join(DOWNLOADS_DIR, clean_folder)
-    os.makedirs(target_dir, exist_ok=True)
-
-    query = f"ytsearch1:{clean_artist} {clean_title}" if clean_artist else f"ytsearch1:{clean_title}"
-    out_template = os.path.join(target_dir, "%(artist,creator,uploader)s - %(album,playlist_title)s - %(title)s.%(ext)s")
-    archive_file = os.path.join(target_dir, ".download_archive.txt")
-
-    before_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
-
-    cmd = get_ytdlp_cmd() + [
-        "--extract-audio",
-        "--audio-format", "mp3",
-        "--audio-quality", "0",
-        "--add-metadata",
-        "--embed-thumbnail",
-        "-o", out_template,
-        query
-    ]
-
+    # Every download goes through the Download Cart (parallel pool, library add, stack of new records)
+    from functions.enrichment import download_cart
+    ids = download_cart.enqueue([dict(artist=clean_artist, title=clean_title, album=clean_album, reason="Record viewer")])
+    row = download_cart.wait_for(ids, timeout=300)[0]
+    downloaded_file = row.get("result_path")
+    target_dir = os.path.dirname(downloaded_file) if downloaded_file else DOWNLOADS_DIR
     try:
-        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
-        after_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
-        new_files = [os.path.join(target_dir, f) for f in (after_files - before_files) if f.endswith(".mp3")]
-
-        downloaded_file = None
-        if new_files:
-            downloaded_file = new_files[0]
-        else:
-            # Check most recent mp3 in folder
-            recent = [os.path.join(target_dir, f) for f in after_files if f.endswith(".mp3")]
-            if recent:
-                recent.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-                downloaded_file = recent[0]
-
         if not downloaded_file or not os.path.exists(downloaded_file):
             return jsonify({
                 "status": "error",
-                "message": f"Download failed: {proc.stderr[:300] if proc.stderr else 'No file produced'}"
+                "message": f"Download failed: {row.get('error') or 'No file produced'}"
             }), 500
 
         # Generate companion sidecars

@@ -1,0 +1,85 @@
+<!-- Function: Auto-Generated Genre Crates & Cloud Playlists Section -->
+<div id="genrePlaylistsSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: #38bdf8;">
+                    <span>🎧 Auto-Generated Genre Crates & Cloud Playlists</span>
+                    <span class="status-tag status-both" id="genrePlaylistsCountBadge">16 Crates</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; max-width: 900px;">
+                    Smart playlists automatically aggregated across your local lossless/MP3 files, MusicBrainz metadata tags, and YouTube Music cloud storage.
+                    Each crate automatically produces a downloadable <code>.m3u</code> playlist and companion <code>.json</code> manifest in <code>/home/anthony/Music/GENRE PLAYLISTS/</code>.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-primary btn-sm" id="btnGenerateGenrePlaylists" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(244, 144, 44, 0.3);" onclick="triggerGenerateGenrePlaylists()">
+                    ⚡ Generate All Genre Playlists
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="loadGenrePlaylistsData()">
+                    &#8635; Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Banner for Generation -->
+        <div data-info-below id="genreGenerateStatusBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span class="status-tag status-both" id="genreStatusPill" style="font-size: 0.75rem; animation: pulse 1.5s infinite;">● SCANNING</span>
+                    <span id="genreStatusMessage" style="font-weight: 500; color: #f8fafc; font-size: 0.88rem;">Scanning library and generating genre crates...</span>
+                </div>
+                <span id="genreStatusTime" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">-</span>
+            </div>
+        </div>
+
+        <!-- Status Banner for YouTube Crate Push -->
+        <div data-info-below id="youtubePushStatusBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #ef4444; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span class="status-tag status-both" id="ytPushStatusPill" style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; animation: pulse 1.5s infinite;">● SYNCING TO YOUTUBE</span>
+                    <span id="ytPushStatusMessage" style="font-weight: 500; color: #f8fafc; font-size: 0.88rem;">Pushing crate playlists to Google / YouTube Music...</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span id="ytPushStatusCounts" style="font-family: var(--font-mono); font-size: 0.8rem; color: #fca5a5;">0 / 16 Crates</span>
+                    <span id="ytPushStatusTime" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">-</span>
+                </div>
+            </div>
+            <div class="progress-bar-bg" style="height: 5px; margin-top: 0.6rem; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                <div id="ytPushProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+
+        <!-- Metrics Summary Bar -->
+        <div data-info-below style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Genre Crates</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #38bdf8;" id="genreMetricCrates">16</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Tracks</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-green);" id="genreMetricTotalTracks">0</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Local Library Files</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #60a5fa;" id="genreMetricLocalTracks">0</div>
+            </div>
+            <div class="stat-card" style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Cloud / Online Streams</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #c084fc;" id="genreMetricCloudTracks">0</div>
+            </div>
+        </div>
+
+        <!-- Search / Filter Bar -->
+        <div data-filter-group="Search" style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="genreCratesSearchInput" class="search-input" style="flex: 1; min-width: 250px;" placeholder="Filter genre crates by genre name or sample artist..." oninput="filterGenreCrates()">
+            <span id="genreCratesFilterCount" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Showing 16 crates</span>
+        </div>
+
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.8rem;">⬆ Submitting crates to YouTube now lives in <a class="pill-link" style="cursor:pointer;color:#38bdf8;" onclick="switchTab('playlist_sync')">🌐 Online &amp; Streams → 🔄 Playlist Sync</a>.</div>
+        <!-- Genre Crates Cards Grid -->
+        <div id="genreCratesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2rem;">Loading genre crates...</div>
+        </div>
+    </div>
+</div>

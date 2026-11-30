@@ -1,0 +1,14 @@
+<!-- Modal for Lyrics -->
+<div class="modal-overlay" id="lyricsModal">
+    <div class="modal-card" style="max-width: 650px;">
+        <div class="modal-header">
+            <div>
+                <h3 id="lyricsModalTitle" style="font-size: 1.15rem; color: var(--accent-green); font-weight: 600;">Lyrics</h3>
+                <div id="lyricsModalSub" style="font-size: 0.8rem; color: var(--text-secondary);">-</div>
+            </div>
+            <button class="close-btn" onclick="closeLyricsModal()">&times;</button>
+        </div>
+        <div id="lyricsStatusBadge" style="margin-bottom: 0.75rem;"></div>
+        <div id="lyricsContentBox" style="background: var(--bg-primary); padding: 1.25rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.85rem; line-height: 1.7; max-height: 480px; overflow-y: auto; color: #f1f5f9; border: 1px solid var(--border-color); white-space: pre-wrap;"></div>
+    </div>
+</div>

@@ -80,7 +80,7 @@ def get_authenticated_innertube() -> Tuple[requests.Session, Dict[str, Any], Dic
 
         # Prefer live Chrome cookies, fallback to yt_cookies.txt
         ydl_opts = {'quiet': True, 'no_warnings': True}
-        cookie_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yt_cookies.txt")
+        cookie_file = config.YT_COOKIES_FILE   # B-01: kept outside the source tree (mode 600)
         try:
             ydl_opts['cookiesfrombrowser'] = ('chrome',)
             ydl = yt_dlp.YoutubeDL(ydl_opts)

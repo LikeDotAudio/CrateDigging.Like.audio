@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>library.like.audio</title>
+<link rel="stylesheet" href="style.css?v=__BUILD__">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💿%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<aside class="side">
+    <div class="brand"><span class="logo">CrateDigging</span><b>library.like.audio</b></div>
+    <nav class="menu">
+        <a href="#library" data-v="library">🎵 Library</a>
+        <a href="#albums" data-v="albums">💿 Albums</a>
+        <a href="#records" data-v="records">📀 Record Shelves</a>
+        <a href="#charts" data-v="charts">🌍 Charts</a>
+        <a href="#chartsvenn" data-v="chartsvenn">⭕ Charts Venn</a>
+        <a href="#awards" data-v="awards">🏆 Awards</a>
+        <a href="#awardsvenn" data-v="awardsvenn">⭕ Awards Venn</a>
+        <a href="#radio" data-v="radio">📻 Radio Playlists</a>
+        <a href="#playlists" data-v="playlists">▶ YouTube Music Playlists</a>
+    </nav>
+    <a class="dl" href="data/library.db" download title="The whole published library as a SQLite database: songs with local paths and Google Drive links, albums, artists, record shelves, charts, awards">⬇ Database (SQLite)</a>
+    <div id="stats" class="stats">Loading…</div>
+</aside>
+
+<div class="page">
+<main id="v-library">
+    <div class="bar">
+        <input id="q" type="search" placeholder="Search songs, artists, albums…" autocomplete="off">
+        <select id="where">
+            <option value="">Anywhere</option><option value="2">On Google Drive</option><option value="1">On this computer only</option>
+            <option value="3">In both</option><option value="v">📀 On vinyl (record shelves)</option>
+        </select>
+        <select id="cat"><option value="">All categories</option></select>
+        <select id="sort"><option value="added">Newest first</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="album">Album A–Z</option><option value="awards">🏆 Award winners first</option></select>
+        <label class="chk"><input id="aw" type="checkbox"> 🏆 only</label>
+    </div>
+    <div id="count" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Title</th><th>Artist</th><th>Album</th><th class="hide-s">Format</th><th class="hide-s">Where</th><th class="hide-s">Added</th><th>Open</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    <button id="more" class="more" hidden>Show more</button>
+    <p class="foot">☁ opens the file on Google Drive (signed in, with access) · 🏠 opens it in CrateDigging on your own computer (when the app is running) · 📋 copies the local path · no audio is stored on this site.</p>
+</main>
+
+<main id="v-albums" hidden>
+    <div class="bar">
+        <input id="alq" type="search" placeholder="Search albums or artists…" autocomplete="off">
+        <select id="alwhere"><option value="">Anywhere</option><option value="2">On Google Drive</option><option value="1">On this computer</option><option value="v">📀 On vinyl</option></select>
+        <select id="alsort"><option value="artist">Artist A–Z</option><option value="album">Album A–Z</option><option value="songs">Most songs</option><option value="added">Newest first</option></select>
+    </div>
+    <div id="alcount" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Album</th><th>Artist</th><th style="width:4.5rem">Songs</th><th class="hide-s">Where</th><th class="hide-s">Added</th></tr></thead>
+        <tbody id="alrows"></tbody></table></div>
+    <button id="almore" class="more" hidden>Show more</button>
+</main>
+
+<main id="v-records" hidden>
+    <div class="bar"><input id="rq" type="search" placeholder="Search the records…"><select id="rshelf"><option value="">All shelves</option></select></div>
+    <div id="rhead" class="count"></div>
+    <div id="rshelves"></div>
+</main>
+
+<main id="v-charts" hidden>
+    <div class="bar">
+        <select id="chartSel" style="flex:1 1 320px"></select>
+        <input id="cq" type="search" placeholder="Filter this chart…">
+        <label class="chk"><input id="cmiss" type="checkbox"> missing only</label>
+    </div>
+    <div id="chartHead" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th style="width:3rem">#</th><th>Title</th><th>Artist</th><th class="hide-s">Library</th><th>Open</th></tr></thead>
+        <tbody id="chartRows"></tbody></table></div>
+</main>
+
+<main id="v-radio" hidden>
+    <div class="bar">
+        <select id="rShow" style="flex:1 1 220px"></select>
+        <select id="rDay" style="flex:1 1 220px"></select>
+        <input id="rdq" type="search" placeholder="Filter this day…">
+        <label class="chk"><input id="rdmiss" type="checkbox"> missing only</label>
+    </div>
+    <div id="rHead" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th style="width:5.5rem">Time</th><th>Title</th><th>Artist</th><th class="hide-s">Album</th><th class="hide-s">Library</th><th>Open</th></tr></thead>
+        <tbody id="rRows"></tbody></table></div>
+</main>
+
+<main id="v-playlists" hidden>
+    <div class="home-only">🔒 <b>Syncing happens on the home computer only.</b> Pushing crates to YouTube, syncing playlists and liking songs
+        need the owner's YouTube sign-in, which never leaves home — this is the stored copy, refreshed when home syncs.
+        <button class="locked" disabled title="Only on the home computer">⟳ Sync with YouTube — home computer only</button></div>
+    <div class="bar">
+        <select id="plSel" style="flex:1 1 320px"></select>
+        <select id="plKind"><option value="">All playlists</option><option value="crate">Crates on YouTube Music</option><option value="likes">👍 Liked Music</option></select>
+        <input id="plq" type="search" placeholder="Filter this playlist…">
+        <label class="chk"><input id="plmiss" type="checkbox"> missing only</label>
+    </div>
+    <div id="plHead" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th style="width:3rem">#</th><th>Title</th><th>Artist</th><th class="hide-s">Library</th><th>Open</th></tr></thead>
+        <tbody id="plRows"></tbody></table></div>
+</main>
+
+<main id="v-chartsvenn" hidden>
+    <div class="bar">
+        <label class="chk">Positions <select id="cvTop"><option>10</option><option>20</option><option>40</option><option selected>100</option></select></label>
+        <label class="chk">Only charts from <select id="cvRegion"><option value="">the whole world</option></select></label>
+        <label class="chk">Show <select id="cvShow"><option value="cross" selected>crossovers (2+ circles)</option><option value="all">every song</option><option value="missing">missing from my library</option></select></label>
+    </div>
+    <div id="cvSets" class="sets"></div>
+    <div class="stage"><svg id="cvSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg><aside class="key" id="cvKey"></aside></div>
+    <div id="cvLegend" class="count"></div>
+</main>
+
+<main id="v-awards" hidden>
+    <div class="bar">
+        <select id="awFam"></select>
+        <select id="awCat" style="flex:1 1 260px"><option value="">All categories</option></select>
+        <select id="awYear"><option value="">All years</option></select>
+        <select id="awRes"><option value="">Winners & nominees</option><option value="won">🏆 Winners</option><option value="nominated">🎗 Nominees & shortlists</option></select>
+        <input id="aq" type="search" placeholder="Search winners & nominees…">
+    </div>
+    <div id="awHead" class="count"></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th style="width:3.5rem">Year</th><th>Category</th><th>Winner</th><th>Artist</th><th class="hide-s">Library</th><th>Open</th></tr></thead>
+        <tbody id="awRows"></tbody></table></div>
+</main>
+
+<main id="v-awardsvenn" hidden>
+    <div class="bar">
+        <label class="chk">Years <input id="avFrom" type="number" placeholder="from" style="width:5.5rem"> – <input id="avTo" type="number" placeholder="to" style="width:5.5rem"></label>
+        <label class="chk">Show <select id="avShow"><option value="cross" selected>won in 2+ circles</option><option value="all">every artist</option></select></label>
+        <input id="avQ" type="search" placeholder="Category contains…">
+    </div>
+    <div id="avSets" class="sets"></div>
+    <div class="stage"><svg id="avSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg><aside class="key" id="avKey"></aside></div>
+    <div id="avLegend" class="count"></div>
+</main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="venn-kit.js?v=__BUILD__"></script>
+<script src="app.js?v=__BUILD__"></script>
+<script src="charts-awards.js?v=__BUILD__"></script>
+<script src="records-venn.js?v=__BUILD__"></script>
+<script src="cards.js?v=__BUILD__"></script>
+<script src="radio.js?v=__BUILD__"></script>
+<script src="playlists.js?v=__BUILD__"></script>
+</body>
+</html>

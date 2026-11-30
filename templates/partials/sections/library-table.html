@@ -1,0 +1,62 @@
+<!-- Dynamic Content Section -->
+<div data-filter-host id="tableSection">
+    <div data-filter-group="Search &amp; Filters" class="controls-row">
+        <div class="search-box">
+            <span class="search-icon">&telrec;</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by song, artist, album, filename..." oninput="debounceSearch()">
+        </div>
+        
+        <select id="statusFilter" class="select-filter" onchange="applyFilters()">
+            <option value="all">All Presence Statuses</option>
+            <option value="In Both Collections">In Both Collections</option>
+            <option value="Google Drive Only">Google Drive Only</option>
+            <option value="HDD Only">HDD Only</option>
+            <option value="Physical Vinyl (Record Collection)">📦 Physical Vinyl (Record Shelves)</option>
+            <option value="Online Playlist (Google / YouTube)">☁️ Online Playlists (YouTube Music)</option>
+            <option value="CBC Playlog">📻 CBC Radio Playlogs</option>
+        </select>
+
+        <select id="limitFilter" class="select-filter" onchange="applyFilters()">
+            <option value="lazy" selected>Load as you scroll</option>
+            <option value="0">Show all at once</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+            <option value="200">200 per page</option>
+        </select>
+
+        <select id="filterRadioMode" class="select-filter" onchange="applyFilters()" style="background: #0e0e12; border-color: rgba(244, 144, 44, 0.3); color: #f4902c; font-weight: 600;" title="Filter CBC & Radio Broadcast playlogs in core library">
+            <option value="all">📻 All Audio (Incl. Radio)</option>
+            <option value="exclude_radio">🚫 Exclude Radio Playlogs</option>
+            <option value="only_radio">✨ Only Radio Playlogs (CBC / Indie88)</option>
+        </select>
+
+        <select id="addedFilter" class="select-filter" onchange="applyFilters()" title="When the file arrived in your library">
+            <option value="">Added: any time</option>
+            <option value="today">Added today</option>
+            <option value="week">Added this week</option>
+            <option value="month">Added this month</option>
+            <option value="year">Added this year</option>
+        </select>
+
+        <button class="btn btn-secondary btn-sm" onclick="resetFilters()">Reset Filters</button>
+    </div>
+
+    <div data-filter-group="Categories" id="drillBar" class="category-cloud"></div>
+    <div data-filter-into="Categories" id="categoryCloud" class="category-cloud"></div>
+    <div data-filter-alpha id="alphaRail" class="alpha-rail"></div>
+    <div class="table-container">
+        <table class="data-table">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="pagination-bar">
+            <div id="pageInfo">Showing 0 to 0 of 0 items</div>
+            <div class="pagination-btns">
+                <button class="btn btn-secondary btn-sm" id="btnPrev" onclick="changePage(-1)">&larr; Previous</button>
+                <span id="pageIndicator" style="font-family: var(--font-mono); font-size: 0.8rem; margin: 0 0.5rem;">Page 1</span>
+                <button class="btn btn-secondary btn-sm" id="btnNext" onclick="changePage(1)">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+</div>

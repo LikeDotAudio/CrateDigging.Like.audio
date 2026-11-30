@@ -1,0 +1,46 @@
+<!-- Online & Streams: Playlist Sync — every playlist is submitted to YouTube from here -->
+<div id="playlistSyncSection" style="display: none;">
+    <div class="mb-panel" data-filter-host>
+        <h2 style="font-size: 1.25rem; color: #38bdf8; margin-bottom: 0.4rem;">🔄 Playlist Sync</h2>
+        <div data-filter-group="Show" style="display:flex;flex-direction:column;gap:0.3rem;">
+            <input id="scSearch" class="search-input" placeholder="Find a crate…" oninput="loadShowChartCrates()">
+            <select id="scKind" class="search-input" onchange="loadShowChartCrates()">
+                <option value="">All crates</option><option value="Genre">🎧 Genre crates</option><option value="Records">📀 CRATE.RECORDS</option>
+                <option value="Show">📻 Radio shows</option><option value="Chart">📈 Chart years</option>
+            </select>
+            <select id="scPushed" class="search-input" onchange="loadShowChartCrates()">
+                <option value="">Submitted or not</option><option value="yes">✓ On YouTube</option><option value="no">Not submitted yet</option>
+            </select>
+        </div>
+        <!-- Show & Chart crates: CRATE.Show.<show> and CRATE.Chart.<year> -->
+        <div id="scCratesPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                <div></div>
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
+                    <select id="scMax" class="search-input" style="width:auto;padding:0.2rem 0.4rem;font-size:0.72rem;" title="Songs per YouTube playlist">
+                        <option value="100" selected>100 songs / playlist</option>
+                    </select>
+                    <button class="btn btn-secondary btn-sm" onclick="scBuild()" title="Rebuild the Records, Show and Chart crates from the library (no YouTube)">↻ Build / rebuild</button>
+                    <button class="btn btn-primary btn-sm" style="background:#f4902c;border-color:#d97706;color:#000;font-weight:800;" onclick="scSyncAll()"
+                            title="Every crate — genres, CBC shows, Radio 3, the stations, chart years, records: rebuilt when old, then only what is missing is pushed. Finished chart years stay locked until the new year.">⟳ Sync all</button>
+                    <span id="scPlan" style="font-size:0.7rem;color:var(--text-muted);"></span>
+                </div>
+            </div>
+            <div id="scStatus" style="font-size:0.72rem;font-family:var(--font-mono);color:#a78bfa;margin:0.4rem 0;"></div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:0.7rem;">
+                <div class="table-container" style="max-height:calc(100vh - var(--player-h, 96px) - 230px);"><table class="data-table"><thead><tr><th>Crate</th><th>Songs</th><th>Known links</th><th>On disk</th><th>YouTube</th><th>Actions</th></tr></thead>
+                    <tbody id="scBody"><tr><td colspan="6" style="color:var(--text-muted);padding:1rem;text-align:center;">Loading…</td></tr></tbody></table></div>
+                <pre id="scLog" style="background:#06060a;border:1px solid var(--border-color);border-radius:4px;padding:0.4rem;font-size:0.64rem;color:#a1a1aa;max-height:calc(100vh - var(--player-h, 96px) - 230px);overflow:auto;margin:0;white-space:pre-wrap;"></pre>
+            </div>
+        </div>
+
+
+        <p data-info-below style="color: var(--text-secondary); font-size: 0.82rem;">
+            Every playlist is submitted from here: genre crates (CRATE.&lt;Genre&gt;), CRATE.RECORDS (the albums on your shelves), CRATE.Show.&lt;show&gt;
+            (every song a radio show played, most-played first — and whole stations: CBC Music, CBC Radio 3, Indie88) and CRATE.Chart.&lt;year&gt;
+            (every Billboard Hot 100 song of that year, best position first). Crates are built locally from the library; submitting goes to YouTube
+            one request at a time at the Download Cart's gentle pace, uses known links before searching, and adds to the same playlist on later submits
+            (never a duplicate playlist).
+        </p>
+    </div>
+</div>

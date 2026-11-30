@@ -25,8 +25,11 @@ import json
 import sqlite3
 import signal
 import re
+import logging
 import pandas as pd
 from musicbrainz_enricher import MusicBrainzEnricher
+
+logger = logging.getLogger("mb_library_crawler")
 
 BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "musicbrainz_cache.db")
@@ -58,6 +61,29 @@ if threading.current_thread() is threading.main_thread():
         signal.signal(signal.SIGTERM, sig_handler)
     except (ValueError, AttributeError):
         pass
+
+def init_priority_table(db_path=DB_PATH):
+    """Songs someone just opened (song card): the crawler looks them up next, before the catalog order."""
+    with sqlite3.connect(db_path, timeout=60) as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS mb_priority (artist TEXT, title TEXT, album TEXT,
+                        requested_at REAL, PRIMARY KEY (artist, title))""")
+
+
+def request_priority(artist, title, album="", db_path=DB_PATH):
+    init_priority_table(db_path)
+    with sqlite3.connect(db_path, timeout=60) as conn:
+        conn.execute("INSERT OR REPLACE INTO mb_priority VALUES (?,?,?,?)", (artist or "", title or "", album or "", time.time()))
+
+
+def take_priority(db_path=DB_PATH, limit=5):
+    try:
+        with sqlite3.connect(db_path, timeout=10) as conn:
+            rows = conn.execute("SELECT artist, title, album FROM mb_priority ORDER BY requested_at DESC LIMIT ?", (limit,)).fetchall()
+            conn.executemany("DELETE FROM mb_priority WHERE artist = ? AND title = ?", [(r[0], r[1]) for r in rows])
+        return rows
+    except sqlite3.OperationalError:
+        return []
+
 
 def init_analysis_table(db_path=DB_PATH):
     with sqlite3.connect(db_path, timeout=60) as conn:
@@ -183,7 +209,8 @@ def sync_result_to_postgres(artist, title, album, res, err):
                     WHERE query_payload->>'artist' = %s AND query_payload->>'title' = %s;
                 """, (err_msg, artist, title))
     except Exception:
-        pass
+        # Was `pass`: a failing UPDATE (e.g. the missing canonical_title column, D-02) went unnoticed.
+        logger.exception("sync_result_to_postgres failed for %r - %r", artist, title)
 
 def get_crawler_status():
     init_analysis_table()
@@ -303,7 +330,7 @@ def run_crawler():
     start_time = time.time()
     last_save_time = time.time()
 
-    def pending_items():
+    def catalog_items():
         for idx, row in df.iterrows():
             artist = str(row['Artist']).strip()
             title = str(row['Song Title']).strip()
@@ -316,6 +343,20 @@ def run_crawler():
             already_analyzed.add(pair_key)
             already_analyzed.add(norm_key)
             yield artist, title, album
+
+    def pending_items():
+        """Songs asked for from a song card first (mb_priority), then the catalog in order."""
+        init_priority_table()
+        cat = catalog_items()
+        while True:
+            for a, t, al in take_priority():
+                already_analyzed.add(f"{a}::{t}")
+                already_analyzed.add(normalize_song_key(a, t))
+                yield a, t, al
+            try:
+                yield next(cat)
+            except StopIteration:
+                return
 
     def record_result(artist, title, album, res, err):
         nonlocal found_count
@@ -413,7 +454,13 @@ def run_crawler():
                     last_save_time = now
 
     finally:
-        if os.path.exists(PID_FILE):
+        mine = False
+        try:
+            with open(PID_FILE) as fh:
+                mine = fh.read().strip() == str(os.getpid())   # only remove the file if it names this crawler
+        except OSError:
+            pass
+        if mine:
             try:
                 os.remove(PID_FILE)
             except OSError:

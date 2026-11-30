@@ -1,0 +1,36 @@
+<!-- App Header Container (Sleek Single-Line Bar, Max Vertical Space for Data) -->
+<header class="app-header-container">
+    <!-- Sleek Top Bar: Dynamic Breadcrumbs & Quick Header Actions -->
+    <div class="micro-header-bar">
+        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; flex-shrink: 0;">
+            <span id="microGroupTitle" style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">📚 Core Library</span>
+            <span style="color: rgba(255,255,255,0.2);">/</span>
+            <strong id="microTabTitle" style="color: rgb(244, 144, 44); font-weight: 700;">🎵 All Songs</strong>
+        </div>
+
+        <!-- Right-aligned clean indicator & header actions -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.72rem;">
+            <span style="color: var(--text-muted); font-family: var(--font-mono); display: flex; align-items: center; gap: 0.35rem;">
+                <span class="pulse-dot green" style="width: 5px; height: 5px;"></span>
+                <span style="color: #94a3b8;">Engines Active</span>
+            </span>
+            <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.55rem; font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem;" onclick="toggleConsoleLogs()">
+                <span>📟</span><span>Console Logs</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Collapsible Streaming Console Log Windows (Inside header, expands on click) -->
+    <div id="liveConsoleContainer" style="display: none; padding: 0.5rem 0.85rem 0.4rem; border-top: 1px solid rgba(244, 144, 44, 0.3); background: #050507;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div>
+                <div class="ft-muted" style="margin-bottom: 0.2rem; color: rgb(244, 144, 44);">CRAWLER LOG (mb_crawler.log)</div>
+                <pre id="crawlerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #38bdf8; height: 130px; overflow-y: auto;"></pre>
+            </div>
+            <div>
+                <div class="ft-muted" style="margin-bottom: 0.2rem; color: #4ade80;">WORKER PIPELINE LOG (worker.log)</div>
+                <pre id="workerLogStream" style="background: #090d16; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; color: #4ade80; height: 130px; overflow-y: auto;"></pre>
+            </div>
+        </div>
+    </div>
+</header>

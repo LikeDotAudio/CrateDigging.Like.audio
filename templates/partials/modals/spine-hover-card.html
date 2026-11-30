@@ -1,0 +1,19 @@
+<!-- Floating Tactile Spine Hover Card -->
+<div id="spineHoverCard" onmouseenter="if (spineHoverTimer) clearTimeout(spineHoverTimer);" onmouseleave="hideSpineHoverCard()">
+    <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+        <img id="shcCover" src="" style="width: 64px; height: 64px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.6); flex-shrink: 0; background: #0a0a0d;" alt="Album Cover" onerror="this.onerror=null; this.src='/api/record_store/sleeve_art?title=Vinyl&artist=Album';">
+        <div style="min-width: 0; flex: 1;">
+            <div id="shcTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">-</div>
+            <div id="shcArtist" style="font-size: 0.8rem; color: rgb(244, 144, 44); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Click to view all songs & albums by this artist">-</div>
+            <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.72rem; font-family: var(--font-mono);">
+                <span id="shcLocation" style="color: #fbbf24; font-weight: 700;">-</span>
+                <span id="shcMbBadge" class="status-tag status-both" style="font-size: 0.6rem; padding: 0.1rem 0.35rem; display: none; background: rgba(244, 144, 44, 0.15); border-color: rgb(244, 144, 44); color: rgb(244, 144, 44); box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);">🧠 MusicBrainz</span>
+            </div>
+        </div>
+    </div>
+    <div id="shcMetaRow" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.4rem; display: flex; justify-content: space-between;">
+        <span id="shcLabel">-</span>
+        <span id="shcConf" style="text-transform: capitalize;">-</span>
+    </div>
+    <div id="shcSpineText" style="margin-top: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+</div>

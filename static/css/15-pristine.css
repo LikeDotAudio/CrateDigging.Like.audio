@@ -1,0 +1,174 @@
+/* Pristine Mother Copies & Provenance UI */
+.pristine-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-secondary);
+    padding: 0.3rem 0.75rem;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    user-select: none;
+}
+.pristine-chip:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+.pristine-chip.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
+    color: #38bdf8;
+    font-weight: 600;
+}
+.provenance-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+}
+.provenance-tag.vinyl-win {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+}
+.clickable-shelf-link {
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.clickable-shelf-link:hover {
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.25);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    border-color: #fbbf24 !important;
+}
+@keyframes shelfSlotPulse {
+    0% { background: rgba(245, 158, 11, 0.55); outline: 3px solid #fbbf24; }
+    50% { background: rgba(245, 158, 11, 0.2); outline: 3px solid #f59e0b; }
+    100% { background: transparent; outline: none; }
+}
+.shelf-slot-highlight {
+    animation: shelfSlotPulse 1.2s ease-in-out 3;
+    background: rgba(245, 158, 11, 0.25) !important;
+    outline: 2px solid #fbbf24 !important;
+}
+.shelf-spine-highlight {
+    transform: translateY(-10px) scale(1.2) !important;
+    box-shadow: 0 0 16px #fbbf24 !important;
+    outline: 2px solid #fbbf24 !important;
+    z-index: 50 !important;
+    transition: all 0.3s ease;
+}
+#shelfToast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: #121217;
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+    z-index: 99999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+#shelfToast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+.fidelity-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+}
+.fidelity-tag.lossless {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #38bdf8;
+}
+.fidelity-tag.high-mp3 {
+    background: rgba(74, 222, 128, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #4ade80;
+}
+.fidelity-tag.cloud {
+    background: rgba(192, 132, 252, 0.18);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #c084fc;
+}
+.fidelity-tag.stream {
+    background: rgba(251, 146, 60, 0.18);
+    border: 1px solid rgba(251, 146, 60, 0.45);
+    color: #fb923c;
+}
+.fidelity-tag.vinyl-only {
+    background: rgba(148, 163, 184, 0.15);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #cbd5e1;
+}
+
+.modal-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 650px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+.close-btn:hover { color: var(--text-primary); }
+
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

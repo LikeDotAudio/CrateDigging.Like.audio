@@ -1,0 +1,112 @@
+/* Live Synchronized Teleprompter Player Styling */
+.prompter-line {
+    position: relative;
+    padding: 0.75rem 1.4rem;
+    margin: 0.5rem auto;
+    max-width: 92%;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    color: rgba(161, 161, 170, 0.45);
+    font-size: 1.25rem;
+    line-height: 1.6;
+    text-align: center;
+    user-select: none;
+    font-weight: 500;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.45rem;
+}
+.prompter-line:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-1px);
+}
+.prompter-line.active {
+    font-size: 1.65rem;
+    font-weight: 800;
+    transform: scale(1.04);
+    background: rgba(244, 144, 44, 0.08);
+    border: 1px solid rgba(244, 144, 44, 0.35);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(244, 144, 44, 0.2);
+}
+.prompter-line.past {
+    color: rgba(113, 113, 122, 0.35);
+    font-size: 1.05rem;
+    transform: scale(0.97);
+}
+/* Word-level Karaoke Highlighting */
+.prompter-word {
+    display: inline-block;
+    position: relative;
+    transition: color 0.12s ease, text-shadow 0.12s ease, transform 0.12s ease;
+    color: inherit;
+}
+.prompter-word.word-active {
+    color: rgb(244, 144, 44) !important;
+    text-shadow: 0 0 16px rgba(244, 144, 44, 0.95), 0 0 32px rgba(244, 144, 44, 0.6);
+    transform: scale(1.18) translateY(-2px);
+    font-weight: 900;
+}
+.prompter-word.word-sung {
+    color: #ffffff !important;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+    font-weight: 700;
+}
+/* Syllable-level highlight inside the active word (the ball hops syllable to syllable) */
+.prompter-syl { transition: color 0.08s ease, text-shadow 0.08s ease; }
+.prompter-line.active .prompter-word.word-active .prompter-syl { color: #a1a1aa; }
+.prompter-line.active .prompter-word.word-active .prompter-syl.syl-sung { color: #ffffff; }
+.prompter-line.active .prompter-word.word-active .prompter-syl.syl-active {
+    color: rgb(244, 144, 44);
+    text-shadow: 0 0 14px rgba(244, 144, 44, 0.95);
+}
+.prompter-line.active .prompter-word:not(.word-active):not(.word-sung) {
+    color: #71717a;
+    opacity: 0.7;
+}
+/* Glowing Bouncing Ball */
+.karaoke-bouncing-ball {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, rgb(244, 144, 44) 60%, #c2410c 100%);
+    box-shadow: 0 0 16px 5px rgba(244, 144, 44, 0.95), 0 0 30px rgba(244, 144, 44, 0.6);
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s ease;
+}
+.spine-text {
+    position: absolute; inset: 4px 0;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 11px; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; justify-content: flex-start;
+}
+.cubby.focus { aspect-ratio: auto; height: 560px; padding-top: 30px; }
+.cubby.focus .cubby-name { font-size: 0.85rem; top: 6px; }
+.cubby.focus .spines { overflow-x: auto; overflow-y: hidden; }
+.cubby.focus .spine { min-width: 20px; }
+#rvForm .search-input { padding-left: 0.6rem; }
+.rv-flick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
+.rv-card { background: var(--bg-primary); border: 1px solid var(--border-color); border-left: 4px solid var(--zc, #64748b); border-radius: 6px; padding: 0.35rem 0.5rem; cursor: pointer; min-width: 0; line-height: 1.3; }
+.rv-card:hover { border-color: var(--accent-blue); border-left-color: var(--zc, #64748b); }
+.rv-card.cur { border-color: var(--accent-orange); border-left-color: var(--zc, #64748b); box-shadow: 0 0 0 1px var(--accent-orange); cursor: default; }
+.rv-card.empty { visibility: hidden; }
+.rv-card .rv-pos { font-size: 0.62rem; color: var(--text-muted); font-family: var(--font-mono); }
+.rv-card .rv-a { font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-card .rv-t { font-size: 0.78rem; color: #f1f5f9; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-card .rv-s { font-size: 0.62rem; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.main-content {
+    padding: 1.25rem 2rem;
+    max-width: 98vw;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+}

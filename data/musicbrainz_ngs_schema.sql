@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS cratedigging.local_files (
 CREATE INDEX IF NOT EXISTS idx_lf_status ON cratedigging.local_files(status);
 CREATE INDEX IF NOT EXISTS idx_lf_title_trgm ON cratedigging.local_files USING gin (song_title gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS idx_lf_artist_trgm ON cratedigging.local_files USING gin (artist_name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_lf_md5 ON cratedigging.local_files(md5_checksum);
+-- idx_lf_md5 dropped (D-07): md5_checksum is never filled and the index was never scanned
 
 -- Dominant Color Spectrum & Extracted Artwork Palettes
 CREATE TABLE IF NOT EXISTS cratedigging.cover_artwork (

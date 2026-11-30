@@ -37,9 +37,7 @@ for _d in [
 from functions.db_pg import get_db_cursor, query_all, query_one, execute_query
 from psycopg2.extras import execute_values, Json
 
-logger = logging.getLogger("pristine_resolver")
-if not logger.handlers:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger("pristine_resolver")   # B-11: module logger; the entry point configures handlers
 
 MUSIC_ROOTS = [
     "/home/anthony/Music/itunes and wav files",
@@ -861,6 +859,7 @@ def trigger_background_analysis(limit=None):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     import argparse
     parser = argparse.ArgumentParser(description="Pristine Mother Copy Resolver CLI")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of works for testing")

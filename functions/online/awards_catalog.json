@@ -1,0 +1,1595 @@
+[
+ {
+  "key": "3music-awards",
+  "name": "3Music Awards",
+  "qid": "Q95399051",
+  "region": "Africa",
+  "country": "Ghana",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "all-africa-music-awards",
+  "name": "All Africa Music Awards",
+  "qid": "Q48807452",
+  "region": "Africa",
+  "country": "African Union",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "city-people-entertainment-awards",
+  "name": "City People Entertainment Awards",
+  "qid": "Q18206005",
+  "region": "Africa",
+  "country": "Nigeria",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "ghana-music-awards",
+  "name": "Ghana Music Awards",
+  "qid": "Q20668253",
+  "region": "Africa",
+  "country": "Ghana",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "mtv-africa-music-awards",
+  "name": "MTV Africa Music Awards",
+  "qid": "Q2453297",
+  "region": "Africa",
+  "country": "MTV",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "nigeria-entertainment-awards",
+  "name": "Nigeria Entertainment Awards",
+  "qid": "Q7032808",
+  "region": "Africa",
+  "country": "Nigeria",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "soundcity-mvp-awards-festival",
+  "name": "Soundcity MVP Awards Festival",
+  "qid": "Q28449869",
+  "region": "Africa",
+  "country": "Nigeria",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "south-african-hip-hop-awards",
+  "name": "South African Hip Hop Awards",
+  "qid": "Q75053969",
+  "region": "Africa",
+  "country": "South Africa",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "south-african-music-awards",
+  "name": "South African Music Awards",
+  "qid": "Q3644523",
+  "region": "Africa",
+  "country": "South Africa",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "star-fm-music-awards",
+  "name": "Star FM Music Awards",
+  "qid": "Q65072741",
+  "region": "Africa",
+  "country": "Zimbabwe",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "the-headies",
+  "name": "The Headies",
+  "qid": "Q16842429",
+  "region": "Africa",
+  "country": "Nigeria",
+  "major": false,
+  "emoji": "🌍"
+ },
+ {
+  "key": "academy-of-country-music-awards",
+  "name": "Academy of Country Music Awards",
+  "qid": "Q337308",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "alternative-press-music-awards",
+  "name": "Alternative Press Music Awards",
+  "qid": "Q17449986",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "american-country-awards",
+  "name": "American Country Awards",
+  "qid": "Q2842890",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "american-country-countdown-awards",
+  "name": "American Country Countdown Awards",
+  "qid": "Q19864075",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "ama",
+  "name": "American Music Awards",
+  "qid": "Q207601",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🇺🇸"
+ },
+ {
+  "key": "american-society-of-composers-authors-an",
+  "name": "American Society of Composers, Authors and Publishers",
+  "qid": "Q373087",
+  "region": "Americas",
+  "country": "American Society of Composers, Authors and Publishers",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "americana-music-honors-awards",
+  "name": "Americana Music Honors & Awards",
+  "qid": "Q4745579",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "bet-awards",
+  "name": "BET Awards",
+  "qid": "Q795848",
+  "region": "Americas",
+  "country": "Black Entertainment Television, United States",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "billboard-latin-music-awards",
+  "name": "Billboard Latin Music Awards",
+  "qid": "Q3087600",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "bbma",
+  "name": "Billboard Music Awards",
+  "qid": "Q392565",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "📈"
+ },
+ {
+  "key": "blues-music-awards",
+  "name": "Blues Music Awards",
+  "qid": "Q257392",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "bolivia-music-awards",
+  "name": "Bolivia Music Awards",
+  "qid": "Q124368835",
+  "region": "Americas",
+  "country": "Bolivia",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "boston-music-awards",
+  "name": "Boston Music Awards",
+  "qid": "Q4948004",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "brazilian-music-awards",
+  "name": "Brazilian Music Awards",
+  "qid": "Q10355021",
+  "region": "Americas",
+  "country": "Brazil",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "cmt-music-awards",
+  "name": "CMT Music Awards",
+  "qid": "Q2007941",
+  "region": "Americas",
+  "country": "USA",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "canadian-independent-music-awards",
+  "name": "Canadian Independent Music Awards",
+  "qid": "Q5030161",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "country-music-association-awards",
+  "name": "Country Music Association Awards",
+  "qid": "Q1137234",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "distinguished-service-to-music-medal",
+  "name": "Distinguished Service to Music Medal",
+  "qid": "Q5283002",
+  "region": "Americas",
+  "country": "Kappa Kappa Psi",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "gamiq",
+  "name": "GAMIQ",
+  "qid": "Q10423337",
+  "region": "Americas",
+  "country": "Quebec",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "glaad-media-award",
+  "name": "GLAAD Media Award",
+  "qid": "Q1266111",
+  "region": "Americas",
+  "country": "USA",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "george-peabody-medal",
+  "name": "George Peabody Medal",
+  "qid": "Q5543282",
+  "region": "Americas",
+  "country": "Peabody Institute",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "gershwin-prize",
+  "name": "Gershwin Prize",
+  "qid": "Q2422622",
+  "region": "Americas",
+  "country": "Library of Congress",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "grammy",
+  "name": "Grammy Awards",
+  "qid": "Q41254",
+  "region": "Americas",
+  "country": "National Academy of Recording Arts and Sciences",
+  "major": true,
+  "emoji": "🏆"
+ },
+ {
+  "key": "heat-latin-music-awards",
+  "name": "Heat Latin Music Awards",
+  "qid": "Q25403810",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "hollywood-independent-music-awards",
+  "name": "Hollywood Independent Music Awards",
+  "qid": "Q125457781",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "hollywood-music-in-media-awards",
+  "name": "Hollywood Music in Media Awards",
+  "qid": "Q28404721",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "ibest-award",
+  "name": "IBest Award",
+  "qid": "Q5969278",
+  "region": "Americas",
+  "country": "Brazil",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "iheartradio-mmvas",
+  "name": "IHeartRadio MMVAs",
+  "qid": "Q1649807",
+  "region": "Americas",
+  "country": "originally an initialism of Much Music Video Awards",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "iheartradio-music-awards",
+  "name": "IHeartRadio Music Awards",
+  "qid": "Q16996610",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "ibero-americana-radio-chile",
+  "name": "Ibero Americana Radio Chile",
+  "qid": "Q5907853",
+  "region": "Americas",
+  "country": "Chile",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "international-bluegrass-music-awards",
+  "name": "International Bluegrass Music Awards",
+  "qid": "Q21184045",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "josie-music-awards",
+  "name": "Josie Music Awards",
+  "qid": "Q122452213",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "juno",
+  "name": "Juno Awards",
+  "qid": "Q507057",
+  "region": "Americas",
+  "country": "Canadian Academy of Recording Arts and Sciences",
+  "major": true,
+  "emoji": "🍁"
+ },
+ {
+  "key": "k-love-fan-awards",
+  "name": "K-Love Fan Awards",
+  "qid": "Q106948997",
+  "region": "Americas",
+  "country": "USA",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "latin-american-music-awards",
+  "name": "Latin American Music Awards",
+  "qid": "Q20979305",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "latin-grammy-awards",
+  "name": "Latin Grammy Awards",
+  "qid": "Q921469",
+  "region": "Americas",
+  "country": "Latin Academy of Recording Arts & Sciences",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "latin-music-in-canada",
+  "name": "Latin music in Canada",
+  "qid": "Q25001356",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "libera-awards",
+  "name": "Libera Awards",
+  "qid": "Q107261291",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "list-of-rock-and-roll-hall-of-fame-induc",
+  "name": "List of Rock and Roll Hall of Fame inductees",
+  "qid": "Q1785694",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "lo-nuestro-awards",
+  "name": "Lo Nuestro Awards",
+  "qid": "Q930680",
+  "region": "Americas",
+  "country": "USA",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "vma",
+  "name": "MTV Video Music Awards",
+  "qid": "Q223703",
+  "region": "Americas",
+  "country": "MTV",
+  "major": true,
+  "emoji": "📺"
+ },
+ {
+  "key": "mvpa-awards",
+  "name": "MVPA Awards",
+  "qid": "Q104853292",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "multishow-brazilian-music-awards",
+  "name": "Multishow Brazilian Music Awards",
+  "qid": "Q10354981",
+  "region": "Americas",
+  "country": "Brazil",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "naacp-image-awards",
+  "name": "NAACP Image Awards",
+  "qid": "Q1153257",
+  "region": "Americas",
+  "country": "United States",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "new-music-awards",
+  "name": "New Music Awards",
+  "qid": "Q17044060",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "people-s-choice-awards",
+  "name": "People's Choice Awards",
+  "qid": "Q501058",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "premios-gardel",
+  "name": "Premios Gardel",
+  "qid": "Q1494051",
+  "region": "Americas",
+  "country": "Argentina",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "premios-juventud",
+  "name": "Premios Juventud",
+  "qid": "Q607929",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "premios-mtv-latinoam-rica",
+  "name": "Premios MTV Latinoamérica",
+  "qid": "Q1082986",
+  "region": "Americas",
+  "country": "MTV",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "premios-tu-m-sica-urbano",
+  "name": "Premios Tu Música Urbano",
+  "qid": "Q111950306",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "pulitzer-prize-for-music",
+  "name": "Pulitzer Prize for Music",
+  "qid": "Q1783509",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "sesac",
+  "name": "SESAC",
+  "qid": "Q7389867",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "soul-train-music-awards",
+  "name": "Soul Train Music Awards",
+  "qid": "Q959013",
+  "region": "Americas",
+  "country": "",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "stellar-awards",
+  "name": "Stellar Awards",
+  "qid": "Q16255316",
+  "region": "Americas",
+  "country": "Gospel",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "teen-choice-awards",
+  "name": "Teen Choice Awards",
+  "qid": "Q391629",
+  "region": "Americas",
+  "country": "",
+  "major": true,
+  "emoji": "🌎"
+ },
+ {
+  "key": "telehit-awards",
+  "name": "Telehit Awards",
+  "qid": "Q11722415",
+  "region": "Americas",
+  "country": "Mexico",
+  "major": false,
+  "emoji": "🌎"
+ },
+ {
+  "key": "acum-awards",
+  "name": "ACUM Awards",
+  "qid": "Q12410731",
+  "region": "Asia & Oceania",
+  "country": "Israel",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "apra-awards-australia",
+  "name": "APRA Awards (Australia)",
+  "qid": "Q4653396",
+  "region": "Asia & Oceania",
+  "country": "Australia",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "apra-awards-new-zealand",
+  "name": "APRA Awards (New Zealand)",
+  "qid": "Q16961783",
+  "region": "Asia & Oceania",
+  "country": "New Zealand",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "aria-awards",
+  "name": "ARIA Awards",
+  "qid": "Q1862932",
+  "region": "Asia & Oceania",
+  "country": "Australian Recording Industry Association",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "anugerah-industri-muzik",
+  "name": "Anugerah Industri Muzik",
+  "qid": "Q4777743",
+  "region": "Asia & Oceania",
+  "country": "Recording Industry Association of Malaysia",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "anugerah-musik-indonesia",
+  "name": "Anugerah Musik Indonesia",
+  "qid": "Q4777741",
+  "region": "Asia & Oceania",
+  "country": "",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "anugerah-planet-muzik",
+  "name": "Anugerah Planet Muzik",
+  "qid": "Q4777739",
+  "region": "Asia & Oceania",
+  "country": "Indonesia, Malaysia",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "aotearoa-music-awards",
+  "name": "Aotearoa Music Awards",
+  "qid": "Q7015517",
+  "region": "Asia & Oceania",
+  "country": "Recorded Music NZ",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "armenian-music-awards",
+  "name": "Armenian Music Awards",
+  "qid": "Q4793201",
+  "region": "Asia & Oceania",
+  "country": "Armenia",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "awit-awards",
+  "name": "Awit Awards",
+  "qid": "Q4830067",
+  "region": "Asia & Oceania",
+  "country": "Philippine Association of the Record Industry",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "bindabasini-music-awards",
+  "name": "Bindabasini Music Awards",
+  "qid": "Q141254319",
+  "region": "Asia & Oceania",
+  "country": "Nepal",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "channel-i-music-awards",
+  "name": "Channel i Music Awards",
+  "qid": "Q48423487",
+  "region": "Asia & Oceania",
+  "country": "Bangladesh",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "country-music-awards-of-australia",
+  "name": "Country Music Awards of Australia",
+  "qid": "Q2998902",
+  "region": "Asia & Oceania",
+  "country": "Country Music Association of Australia",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "dedication-music-awards",
+  "name": "Dedication Music Awards",
+  "qid": "Q10761844",
+  "region": "Asia & Oceania",
+  "country": "Vietnam",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "filipino-music-awards",
+  "name": "Filipino Music Awards",
+  "qid": "Q136385118",
+  "region": "Asia & Oceania",
+  "country": "Philippines",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "genie-music-awards",
+  "name": "Genie Music Awards",
+  "qid": "Q57057340",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "golden-disc-awards",
+  "name": "Golden Disc Awards",
+  "qid": "Q484182",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "golden-melody-awards",
+  "name": "Golden Melody Awards",
+  "qid": "Q715608",
+  "region": "Asia & Oceania",
+  "country": "Taiwan",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "indonesian-choice-awards",
+  "name": "Indonesian Choice Awards",
+  "qid": "Q17415385",
+  "region": "Asia & Oceania",
+  "country": "",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "indonesian-dangdut-awards",
+  "name": "Indonesian Dangdut Awards",
+  "qid": "Q28219564",
+  "region": "Asia & Oceania",
+  "country": "",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "japan-record-awards",
+  "name": "Japan Record Awards",
+  "qid": "Q241257",
+  "region": "Asia & Oceania",
+  "country": "",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "k-world-dream-awards",
+  "name": "K-World Dream Awards",
+  "qid": "Q40794794",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "korean-hip-hop-awards",
+  "name": "Korean Hip-hop Awards",
+  "qid": "Q55616171",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "korean-music-awards",
+  "name": "Korean Music Awards",
+  "qid": "Q483188",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "korean-popular-culture-and-arts-awards",
+  "name": "Korean Popular Culture and Arts Awards",
+  "qid": "Q16169227",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mama-awards",
+  "name": "MAMA Awards",
+  "qid": "Q483271",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mg-music-awards",
+  "name": "MG Music Awards",
+  "qid": "Q118513018",
+  "region": "Asia & Oceania",
+  "country": "Nagaland, India",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mtv-asia-awards",
+  "name": "MTV Asia Awards",
+  "qid": "Q1150939",
+  "region": "Asia & Oceania",
+  "country": "MTV",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mtv-australia-awards",
+  "name": "MTV Australia Awards",
+  "qid": "Q1855063",
+  "region": "Asia & Oceania",
+  "country": "MTV",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mtv-video-music-awards-japan",
+  "name": "MTV Video Music Awards Japan",
+  "qid": "Q795586",
+  "region": "Asia & Oceania",
+  "country": "MTV",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "melon-music-awards",
+  "name": "Melon Music Awards",
+  "qid": "Q486014",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "mirchi-music-awards",
+  "name": "Mirchi Music Awards",
+  "qid": "Q6873052",
+  "region": "Asia & Oceania",
+  "country": "India",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "music-awards-of-nagaland",
+  "name": "Music Awards of Nagaland",
+  "qid": "Q118902133",
+  "region": "Asia & Oceania",
+  "country": "Nagaland, India",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "myx-music-awards",
+  "name": "Myx Music Awards",
+  "qid": "Q3869185",
+  "region": "Asia & Oceania",
+  "country": "Philippines",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "otaka-prize",
+  "name": "Otaka prize",
+  "qid": "Q211297",
+  "region": "Asia & Oceania",
+  "country": "Japan",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "praemium-imperiale",
+  "name": "Praemium Imperiale",
+  "qid": "Q268670",
+  "region": "Asia & Oceania",
+  "country": "Japan",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "rolling-stone-australia-awards",
+  "name": "Rolling Stone Australia Awards",
+  "qid": "Q17025916",
+  "region": "Asia & Oceania",
+  "country": "",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "spotv-k-pop-awards",
+  "name": "SPOTV K-pop Awards",
+  "qid": "Q4203283",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "seoul-music-awards",
+  "name": "Seoul Music Awards",
+  "qid": "Q483410",
+  "region": "Asia & Oceania",
+  "country": "South Korea",
+  "major": true,
+  "emoji": "🌏"
+ },
+ {
+  "key": "suntory-music-award",
+  "name": "Suntory Music Award",
+  "qid": "Q7641700",
+  "region": "Asia & Oceania",
+  "country": "Japan",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "sur-jyotsna-national-music-awards",
+  "name": "Sur Jyotsna National Music Awards",
+  "qid": "Q131405234",
+  "region": "Asia & Oceania",
+  "country": "India",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "taite-music-prize",
+  "name": "Taite Music Prize",
+  "qid": "Q17065694",
+  "region": "Asia & Oceania",
+  "country": "New Zealand",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "tuborg-image-awards",
+  "name": "Tuborg Image Awards",
+  "qid": "Q16969467",
+  "region": "Asia & Oceania",
+  "country": "Image Channel, Nepal",
+  "major": false,
+  "emoji": "🌏"
+ },
+ {
+  "key": "acad-mie-charles-cros",
+  "name": "Académie Charles Cros",
+  "qid": "Q413881",
+  "region": "Europe",
+  "country": "France",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "akil-koci-prize",
+  "name": "Akil Koci Prize",
+  "qid": "Q4700995",
+  "region": "Europe",
+  "country": "Albania",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "amadeus-austrian-music-awards",
+  "name": "Amadeus Austrian Music Awards",
+  "qid": "Q451842",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "and-l-awards",
+  "name": "Anděl Awards",
+  "qid": "Q4761543",
+  "region": "Europe",
+  "country": "Czech Academy of Popular Music, Czechia",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "arion-music-awards",
+  "name": "Arion Music Awards",
+  "qid": "Q12881254",
+  "region": "Europe",
+  "country": "IFPI Greece, Greece",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "bbc-music-awards",
+  "name": "BBC Music Awards",
+  "qid": "Q18712125",
+  "region": "Europe",
+  "country": "BBC Music, United Kingdom",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "bbc-radio-2-folk-awards",
+  "name": "BBC Radio 2 Folk Awards",
+  "qid": "Q795559",
+  "region": "Europe",
+  "country": "United Kingdom",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "bbc-radio-2-young-folk-award",
+  "name": "BBC Radio 2 Young Folk Award",
+  "qid": "Q104864883",
+  "region": "Europe",
+  "country": "United Kingdom",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "bbc-radio-scotland-young-traditional-mus",
+  "name": "BBC Radio Scotland Young Traditional Musician",
+  "qid": "Q4834948",
+  "region": "Europe",
+  "country": "Scotland",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "balkan-music-awards",
+  "name": "Balkan Music Awards",
+  "qid": "Q805043",
+  "region": "Europe",
+  "country": "Balkanika TV, Balkans",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "brit",
+  "name": "Brit Awards",
+  "qid": "Q223313",
+  "region": "Europe",
+  "country": "British Phonographic Industry",
+  "major": true,
+  "emoji": "🇬🇧"
+ },
+ {
+  "key": "british-academy-of-film-and-television-a",
+  "name": "British Academy of Film and Television Arts",
+  "qid": "Q159661",
+  "region": "Europe",
+  "country": "British Academy of Film and Television Arts",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "danish-music-awards",
+  "name": "Danish Music Awards",
+  "qid": "Q1164148",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "echo-music-prize",
+  "name": "Echo Music Prize",
+  "qid": "Q703237",
+  "region": "Europe",
+  "country": "German Phonographic Academy",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "edison-award",
+  "name": "Edison Award",
+  "qid": "Q1284835",
+  "region": "Europe",
+  "country": "NVPI",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "fryderyk",
+  "name": "Fryderyk",
+  "qid": "Q1471074",
+  "region": "Europe",
+  "country": "Poland",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "golden-globes-portugal",
+  "name": "Golden Globes (Portugal)",
+  "qid": "Q1483763",
+  "region": "Europe",
+  "country": "Portugal",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "handel-prize",
+  "name": "Handel Prize",
+  "qid": "Q1642218",
+  "region": "Europe",
+  "country": "City of Halle, Germany",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "hungarian-music-awards",
+  "name": "Hungarian Music Awards",
+  "qid": "Q630536",
+  "region": "Europe",
+  "country": "Hungary",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "indexi-award",
+  "name": "Indexi (award)",
+  "qid": "Q3356102",
+  "region": "Europe",
+  "country": "Bosnia and Herzegovina",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "international-confederation-of-electroac",
+  "name": "International Confederation of Electroacoustic Music",
+  "qid": "Q85769630",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "ivor-novello-awards",
+  "name": "Ivor Novello Awards",
+  "qid": "Q61116",
+  "region": "Europe",
+  "country": "British Academy of Songwriters, Composers and Authors",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "los-40-music-awards",
+  "name": "Los 40 Music Awards",
+  "qid": "Q3296622",
+  "region": "Europe",
+  "country": "Spain",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "mad-video-music-awards",
+  "name": "MAD Video Music Awards",
+  "qid": "Q3565239",
+  "region": "Europe",
+  "country": "Greece",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "mobo-awards",
+  "name": "MOBO Awards",
+  "qid": "Q1670259",
+  "region": "Europe",
+  "country": "United Kingdom",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "mtv-europe-music-awards",
+  "name": "MTV Europe Music Awards",
+  "qid": "Q207599",
+  "region": "Europe",
+  "country": "MTV, Europe",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "malta-music-awards",
+  "name": "Malta Music Awards",
+  "qid": "Q6744679",
+  "region": "Europe",
+  "country": "Malta",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "mercury",
+  "name": "Mercury Prize",
+  "qid": "Q501876",
+  "region": "Europe",
+  "country": "United Kingdom",
+  "major": true,
+  "emoji": "☿"
+ },
+ {
+  "key": "moldova-music-awards",
+  "name": "Moldova Music Awards",
+  "qid": "Q137832305",
+  "region": "Europe",
+  "country": "Moldova",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "montefon-awards",
+  "name": "Montefon Awards",
+  "qid": "Q137579616",
+  "region": "Europe",
+  "country": "Montenegro",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "music-awards-ceremony",
+  "name": "Music Awards Ceremony",
+  "qid": "Q87122010",
+  "region": "Europe",
+  "country": "West Balkans",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "music-moves-europe-awards",
+  "name": "Music Moves Europe Awards",
+  "qid": "Q678101",
+  "region": "Europe",
+  "country": "Europe",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "nme-awards",
+  "name": "NME Awards",
+  "qid": "Q1637268",
+  "region": "Europe",
+  "country": "",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "nrj-music-award",
+  "name": "NRJ Music Award",
+  "qid": "Q1102214",
+  "region": "Europe",
+  "country": "France",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "nordic-council-music-prize",
+  "name": "Nordic Council Music Prize",
+  "qid": "Q182362",
+  "region": "Europe",
+  "country": "Nordic Council",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "play-portuguese-music-awards",
+  "name": "PLAY – Portuguese Music Awards",
+  "qid": "Q65064466",
+  "region": "Europe",
+  "country": "Portugal",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "preis-der-deutschen-schallplattenkritik",
+  "name": "Preis der deutschen Schallplattenkritik",
+  "qid": "Q880748",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "prix-de-rome",
+  "name": "Prix de Rome",
+  "qid": "Q576434",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "romanian-music-awards",
+  "name": "Romanian Music Awards",
+  "qid": "Q16166474",
+  "region": "Europe",
+  "country": "Music Channel, Romania",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "sanremo-music-festival",
+  "name": "Sanremo Music Festival",
+  "qid": "Q206959",
+  "region": "Europe",
+  "country": "Italy",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "scots-trad-music-awards",
+  "name": "Scots Trad Music Awards",
+  "qid": "Q7435791",
+  "region": "Europe",
+  "country": "Scotland",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "silver-clef-award",
+  "name": "Silver Clef Award",
+  "qid": "Q3483987",
+  "region": "Europe",
+  "country": "UK",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "spellemannprisen",
+  "name": "Spellemannprisen",
+  "qid": "Q1735864",
+  "region": "Europe",
+  "country": "Norway",
+  "major": true,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "tim-music-awards",
+  "name": "TIM Music Awards",
+  "qid": "Q4020328",
+  "region": "Europe",
+  "country": "Italy",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "the-ivors-academy",
+  "name": "The Ivors Academy",
+  "qid": "Q4969396",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "uk-music-video-awards",
+  "name": "UK Music Video Awards",
+  "qid": "Q7864907",
+  "region": "Europe",
+  "country": "",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "viva-germany",
+  "name": "VIVA Germany",
+  "qid": "Q14867463",
+  "region": "Europe",
+  "country": "Viva, Germany",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "victoires-de-la-musique",
+  "name": "Victoires de la Musique",
+  "qid": "Q2445029",
+  "region": "Europe",
+  "country": "France",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "yuna-music-award",
+  "name": "YUNA (music award)",
+  "qid": "Q25442872",
+  "region": "Europe",
+  "country": "Ukraine",
+  "major": false,
+  "emoji": "🇪🇺"
+ },
+ {
+  "key": "classic-rock-roll-of-honour-awards",
+  "name": "Classic Rock Roll of Honour Awards",
+  "qid": "Q4036267",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "dj-awards",
+  "name": "DJ Awards",
+  "qid": "Q3011272",
+  "region": "International",
+  "country": "Electronic",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "ernst-von-siemens-music-prize",
+  "name": "Ernst von Siemens Music Prize",
+  "qid": "Q703298",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "grammis",
+  "name": "Grammis",
+  "qid": "Q1542122",
+  "region": "International",
+  "country": "",
+  "major": true,
+  "emoji": "🌐"
+ },
+ {
+  "key": "grawemeyer-award-for-music-composition",
+  "name": "Grawemeyer Award for Music Composition",
+  "qid": "Q844284",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "heavy-music-awards",
+  "name": "Heavy Music Awards",
+  "qid": "Q111202875",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "herbert-von-karajan-music-prize",
+  "name": "Herbert von Karajan Music Prize",
+  "qid": "Q321848",
+  "region": "International",
+  "country": "Festspielhaus Baden-Baden",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "international-classical-music-awards",
+  "name": "International Classical Music Awards",
+  "qid": "Q6049286",
+  "region": "International",
+  "country": "Classical",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "international-jean-sibelius-violin-compe",
+  "name": "International Jean Sibelius Violin Competition",
+  "qid": "Q2636776",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "llangollen-international-musical-eistedd",
+  "name": "Llangollen International Musical Eisteddfod",
+  "qid": "Q10536244",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "l-onie-sonning-music-prize",
+  "name": "Léonie Sonning Music Prize",
+  "qid": "Q1165751",
+  "region": "International",
+  "country": "Léonie Sonning Music Foundation",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "music-awards-japan",
+  "name": "Music Awards Japan",
+  "qid": "Q130609304",
+  "region": "International",
+  "country": "",
+  "major": true,
+  "emoji": "🌐"
+ },
+ {
+  "key": "nickelodeon-kids-choice-awards",
+  "name": "Nickelodeon Kids' Choice Awards",
+  "qid": "Q163569",
+  "region": "International",
+  "country": "",
+  "major": true,
+  "emoji": "🌐"
+ },
+ {
+  "key": "polar-music-prize",
+  "name": "Polar Music Prize",
+  "qid": "Q754841",
+  "region": "International",
+  "country": "",
+  "major": true,
+  "emoji": "🌐"
+ },
+ {
+  "key": "winter-music-conference",
+  "name": "Winter Music Conference",
+  "qid": "Q1367597",
+  "region": "International",
+  "country": "electronic dance music",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "world-music-awards",
+  "name": "World Music Awards",
+  "qid": "Q375990",
+  "region": "International",
+  "country": "",
+  "major": true,
+  "emoji": "🌐"
+ },
+ {
+  "key": "world-soundtrack-awards",
+  "name": "World Soundtrack Awards",
+  "qid": "Q3233737",
+  "region": "International",
+  "country": "Film music",
+  "major": false,
+  "emoji": "🌐"
+ },
+ {
+  "key": "youtube-music-awards",
+  "name": "YouTube Music Awards",
+  "qid": "Q15128315",
+  "region": "International",
+  "country": "",
+  "major": false,
+  "emoji": "🌐"
+ }
+]

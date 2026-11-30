@@ -36,3 +36,17 @@ browser.json
 .DS_Store
 Thumbs.db
 node_modules/
+
+# Personal data, caches and build output (never in git)
+data/archives/
+*.bak*
+*.before-*
+all_songs_master_library.csv*
+data/cache/
+data/reports/
+publish/out/
+publish/work/
+publish/db/
+publish/cache/
+publish/host_cron/lib/
+publish/**/__pycache__/

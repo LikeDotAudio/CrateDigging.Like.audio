@@ -1,0 +1,102 @@
+/* Fixed Audio Player Footer - 2 spacious rows, Matte Black with Orange Accent */
+.site-footer {
+    position: fixed;
+    left: 235px; /* Docked to the right of the Left Sidebar */
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background-color: transparent;
+    pointer-events: none;
+    padding: 0;
+    font-size: 0.72rem;
+    border-top: none;
+}
+#footerAudioPlayer {
+    pointer-events: auto;
+    background: #050507;
+    border-top: 1px solid rgba(244, 144, 44, 0.45);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.75);
+    padding: 0.45rem 1.25rem;
+    display: none;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.ft-row, .site-footer .ft-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 24px;
+    flex-wrap: wrap;
+}
+.ft-cell, .site-footer .ft-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+.ft-label, .site-footer .ft-label {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.3px;
+    flex: 0 0 auto;
+}
+.ft-tag, .site-footer .ft-tag {
+    font-size: 0.6rem !important;
+    padding: 0.05rem 0.35rem !important;
+    flex: 0 0 auto;
+}
+.ft-track, .site-footer .ft-track {
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 60px;
+    flex: 1 1 auto;
+}
+.ft-muted, .site-footer .ft-muted {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.ft-live, .site-footer .ft-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: 0.65rem;
+    color: #f8fafc;
+    letter-spacing: 0.5px;
+}
+.ft-dot, .site-footer .ft-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+}
+.site-footer .ft-kpis {
+    border-top: 1px solid rgba(51, 65, 85, 0.6);
+    color: var(--text-secondary);
+    gap: 1.25rem;
+    min-height: 20px;
+}
+.site-footer .ft-kpis b {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+/* ===== Player is always on and docked in the layout (not an overlay) ===== */
+:root { --player-h: 96px; }
+body { padding-bottom: 0 !important; }
+#footerAudioPlayer { display: flex !important; }
+.main-content-viewport { height: calc(100vh - var(--player-h)) !important; }
+.content-scroll-stage { padding-bottom: 1rem !important; }
+.site-footer { pointer-events: auto !important; background: #050507 !important; }
+.table-container { max-height: calc(100vh - var(--player-h) - 150px) !important; }
+.fd-aside { max-height: calc(100vh - var(--player-h) - 3rem) !important; }
+/* toasts sit above the docked player instead of covering it */
+#shelfToast { bottom: calc(var(--player-h) + 0.75rem) !important; }

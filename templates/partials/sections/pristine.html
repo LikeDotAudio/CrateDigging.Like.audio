@@ -1,0 +1,132 @@
+<!-- Function 8: Pristine Clean / Mother Copy Resolver Panel -->
+<div id="pristineSection" style="display: none;">
+    <div class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: #38bdf8;">
+                    <span>💎 Pristine Clean & Mother Copy Resolver</span>
+                    <span class="status-tag status-both" id="pristineHeaderBadge">Engine Ready</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 850px;">
+                    <strong>Deterministic Audio Provenance:</strong> Evaluates all versions across physical vinyl on Shelves 01–16, local lossless masters (FLAC/WAV/AIFF), 320k high-fidelity MP3s, Google Drive cloud copies, and YouTube Music streams. <strong>Physical records always win</strong> provenance champion, paired with the designated <strong>Pristine Mother Copy</strong> representing the best digital audio fidelity.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-primary" id="btnRunPristineAnalysis" onclick="triggerPristineAnalysis()">
+                    <span id="pristineAnalyzeIcon">⚡</span> <span id="pristineAnalyzeText">Run Full Resolver</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Analysis Progress Banner (visible while running) -->
+        <div id="pristineProgressBarWrap" style="display: none; margin-bottom: 1.25rem; background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 0.85rem 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.4rem;">
+                <span id="pristineProgressStage" style="color: #38bdf8; font-weight: 600;">Resolving Provenance & Mother Copies...</span>
+                <span id="pristineProgressPct" style="font-family: var(--font-mono); color: var(--text-primary);">0%</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; overflow: hidden;">
+                <div id="pristineProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #f4902c, #d97706); transition: width 0.3s;"></div>
+            </div>
+        </div>
+
+        <!-- 4 Summary Metric KPI Cards -->
+        <div data-info-below class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #f59e0b; background: rgba(14, 14, 18, 0.8);">
+                <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>Physical Vinyl Wins</span>
+                    <span style="font-size: 1.1rem;">📀</span>
+                </div>
+                <div class="kpi-val" id="kpiPristineVinyl" style="font-size: 1.6rem; color: #fbbf24; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">Provenance Champion (Shelves 01–16)</div>
+            </div>
+
+            <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #38bdf8; background: rgba(14, 14, 18, 0.8);">
+                <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>Lossless Mother Copies</span>
+                    <span style="font-size: 1.1rem;">💎</span>
+                </div>
+                <div class="kpi-val" id="kpiPristineLossless" style="font-size: 1.6rem; color: #38bdf8; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">FLAC / WAV / AIFF Masters</div>
+            </div>
+
+            <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #4ade80; background: rgba(14, 14, 18, 0.8);">
+                <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>320k High-Fidelity</span>
+                    <span style="font-size: 1.1rem;">🚀</span>
+                </div>
+                <div class="kpi-val" id="kpiPristine320k" style="font-size: 1.6rem; color: #4ade80; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">320 kbps High-Bitrate MP3s</div>
+            </div>
+
+            <div class="kpi-card" style="padding: 1rem; border-left: 4px solid #c084fc; background: rgba(14, 14, 18, 0.8);">
+                <div class="kpi-title" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>Total Unique Works</span>
+                    <span style="font-size: 1.1rem;">📚</span>
+                </div>
+                <div class="kpi-val" id="kpiPristineTotal" style="font-size: 1.6rem; color: #c084fc; font-family: var(--font-mono); font-weight: 700; margin: 0.25rem 0;">-</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);" id="kpiPristineMultiDups">Across all collections</div>
+            </div>
+        </div>
+
+        <!-- Controls & Filter Chips Bar -->
+        <div data-filter-group="Search &amp; Filters" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; background: rgba(10, 10, 14, 0.6); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <!-- Filter Chips Row -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Filter:</span>
+                <button class="pristine-chip active" data-filter="all" onclick="setPristineFilter('all')">All Works</button>
+                <button class="pristine-chip" data-filter="vinyl" onclick="setPristineFilter('vinyl')">📀 With Physical Vinyl</button>
+                <button class="pristine-chip" data-filter="lossless" onclick="setPristineFilter('lossless')">💎 Lossless Mother Only</button>
+                <button class="pristine-chip" data-filter="320k" onclick="setPristineFilter('320k')">🚀 320k High-Fidelity</button>
+                <button class="pristine-chip" data-filter="multi_copy" onclick="setPristineFilter('multi_copy')">📑 Multi-Copy Duplicates</button>
+                <button class="pristine-chip" data-filter="cloud" onclick="setPristineFilter('cloud')">☁️ Cloud Masters</button>
+            </div>
+
+            <!-- Search and pagination limit row -->
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <div class="search-box" style="flex: 1; min-width: 250px;">
+                    <span class="search-icon">&telrec;</span>
+                    <input type="text" id="pristineSearchInput" class="search-input" placeholder="Search artist, song, album, shelf ID, format..." oninput="debouncePristineSearch()">
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Per page:</span>
+                    <select id="pristineLimitSelect" class="select-filter" onchange="changePristineLimit(this.value)">
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="200">200</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="loadPristineCatalog(1)">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <!-- Pristine Catalog Data Table -->
+        <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(8, 8, 12, 0.95);">
+                        <th style="width: 175px;">Provenance Champion</th>
+                        <th>Artist & Song Title</th>
+                        <th>Album</th>
+                        <th style="width: 210px;">Designated Mother Copy</th>
+                        <th style="width: 110px; text-align: center;">Copies Found</th>
+                        <th style="width: 190px; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pristineTableBody">
+                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading Pristine Mother Copies...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="pagination-bar" style="margin-top: 1rem;">
+            <div id="pristinePageInfo" style="font-size: 0.85rem; color: var(--text-secondary);">Showing 0 to 0 of 0 works</div>
+            <div class="pagination-btns">
+                <button class="btn btn-secondary btn-sm" id="btnPristinePrev" onclick="changePristinePage(-1)">&larr; Previous</button>
+                <span id="pristinePageIndicator" style="font-family: var(--font-mono); font-size: 0.8rem; margin: 0 0.5rem; color: var(--text-primary);">Page 1</span>
+                <button class="btn btn-secondary btn-sm" id="btnPristineNext" onclick="changePristinePage(1)">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -317,7 +317,21 @@ def ingest_cover_to_pg(cover_path, img_bytes, artist=None, album=None, song_titl
                     color_family = EXCLUDED.color_family,
                     palette = EXCLUDED.palette,
                     image_blob = EXCLUDED.image_blob,
-                    indexed_at = NOW();
+                    file_size_bytes = EXCLUDED.file_size_bytes,
+                    width = EXCLUDED.width,
+                    height = EXCLUDED.height,
+                    indexed_at = NOW()
+                -- Skip no-op rewrites: rewriting the ~300 KB blob every cycle bloated the table (D-08).
+                WHERE cratedigging.cover_artwork.image_blob IS NULL
+                   OR cratedigging.cover_artwork.file_size_bytes IS DISTINCT FROM EXCLUDED.file_size_bytes
+                   OR cratedigging.cover_artwork.width IS DISTINCT FROM EXCLUDED.width
+                   OR cratedigging.cover_artwork.height IS DISTINCT FROM EXCLUDED.height
+                   OR cratedigging.cover_artwork.dominant_hex IS DISTINCT FROM EXCLUDED.dominant_hex
+                   OR cratedigging.cover_artwork.color_family IS DISTINCT FROM EXCLUDED.color_family
+                   OR cratedigging.cover_artwork.palette IS DISTINCT FROM EXCLUDED.palette
+                   OR cratedigging.cover_artwork.hue IS DISTINCT FROM EXCLUDED.hue
+                   OR cratedigging.cover_artwork.saturation IS DISTINCT FROM EXCLUDED.saturation
+                   OR cratedigging.cover_artwork.brightness IS DISTINCT FROM EXCLUDED.brightness;
             """, (
                 cover_type, artist or "Unknown Artist", album or "Unknown Album", song_title or "", os.path.dirname(cover_path),
                 cover_path, len(img_bytes), color_data["width"], color_data["height"], color_data["dominant_hex"],

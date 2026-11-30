@@ -30,6 +30,8 @@ for _d in [
 
 from flask import Blueprint, jsonify, request
 from functions.db_pg import execute_query, query_all, query_one, get_db_cursor
+from functions.db_schema import ensure_schema_once
+from functions.dates import season_for_date
 import config
 
 logger = logging.getLogger("indie88_capture")
@@ -59,6 +61,11 @@ AGENT_STATUS = {
 
 
 def init_indie88_table():
+    """Ensures the indie88 tables exist (DDL runs once per process)."""
+    ensure_schema_once("indie88_playlogs", _create_indie88_schema)
+
+
+def _create_indie88_schema():
     """Initializes dedicated indie88_playlogs table and ensures cbc_playlogs supports INDIE88."""
     execute_query("""
         CREATE TABLE IF NOT EXISTS cratedigging.indie88_playlogs (
@@ -90,105 +97,7 @@ def init_indie88_table():
     logger.info("Indie88 playlog tables and indexes verified.")
 
 
-def rip_indie88_socast(day_offset: int = 0) -> List[Dict[str, Any]]:
-    """
-    Rips recently played songs from Indie88's SoCast API.
-    day_offset=0 for today, -1 for yesterday, -2 for 2 days ago, etc.
-    """
-    url = f"{SOCAST_API_URL}?playerID={SOCAST_PLAYER_ID}&tz=America/Toronto&day={day_offset}"
-    headers = {
-        "User-Agent": USER_AGENT,
-        "Referer": "https://www.indie88.com/recently-played/",
-        "X-Requested-With": "XMLHttpRequest"
-    }
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
-            songs = data.get("data", {}).get("songs", [])
-            extracted = []
-            for s in songs:
-                artist = (s.get("artist_name") or "").strip()
-                title = (s.get("song_name") or "").strip()
-                if not artist or not title:
-                    continue
-                # Ignore generic commercial break placeholders
-                if "commercial" in artist.lower() or "sponsor" in artist.lower():
-                    continue
-
-                epoch = s.get("last_played")
-                if epoch:
-                    try:
-                        p_dt = datetime.datetime.fromtimestamp(int(epoch))
-                        p_date = p_dt.date()
-                    except Exception:
-                        p_date = datetime.date.today() - datetime.timedelta(days=abs(day_offset))
-                else:
-                    p_date = datetime.date.today() - datetime.timedelta(days=abs(day_offset))
-
-                h_str = s.get("locale_time") or s.get("locale_hour") or "Live"
-                cover = s.get("image") or s.get("itunes_img") or ""
-                itunes_link = s.get("itunes_url") or ""
-
-                extracted.append({
-                    "artist": artist,
-                    "song_title": title,
-                    "album": "Indie88 Broadcast",
-                    "play_date": p_date,
-                    "hour_played": h_str,
-                    "broadcast_epoch": epoch,
-                    "cover_url": cover,
-                    "itunes_url": itunes_link,
-                    "source": "indie88.com"
-                })
-            return extracted
-    except Exception as e:
-        logger.error(f"Error fetching Indie88 SoCast day {day_offset}: {e}")
-        return []
-
-
-def rip_onlineradiobox_day(day_offset: int = 0) -> List[Dict[str, Any]]:
-    """
-    Rips track logs from OnlineRadioBox (https://onlineradiobox.com/ca/cind/playlist/{day}).
-    day_offset=0 for today, 1 for yesterday, 2 for 2 days ago, etc.
-    """
-    url = f"{ORB_BASE_URL}/{day_offset}" if day_offset > 0 else f"{ORB_BASE_URL}/"
-    headers = {"User-Agent": USER_AGENT}
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            html = resp.read().decode("utf-8", errors="ignore")
-            rows = re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S)
-            extracted = []
-            target_date = datetime.date.today() - datetime.timedelta(days=day_offset)
-
-            for r in rows:
-                time_m = re.search(r'class=[\'\"][^\'\"]*time--schedule[^\'\"]*[\'\"][^>]*>([^<]+)<', r)
-                track_m = re.search(r'class=[\'\"][^\'\"]*track_history_item[^\'\"]*[\'\"][^>]*>(.*?)</td>', r, re.S)
-                if time_m and track_m:
-                    h_str = time_m.group(1).strip()
-                    raw_text = re.sub(r'<[^>]+>', '', track_m.group(1)).strip()
-                    if '-' in raw_text:
-                        parts = raw_text.split('-', 1)
-                        artist = parts[0].strip()
-                        title = parts[1].strip()
-                        if "commercial" in artist.lower():
-                            continue
-                        extracted.append({
-                            "artist": artist,
-                            "song_title": title,
-                            "album": "Indie88 Broadcast",
-                            "play_date": target_date,
-                            "hour_played": h_str,
-                            "broadcast_epoch": None,
-                            "cover_url": "",
-                            "itunes_url": "",
-                            "source": "onlineradiobox.com"
-                        })
-            return extracted
-    except Exception as e:
-        logger.error(f"Error fetching OnlineRadioBox day {day_offset}: {e}")
-        return []
+from functions.online.radio_fetch import rip_indie88_socast, rip_onlineradiobox_day   # noqa: E402  (one fetcher, also on the host)
 
 
 def save_indie88_tracks(tracks: List[Dict[str, Any]]) -> int:
@@ -197,9 +106,15 @@ def save_indie88_tracks(tracks: List[Dict[str, Any]]) -> int:
         return 0
 
     inserted_count = 0
+    from functions.text_case import smart_title
     with get_db_cursor(commit=True) as cur:
         for t in tracks:
+            # Savepoint per row: one bad row must not abort the whole batch's transaction.
+            cur.execute("SAVEPOINT indie88_row;")
             try:
+                # Playlogs arrive in ALL CAPS: store them in Title Case
+                for f in ("song_title", "artist", "album"):
+                    t[f] = smart_title(t.get(f) or "")
                 # 1. Insert into dedicated indie88_playlogs
                 cur.execute("""
                     INSERT INTO cratedigging.indie88_playlogs
@@ -207,19 +122,30 @@ def save_indie88_tracks(tracks: List[Dict[str, Any]]) -> int:
                     VALUES ('INDIE88', 'Indie88 Broadcast', %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT (play_date, hour_played, song_title, artist) DO UPDATE SET
                         cover_url = COALESCE(NULLIF(EXCLUDED.cover_url, ''), cratedigging.indie88_playlogs.cover_url),
-                        itunes_url = COALESCE(NULLIF(EXCLUDED.itunes_url, ''), cratedigging.indie88_playlogs.itunes_url);
+                        itunes_url = COALESCE(NULLIF(EXCLUDED.itunes_url, ''), cratedigging.indie88_playlogs.itunes_url)
+                    WHERE COALESCE(NULLIF(EXCLUDED.cover_url, ''), cratedigging.indie88_playlogs.cover_url)
+                              IS DISTINCT FROM cratedigging.indie88_playlogs.cover_url
+                       OR COALESCE(NULLIF(EXCLUDED.itunes_url, ''), cratedigging.indie88_playlogs.itunes_url)
+                              IS DISTINCT FROM cratedigging.indie88_playlogs.itunes_url;
                 """, (t["play_date"], t["hour_played"], t["song_title"], t["artist"], t["album"], t.get("itunes_url", ""), t.get("cover_url", ""), t.get("broadcast_epoch"), t["source"]))
 
-                # 2. Insert into unified cbc_playlogs table with station='INDIE88' and show_name='Indie88'
+                # 2. Insert into unified cbc_playlogs table with station='INDIE88' and show_name='Indie88'.
+                # Neither source reports CanCon or MAPL, so both stay NULL (unknown); season comes from the date.
                 cur.execute("""
                     INSERT INTO cratedigging.cbc_playlogs
                     (show_name, play_date, hour_played, song_title, artist, album, station, is_cancon, mapl_status, season, play_year, play_month, cover_url)
-                    VALUES ('Indie88', %s, %s, %s, %s, %s, 'INDIE88', TRUE, 'MAPL', 'Fall', %s, %s, %s)
+                    VALUES ('Indie88', %s, %s, %s, %s, %s, 'INDIE88', NULL, NULL, %s, %s, %s, %s)
                     ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO UPDATE SET
-                        cover_url = COALESCE(NULLIF(EXCLUDED.cover_url, ''), cratedigging.cbc_playlogs.cover_url);
-                """, (t["play_date"], t["hour_played"], t["song_title"], t["artist"], t["album"], t["play_date"].year, t["play_date"].month, t.get("cover_url", "")))
+                        cover_url = COALESCE(NULLIF(EXCLUDED.cover_url, ''), cratedigging.cbc_playlogs.cover_url)
+                    WHERE COALESCE(NULLIF(EXCLUDED.cover_url, ''), cratedigging.cbc_playlogs.cover_url)
+                              IS DISTINCT FROM cratedigging.cbc_playlogs.cover_url;
+                """, (t["play_date"], t["hour_played"], t["song_title"], t["artist"], t["album"],
+                      season_for_date(t["play_date"]), t["play_date"].year, t["play_date"].month, t.get("cover_url", "")))
+                cur.execute("RELEASE SAVEPOINT indie88_row;")
                 inserted_count += 1
             except Exception as ex:
+                cur.execute("ROLLBACK TO SAVEPOINT indie88_row;")
+                logger.warning(f"Skipping Indie88 row {t.get('artist')!r} - {t.get('song_title')!r}: {ex}")
                 continue
 
     return inserted_count
@@ -276,6 +202,41 @@ def execute_full_rip(days: int = 7) -> Dict[str, Any]:
         AGENT_STATUS["running"] = False
 
 
+def capture_stations(days: int = 2) -> Dict[str, int]:
+    """The other stations with public playlists (Boom 97.3, Q107, CHUM 104.5, QC Indie …) → cbc_playlogs, one show each."""
+    from functions.online import radio_fetch as rf
+    from functions.text_case import smart_title
+    out = {}
+    for name in rf.STATIONS:
+        if name == "Indie88":
+            continue                                       # captured above (its own tables too)
+        n = 0
+        for d in range(days):
+            try:
+                plays = rf.station_day(name, d)
+            except Exception as e:
+                logger.warning(f"{name} day {d}: {e}")
+                continue
+            if not plays:
+                continue
+            with get_db_cursor(commit=True) as cur:
+                for t in plays:
+                    cur.execute("""
+                        INSERT INTO cratedigging.cbc_playlogs
+                        (show_name, play_date, hour_played, song_title, artist, album, station, is_cancon, mapl_status, season, play_year,
+                         play_month, cover_url, broadcast_epoch)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, NULL, NULL, %s, %s, %s, %s, %s)
+                        ON CONFLICT (show_name, play_date, hour_played, song_title, artist) DO NOTHING""",
+                        (name, t["play_date"], rf.norm_hour(t["hour_played"], t.get("broadcast_epoch")) or t["hour_played"],
+                         smart_title(t["song_title"]), smart_title(t["artist"]), t["album"], t["station"], season_for_date(t["play_date"]),
+                         t["play_date"].year, t["play_date"].month, t.get("cover_url", ""), t.get("broadcast_epoch")))
+                    n += cur.rowcount
+            time.sleep(1)
+        out[name] = n
+        logger.info(f"{name}: {n} new plays")
+    return out
+
+
 def _daily_scheduler_loop():
     """Background loop that executes Indie88 capture daily at regular intervals."""
     logger.info("Indie88 Daily Capture Agent thread started.")
@@ -283,6 +244,7 @@ def _daily_scheduler_loop():
         try:
             # Rip today's live playlogs and recent offsets
             execute_full_rip(days=2)
+            capture_stations(days=2)
         except Exception as e:
             logger.error(f"Error in daily scheduler: {e}")
         # Sleep 4 hours between checks
@@ -301,12 +263,15 @@ def start_daily_agent_if_needed():
 @indie88_bp.route("/api/indie88/rip_today", methods=["POST", "GET"])
 def api_rip_today():
     """Manually triggers extraction of today's Indie88 playlog."""
-    tracks = rip_indie88_socast(0)
+    from functions.online import radio_fetch as rf
+    tracks = rf.station_day("Indie88", 0)                  # its own history + OnlineRadioBox, merged
     saved = save_indie88_tracks(tracks)
+    others = capture_stations(days=1)                      # and every other live station
     return jsonify({
         "success": True,
         "tracks_found": len(tracks),
         "tracks_saved": saved,
+        "stations": others,
         "sample": tracks[:3] if tracks else []
     })
 

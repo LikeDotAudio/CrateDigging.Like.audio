@@ -1,0 +1,135 @@
+<!-- ALBUM ARTWORK & DOMINANT COLOR TAB -->
+<div id="artworkSection" style="display: none;">
+    <div data-filter-host class="mb-panel">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; font-weight: 600; color: #f472b6; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+                    🎨 Album Artwork & Color Browser
+                    <span class="status-tag status-both" id="artworkHeaderCount" style="font-size: 0.75rem;">0 covers</span>
+                </h2>
+                <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                    Browse high-resolution album and song artwork indexed from your library. Sorted by Artist, Album, Song Name, or Album Colour spectrum.
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-primary btn-sm" id="btnArtworkTabRun" onclick="toggleCoverWorker()">
+                    ▶ Start Artwork Scanner
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="scanArtworkColors()">
+                    ⟳ Re-Index Colors
+                </button>
+                <div style="display: flex; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; margin-left: 0.5rem;">
+                    <button id="btnArtViewGrid" class="btn btn-sm btn-primary" style="border-radius: 0; padding: 0.25rem 0.6rem;" onclick="setArtworkView('grid')" title="Visual Grid">🖼️ Grid</button>
+                    <button id="btnArtViewTable" class="btn btn-sm btn-secondary" style="border-radius: 0; padding: 0.25rem 0.6rem;" onclick="setArtworkView('table')" title="List Table">≡ Table</button>
+                </div>
+                <label id="artSizeWrap" title="Cover size" style="display: flex; align-items: center; gap: 0.35rem; margin-left: 0.6rem; font-size: 0.8rem; color: var(--text-muted);">
+                    🔍<input type="range" id="artSizeFader" min="100" max="420" step="10" value="210" style="width: 120px; accent-color: var(--accent-orange, #f97316);"
+                           oninput="setArtworkSize(+this.value, true)">
+                </label>
+            </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div data-filter-group="Search &amp; Filters" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(10, 10, 14, 0.4); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color);">
+            <div style="flex: 1 1 240px; min-width: 200px;">
+                <input type="text" id="artworkSearchInput" class="search-input" placeholder="Search artist, album, song, or hex code..." oninput="debounceArtworkSearch()">
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Sort By:</span>
+                <select id="artworkSortSelect" class="filter-select" onchange="loadArtworkData(1)">
+                    <option value="colour-asc" selected>🎨 Album Colour (Spectrum: Red → Blue → Black)</option>
+                    <option value="colour-desc">🎨 Album Colour (Monochrome → Blue → Red)</option>
+                    <option value="artist-asc">👤 Artist (A → Z)</option>
+                    <option value="artist-desc">👤 Artist (Z → A)</option>
+                    <option value="album-asc">💿 Album (A → Z)</option>
+                    <option value="album-desc">💿 Album (Z → A)</option>
+                    <option value="tracks-desc">🔥 Most Tracks (Album Size)</option>
+                    <option value="song-asc">🎵 Song Name (A → Z)</option>
+                    <option value="song-desc">🎵 Song Name (Z → A)</option>
+                    <option value="size-desc">📦 File Size (Largest)</option>
+                    <option value="recent-desc">📁 Recently Updated</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Type:</span>
+                <select id="artworkTypeSelect" class="filter-select" onchange="loadArtworkData(1)">
+                    <option value="all">All Covers & Scans</option>
+                    <option value="album">💿 Album Covers Only</option>
+                    <option value="song">🎵 Song Covers Only</option>
+                    <option value="online">🌐 Online Covers (charts, radio, iTunes)</option>
+                    <option value="scans">📸 Physical Scans & Crate Photos</option>
+                </select>
+            </div>
+
+            <!-- Deduplicate / Group Repeating Covers Toggle -->
+            <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; color: #38bdf8; cursor: pointer; user-select: none; background: rgba(56, 189, 248, 0.08); padding: 0.35rem 0.65rem; border-radius: 5px; border: 1px solid rgba(56, 189, 248, 0.25);" title="Treat repeated covers across tracks as one album entry">
+                <input type="checkbox" id="artworkGroupAlbumCheckbox" checked onchange="loadArtworkData(1)" style="cursor: pointer; accent-color: #38bdf8;">
+                <strong style="letter-spacing: 0.2px;">💿 Group by Album (Collapse Repeats)</strong>
+            </label>
+        </div>
+
+        <!-- Color Family Spectrum Pills -->
+        <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem;" id="colorPillsContainer">
+            <button class="color-pill-btn active" data-color="" onclick="filterArtworkColor('')">
+                <span>🌈 All Colors</span>
+            </button>
+        </div>
+
+        <!-- Artwork Pagination & Show All Toolbar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+                <div id="artworkPageInfo" style="font-size: 0.85rem; color: var(--text-primary); font-weight: 500;">
+                    Showing 0 covers
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnArtworkShowAll" onclick="toggleArtworkShowAll()" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; font-weight: 600;" title="Load all covers on one view without pagination">
+                    👁️ Show All
+                </button>
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Per page:</span>
+                    <select id="artworkPerPageSelect" class="filter-select" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" onchange="changeArtworkLimit(this.value)">
+                        <option value="48" selected>48</option>
+                        <option value="96">96</option>
+                        <option value="250">250</option>
+                        <option value="all">All (Show All)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="artworkPaginationControls" style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-secondary btn-sm" id="btnArtworkPrev" onclick="artworkPrevPage()">Previous</button>
+                <span id="artworkPageIndicator" style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-secondary); padding: 0 0.5rem;">Page 1 of 1</span>
+                <button class="btn btn-secondary btn-sm" id="btnArtworkNext" onclick="artworkNextPage()">Next</button>
+            </div>
+        </div>
+
+        <!-- Grid View Container -->
+        <div id="artworkGridView" class="artwork-grid">
+            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 3rem;">Loading artwork and dominant colors...</div>
+        </div>
+
+        <!-- Table View Container -->
+        <div id="artworkTableView" style="display: none; overflow-x: auto; margin-top: 1rem;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Cover</th>
+                        <th>Dominant Color</th>
+                        <th>Palette</th>
+                        <th>Artist</th>
+                        <th>Album</th>
+                        <th>Song / Release Tracks</th>
+                        <th>Type</th>
+                        <th>Dimensions</th>
+                        <th>Size</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="artworkTableBody">
+                    <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading covers...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,106 @@
+<!-- Lyrics Library Panel -->
+<div id="lyricsSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-green);">
+                    <span>&sung; Lyrics Library & Synchronized LRC Explorer</span>
+                    <span class="status-tag status-both" id="lyricsSummaryBadge">Live Database</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+                    Browse, search, and view synchronized & plain lyrics fetched via LRCLIB and cached persistently in SQLite.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; background: var(--bg-primary); padding: 0.4rem 0.65rem; border-radius: 6px; border: 1px solid var(--border-color); flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="returnFromLyrics()" id="btnReturnFromLyrics" style="border-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 700; background: rgba(244, 144, 44, 0.1); padding: 0.3rem 0.65rem;">
+                    ← Close & Return (<span id="returnFromLyricsTabName">Library</span>)
+                </button>
+                <input type="text" id="lyricsQuickArtist" class="search-input" placeholder="Artist" style="width: 120px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                <input type="text" id="lyricsQuickTitle" class="search-input" placeholder="Song Title" style="width: 140px; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                <button class="btn btn-primary btn-sm" onclick="fetchCustomLyrics()" id="btnFetchCustomLyrics">+ Fetch & Cache</button>
+            </div>
+        </div>
+
+        <div data-filter-group="Search" class="controls-row" style="margin-bottom: 1rem; padding: 0.65rem 1rem;">
+            <div class="search-box">
+                <span class="search-icon">&telrec;</span>
+                <input type="text" id="lyricsSearchInput" class="search-input" placeholder="Search by artist, song title, album, or words in lyrics..." oninput="debounceLyricsSearch()">
+            </div>
+            <span id="lyricsCountDisplay" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">0 lyrics found</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadLyricsLibrary()">Refresh</button>
+        </div>
+
+        <!-- Two-Column Viewer: Song List (Left) + Interactive Lyrics Reader (Right) -->
+        <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.25rem; min-height: 520px;">
+            <!-- Left: Table of Songs with Lyrics -->
+            <div class="table-container" style="max-height: 560px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Song & Artist</th>
+                            <th>Album</th>
+                            <th>Format</th>
+                            <th>Snippet</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lyricsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Right: Interactive Lyrics Reader & Live Teleprompter Stage -->
+            <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.15rem; display: flex; flex-direction: column;">
+                <!-- Header: Title, Artist & View Modes -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h3 id="readerTitle" style="font-size: 1.1rem; color: var(--accent-green); font-weight: 600; margin: 0;">Select a Song</h3>
+                        <div id="readerArtist" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">-</div>
+                    </div>
+                    <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-secondary btn-sm" id="btnReaderPlain" onclick="setReaderMode('plain')">Plain Text</button>
+                        <button class="btn btn-secondary btn-sm" id="btnReaderSynced" onclick="setReaderMode('synced')">LRC Raw</button>
+                        <button class="btn btn-primary btn-sm" id="btnReaderPrompter" style="background: linear-gradient(135deg, #0284c7, #10b981); border: none; font-weight: 700; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.35rem;" onclick="setReaderMode('prompter')">
+                            <span>🎙️ Teleprompter</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Teleprompter Controls Bar (Active in 'prompter' mode) -->
+                <div id="prompterControlsBar" style="display: none; background: rgba(10, 10, 14, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 0.45rem 0.75rem; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" id="btnPrompterPlay" style="padding: 0.2rem 0.65rem; font-weight: 700; background: #10b981; border-color: #059669;" onclick="togglePrompterPlay()">▶ Play & Sync</button>
+                        <span id="prompterTimecode" style="font-family: var(--font-mono); font-size: 0.75rem; color: #38bdf8;">0:00 / 0:00</span>
+                        <span id="prompterAudioBadge" class="status-tag status-both" style="font-size: 0.65rem; padding: 0.08rem 0.35rem;">Checking Audio...</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.45rem;">
+                        <button class="btn btn-secondary btn-sm" onclick="toggleKaraokeBall()" id="btnPrompterKaraokeBall" title="Toggle bouncing ball karaoke mode" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); font-weight: 700; background: rgba(244, 144, 44, 0.1);">⚽ Ball: ON</button>
+                        <label style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; cursor: pointer;">
+                            <input type="checkbox" id="prompterAutoCenter" checked style="accent-color: rgb(244, 144, 44);"> Auto-Center
+                        </label>
+                        <span style="display: inline-flex; align-items: center; gap: 2px;" title="Nudge lyric timing by 1 second (remembered for this song). Click the value to reset.">
+                            <button class="btn btn-secondary btn-sm" onclick="nudgePrompterLyrics(-1)" title="Lyrics 1s slower (later)" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">−1s</button>
+                            <span id="prompterOffsetLabel" onclick="nudgePrompterLyrics(0)" style="font-family: var(--font-mono); font-size: 0.68rem; min-width: 2.4em; text-align: center; cursor: pointer; color: #f4902c;">0s</span>
+                            <button class="btn btn-secondary btn-sm" onclick="nudgePrompterLyrics(1)" title="Lyrics 1s faster (earlier)" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">+1s</button>
+                        </span>
+                        <span id="prompterTimingCheck" style="font-size: 0.66rem; font-family: var(--font-mono); color: var(--text-muted);"></span>
+                        <button class="btn btn-secondary btn-sm" onclick="cyclePrompterSpeed()" id="btnPrompterSpeed" title="Teleprompter scroll speed" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">1.0x</button>
+                        <button class="btn btn-secondary btn-sm" onclick="openTheaterPrompter()" title="Launch full-screen teleprompter stage" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4); font-weight: 700;">⛶ Theater Stage</button>
+                    </div>
+                </div>
+
+                <!-- Raw Text Container (Plain Text or Raw LRC) -->
+                <div id="readerContent" style="flex: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; color: #f8fafc; font-family: var(--font-sans); white-space: pre-wrap; padding: 0.75rem; background: #060608; border-radius: 6px; border: 1px solid var(--border-color); max-height: 460px;">
+Select a song from the library list on the left to read and inspect its full lyrics here.
+                </div>
+
+                <!-- Live Teleprompter Stage Viewport (Smooth Scrolling, Apple/Spotify Lyrics Style + Bouncing Ball) -->
+                <div id="prompterStage" style="display: none; flex: 1; overflow-y: auto; padding: 2.5rem 0.85rem 4rem 0.85rem; background: radial-gradient(circle at center, #0e0e13 0%, #030305 100%); border-radius: 6px; border: 1px solid rgba(244, 144, 44, 0.35); max-height: 460px; scroll-behavior: smooth; position: relative;">
+                    <div id="prompterBouncingBall" class="karaoke-bouncing-ball"></div>
+                    <div id="prompterLinesContainer" style="position: relative;">
+                        <div style="text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 3rem 1rem;">Select a song with synchronized lyrics to launch the teleprompter.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

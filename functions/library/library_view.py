@@ -25,18 +25,21 @@ import re
 import sqlite3
 import sys
 import threading
+import time
 
 import pandas as pd
 from flask import Blueprint, jsonify, request
 
+from functions.library import sidecar_index
+
 APP_DIR = config.PROJECT_ROOT
-MUSIC_DIR = "/home/anthony/Music"
+MUSIC_DIR = config.MUSIC_ROOT
 DB = os.path.join(APP_DIR, "musicbrainz_cache.db")
 RECORDS_DIR = os.path.join(APP_DIR, "record collection")
 
 bp = Blueprint("library_view", __name__)
 _lock = threading.Lock()
-_cache = {"stamp": None, "tracks": None, "vinyl": None}
+_cache = {"stamp": None, "tracks": None, "vinyl": None, "base": None, "joins_stamp": None}
 
 # Library container folders that are never the artist. Stripped from the front of a path.
 ROOTS = {
@@ -55,26 +58,24 @@ TRACK_VIEWS = {
     "exact_matches": lambda d: d[d["Exact Match"]],
     "duplicates": lambda d: d[d["Duplicate Copies"] > 1],
     "all": lambda d: d,
+    # 🆕 New Captures: everything that arrived in the last 30 days (downloads, radio / playlist captures, new files)
+    "recent": lambda d: d[(d["Category"] != "Audiobook") & (d["Date Added"].astype(str) >= _days_ago(30))]
+              if "Date Added" in d.columns else d.iloc[0:0],
 }
 
 
-def norm(s):
-    s = str(s or "").lower()
-    s = re.sub(r"^(the|a|an)\s+", "", s)
-    return re.sub(r"[^a-z0-9]+", "", s)
+def _days_ago(n):
+    import datetime as _d
+    return (_d.datetime.now() - _d.timedelta(days=n)).strftime("%Y-%m-%d %H:%M")
+
+
+from functions.song_keys import norm, artist_key   # noqa: E402,F401  (one set of matching rules: functions/song_keys.py)
 
 
 _akey_cache = {}
 
 
-def artist_key(name):
-    """One key per person/band: 'Greene, Robert' = 'Robert Greene' = 'Dr. Robert Greene PhD'; 'The Beatles' = 'Beatles'."""
-    k = _akey_cache.get(name)
-    if k is None:
-        import audible_library as al
-        k = al.person_key(re.sub(r"^(the|a|an)\s+", "", str(name or "").strip(), flags=re.I)) or norm(name)
-        _akey_cache[name] = k
-    return k
+# artist_key: functions/song_keys.py
 
 
 def _artist_album(path, artist, album):
@@ -102,37 +103,9 @@ def _title(path, title):
 
 
 def _sidecar_index():
-    index = {}
-    for s_dir in (os.path.join(MUSIC_DIR, "SORTED LIBRARY"), os.path.join(MUSIC_DIR, "itunes and wav files"), os.path.join(MUSIC_DIR, "ONLINE PLAYLISTS", "downloads")):
-        for root, _dirs, files in os.walk(s_dir):
-            for f in files:
-                if not f.endswith(".json") or f.endswith(".lyrics.json") or f == "album.json":
-                    continue
-                fpath = os.path.join(root, f)
-                try:
-                    with open(fpath, encoding="utf-8") as fh:
-                        data = json.load(fh)
-                except Exception:
-                    continue
-                if data.get("metadata_sidecar", {}).get("schema") != "antigravity.musicsort.sidecar":
-                    continue
-                lyr = fpath[:-5] + ".lyrics.json"
-                found = False
-                if os.path.exists(lyr):
-                    try:
-                        with open(lyr, encoding="utf-8") as fh:
-                            found = bool(json.load(fh).get("lyrics_found"))
-                    except Exception:
-                        pass
-                entry = (fpath, lyr if found else "")
-                tags, mb = data.get("tags", {}), data.get("musicbrainz", {})
-                for a, t in ((tags.get("artist"), tags.get("title")),
-                             (mb.get("canonical_artist"), mb.get("canonical_title"))):
-                    if a and t:
-                        index.setdefault((norm(a), norm(t)), entry)
-                # also by audio file path relative to the Music folder
-                index.setdefault(("path", os.path.relpath(fpath[:-5], MUSIC_DIR)), entry)
-    return index
+    """(norm artist, norm title) -> (sidecar path, lyrics path or ''), from the shared sidecar index (B-03)."""
+    return {k: (e["path"], e["lyrics_path"] if e["lyrics_found"] else "")
+            for k, e in sidecar_index.song_map(norm).items()}
 
 
 def _db_rows(sql):
@@ -164,15 +137,28 @@ def _vinyl():
 
 
 def _stamp():
+    """Real changes of the CSV / shelf inputs only (B-02: no clock tick). The DB- and sidecar-backed joins
+    have their own stamp, _joins_stamp()."""
     files = [os.path.join(APP_DIR, f) for f in (
         "all_songs_master_library.csv", "exact_file_matches.csv", "internal_duplicates.csv")]
     files += glob.glob(os.path.join(RECORDS_DIR, "Shelf */shelf.json"))
-    st = tuple(os.path.getmtime(f) for f in files if os.path.exists(f))
-    # DB-backed joins (sidecars, lyrics, crawler) refresh at most every 2 minutes
-    return st + (int(os.times().elapsed // 120),)
+    return tuple(os.path.getmtime(f) for f in files if os.path.exists(f))
+
+
+JOIN_TTL = 600            # lyrics cache / MusicBrainz / radio plays: re-read at most every 10 minutes
+JOIN_MIN_GAP = 120        # sidecar changes: joins re-merged at most every 2 minutes
+
+
+def _joins_stamp():
+    return (sidecar_index.get_index().gen, int(time.time() // JOIN_TTL))
 
 
 def _build():
+    return _build_joins(_build_base())
+
+
+def _build_base():
+    """The CSV-derived part of the frame (rebuilt only when the CSV inputs change)."""
     m = pd.read_csv(os.path.join(APP_DIR, "all_songs_master_library.csv"))
     for c in ("GDrive Path", "HDD Path", "Artist", "Album", "Song Title", "Status", "Category"):
         m[c] = m[c].fillna("").astype(str)
@@ -204,39 +190,33 @@ def _build():
             if p:
                 dup[p.strip()] = max(int(n or 0), dup.get(p.strip(), 0))
     m["Duplicate Copies"] = [max(dup.get(g, 0), dup.get(h, 0), 1) for g, h in zip(m["GDrive Path"], m["HDD Path"])]
+    return {"frame": m,
+            "keys": [(norm(a), norm(t)) for a, t in zip(m["Artist"], m["Song Title"])],
+            "raw_keys": [(norm(a), norm(t)) for a, t in zip(raw_artist, raw_title)],
+            "dates": _date_added(m["HDD Path"])}
 
-    side = _sidecar_index()
+
+def _build_joins(base):
+    """Sidecars, covers, lyrics, MBIDs and radio plays merged onto a copy of the base frame (cheap: dict lookups)."""
+    m = base["frame"].copy()
+    keys, raw_keys = base["keys"], base["raw_keys"]
+    snap = sidecar_index.get_index()
+    side = sidecar_index.song_map(norm, snap)
     sc, ly = [], []
-    for a, t, ra, rt in zip(m["Artist"], m["Song Title"], raw_artist, raw_title):
-        hit = side.get((norm(a), norm(t))) or side.get((norm(ra), norm(rt)))
-        sc.append(hit[0] if hit else "")
-        ly.append(hit[1] if hit else "")
+    for k, rk in zip(keys, raw_keys):
+        hit = side.get(k) or side.get(rk)
+        sc.append(hit["path"] if hit else "")
+        ly.append((hit["lyrics_path"] if hit["lyrics_found"] else "") if hit else "")
     m["Sidecar"] = sc
     m["Lyrics File"] = ly
-
-    def cover_for(sidecar):
-        if not sidecar:
-            return ""
-        audio = sidecar[:-5]
-        sc_jpg = audio + ".COVER.jpg"
-        if os.path.exists(sc_jpg):
-            return sc_jpg
-        folder = os.path.dirname(audio)
-        if os.path.isdir(folder):
-            for f in os.listdir(folder):
-                if f.endswith(".Album.Cover.jpg") or f == "album.COVER.jpg":
-                    return os.path.join(folder, f)
-        return ""
-    m["Cover"] = [cover_for(x) for x in sc]
+    m["Cover"] = [sidecar_index.cover_for(x[:-5], snap) if x else "" for x in sc]
 
     lyr = {(norm(a), norm(t)) for a, t, f in _db_rows("SELECT artist, title, found FROM lyrics_cache") if f}
-    m["Has Lyrics"] = [(l != "") or ((norm(a), norm(t)) in lyr) or ((norm(ra), norm(rt)) in lyr)
-                       for l, a, t, ra, rt in zip(ly, m["Artist"], m["Song Title"], raw_artist, raw_title)]
+    m["Has Lyrics"] = [(l != "") or (k in lyr) or (rk in lyr) for l, k, rk in zip(ly, keys, raw_keys)]
 
     mbid = {(norm(a), norm(t)): r for a, t, r in
             _db_rows("SELECT raw_artist, raw_title, recording_mbid FROM mb_song_analysis WHERE match_found = 1")}
-    m["MBID"] = [mbid.get((norm(ra), norm(rt))) or mbid.get((norm(a), norm(t))) or ""
-                 for a, t, ra, rt in zip(m["Artist"], m["Song Title"], raw_artist, raw_title)]
+    m["MBID"] = [mbid.get(rk) or mbid.get(k) or "" for k, rk in zip(keys, raw_keys)]
     m["Show Name"] = ""
     m["Source Tab"] = "Library"
 
@@ -288,16 +268,89 @@ def _build():
         print(f"[Warning] Failed to join CBC Playlogs into core library: {cbc_err}")
 
     m.insert(0, "id", range(len(m)))
+    n_base = len(base["dates"])
+    m["Date Added"] = base["dates"] + _date_added(m["HDD Path"].iloc[n_base:])
     return m
 
 
+_ADD_ROOTS = [config.ITUNES_DIR, config.MUSIC_LIBRARY_DIR, config.ONLINE_DOWNLOADS_DIR, config.MUSIC_ROOT]
+
+
+def _date_added(paths):
+    """When each local file arrived (file modification time, as YYYY-MM-DD HH:MM); '' when there's no local file."""
+    import datetime as _d
+    out = []
+    for p in paths:
+        ts = None
+        if p:
+            for cand in ([p] if os.path.isabs(p) else [os.path.join(r, p) for r in _ADD_ROOTS]):
+                try:
+                    ts = os.path.getmtime(cand)
+                    break
+                except OSError:
+                    continue
+        out.append(_d.datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M") if ts else "")
+    return out
+
+
+_rebuilding = {"on": False}
+
+
+def _rebuild_in_background(st, full):
+    try:
+        jst = _joins_stamp()
+        if full:
+            base, vinyl = _build_base(), _vinyl()
+        else:
+            base, vinyl = _cache["base"], _cache["vinyl"]
+        tracks = _build_joins(base)
+        with _lock:
+            _cache.update(tracks=tracks, vinyl=vinyl, base=base, joins_stamp=jst)
+            if full:
+                _cache["stamp"] = st
+    except Exception as e:
+        print(f"library rebuild failed: {e}")
+    finally:
+        _rebuilding["on"] = False
+
+
+FROZEN = os.environ.get("CRATE_FREEZE") == "1"         # the publishing copy holds one snapshot of the library
+
+
 def get_tracks():
+    """The library table. When the source files change (e.g. a Download Cart file was added), the current
+    copy keeps being served while a fresh one is built in the background; only the very first load waits.
+    CSV changes rebuild the whole frame (at most every 5 minutes); sidecar / DB changes only re-merge the
+    join columns onto the cached base frame (at most every 2 minutes; DB joins re-read every 10 minutes)."""
     with _lock:
         st = _stamp()
-        if _cache["stamp"] != st or _cache["tracks"] is None:
-            _cache["tracks"] = _build()
-            _cache["vinyl"] = _vinyl()
-            _cache["stamp"] = st
+        if _cache["tracks"] is None:
+            snap = os.environ.get("CRATE_FREEZE_FILE") if FROZEN else None
+            if snap and os.path.exists(snap):              # a publish's frozen copy: every restart sees the same library
+                import pickle
+                with open(snap, "rb") as fh:
+                    _cache.update(pickle.load(fh))
+                return _cache["tracks"], _cache["vinyl"]
+            jst = _joins_stamp()
+            base = _build_base()
+            _cache.update(base=base, tracks=_build_joins(base), vinyl=_vinyl(), stamp=st, joins_stamp=jst)
+            if snap:
+                import pickle
+                with open(snap + ".tmp", "wb") as fh:
+                    pickle.dump({k: _cache[k] for k in ("base", "tracks", "vinyl", "stamp", "joins_stamp")}, fh)
+                os.replace(snap + ".tmp", snap)
+        elif not _rebuilding["on"] and not FROZEN:              # frozen (a publish + its parity check): never reload
+            now = time.time()
+            full = _cache["stamp"] != st and now - _rebuilding.get("last", 0) > 300
+            # downloads change the library file every minute or two: at most one full rebuild every 5 minutes
+            joins = (not full and _cache["joins_stamp"] != _joins_stamp()
+                     and now - _rebuilding.get("last_join", 0) > JOIN_MIN_GAP)
+            if full or joins:
+                _rebuilding["on"] = True
+                _rebuilding["last_join"] = now
+                if full:
+                    _rebuilding["last"] = now
+                threading.Thread(target=_rebuild_in_background, args=(st, full), daemon=True).start()
         return _cache["tracks"], _cache["vinyl"]
 
 
@@ -427,6 +480,17 @@ def api_library():
     if a.get("only_cbc") in ("1", "true", "yes"):
         df = df[df["Category"] == "CBC Playlogs"]
 
+    added = a.get("added", "")          # today | week | month | year: files added in that window
+    if added and "Date Added" in df.columns and not grouped:
+        import datetime as _d
+        now = _d.datetime.now()
+        start = {"today": now.replace(hour=0, minute=0, second=0, microsecond=0),
+                 "week": now - _d.timedelta(days=now.weekday(), hours=now.hour, minutes=now.minute),
+                 "month": now.replace(day=1, hour=0, minute=0, second=0, microsecond=0),
+                 "year": now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)}.get(added)
+        if start:
+            df = df[df["Date Added"] >= start.strftime("%Y-%m-%d %H:%M")]
+
     search = a.get("search", "").strip().lower()
     if grouped:
         df = _group(df, vinyl, "artist" if view == "artists" else "album")
@@ -448,7 +512,10 @@ def api_library():
     if want:
         df = df[df["Category"].isin(want)]
 
-    df = _sort(df, a.get("sort", ""), a.get("dir", "asc") != "desc")
+    if view == "recent" and not a.get("sort"):            # newest first
+        df = df.sort_values("Date Added", ascending=False, kind="stable")
+    else:
+        df = _sort(df, a.get("sort", ""), a.get("dir", "asc") != "desc")
     total = len(df)
     limit = int(a.get("limit", 0) or 0)
     page = max(1, int(a.get("page", 1) or 1))
@@ -489,15 +556,40 @@ def api_audible_import():
     return jsonify(al.import_text(text))
 
 
+import threading as _threading
+_counts_lock = _threading.Lock()
+_counts_cache = {"key": None, "t": 0.0, "out": None}
+
+
 @bp.route("/api/library/counts")
 def api_library_counts():
-    tracks, vinyl = get_tracks()
-    out = {k: int(len(f(tracks))) for k, f in TRACK_VIEWS.items()}
-    out["artists"] = int(len(_group(tracks, vinyl, "artist")))
-    out["albums"] = int(len(_group(tracks, vinyl, "album")))
-    import audible_library as al
-    out["audible"] = len(al.load())
-    return jsonify(out)
+    # Counting means grouping the whole library, which can take a minute. The sidebar
+    # polls this every 10 s, so compute once per dataset (refreshed at most every 5 min)
+    # and let concurrent callers wait for that one computation instead of piling up.
+    import time as _t
+    if not _counts_lock.acquire(blocking=False):          # someone is already counting: answer with the last numbers
+        return jsonify(_counts_cache["out"] or {})
+    try:
+        return _compute_counts()
+    finally:
+        _counts_lock.release()
+
+
+def _compute_counts():
+    import time as _t
+    if True:
+        tracks, vinyl = get_tracks()
+        key = (id(tracks), len(tracks), id(vinyl))
+        c = _counts_cache
+        if c["out"] is not None and c["key"] == key and _t.time() - c["t"] < 300:
+            return jsonify(c["out"])
+        out = {k: int(len(f(tracks))) for k, f in TRACK_VIEWS.items()}
+        out["artists"] = int(len(_group(tracks, vinyl, "artist")))
+        out["albums"] = int(len(_group(tracks, vinyl, "album")))
+        import audible_library as al
+        out["audible"] = len(al.load())
+        c.update(key=key, t=_t.time(), out=out)
+        return jsonify(out)
 
 
 # ---- album artwork worker -------------------------------------------------
@@ -646,3 +738,37 @@ def api_datasets_delta():
             return jsonify(json.load(f))
     return jsonify({"error": "No scan delta report found"}), 404
 
+
+
+_artist_keys_cache = {}
+
+
+@bp.route("/api/artist_card")
+def api_artist_card():
+    """Everything we have by one artist: albums (with covers) and songs, for the artist card."""
+    name = request.args.get("artist", "").strip()
+    if not name:
+        return jsonify({"error": "artist required"}), 400
+    tracks, vinyl = get_tracks()
+    k = artist_key(name)
+    keys = _artist_keys_cache.get(id(tracks))
+    if keys is None or len(keys) != len(tracks):   # one artist-key column per library load
+        keys = tracks["Artist"].map(artist_key)
+        _artist_keys_cache.clear()
+        _artist_keys_cache[id(tracks)] = keys
+    df = tracks[keys == k]
+    if df.empty:  # loose match: "Marvin Gaye, Chris Griffin" -> rows whose artist contains the name
+        df = tracks[tracks["Artist"].str.contains(re.escape(name.split(",")[0].strip()), case=False, na=False)]
+    albums = []
+    for album, g in df.groupby("Album", sort=False):
+        albums.append({"album": album, "tracks": int(len(g)),
+                       "local": int((g["HDD Path"] != "").sum()),
+                       "artist": g["Artist"].iloc[0]})
+    albums.sort(key=lambda a: -a["tracks"])
+    songs = [{"id": int(r["id"]), "title": r["Song Title"], "album": r["Album"], "status": r["Status"],
+              "hdd_path": r["HDD Path"], "gdrive_path": r["GDrive Path"], "format": r.get("Format", ""),
+              "artist": r["Artist"]}
+             for _, r in df.sort_values(["Album", "Song Title"]).head(600).iterrows()]
+    vin = [v for v in vinyl if artist_key(v["artist"]) == k]
+    return jsonify({"artist": df["Artist"].iloc[0] if len(df) else name, "albums": albums[:120], "songs": songs,
+                    "total_songs": int(len(df)), "vinyl": [{"album": v["album"], "where": v["where"]} for v in vin[:60]]})

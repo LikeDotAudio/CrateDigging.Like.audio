@@ -1,0 +1,143 @@
+/* Artwork Tab Styles */
+.artwork-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--art-size, 210px), 1fr));
+    gap: 1px;
+    margin-top: 0.5rem;
+}
+.artwork-card {
+    background: var(--bg-card);
+    border: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+.artwork-card:hover {
+    transform: none;
+    outline: 1px solid var(--accent-blue);
+    z-index: 1;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.artwork-img-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #090d16;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.artwork-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+}
+.artwork-card:hover .artwork-img-box img {
+    transform: scale(1.04);
+}
+.color-badge-float {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(10, 10, 14, 0.88);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 2px 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #f8fafc;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+.color-swatch-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.4);
+    display: inline-block;
+}
+.swatch-strip {
+    display: flex;
+    height: 5px;
+    width: 100%;
+    background: #121217;
+}
+.swatch-strip span {
+    flex: 1;
+    height: 100%;
+}
+.artwork-info {
+    padding: 0.3rem 0.4rem 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    flex: 1;
+}
+.artwork-artist {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.artwork-album {
+    font-size: 0.78rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-style: italic;
+}
+.artwork-meta {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+.color-pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+}
+.color-pill-btn:hover {
+    border-color: var(--accent-blue);
+    color: #fff;
+}
+.color-pill-btn.active {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--accent-blue);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* emoji-only colour badge (no hex text) + compact cards at small fader sizes */
+.color-badge-float.color-badge-emoji { padding: 1px 5px; font-size: 0.95rem; line-height: 1.3; }
+.artwork-grid.art-compact { gap: 1px; }
+.artwork-grid.art-compact .artwork-info { padding: 0.2rem 0.3rem; }
+.artwork-grid.art-compact .artwork-meta,
+.artwork-grid.art-compact .status-tag { display: none; }
+.artwork-grid.art-compact .artwork-artist,
+.artwork-grid.art-compact .artwork-album { font-size: 0.7rem; }

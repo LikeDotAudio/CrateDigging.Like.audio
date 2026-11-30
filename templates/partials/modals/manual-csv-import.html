@@ -1,0 +1,86 @@
+<!-- Manual Playlog CSV Import Modal -->
+<div id="manualCsvImportModal" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 100000; align-items: center; justify-content: center;">
+    <div style="background: #0d0f15; border: 1px solid #06b6d4; border-radius: 10px; width: 660px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
+        <div style="padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; background: rgba(6, 182, 212, 0.08);">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 1.25rem;">📥</span>
+                <strong style="color: #06b6d4; font-size: 1.05rem;">Manual Radio Playlog & Playlist CSV Import</strong>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="closeManualCsvModal()" style="padding: 0.15rem 0.5rem; font-size: 0.8rem;">✕ Close</button>
+        </div>
+        
+        <div style="padding: 1.25rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1rem;">
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0; line-height: 1.4;">
+                Import any broadcast playlog or custom playlist CSV (SiriusXM / CBC Radio 3, CBC Music, Indie88, or custom stations). Column headers are automatically resolved, deduplicated with <code style="color: #06b6d4;">ON CONFLICT DO NOTHING</code>, and safely isolated in PostgreSQL without data feedback loops.
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Show / Playlist Name:</label>
+                    <input type="text" id="csvShowNameInput" class="search-input" value="CBC Radio 3" placeholder="e.g. CBC Radio 3, The Strombo Show" style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Station / Project Key:</label>
+                    <select id="csvStationSelect" class="search-input" style="width: 100%; box-sizing: border-box;">
+                        <option value="CBC_R3">🍁 CBC Radio 3 (CBC_R3)</option>
+                        <option value="CBC">🍁 CBC Music (CBC)</option>
+                        <option value="INDIE88">🎸 Indie88 (INDIE88)</option>
+                        <option value="RADIO">📻 Custom Radio (RADIO)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Server File Path or Local Path:</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="csvFilePathInput" class="search-input" value="/home/anthony/Downloads/3P_C_RADIO-CANADA_SIRIUS-R3-CLASSIC_20180605000004.csv" placeholder="/path/to/playlog.csv" style="flex: 1;">
+                    <button class="btn btn-secondary btn-sm" onclick="previewManualCsv()" id="btnPreviewCsv">🔍 Preview & Inspect</button>
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Or Upload File from Browser:</label>
+                <input type="file" id="csvFileUploadInput" accept=".csv" class="search-input" style="width: 100%; box-sizing: border-box; padding: 0.35rem;" onchange="handleCsvFileSelected()">
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" id="csvCanConCheckbox" checked style="accent-color: #06b6d4; width: 16px; height: 16px;">
+                <label for="csvCanConCheckbox" style="font-size: 0.78rem; color: #cbd5e1; cursor: pointer;">
+                    🍁 Flag songs as Canadian Content (CanCon / MAPL compliant)
+                </label>
+            </div>
+
+            <!-- Preview Card -->
+            <div id="csvPreviewCard" style="display: none; background: rgba(0,0,0,0.35); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 6px; padding: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="color: #06b6d4; font-size: 0.8rem;">Detected Schema & Sample Rows:</strong>
+                    <span id="csvPreviewCountBadge" class="status-tag" style="background: rgba(6,182,212,0.15); color: #06b6d4; border: 1px solid #06b6d4; font-size: 0.7rem;">0 rows</span>
+                </div>
+                <div id="csvPreviewMappingText" style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.5rem; font-family: var(--font-mono);"></div>
+                <div style="max-height: 160px; overflow-y: auto;">
+                    <table style="width: 100%; font-size: 0.72rem; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                                <th style="padding: 0.2rem 0.4rem;">Date / Time</th>
+                                <th style="padding: 0.2rem 0.4rem;">Artist</th>
+                                <th style="padding: 0.2rem 0.4rem;">Song Title</th>
+                                <th style="padding: 0.2rem 0.4rem;">Album</th>
+                            </tr>
+                        </thead>
+                        <tbody id="csvPreviewTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Import Status Feedback -->
+            <div id="csvImportStatusMsg" style="display: none; padding: 0.6rem 0.85rem; border-radius: 6px; font-size: 0.8rem;"></div>
+        </div>
+
+        <div style="padding: 0.75rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); background: #08090d; display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" onclick="closeManualCsvModal()">Cancel</button>
+            <button class="btn btn-primary btn-sm" id="btnExecuteCsvImport" onclick="executeManualCsvImport()" style="background: linear-gradient(135deg, #06b6d4, #0891b2); border: none; font-weight: bold; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);">
+                🚀 Execute Playlog Import
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+<!-- Section: Musical Chronology & Pressing Delta Timeline -->
+<div id="timelineSection" style="display: none;">
+    <div class="mb-panel" style="margin-bottom: 1.5rem;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.4rem; display: flex; align-items: center; gap: 0.6rem; color: #38bdf8;">
+                    <span>⏳ Musical Chronology & Pressing Delta Timeline</span>
+                    <span id="timelineCountBadge" class="status-tag status-both" style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8;">Loading...</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 900px; line-height: 1.45;">
+                    Journey through recorded music history from the 1950s High-Fidelity vinyl boom to contemporary masters.
+                    Track the <strong>Release vs. Pressing Delta</strong> (&Delta; gap) between when an album was first cut and when your physical vinyl was pressed, 
+                    and click any shelf badge to jump directly into your record bins.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+                <button class="btn btn-secondary btn-sm" onclick="loadTimeline()">🔄 Refresh Timeline</button>
+            </div>
+        </div>
+
+        <!-- Interactive Decade Navigation Ribbon -->
+        <div data-filter-group="Eras" style="margin-bottom: 1.25rem; background: rgba(10, 10, 14, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem 1rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 0.5px;">
+                Quick-Jump to Musical Era:
+            </div>
+            <div id="timelineEraRibbon" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                <!-- Dynamically populated era buttons -->
+            </div>
+        </div>
+
+        <!-- Secondary Filter Bar & Search -->
+        <div data-filter-group="Search &amp; Filters" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; background: rgba(10, 10, 14, 0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;" id="timelineFilterChips">
+                <button class="pristine-chip active" data-filter="" onclick="setTimelineFilter('')">All Chronology</button>
+                <button class="pristine-chip" data-filter="vintage" onclick="setTimelineFilter('vintage')">🌟 Vintage Originals (&Delta; &le; 3 yrs)</button>
+                <button class="pristine-chip" data-filter="reissue" onclick="setTimelineFilter('reissue')">🔄 Catalog Reissues (&Delta; 4–25 yrs)</button>
+                <button class="pristine-chip" data-filter="audiophile" onclick="setTimelineFilter('audiophile')">💎 Audiophile Remasters (&Delta; 26+ yrs)</button>
+                <button class="pristine-chip" data-filter="lossless" onclick="setTimelineFilter('lossless')">💎 Lossless Masters</button>
+            </div>
+
+            <div style="display: flex; gap: 0.6rem; align-items: center; min-width: 260px; flex: 1 1 280px; max-width: 450px;">
+                <div class="search-box" style="flex: 1;">
+                    <span class="search-icon">&telrec;</span>
+                    <input type="text" id="timelineSearchInput" class="search-input" placeholder="Search artist, title, label, shelf..." oninput="debounceTimelineSearch()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Chronological Feed -->
+        <div id="timelineContainer" style="display: flex; flex-direction: column; gap: 1.75rem;">
+            <!-- Dynamically populated era streams -->
+        </div>
+    </div>
+</div>

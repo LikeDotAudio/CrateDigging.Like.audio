@@ -1,0 +1,36 @@
+<!-- 2. Waterfall of Sound: Vertical Stereo Spectrogram Strip & Timeline -->
+<div id="waterfallContainer" style="display: none; position: fixed; right: 0; top: 0; bottom: 84px; width: 220px; background: rgba(5, 5, 7, 0.95); border-left: 2px solid rgba(244, 144, 44, 0.5); z-index: 9999; backdrop-filter: blur(12px); flex-direction: column; box-shadow: -6px 0 24px rgba(0,0,0,0.85);">
+    <!-- Waterfall Header -->
+    <div style="padding: 0.55rem 0.5rem; background: #0c0d13; border-bottom: 1px solid rgba(244, 144, 44, 0.3); display: flex; align-items: center; justify-content: space-between;">
+        <div style="font-size: 0.72rem; font-weight: 800; color: rgb(244, 144, 44); letter-spacing: 0.5px;">
+            🌊 WATERFALL
+        </div>
+        <div style="display: flex; gap: 0.2rem; align-items: center;">
+            <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="zoomWaterfall(1.5)" title="Zoom in vertical timeline">🔍+</button>
+            <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="zoomWaterfall(0.67)" title="Zoom out vertical timeline">🔍-</button>
+            <button class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" onclick="resetWaterfallZoom()" title="Reset zoom (1x)">1x</button>
+            <button id="wfLyricsBtn" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.7rem;" onclick="toggleWaterfallLyrics()" title="Lyrics fall with the wave (when the song has timed lyrics)">🎤</button>
+            <button id="wfPopBtn" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.3rem; font-size: 0.7rem;" onclick="popOutWaterfall()" title="Pop out into its own window">⧉</button>
+            <button style="background: none; border: none; color: #a1a1aa; font-size: 0.85rem; cursor: pointer; padding: 0 0.2rem;" onclick="toggleWaterfallOfSound()" title="Close Waterfall">&times;</button>
+        </div>
+    </div>
+
+    <!-- Stereo Channel Indicators & 0:00 Top Marker -->
+    <div style="display: flex; justify-content: space-between; font-size: 0.62rem; font-family: var(--font-mono); color: #71717a; padding: 0.2rem 0.4rem; background: #060609; border-bottom: 1px solid #161720;">
+        <span style="color: #38bdf8;" title="Left channel: negative ◀ | ▶ positive">L − | +</span>
+        <span style="color: rgb(244, 144, 44);">▲ coming · ▼ played</span>
+        <span style="color: #4ade80;" title="Right channel: negative ◀ | ▶ positive">R − | +</span>
+    </div>
+
+    <!-- Vertical Canvas Viewport -->
+    <div style="flex: 1; position: relative; overflow: hidden; background: #030305; cursor: pointer;" onclick="onWaterfallClick(event)" title="Click above the play head to jump forward, below to jump back">
+        <canvas id="waterfallCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+        <div id="waterfallPlayhead" style="display:none;"><span id="waterfallTimeTag"></span></div>
+    </div>
+
+    <!-- Waterfall Bottom Footer Trickle Indicator -->
+    <div style="padding: 0.3rem 0.4rem; background: #08080c; border-top: 1px solid rgba(244, 144, 44, 0.25); text-align: center; font-size: 0.62rem; color: #71717a; font-family: var(--font-mono);">
+        <div style="color: rgb(244, 144, 44); font-weight: 700;">🔍 play head magnifies the wave</div>
+        <div>click above = forward · below = back · wheel = zoom</div>
+    </div>
+</div>

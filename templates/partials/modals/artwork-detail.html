@@ -1,0 +1,54 @@
+<!-- Modal for Full-Size Artwork & Palette Inspector -->
+<div class="modal-overlay" id="artworkDetailModal" style="display: none;">
+    <div class="modal-card" style="max-width: 760px;">
+        <div class="modal-header">
+            <div>
+                <h3 id="artModalTitle" style="font-size: 1.15rem; color: var(--accent-blue); font-weight: 600;">Album Artwork</h3>
+                <div id="artModalSubtitle" style="font-size: 0.85rem; color: var(--text-secondary);">-</div>
+            </div>
+            <button class="close-btn" onclick="closeArtworkModal()">&times;</button>
+        </div>
+        <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+            <div style="flex: 1 1 320px; max-width: 380px;">
+                <img id="artModalImg" src="" alt="Album Cover" style="width: 100%; border-radius: 6px; border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,0.5);">
+            </div>
+            <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">Dominant Color:</span>
+                    <div style="display: flex; align-items: center; gap: 0.6rem; margin-top: 0.25rem;">
+                        <span id="artModalColorSwatch" style="width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); display: inline-block;"></span>
+                        <strong id="artModalHex" style="font-family: var(--font-mono); font-size: 1rem; color: #fff;">#000000</strong>
+                        <span id="artModalFamily" class="status-tag status-both" style="font-size: 0.7rem;">Color</span>
+                    </div>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">Extracted Palette (click hex to copy):</span>
+                    <div id="artModalPalette" style="display: flex; gap: 0.4rem; margin-top: 0.35rem; flex-wrap: wrap;"></div>
+                </div>
+                <div style="font-size: 0.8rem; background: var(--bg-primary); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.35rem; font-family: var(--font-mono);">
+                    <div><span style="color: var(--text-muted);">HSV:</span> <span id="artModalHSV">-</span></div>
+                    <div><span style="color: var(--text-muted);">RGB:</span> <span id="artModalRGB">-</span></div>
+                    <div><span style="color: var(--text-muted);">Resolution:</span> <span id="artModalDimensions">-</span></div>
+                    <div><span style="color: var(--text-muted);">File Size:</span> <span id="artModalFileSize">-</span></div>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">Location on Disk:</span>
+                    <div id="artModalPath" class="path-preview" style="font-size: 0.72rem; margin-top: 0.2rem;">-</div>
+                </div>
+                <!-- Tracklist when multiple tracks share this cover -->
+                <div id="artModalTracksContainer" style="display: none;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Tracks with this artwork:</span>
+                        <span id="artModalTrackCountBadge" class="status-tag status-both" style="font-size: 0.65rem;">0 tracks</span>
+                    </div>
+                    <div id="artModalTracksList" style="max-height: 140px; overflow-y: auto; background: var(--bg-primary); padding: 0.45rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;"></div>
+                </div>
+                <div style="margin-top: auto; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button id="artModalPlayBtn" class="btn btn-primary btn-sm" style="background: #10b981; border-color: #059669; font-weight: 600;" onclick="playCurrentArtworkTrack()">▶ Play Audio</button>
+                    <a id="artModalOpenBtn" href="#" target="_blank" class="btn btn-secondary btn-sm">Open Image in Tab ↗</a>
+                    <button id="artModalViewSongsBtn" class="btn btn-primary btn-sm" onclick="drillArtworkAlbum()">View Songs in Library</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

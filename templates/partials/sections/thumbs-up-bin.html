@@ -1,0 +1,49 @@
+<!-- Crate Digging Thumbs Up Bin (User Rated Favorites Crate) -->
+<div id="thumbsUpBinSection" style="display: none;">
+    <div class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; color: rgb(244, 144, 44); margin: 0;">
+                    <span>👍 Thumbs Up Crate Digging Bin</span>
+                    <span class="status-tag status-both" id="thumbsUpHeaderBadge" style="background: rgba(244, 144, 44, 0.2); color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.5);">0 Upvoted</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 950px;">
+                    Your active crate of tracks marked with a <strong>Thumbs Up (👍)</strong> in the player. Tracks carry their artwork and stream links with them, ready for full crate queuing, shuffle, and DJ Deck A/B crossfading.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="playEntireThumbsUpBin()" style="background: rgb(244, 144, 44); color: #000; font-weight: 700; border: none; box-shadow: 0 0 12px rgba(244, 144, 44, 0.4);">
+                    ▶ Play Entire Bin
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="shuffleThumbsUpBin()">
+                    🔀 Shuffle Bin
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="loadThumbsUpBin()">
+                    🔄 Refresh
+                </button>
+                <button class="btn btn-sm" onclick="syncLikedMusic()" style="background:#dc2626;border-color:#b91c1c;color:#fff;font-weight:700;"
+                        title="Like every song in this bin on YouTube Music (one like per song) — they appear in Liked Music">❤ Sync to Liked Music</button>
+                <a class="btn btn-secondary btn-sm" href="https://music.youtube.com/playlist?list=LM" target="_blank" rel="noopener">Liked Music ↗</a>
+                <span id="likesSyncStatus" style="font-size:0.72rem;color:var(--text-muted);"></span>
+            </div>
+        </div>
+
+        <!-- Thumbs Up Grid / Table -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">Art</th>
+                        <th>Song Title</th>
+                        <th>Artist</th>
+                        <th>Rated On</th>
+                        <th style="text-align: right; width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="thumbsUpTableBody">
+                    <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading Thumbs Up bin...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

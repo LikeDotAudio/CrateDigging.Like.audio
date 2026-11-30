@@ -1196,6 +1196,8 @@
      * Main Render Loop
      */
     function animate() {
+        // F-11: stop drawing when the Record Store tab isn't showing (initRecordStoreView restarts it)
+        if (window.currentTab && window.currentTab !== 'record_store') { animFrameId = null; return; }
         animFrameId = requestAnimationFrame(animate);
 
         // Update controls
@@ -1494,7 +1496,13 @@
         } else {
             // Trigger resize to fix any layout adjustments
             setTimeout(onWindowResize, 50);
+            if (animFrameId === null && renderer) animate();
         }
+    };
+
+    window.pauseRecordStoreView = function () {
+        if (animFrameId !== null) cancelAnimationFrame(animFrameId);
+        animFrameId = null;
     };
 
     window.StoreVisualizer = {

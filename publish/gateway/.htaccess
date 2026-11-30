@@ -1,0 +1,5 @@
+# /_api/: only charts.php can be called (token-checked); config.php and everything else are never served
+Require all denied
+<FilesMatch "^(charts|app)\.php$">
+  Require all granted
+</FilesMatch>

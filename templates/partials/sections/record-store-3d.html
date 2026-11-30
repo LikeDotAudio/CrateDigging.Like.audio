@@ -1,0 +1,175 @@
+<!-- 3D RECORD STORE & MILK CRATE FLIP-BIN VISUALIZER -->
+<div id="recordStoreSection" style="display: none;">
+    <!-- Header Banner with Live Stats -->
+    <div class="store-header-banner">
+        <div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #fb923c; display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem;">
+                🛒 3D Record Store & Tactile Milk Crate Flip-Bins
+                <span class="status-tag status-both" style="font-size: 0.75rem; background: rgba(251, 146, 60, 0.2); border-color: #fb923c; color: #fed7aa;">PostgreSQL NGS Live</span>
+            </h2>
+            <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; max-width: 780px;">
+                Interactive 3D record store flip-bins with 13"&times;13" milk crate geometry, procedural diamond lattice sidewalls,
+                forward-fanning 12" LP jackets, and manila index tabs. Flip through rows of genres, physical vinyl, and digital archives!
+            </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+            <div class="store-stat-pill">
+                <span style="color: var(--text-secondary);">Total Records:</span>
+                <span class="store-stat-num" id="storeTotalRecords" data-badge="storeTotalRecords">–</span>
+            </div>
+            <div class="store-stat-pill">
+                <span style="color: var(--text-secondary);">Crates:</span>
+                <span class="store-stat-num" id="storeTotalCrates" data-badge="storeTotalCrates">–</span>
+            </div>
+            <div class="store-stat-pill">
+                <span style="color: var(--text-secondary);">Physical Vinyl:</span>
+                <span class="store-stat-num" id="storePhysicalCount" data-badge="storePhysicalCount" style="color: #f472b6;">–</span>
+            </div>
+            <div class="store-stat-pill">
+                <span style="color: var(--text-secondary);">Local Archive:</span>
+                <span class="store-stat-num" id="storeDigitalCount" data-badge="storeDigitalCount" style="color: #38bdf8;">–</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar (Filter Pills, Sort Modes, Actions) -->
+    <div class="store-control-bar">
+        <div class="store-filter-group" id="storeZoneFilters">
+            <!-- Dynamically populated zone filter buttons -->
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-secondary);">
+                <label for="storeSortSelect">Sort:</label>
+                <select id="storeSortSelect" style="background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.8rem; cursor: pointer;">
+                    <option value="STORE_BAY_ORDER">Store Bay Order (1-13)</option>
+                    <option value="RECORD_COUNT_DESC">Record Count (High to Low)</option>
+                    <option value="GENRE">Genre Name / A-Z</option>
+                </select>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="storeResetCamBtn" title="Reset Camera View">
+                🎥 Reset Camera
+            </button>
+            <button class="btn btn-primary btn-sm" id="storeBackToCounterBtn" style="display: none;" title="Back to All Store Crates">
+                ↩ Back to Store Counter
+            </button>
+        </div>
+    </div>
+
+    <!-- 3D Viewport & Crate Inspector Layout -->
+    <div class="store-layout-grid">
+        <!-- Left 3D Canvas Viewport -->
+        <div class="store-viewport-wrap">
+            <div id="recordStore3dCanvasContainer"></div>
+
+            <!-- Overlay Controls / Quick Guide -->
+            <div class="store-canvas-overlay" id="storeGuideOverlay">
+                <span>💡 <strong>Click</strong> crate to inspect • <strong>Drag</strong> to Orbit • <strong>Scroll</strong> to Zoom • <strong>Dig Inside</strong> to flip sleeves</span>
+            </div>
+
+            <!-- In-Crate Genre Rows Switcher (shown in Digging Mode) -->
+            <div id="storeGenreRowSelector" style="display: none; position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 10; flex-wrap: wrap; gap: 0.4rem; background: rgba(10, 10, 14, 0.88); backdrop-filter: blur(8px); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(251, 146, 60, 0.3); align-items: center;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: #fb923c; margin-right: 0.4rem;">GENRE ROWS:</span>
+                <div id="storeGenreChipsContainer" style="display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;"></div>
+            </div>
+
+            <!-- Floating Flip-through Controls (shown in Digging Mode) -->
+            <div class="store-floating-flip-bar" id="storeFlipControls">
+                <button class="btn btn-secondary btn-sm" id="storeFlipPrevBtn" style="border-radius: 20px; padding: 0.35rem 0.85rem;">
+                    ⏮ Flip Back
+                </button>
+                <span id="storeSleeveProgress" style="font-family: var(--font-mono); font-size: 0.82rem; color: #fb923c; font-weight: 600; min-width: 110px; text-align: center;">
+                    Sleeve 1 of 24
+                </span>
+                <button class="btn btn-secondary btn-sm" id="storeFlipNextBtn" style="border-radius: 20px; padding: 0.35rem 0.85rem;">
+                    Flip Forward ⏭
+                </button>
+                <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 0.3rem;">[←] [→] keys</span>
+            </div>
+        </div>
+
+        <!-- Right Crate & Active Sleeve Inspector Card -->
+        <div class="store-inspector-card">
+            <!-- Selected Crate Details -->
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem;">
+                    <h3 id="storeInspectorTitle" style="font-size: 1.15rem; font-weight: 700; color: #f8fafc;">
+                        Tower Vinyl Bin (Shelves 01-08)
+                    </h3>
+                    <span id="storeInspectorBadge" class="status-tag" style="background: rgba(185, 28, 28, 0.2); color: #f87171; border: 1px solid #b91c1c; font-size: 0.72rem;">
+                        PHYSICAL_VINYL
+                    </span>
+                </div>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.6rem;">
+                    <span id="storeInspectorCount" style="font-size: 1.5rem; font-weight: 800; font-family: var(--font-mono); color: #fb923c;">
+                        421
+                    </span>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">records in crate</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: auto;" id="storeInspectorRange">
+                        Shelves 01-08
+                    </span>
+                </div>
+                <p id="storeInspectorNotes" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.75rem;">
+                    Vertical Tower shelving (2x4 array). Pristine 12" LPs & Gatefolds.
+                </p>
+                
+                <!-- Dominant Color Swatches -->
+                <div style="margin-bottom: 0.85rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 0.35rem;">
+                        Dominant Artwork Palette:
+                    </span>
+                    <div id="storeInspectorPalette" style="display: flex; gap: 0.4rem;">
+                        <!-- Swatches inserted here -->
+                    </div>
+                </div>
+
+                <!-- Dig Inside Action Button -->
+                <button class="btn btn-primary" id="storeDigInBtn" style="width: 100%; justify-content: center; font-weight: 600; padding: 0.65rem 1rem;">
+                    📦 Dig Inside Crate & Flip Sleeves
+                </button>
+                <!-- Push Crate to YouTube Action Button -->
+                <button class="btn btn-secondary" id="storePushYouTubeBtn" style="width: 100%; justify-content: center; font-weight: 600; padding: 0.55rem 1rem; margin-top: 0.5rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; display: flex; align-items: center; gap: 0.4rem;" title="Push this crate to Google / YouTube Music as CRATE.<NAME>">
+                    🚀 Push Crate to YouTube (CRATE.<span id="storePushCrateTitle">CRATE</span>)
+                </button>
+            </div>
+
+            <!-- Active Sleeve Drill-Down Card -->
+            <div id="storeSleeveDetails" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: #fb923c; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Currently Inspected Record
+                    </span>
+                    <span id="storeSleeveLoadingSpinner" style="display: none; font-size: 0.72rem; color: var(--accent-blue);">
+                        ⏳ Loading...
+                    </span>
+                </div>
+                <div style="display: flex; gap: 0.85rem; align-items: flex-start; margin-bottom: 0.75rem;">
+                    <img id="storeSleeveArtwork" src="" alt="Album Cover" style="width: 88px; height: 88px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.5); flex-shrink: 0;" />
+                    <div style="min-width: 0;">
+                        <div id="storeSleeveTitle" style="font-weight: 700; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            Super Trouper
+                        </div>
+                        <div id="storeSleeveArtist" style="font-size: 0.85rem; color: #38bdf8; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ABBA
+                        </div>
+                        <div id="storeSleeveAlbum" style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.15rem;">
+                            Super Trouper [Remastered]
+                        </div>
+                        <div id="storeSleeveCatalog" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.25rem;">
+                            Shelf 01 • Pos 12
+                        </div>
+                    </div>
+                </div>
+                <div style="background: rgba(10, 10, 14, 0.5); border-radius: 6px; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); font-size: 0.78rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+                        <span style="color: var(--text-muted);">Format:</span>
+                        <span id="storeSleeveFormat" style="color: #cbd5e1; font-weight: 500;">12" Vinyl LP 33⅓ RPM</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-muted);">Tactile Action:</span>
+                        <span style="color: #4ade80; font-weight: 500;">Forward Tilt (Fanned)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

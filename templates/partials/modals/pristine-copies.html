@@ -1,0 +1,32 @@
+<!-- All Found Copies & Comparison Modal -->
+<div id="pristineModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 820px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-header">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <h3 id="pristineModalTitle" style="font-size: 1.15rem; color: #38bdf8;">Track Comparison</h3>
+                </div>
+                <div id="pristineModalArtistAlbum" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">Artist — Album</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="closePristineModal()">&times; Close</button>
+        </div>
+
+        <!-- Provenance Winner Card -->
+        <div id="pristineModalProvenanceCard" style="margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08);">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Mother Copy Card -->
+        <div id="pristineModalMotherCard" style="margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08);">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Breakdown of All Discovered Copies -->
+        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+            <span>📑 All Discovered Versions & Sources (<span id="pristineModalCopiesCount">0</span>)</span>
+        </h4>
+        <div id="pristineModalCopiesList" style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <!-- Dynamically populated copies list -->
+        </div>
+    </div>
+</div>

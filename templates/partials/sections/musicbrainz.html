@@ -1,0 +1,108 @@
+<!-- MusicBrainz Enrichment Panel -->
+<div id="mbSection" style="display: none;">
+    <div class="mb-panel">
+        <h2 style="font-size: 1.15rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>MusicBrainz Interactive Query & Enrichment</span>
+            <span style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); padding: 0.2rem 0.5rem; border-radius: 4px;">Rate-limited 1.15s compliant</span>
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+            Look up canonical track metadata, release dates, albums, MBIDs, and genre tags from MusicBrainz API with persistent SQLite caching.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1rem;">
+            <input type="text" id="mbArtistInput" class="search-input" placeholder="Artist (e.g. Arcade Fire, Chicago)">
+            <input type="text" id="mbTitleInput" class="search-input" placeholder="Song Title (e.g. Wake Up, Hollywood)">
+            <button class="btn btn-primary" id="btnMBSearch" onclick="runManualMBSearch()">Lookup on MusicBrainz</button>
+        </div>
+
+        <div id="mbResultBox" class="mb-result-box">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                <div>
+                    <h3 id="mbResTitle" style="font-size: 1.1rem; color: var(--accent-blue);">-</h3>
+                    <div id="mbResArtist" style="font-size: 0.9rem; color: var(--text-secondary);">-</div>
+                </div>
+                <span id="mbResBadge" class="status-tag status-both">Cached</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; font-size: 0.8rem; margin-bottom: 0.75rem;">
+                <div>
+                    <span style="color: var(--text-muted);">Release / Album:</span><br>
+                    <strong id="mbResAlbum">-</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted);">First Release Date:</span><br>
+                    <strong id="mbResDate">-</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted);">MusicBrainz Recording ID:</span><br>
+                    <a id="mbResMBID" href="#" target="_blank" style="color: var(--accent-purple); font-family: var(--font-mono); font-size: 0.75rem;">-</a>
+                </div>
+            </div>
+
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Genre / Style Tags:</span>
+                <div id="mbResTags" style="margin-top: 0.25rem;"></div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+        <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Batch Metadata Enrichment</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
+            Automatically iterate through tracks with missing album/release info in the background and enrich them using MusicBrainz.
+        </p>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="btn btn-secondary" onclick="startBatchEnrichment(25)">Enrich Next 25 Tracks</button>
+            <button class="btn btn-secondary" onclick="startBatchEnrichment(50)">Enrich Next 50 Tracks</button>
+            <span id="batchStatusText" style="font-size: 0.85rem; color: var(--text-secondary);">Batch Idle</span>
+        </div>
+
+        <div class="progress-bar-bg" id="batchProgressContainer" style="display: none;">
+            <div class="progress-bar-fill" id="batchProgressBar"></div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div>
+                <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>Full Library Background Crawler (1 req/sec)</span>
+                    <span id="crawlerStatusBadge" class="status-tag status-hdd">Stopped</span>
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+                    Crawls all 62,521 cataloged songs across both drives at a polite 1-req/sec rate, saving canonical metadata to SQLite.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-primary btn-sm" id="btnToggleCrawler" onclick="toggleCrawler()">Start Crawler</button>
+            </div>
+        </div>
+
+        <div data-info-below class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-top: 1rem; margin-bottom: 0.75rem;">
+            <div class="kpi-card" style="padding: 0.75rem 1rem;">
+                <div class="kpi-title">Analyzed So Far</div>
+                <div class="kpi-val" style="font-size: 1.3rem; color: var(--accent-blue);" id="crawlerAnalyzed">0</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.75rem 1rem;">
+                <div class="kpi-title">Matches Found</div>
+                <div class="kpi-val" style="font-size: 1.3rem; color: var(--accent-green);" id="crawlerFound">0</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.75rem 1rem;">
+                <div class="kpi-title">Not Found</div>
+                <div class="kpi-val" style="font-size: 1.3rem; color: var(--accent-orange);" id="crawlerNotFound">0</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.75rem 1rem;">
+                <div class="kpi-title">Progress</div>
+                <div class="kpi-val" style="font-size: 1.3rem; color: var(--accent-purple);" id="crawlerPercent">0.0%</div>
+            </div>
+        </div>
+
+        <div class="progress-bar-bg" style="margin-top: 0.5rem;">
+            <div class="progress-bar-fill" id="crawlerProgressBar"></div>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.25rem;" id="crawlerTrackText">
+            Current: Idle
+        </div>
+    </div>
+</div>

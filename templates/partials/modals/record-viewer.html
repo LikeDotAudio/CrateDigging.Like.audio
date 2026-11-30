@@ -1,0 +1,128 @@
+<!-- Modal: Record viewer (shelf photo + spine highlight + magnifier + edit form) -->
+<div class="modal-overlay" id="recordViewerModal" onclick="if (event.target === this) closeRecordViewer()">
+    <div class="modal-card" style="max-width: 1400px; width: 96vw; max-height: 94vh; overflow-y: auto;">
+        <div class="modal-header">
+            <div>
+                <h3 id="rvTitle" style="font-size: 1.15rem; color: var(--accent-orange); font-weight: 600;">Record</h3>
+                <div id="rvSub" style="font-size: 0.8rem; color: var(--text-secondary);">-</div>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <button class="btn btn-secondary btn-sm" onclick="stepRecordViewer(-1)" title="Record to the left (←)">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" onclick="stepRecordViewer(1)" title="Record to the right (→)">Next &rarr;</button>
+                <button class="close-btn" onclick="closeRecordViewer()">&times;</button>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr); gap: 1rem;">
+            <div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-secondary);">
+                    <label>Photo <select id="rvPhotoSelect" class="search-input" style="width: auto; padding: 0.25rem 0.4rem; font-size: 0.75rem;" onchange="rvChangePhoto(this.value)"></select></label>
+                    <label>Zoom <input type="range" id="rvZoom" min="2" max="8" step="0.5" value="4" oninput="rvUpdateLens()"></label>
+                    <label><input type="checkbox" id="rvShowLens" checked onchange="rvUpdateLens()"> Magnifier</label>
+                    <label title="Rotate the photo so this record's spine stands straight"><input type="checkbox" id="rvStraighten" checked onchange="rvRender()"> Straighten</label>
+                    <label title="Fine-tune the rotation (degrees)">Tilt <input type="range" id="rvRotAdj" min="-20" max="20" step="0.5" value="0" style="width: 90px;" oninput="rvRender()"> <span id="rvRotLabel" style="font-family: var(--font-mono);">0°</span></label>
+                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('rvRotAdj').value = 0; rvRender();" title="Reset tilt">&#8634;</button>
+                    <button class="btn btn-secondary btn-sm" id="rvFixBtn" onclick="rvToggleFix()" title="Then click the record's spine on the photo">&#128205; Fix location</button>
+                    <span id="rvLocNote" style="color: var(--text-muted);"></span>
+                </div>
+                <div id="rvFlick" class="rv-flick" style="margin: 0 0 0.5rem;"></div>
+                <div style="display: flex; justify-content: center; background: #000; border-radius: 6px;">
+                <div id="rvStage" style="position: relative; width: fit-content; max-width: 100%; line-height: 0; background: #000; border-radius: 6px; overflow: hidden; cursor: crosshair; user-select: none;">
+                    <img id="rvImg" alt="Shelf photo" style="display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; min-width: 200px; min-height: 120px;" draggable="false">
+                    <svg id="rvSvg" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;" preserveAspectRatio="none"></svg>
+                    <div id="rvLens" style="position: absolute; width: 220px; height: 220px; border-radius: 50%; border: 3px solid var(--accent-orange); box-shadow: 0 0 0 2px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.6); background-repeat: no-repeat; pointer-events: none; display: none;">
+                        <div style="position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #000;">
+                            <div id="rvLensInner" style="position: absolute; left: 0; top: 0;">
+                                <img id="rvLensImg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block;" draggable="false">
+                                <svg id="rvLensSvg" style="position: absolute; inset: 0; width: 100%; height: 100%;" preserveAspectRatio="none"></svg>
+                            </div>
+                        </div>
+                        <svg viewBox="0 0 24 24" style="position: absolute; right: -26px; bottom: -26px; width: 40px; height: 40px;" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"><line x1="2" y1="2" x2="20" y2="20"/></svg>
+                    </div>
+                    <div id="rvLoading" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5;">Loading photo...</div>
+                </div>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem; line-height: 1.4;">
+                    Flick with &larr; / &rarr; (or Alt+&larr;/&rarr; / PageUp / PageDown while typing). Edits are saved automatically when you flick.
+                    Move the mouse over the photo to move the magnifier. The highlighted band is an estimate from the record's position; use "Fix location" to pin it exactly.
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <!-- Spine Text & Shelf Position -->
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Spine text as read</span>
+                        <span id="rvBadgeLocation" class="rv-clickable-badge" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;" onclick="jumpToShelfSlot(rv.rec.shelf, rv.rec.position)" title="Jump to shelf cubby">Shelf -, Slot #-</span>
+                    </div>
+                    <div id="rvSpine" style="font-family: var(--font-mono); font-size: 0.75rem; background: #08080a; border: 1px solid #202026; border-radius: 6px; padding: 0.5rem; line-height: 1.5; color: #f8fafc;"></div>
+                </div>
+
+                <!-- Clickable Record Navigation Badges -->
+                <div style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.75rem; color: #a1a1aa; font-weight: 600; text-transform: uppercase;">Track & Artist Details (Click to explore)</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnToggleEditFields" onclick="toggleEditFields()" style="background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); font-size: 0.7rem; padding: 0.15rem 0.55rem; font-weight: 700;">
+                            ✏️ Edit Fields
+                        </button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+                        <span id="rvBadgeArtist" class="rv-clickable-badge" onclick="filterByArtist(this.dataset.val)" title="Click to view all songs & albums by this artist">Artist: -</span>
+                        <span id="rvBadgeTitle" class="rv-clickable-badge" onclick="filterLibraryByAlbum(this.dataset.val)" title="Click to view all copies of this album">Album: -</span>
+                        <span id="rvBadgeCatalog" class="rv-clickable-badge" onclick="searchByCatalog(this.dataset.val)" title="Filter library by catalog matrix">Cat: -</span>
+                        <span id="rvBadgeLabel" class="rv-clickable-badge" onclick="searchByLabel(this.dataset.val)" title="Filter library by record label">Label: -</span>
+                        <span id="rvBadgeConfidence" class="status-tag status-both" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;">High</span>
+                    </div>
+                </div>
+
+                <!-- Collapsible Edit Fields Form (Toggled by "Edit Fields") -->
+                <div id="rvFormContainer" style="display: none; background: #0c0c10; border: 1px solid rgba(244, 144, 44, 0.4); border-radius: 8px; padding: 0.75rem;">
+                    <form id="rvForm" onsubmit="event.preventDefault(); saveRecordEdit();" style="display: grid; gap: 0.5rem; font-size: 0.78rem;">
+                        <label>Artist <input id="rvArtist" class="search-input" style="width: 100%;"></label>
+                        <label>Title <input id="rvTitleInput" class="search-input" style="width: 100%;"></label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                            <label>Catalog # <input id="rvCatalog" class="search-input" style="width: 100%;"></label>
+                            <label>Label <input id="rvLabel" class="search-input" style="width: 100%;"></label>
+                        </div>
+                        <label>Confidence
+                            <select id="rvConfidence" class="search-input" style="width: 100%;">
+                                <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+                            </select>
+                        </label>
+                        <label>Notes <input id="rvNotesInput" class="search-input" style="width: 100%;"></label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+                            <button type="submit" class="btn btn-primary btn-sm" style="background: rgb(244, 144, 44); color: #000; font-weight: 700;">Save correction</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="rvSaveAndStep(1)" title="Save and go to next record">Save &amp; next &rarr;</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditFields()">Cancel</button>
+                            <span id="rvSaveStatus" style="font-size: 0.75rem; color: var(--text-muted);"></span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Digital Copy Finder & Player Card -->
+                <div id="rvDigitalCopyCard" style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem;">
+                    <div style="font-size: 0.75rem; color: #a1a1aa; font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.35rem;">
+                        <span>🔍 Digital Copy & Streaming Finder</span>
+                        <span id="rvDigitalStatusPill" class="status-tag ft-tag" style="font-size: 0.65rem;">Scanning...</span>
+                    </div>
+                    <div id="rvDigitalContent" style="font-size: 0.8rem; color: #f8fafc;">
+                        Searching local disk archive and cloud library for matching digital masters...
+                    </div>
+                </div>
+
+                <!-- Full Track Index & Lyrics Breakout Card -->
+                <div id="rvTracklistCard" style="background: #0c0c10; border: 1px solid #202026; border-radius: 8px; padding: 0.75rem; flex: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <div style="font-size: 0.75rem; color: rgb(244, 144, 44); font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>📋 Full Track Index</span>
+                            <span id="rvTrackCountBadge" class="status-tag status-both" style="font-size: 0.65rem; background: rgba(244, 144, 44, 0.15); color: rgb(244, 144, 44); border-color: rgba(244, 144, 44, 0.4);">-</span>
+                        </div>
+                        <span id="rvTracklistSource" style="font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono);">-</span>
+                    </div>
+                    <!-- Scrollable Tracklist View -->
+                    <div id="rvTracklistContainer" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; padding-right: 0.25rem;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.82rem;">Loading track index...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+<!-- Modal for Sidecar JSON Inspector -->
+<div class="modal-overlay" id="sidecarModal">
+    <div class="modal-card" style="max-width: 800px;">
+        <div class="modal-header">
+            <div>
+                <h3 id="sidecarModalTitle" style="font-size: 1.15rem; color: var(--accent-purple); font-family: var(--font-mono);">-</h3>
+                <div id="sidecarModalSub" style="font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono);">-</div>
+            </div>
+            <button class="close-btn" onclick="closeSidecarModal()">&times;</button>
+        </div>
+        <pre id="sidecarJsonContent" style="background: var(--bg-primary); padding: 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; max-height: 480px; overflow-y: auto; color: #a5f3fc; border: 1px solid var(--border-color);"></pre>
+    </div>
+</div>

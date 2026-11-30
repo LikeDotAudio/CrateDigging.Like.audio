@@ -22,6 +22,7 @@ import sys
 import json
 import csv
 import subprocess
+import time
 import sqlite3
 import urllib.parse
 from typing import List, Dict, Any, Optional
@@ -41,6 +42,22 @@ if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
 from sidecar_utility import write_sidecar, write_lyrics_sidecar, write_album_sidecar
+from functions.core import proc as _proc   # B-05: timeouts + kill on timeout, stderr can't fill a pipe
+
+# B-05 time limits for yt-dlp runs (seconds)
+LIST_TIMEOUT = 180            # account playlist list
+TRACKS_TIMEOUT = 600          # one playlist's flat track list
+PLAYLIST_DL_TIMEOUT = 4 * 3600
+TRACK_DL_TIMEOUT = 900
+
+
+def _run_ytdlp(cmd, timeout, capture_stderr=False):
+    """Run yt-dlp; on timeout the child is killed and a CompletedProcess with returncode -9 is returned."""
+    try:
+        return _proc.run(cmd, timeout=timeout, capture_stderr=capture_stderr)
+    except subprocess.TimeoutExpired:
+        print(f"yt-dlp timed out after {timeout}s and was killed: {' '.join(cmd[-1:])}")
+        return subprocess.CompletedProcess(cmd, -9, "", f"ERROR: yt-dlp timed out after {timeout}s")
 
 def get_ytdlp_cmd() -> List[str]:
     cmd = ["yt-dlp"]
@@ -48,6 +65,18 @@ def get_ytdlp_cmd() -> List[str]:
         cmd.extend(["--js-runtimes", f"node:{NODE_PATH}"])
     cmd.extend(["--cookies-from-browser", "chrome"])
     return cmd
+
+def _hidden(p) -> bool:
+    """data/online_playlists_hidden.json: playlist titles / ids you removed from CrateDigging (YouTube itself is untouched)."""
+    import json as _json
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "online_playlists_hidden.json")
+    try:
+        hidden = set(_json.load(open(path)))
+    except (OSError, ValueError):
+        return False
+    pid = str(p.get("id") or (p.get("url") or "").split("list=")[-1])
+    return p.get("title") in hidden or pid in hidden
+
 
 def fetch_online_playlists() -> List[Dict[str, Any]]:
     """
@@ -59,9 +88,9 @@ def fetch_online_playlists() -> List[Dict[str, Any]]:
         "https://www.youtube.com/feed/playlists"
     ]
     try:
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        res = _run_ytdlp(cmd, LIST_TIMEOUT)
         playlists = []
-        for line in p.stdout:
+        for line in (res.stdout or "").splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -81,7 +110,6 @@ def fetch_online_playlists() -> List[Dict[str, Any]]:
                 })
             except Exception:
                 pass
-        p.wait()
         # Always include YouTube Music Liked Music (LM)
         if not any(p.get("id") == "LM" for p in playlists):
             playlists.insert(0, {
@@ -91,7 +119,7 @@ def fetch_online_playlists() -> List[Dict[str, Any]]:
                 "count": 600,
                 "uploader": "YouTube Music"
             })
-        return playlists
+        return [p for p in playlists if not _hidden(p)]      # playlists you removed (videos, not music) never come back
     except Exception as e:
         print(f"Error fetching playlists: {e}")
         return []
@@ -112,11 +140,11 @@ def get_playlist_tracks(playlist_id_or_url: str) -> Dict[str, Any]:
         "--dump-json",
         url
     ]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    res = _run_ytdlp(cmd, TRACKS_TIMEOUT)
     tracks = []
     playlist_title = None
 
-    for line in p.stdout:
+    for line in (res.stdout or "").splitlines():
         line = line.strip()
         if not line:
             continue
@@ -134,7 +162,6 @@ def get_playlist_tracks(playlist_id_or_url: str) -> Dict[str, Any]:
             })
         except Exception:
             pass
-    p.wait()
     return {
         "playlist_title": playlist_title or "Playlist",
         "url": url,
@@ -224,7 +251,7 @@ def download_playlist_audio(playlist_id_or_url: str, custom_name: str = None) ->
     ]
 
     print(f"Starting download for playlist '{title}' into: {target_dir}")
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = _run_ytdlp(cmd, PLAYLIST_DL_TIMEOUT)
     
     # Standardize filenames to "Artist - Album - Song Name.mp3" using embedded ID3 tags
     for f in list(os.listdir(target_dir)):
@@ -347,7 +374,7 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
     ]
 
     print(f"Downloading single track {url} into {target_dir}...")
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = _run_ytdlp(cmd, TRACK_DL_TIMEOUT, capture_stderr=True)
 
     after_files = set(os.listdir(target_dir)) if os.path.exists(target_dir) else set()
     new_files = [os.path.join(target_dir, f) for f in (after_files - before_files) if f.endswith(".mp3")]
@@ -478,7 +505,14 @@ def download_single_track(video_id_or_url: str, playlist_title: str = "Liked Mus
         "url": url
     }
 
-def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "") -> List[Dict[str, Any]]:
+def _tracks_cache_path(playlist_id_or_url: str) -> str:
+    key = "".join(c for c in playlist_id_or_url if c.isalnum() or c in "_-")[-80:] or "playlist"
+    return os.path.join(METADATA_DIR, "_tracks", f"{key}.json")
+
+
+def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "", mode: str = "auto") -> List[Dict[str, Any]]:
+    """mode: "cached" = stored copy only (instant, [] if none) · "live" = ask YouTube and refresh the stored copy ·
+    "auto" = stored copy if there is one, else live."""
     """
     Returns tracks for a playlist, using cached JSON metadata if available,
     annotating whether each track has already been downloaded to disk.
@@ -493,6 +527,9 @@ def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "")
 
     tracks = []
     target_playlist_name = clean_title or "Liked Music"
+    candidates.insert(0, _tracks_cache_path(playlist_id_or_url))   # last live fetch, newest stored copy
+    if mode == "live":
+        candidates = []
     for c in candidates:
         if os.path.exists(c):
             try:
@@ -505,10 +542,21 @@ def get_cached_or_live_playlist_tracks(playlist_id_or_url: str, title: str = "")
             except Exception:
                 pass
 
+    if not tracks and mode == "cached":
+        return []
     if not tracks:
         data = get_playlist_tracks(playlist_id_or_url)
         tracks = data.get("tracks", [])
         target_playlist_name = data.get("playlist_title") or target_playlist_name
+        if tracks:   # keep a stored copy so next time the list shows instantly
+            try:
+                cp = _tracks_cache_path(playlist_id_or_url)
+                os.makedirs(os.path.dirname(cp), exist_ok=True)
+                with open(cp + ".tmp", "w", encoding="utf-8") as f:
+                    json.dump({"playlist_title": target_playlist_name, "tracks": tracks}, f)
+                os.replace(cp + ".tmp", cp)
+            except Exception:
+                pass
 
     # Check downloads folder
     clean_dl_name = "".join(c for c in target_playlist_name if c.isalnum() or c in " ._-").strip()

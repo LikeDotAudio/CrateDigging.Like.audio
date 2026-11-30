@@ -1,0 +1,104 @@
+<!-- Live Found & Sidecars Section -->
+<div id="discoveriesSection" style="display: none;">
+    <div class="mb-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.75rem;">
+                <button class="btn btn-primary btn-sm" id="btnSubFound" onclick="toggleDiscoveriesSub('found')">
+                    &starf; Discovered Matches (<span id="tabCountFound">0</span>)
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnSubSidecars" onclick="toggleDiscoveriesSub('sidecars')">
+                    &equiv; Song Sidecars (<span id="tabCountSidecars">0</span>) <span id="tabCountLyricsSidecars" style="color: var(--accent-green); font-size: 0.75rem;">[0 .lyrics.json]</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnSubAlbums" onclick="toggleDiscoveriesSub('albums')">
+                    &#128191; Album Sidecars (<span id="tabCountAlbums">0</span>)
+                </button>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--accent-green); font-family: var(--font-mono);">
+                &bull; Auto-refreshing growing list
+            </span>
+        </div>
+
+        <!-- View 1: Discovered MusicBrainz Matches -->
+        <div data-filter-host id="subViewFound">
+            <div data-filter-group="Search" class="controls-row">
+                <div class="search-box">
+                    <span class="search-icon">&telrec;</span>
+                    <input type="text" id="foundSearchInput" class="search-input" placeholder="Filter discovered songs, artists, albums..." oninput="debounceFoundSearch()">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Discovered At</th>
+                            <th>Original Input</th>
+                            <th>Canonical Artist & Title</th>
+                            <th>Album</th>
+                            <th>Year</th>
+                            <th>Genres</th>
+                            <th>MusicBrainz</th>
+                        </tr>
+                    </thead>
+                    <tbody id="foundTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- View 2: Generated Sidecars -->
+        <div data-filter-host id="subViewSidecars" style="display: none;">
+            <div data-filter-group="Search" class="controls-row">
+                <div class="search-box">
+                    <span class="search-icon">&telrec;</span>
+                    <input type="text" id="sidecarSearchInput" class="search-input" placeholder="Filter sidecar files by name or path..." oninput="loadSidecarsData()">
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="loadSidecarsData()">Refresh Sidecars</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Sidecar (.json)</th>
+                            <th>Secondary Lyrics (.lyrics.json)</th>
+                            <th>Tagged Artist & Title</th>
+                            <th>Album</th>
+                            <th>Duration & Bitrate</th>
+                            <th>Size</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sidecarTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- View 3: Album Sidecars (album.json) -->
+        <div data-filter-host id="subViewAlbums" style="display: none;">
+            <div data-filter-group="Search" class="controls-row">
+                <div class="search-box">
+                    <span class="search-icon">&telrec;</span>
+                    <input type="text" id="albumSearchInput" class="search-input" placeholder="Filter albums by album name, artist, or path..." oninput="loadAlbumsData()">
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="loadAlbumsData()">Refresh Albums</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Album & Artist</th>
+                            <th>Folder Location</th>
+                            <th>Tracks</th>
+                            <th>Total Duration</th>
+                            <th>Total Size</th>
+                            <th>Year</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="albumTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

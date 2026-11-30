@@ -1,0 +1,79 @@
+<!-- Online Playlists Section (Google / YouTube Music) -->
+<div id="playlistsSection" style="display: none;">
+    <div class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: #38bdf8;">
+                    <span>☁️ Online Playlists (Google / YouTube Music)</span>
+                    <span class="status-tag status-both" id="playlistsAuthStatus">✓ Connected via Chrome Session</span>
+                </h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+                    Directly connected to your Google account. Export playlist tracklists (.m3u, .json, .csv) or download complete MP3 audio collections with automatic sidecars (<span style="color: var(--accent-purple);">.json</span>), companion lyrics (<span style="color: var(--accent-green);">.lyrics.json</span>), and <span style="color: var(--accent-blue);">album.json</span>.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="exportAllPlaylists()">
+                    📋 Export All Metadata (M3U/CSV/JSON)
+                </button>
+                <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f4902c, #d97706); font-weight: bold; padding: 0.45rem 1.1rem; border: none; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);" onclick="downloadAllPlaylists()">
+                    🛒 GET THEM ALL (Add every playlist to the cart)
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="loadPlaylistsData()">
+                    &#8635; Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Batch Progress Banner -->
+        <div data-info-below id="batchProgressBanner" style="display: none; background: rgba(14, 14, 18, 0.95); border: 1px solid #38bdf8; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span class="status-tag status-both" style="font-size: 0.75rem; animation: pulse 1.5s infinite;">● BATCH IN PROGRESS</span>
+                    <span id="batchProgressText" style="font-weight: 600; color: #f8fafc; font-size: 0.9rem;">Processing playlists...</span>
+                </div>
+                <span id="batchCountsText" style="font-family: var(--font-mono); font-size: 0.85rem; color: #38bdf8;">0 / 26</span>
+            </div>
+            <div class="progress-bar-bg" style="width: 100%; height: 8px; margin: 0.35rem 0 0.5rem; border-radius: 4px; overflow: hidden; background: #0a0a0d;">
+                <div id="plBatchProgressBar" class="progress-bar-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.3s ease;"></div>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
+                <span id="batchCurrentPlaylist">Currently downloading: -</span>
+                <span id="batchMp3Count">Total MP3s downloaded: 0</span>
+            </div>
+        </div>
+
+        <!-- Custom URL Download Input Bar -->
+        <div style="background: rgba(10, 10, 14, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;">Add / Download Custom Playlist:</span>
+            <input type="text" id="customPlaylistInput" class="search-input" style="flex: 1; min-width: 250px;" placeholder="Paste YouTube / YouTube Music playlist URL (e.g. https://www.youtube.com/playlist?list=...)...">
+            <button class="btn btn-secondary btn-sm" onclick="exportCustomPlaylist()">Export Metadata</button>
+            <button class="btn btn-primary btn-sm" onclick="downloadCustomPlaylist()">🛒 Add to cart</button>
+        </div>
+
+        <!-- Playlists Classification Filter Pills -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Filter Playlists:</span>
+            <button class="btn btn-sm pl-filter-btn" id="plFilterAll" style="background: rgba(244, 144, 44, 0.2); border-color: #f4902c; color: #f4902c; font-size: 0.75rem; font-weight: 600;" onclick="setPlaylistFilter('all')">All Playlists (<span id="plCountAll">0</span>)</button>
+            <button class="btn btn-sm pl-filter-btn" id="plFilterPersonal" style="background: rgba(255,255,255,0.05); border-color: var(--border-color); color: var(--text-secondary); font-size: 0.75rem;" onclick="setPlaylistFilter('personal')">Personal Only (<span id="plCountPersonal">0</span>)</button>
+            <button class="btn btn-sm pl-filter-btn" id="plFilterDerived" style="background: rgba(255,255,255,0.05); border-color: var(--border-color); color: var(--text-secondary); font-size: 0.75rem;" onclick="setPlaylistFilter('derived')">🏷️ App Crates Only (<span id="plCountDerived">0</span>)</button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Playlist Name</th>
+                        <th>Online Link / ID</th>
+                        <th>Channel / Creator</th>
+                        <th>Metadata Export</th>
+                        <th>Audio Downloads</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="playlistsTableBody">
+                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading online playlists from your account...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

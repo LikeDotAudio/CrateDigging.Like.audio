@@ -1,0 +1,60 @@
+<!-- Enrichment: Download Cart (songs that need a playable file: download or replace, checked out in parallel) -->
+<div id="downloadCartSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; color: #f4902c; display: flex; align-items: center; gap: 0.5rem;">🛒 Download Cart</h2>
+                <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+                    Songs that need a playable file. Checkout finds files you already have right away; anything it must fetch goes to YouTube one request at a time at the pace you pick (🐢 Gentle: ≤40 requests an hour). It uses a copy you already have,
+                    otherwise downloads the best-matching version and adds it to your library. <em>Replace</em> swaps a bad file for a new one
+                    (the old file is kept in <code>Download Cart/_replaced</code>).
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span id="cartWorkingPill" class="status-tag" style="display: none; background: rgba(244,144,44,0.2); border: 1px solid #f4902c; color: #f4902c; animation: pulse 1.5s infinite;"></span>
+                <select id="cartPace" class="search-input" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.75rem;" onchange="cartSetPace(this.value)" title="How hard the cart talks to YouTube">
+                    <option value="gentle">🐢 Gentle pace</option>
+                    <option value="normal">🐇 Normal pace</option>
+                </select>
+                <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f4902c, #d97706); border: none; font-weight: 700;" onclick="cartCheckoutAll()">⬇️ Download all</button>
+                <button class="btn btn-secondary btn-sm" onclick="cartRetryFailed()" title="Try every failed download again">🔁 Retry failed <span id="cartFailedCount" style="font-family: var(--font-mono);"></span></button>
+                <button class="btn btn-secondary btn-sm" onclick="cartClearFinished()">🧹 Clear finished</button>
+                <button class="btn btn-secondary btn-sm" onclick="loadDownloadCart()">&#8635; Refresh</button>
+            </div>
+        </div>
+
+        <div data-filter-group="Search &amp; Filters" style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.9rem;">
+            <input type="text" id="cartSearch" class="search-input" placeholder="Search artist, title, album..." oninput="cartFilterChanged()">
+            <select id="cartStatusFilter" class="search-input" onchange="cartFilterChanged()">
+                <option value="all">All statuses</option>
+                <option value="queued">🛒 In cart</option>
+                <option value="waiting">⏳ Waiting</option>
+                <option value="working">⏳ Working</option>
+                <option value="done">✓ Downloaded</option>
+                <option value="have">✓ Already had it</option>
+                <option value="error">⚠ Download errors</option>
+            </select>
+            <div id="cartCounts" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted);"></div>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table cart-compact">
+                <thead>
+                    <tr>
+                        <th style="width: 44px;">Art</th>
+                        <th>Song Title</th>
+                        <th>Artist</th>
+                        <th>Album</th>
+                        <th>Why</th>
+                        <th>Status</th>
+                        <th>File</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="cartTableBody">
+                    <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading cart...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

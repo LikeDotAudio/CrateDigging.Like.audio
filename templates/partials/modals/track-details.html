@@ -1,0 +1,61 @@
+<!-- Modal for Track Details -->
+<div class="modal-overlay" id="trackModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalSongTitle" style="font-size: 1.15rem; color: var(--accent-blue);">-</h3>
+                <div id="modalArtist" style="font-size: 0.85rem; color: var(--text-secondary);">-</div>
+            </div>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+
+        <!-- Colour info (filled when the card is opened from the Artwork & Colour browser) -->
+        <div id="modalColorInfo" style="display: none; gap: 0.75rem; align-items: center; margin-bottom: 1rem; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="position: relative; flex: 0 0 auto;">
+                <img id="modalColorCover" src="" alt="" style="width: 84px; height: 84px; object-fit: cover; border-radius: 6px; display: block;">
+                <span id="modalColorEmoji" style="position: absolute; top: 3px; right: 3px; font-size: 1rem; line-height: 1;"></span>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+                <div id="modalColorFamily" style="font-weight: 600; font-size: 0.85rem;"></div>
+                <div id="modalColorPalette" style="display: flex; gap: 4px; margin-top: 0.4rem;"></div>
+                <div id="modalColorMood" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem;"></div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <span id="modalStatus" class="status-tag status-both">-</span>
+            <span id="modalCategory" class="status-tag" style="background: rgba(255,255,255,0.1); color: white;">-</span>
+        </div>
+
+        <div style="font-size: 0.825rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div>
+                <span style="color: var(--text-muted);">Album:</span>
+                <div id="modalAlbum" style="font-weight: 500;">-</div>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Google Drive Path:</span>
+                <div id="modalGDrivePath" class="path-preview" style="max-width: 100%;">-</div>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Local HDD Path:</span>
+                <div id="modalHDDPath" class="path-preview" style="max-width: 100%;">-</div>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Provenance:</span>
+                <div id="modalManagedBy" style="color: var(--accent-green); font-weight: 600; font-size: 0.8rem;">ADDED BY MUSIC LIBRARY MANAGER</div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0;">
+
+        <div id="modalMBSuggestion" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" id="btnModalMBLookup" onclick="lookupCurrentModalMB()">
+                &Search; Query MusicBrainz for this track
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="viewLyrics(currentModalTrack['Artist'], currentModalTrack['Song Title'], currentModalTrack['Album'] || '')">
+                &sung; View Lyrics
+            </button>
+            <div id="modalMBResult" style="margin-top: 0.75rem; font-size: 0.8rem; width: 100%; display: none;"></div>
+        </div>
+    </div>
+</div>

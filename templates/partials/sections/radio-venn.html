@@ -1,0 +1,16 @@
+<!-- ⭕ Radio Venn: songs played on more than one station (static/js/radio/radio-venn.js, functions/online/radio_views.py) -->
+<div id="radioVennSection" style="display: none;">
+    <div class="section-card" data-filter-host>
+        <h2 style="color:#f4902c;margin:0 0 .2rem;">⭕ Radio Venn</h2>
+        <p style="color:var(--text-secondary);font-size:.85rem;margin:0 0 .6rem;" id="rvSub">Songs that more than one station played — any number of stations, each on the ring; a song sits between the stations that played it.</p>
+        <div class="aw-filters" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem;">
+            <label>Show <select id="rvShow" onchange="rvDraw()"><option value="cross" selected>Played on 2+ stations</option><option value="all">Every song</option><option value="missing">Missing from my library</option></select></label>
+            <label>Colour by <select id="rvColour" onchange="rvDraw()"><option value="reach" selected>Number of stations</option><option value="library">Library</option></select></label>
+            <input id="rvQ" type="search" class="search-input" placeholder="Find a song…" oninput="rvDraw()">
+        </div>
+        <div data-filter-group="Stations"><div class="wcv-sets awv-drawer-sets" id="rvSets"></div></div>
+        <div class="wcv-stage"><svg id="rvSvg" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet"></svg><aside class="wcv-key" id="rvKey"></aside></div>
+        <div class="wcv-legend" id="rvLegend"></div>
+        <div id="rvTimeline" title="Drag the handles (or the band) to pick the days — today is on the right"></div>
+    </div>
+</div>

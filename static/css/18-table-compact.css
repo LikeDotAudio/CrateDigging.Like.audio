@@ -1,0 +1,28 @@
+/* Compact row tools & flags so titles / artists always get the room */
+.data-table td:last-child > div, .data-table .row-tools {
+    display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 2px !important; justify-content: flex-end; max-width: 130px; margin-left: auto;
+}
+.data-table td:last-child .btn, .data-table .row-tools .btn {
+    font-size: 0.6rem !important; padding: 0.1rem 0.3rem !important; line-height: 1.25 !important; white-space: nowrap; min-height: 0 !important;
+}
+.data-table th:last-child { width: 1% !important; }
+.data-table .row-flags { display: flex; flex-wrap: wrap; gap: 2px; max-width: 120px; }
+.data-table td .status-tag { font-size: 0.6rem !important; padding: 0.03rem 0.3rem !important; line-height: 1.35; }
+
+/* Vertical headers for number columns */
+.data-table th.th-vert { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; vertical-align: top; text-align: left; padding: 0.55rem 0.3rem !important; width: 1%; }
+.data-table th.th-vert .arrow { margin: 0.2rem 0 0 0 !important; }
+
+/* Album-art hover preview: big artwork + song card */
+#artHoverCard {
+    position: fixed; z-index: 3000; pointer-events: none; display: none; width: 300px;
+    background: rgba(12, 12, 16, 0.97); border: 1px solid rgba(244, 144, 44, 0.45); border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); overflow: hidden;
+}
+#artHoverCard img { width: 300px; height: 300px; object-fit: cover; display: block; background: #0a0a0d; }
+#artHoverCard .ahc-body { padding: 0.6rem 0.75rem 0.7rem; }
+#artHoverCard .ahc-title { font-weight: 700; color: #f8fafc; font-size: 0.95rem; line-height: 1.25; }
+#artHoverCard .ahc-sub { color: #f4902c; font-size: 0.8rem; margin-top: 0.15rem; }
+#artHoverCard .ahc-rows { margin-top: 0.45rem; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; font-size: 0.72rem; }
+#artHoverCard .ahc-rows dt { color: var(--text-muted); white-space: nowrap; }
+#artHoverCard .ahc-rows dd { margin: 0; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

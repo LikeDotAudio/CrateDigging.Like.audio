@@ -181,7 +181,7 @@ def init_table():
         updated_at TIMESTAMPTZ DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS idx_genre_pl_tracks ON cratedigging.genre_playlists(total_tracks DESC);
-    CREATE INDEX IF NOT EXISTS idx_genre_pl_name ON cratedigging.genre_playlists(genre_name);
+    -- idx_genre_pl_name dropped: duplicates the UNIQUE(genre_name) index (D-07)
     """
     with get_db_cursor(commit=True) as cur:
         cur.execute(sql)

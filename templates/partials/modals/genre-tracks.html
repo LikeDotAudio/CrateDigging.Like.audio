@@ -1,0 +1,49 @@
+<!-- Modal for Genre Crate Tracklist & Direct Audio Playback -->
+<div class="modal-overlay" id="genreTracksModal" style="display: none;" onclick="if(event.target === this) closeGenreTracksModal()">
+    <div class="modal-card" style="max-width: 1050px; width: 95vw; max-height: 90vh; display: flex; flex-direction: column; background: #0a0a0d; border: 1px solid #0284c7; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+        <div class="modal-header" style="flex-shrink: 0; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 2rem;" id="genreModalIcon">🎧</span>
+                <div>
+                    <h3 id="genreModalTitle" style="font-size: 1.25rem; color: #38bdf8; margin: 0; font-weight: 700;">Genre Crate Tracks</h3>
+                    <div id="genreModalSubtitle" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">0 tracks (0 local, 0 cloud)</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <button id="genreModalPushYouTubeBtn" class="btn btn-sm" onclick="pushActiveModalCrateToYouTube()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;" title="Push this crate to Google / YouTube Music as CRATE.<GENRE>">
+                    🚀 Push to YouTube
+                </button>
+                <a id="genreModalM3uBtn" class="btn btn-secondary btn-sm" href="#" download style="display: inline-flex; align-items: center; gap: 0.35rem; color: #38bdf8; border-color: #0284c7; font-weight: 600;">
+                    📥 Download .m3u
+                </a>
+                <button class="close-btn" onclick="closeGenreTracksModal()">&times;</button>
+            </div>
+        </div>
+
+        <!-- Search inside Modal -->
+        <div style="padding: 0.75rem 0; flex-shrink: 0; display: flex; gap: 0.75rem; align-items: center;">
+            <input type="text" id="genreTracksSearchInput" class="search-input" style="flex: 1;" placeholder="Search tracks within this genre crate..." oninput="filterGenreTracks()">
+            <span id="genreTracksMatchCount" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap;">0 tracks</span>
+        </div>
+
+        <!-- Tracks Table -->
+        <div style="flex: 1; overflow-y: auto; margin-top: 0.25rem; border: 1px solid var(--border-color); border-radius: 6px;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="position: sticky; top: 0; background: var(--bg-surface); z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.3);">
+                        <th style="width: 50px; text-align: center;">Play</th>
+                        <th style="width: 50px; text-align: center;">Art</th>
+                        <th>Title</th>
+                        <th>Artist</th>
+                        <th>Album / Source</th>
+                        <th style="width: 80px; text-align: center;">Duration</th>
+                        <th style="width: 95px; text-align: center;">Source</th>
+                    </tr>
+                </thead>
+                <tbody id="genreTracksTableBody">
+                    <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Select a crate to view tracks...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

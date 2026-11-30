@@ -38,10 +38,12 @@ except Exception:
 BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "cover_artwork.db")
 SCANS_DIR = os.path.join(BASE_DIR, "scans")
-ROOTS = [
-    "/home/anthony/Music/SORTED LIBRARY",
-    "/home/anthony/Music/itunes and wav files",
-    "/home/anthony/Music/ONLINE PLAYLISTS/downloads"
+import config as _config
+ROOTS = [                                     # the real library folders (SORTED LIBRARY no longer exists)
+    _config.MUSIC_LIBRARY_DIR,
+    _config.ITUNES_DIR,
+    os.path.join(_config.MUSIC_ROOT, "CBC Playlogs"),
+    os.path.join(_config.MUSIC_ROOT, "ONLINE PLAYLISTS", "downloads"),
 ]
 
 COLOR_FAMILIES = [
@@ -90,7 +92,7 @@ def init_db():
                     CREATE INDEX IF NOT EXISTS idx_ca_album ON cratedigging.cover_artwork(album);
                     CREATE INDEX IF NOT EXISTS idx_ca_color_family ON cratedigging.cover_artwork(color_family);
                     CREATE INDEX IF NOT EXISTS idx_ca_hue ON cratedigging.cover_artwork(hue);
-                    CREATE INDEX IF NOT EXISTS idx_ca_cover_path ON cratedigging.cover_artwork(cover_path);
+                    -- idx_ca_cover_path dropped: duplicates the UNIQUE(cover_path) index (D-07)
                     CREATE INDEX IF NOT EXISTS idx_ca_album_id ON cratedigging.cover_artwork(album_id);
                     CREATE INDEX IF NOT EXISTS idx_ca_release_id ON cratedigging.cover_artwork(release_id);
                 """)
@@ -141,8 +143,10 @@ def determine_color_family(h: float, s: float, v: float) -> str:
 def analyze_image_color(cover_path: str) -> Optional[Dict[str, Any]]:
     """Extracts dominant color, HSV attributes, color family, and 5-swatch palette using PIL."""
     try:
-        if not os.path.exists(cover_path) or os.path.getsize(cover_path) == 0:
+        is_bytes = hasattr(cover_path, "read")          # a BytesIO (online covers) or a file path
+        if not is_bytes and (not os.path.exists(cover_path) or os.path.getsize(cover_path) == 0):
             return None
+        size = len(cover_path.getvalue()) if is_bytes else os.path.getsize(cover_path)
         with Image.open(cover_path) as im:
             im = im.convert("RGB")
             width, height = im.size
@@ -180,7 +184,7 @@ def analyze_image_color(cover_path: str) -> Optional[Dict[str, Any]]:
             return {
                 "width": width,
                 "height": height,
-                "file_size": os.path.getsize(cover_path),
+                "file_size": size,
                 "dominant_hex": hex_code,
                 "r": r,
                 "g": g,
@@ -452,7 +456,7 @@ def get_covers(
     where_clauses = []
     params = []
 
-    if cover_type in ("album", "song"):
+    if cover_type in ("album", "song", "online"):
         where_clauses.append("cover_type = %s")
         params.append(cover_type)
     elif cover_type == "scans":

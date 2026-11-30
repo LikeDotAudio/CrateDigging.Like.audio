@@ -346,7 +346,7 @@ def get_store_crates():
         {"id": "DIGITAL_ARCHIVE", "label": "Local Digital Archive", "count": 1},
         {"id": "ENRICHMENT_QUEUE", "label": "Enrichment & Queue", "count": 1},
         {"id": "STREAMING_CRATES", "label": "Online Streaming", "count": 1},
-        {"id": "BROADCAST_CRATES", "label": "CBC Radio Crates", "count": 1},
+        {"id": "BROADCAST_CRATES", "label": "Radio Playlists", "count": 1},
         {"id": "COLLECTION_BINS", "label": "Favorites & History", "count": 2}
     ]
 

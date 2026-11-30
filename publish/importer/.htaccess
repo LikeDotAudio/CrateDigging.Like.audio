@@ -1,0 +1,5 @@
+# /_import/: nothing here may be downloaded; only run.php can be called (with its one-time token)
+Require all denied
+<Files "run.php">
+  Require all granted
+</Files>

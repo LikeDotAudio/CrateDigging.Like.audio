@@ -1,0 +1,46 @@
+/* MusicBrainz Sandbox */
+.mb-panel {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.mb-result-box {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: var(--bg-primary);
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    display: none;
+}
+
+.tag-pill {
+    display: inline-block;
+    background-color: rgba(192, 132, 252, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    margin-right: 0.35rem;
+    margin-top: 0.35rem;
+}
+
+.progress-bar-bg {
+    background-color: var(--bg-primary);
+    border-radius: 6px;
+    height: 10px;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    margin: 0.75rem 0;
+}
+
+.progress-bar-fill {
+    background: linear-gradient(90deg, #f4902c, #d97706);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+}

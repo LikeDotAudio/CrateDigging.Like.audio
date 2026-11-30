@@ -1,0 +1,263 @@
+<!-- LEFT SIDEBAR: Menu of Data -->
+<aside class="sidebar-menu">
+    <!-- Brand & Live DB Header -->
+    <div class="sidebar-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+                <span class="logo-badge" style="padding: 0.2rem 0.45rem; font-size: 0.75rem;">CrateDigging</span>
+                <span style="font-weight: 700; font-size: 0.85rem; color: #f8fafc; letter-spacing: -0.2px;">.Like.audio</span>
+            </div>
+            <span class="status-tag status-both" style="font-size: 0.6rem; padding: 0.08rem 0.35rem;">PostgreSQL</span>
+        </div>
+        <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.3rem; display: flex; justify-content: space-between; align-items: center;">
+            <span>HDD &bull; GDrive &bull; Vinyl</span>
+            <span id="mbCacheBadge" style="color: #c084fc; font-family: var(--font-mono); font-size: 0.68rem;">MB Cache</span>
+        </div>
+        <button id="syncAllBtn" class="btn btn-primary btn-sm" style="width:100%;margin-top:0.45rem;"
+                title="Runs every update job in order: radio today, charts, YouTube playlist list, genre + crate builds, submits (100 each), charts public, background workers. Library file moves are not included."
+                onclick="syncAll()">⟳ Sync all</button>
+        <div id="syncAllStatus" style="font-size:0.66rem;color:var(--text-muted);margin-top:0.25rem;min-height:0.9em;"></div>
+    </div>
+
+    <!-- Scrollable Menu of Data -->
+    <div class="sidebar-scrollable-menu">
+        <!-- Group 1: Crate Digging & Physical Shelves -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: #f472b6;">
+                <span>📦 Crate Digging</span>
+            </div>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('recent')" title="Everything that arrived in the last 30 days, newest first">
+                <span class="btn-label">🆕 New Captures</span>
+                <span class="badge-count" id="countRecent">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('record_store')">
+                <span class="btn-label">🛒 Record Store 3D</span>
+                <span class="badge-count" id="countStoreCratesBadge" data-badge="storeCrates">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('records')">
+                <span class="btn-label">📦 Record Shelves</span>
+                <span class="badge-count" id="countRecordsBadge" data-badge="records">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('pristine')">
+                <span class="btn-label">💎 Pristine Mothers</span>
+                <span class="badge-count" id="countPristineBadge" data-badge="pristine">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('vinyl_exclusives')">
+                <span class="btn-label">📀 Vinyl Exclusives</span>
+                <span class="badge-count" id="countVinylExclusivesBadge" data-badge="vinylExclusives" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('timeline')">
+                <span class="btn-label">⏳ Timeline & Delta</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('analytics')">
+                <span class="btn-label">📊 Stats: Vinyl to Hi-Res</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('thumbs_up_bin')">
+                <span class="btn-label">👍 Thumbs Up Bin</span>
+                <span class="badge-count" id="countThumbsUpBadge" data-badge="thumbsUp" style="background: rgba(244, 144, 44, 0.2); color: rgb(244, 144, 44); border: 1px solid rgba(244, 144, 44, 0.4);">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs')">
+                <span class="btn-label">📻 Radio Playlists</span>
+                <span class="badge-count" id="countCbcDiggingBadge" data-badge="cbcDigging" style="background: rgba(244, 144, 44, 0.2); color: #f4902c; border: 1px solid rgba(244, 144, 44, 0.4);">–</span>
+            </button>
+        </div>
+
+        <!-- Group 2: Core Library Explorer -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: var(--accent-blue);">
+                <span>📚 Core Library</span>
+            </div>
+            <button class="tab-btn sidebar-btn active" onclick="switchTab('all')">
+                <span class="btn-label">🎵 All Songs</span>
+                <span class="badge-count" id="countAll">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('albums')">
+                <span class="btn-label">💿 All Albums</span>
+                <span class="badge-count" id="countAlbums">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('artists')">
+                <span class="btn-label">🎤 All Artists</span>
+                <span class="badge-count" id="countArtists">...</span>
+            </button>
+        </div>
+
+        <!-- Group 3: Online Streaming Downloader -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: #38bdf8;">
+                <span>🌐 Online & Streams</span>
+            </div>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('playlists')">
+                <span class="btn-label">☁️ YouTube Music</span>
+                <span class="badge-count" id="countPlaylistsBadge" data-badge="playlists">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('genre_playlists')">
+                <span class="btn-label">🎧 Genre Crates</span>
+                <span class="badge-count" id="countGenrePlaylistsBadge" data-badge="genrePlaylists">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('awards')" title="Juno, Grammy, MTV VMA and other award winners">
+                <span class="btn-label">🏆 Awards</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('awardsvenn')" title="Which artists won which awards">
+                <span class="btn-label">⭕ Awards Venn</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('online_stream')" title="Paste a Discogs release, label or artist link — it becomes a playlist">
+                <span class="btn-label">💿 Discogs</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('world_charts')">
+                <span class="btn-label">🌍 World Charts</span>
+                <span class="badge-count" id="countChartsBadge" data-badge="charts">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('chartsvenn')" title="Where the world's charts cross over">
+                <span class="btn-label">⭕ Charts Venn</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('cbc_playlogs')">
+                <span class="btn-label">📻 Radio Playlogs</span>
+                <span class="badge-count" id="countPlaylogsBadge" data-badge="playlogs" style="background: rgba(244, 144, 44, 0.2); color: #f4902c;">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('radio_venn')" title="Songs played on more than one station">
+                <span class="btn-label">⭕ Radio Venn</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('radio_weaver')" title="Every station on one timeline, like a multitrack editor">
+                <span class="btn-label">🧵 Radio Weaver</span>
+            </button>
+        </div>
+
+        <!-- Group 4: Metadata, Sidecars & Lyrics Enrichment -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: var(--accent-green);">
+                <span>✨ Enrichment</span>
+            </div>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('artwork')">
+                <span class="btn-label">🎨 Album Artwork</span>
+                <span class="badge-count" id="countArtworkBadge" data-badge="artwork">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('lyrics')">
+                <span class="btn-label">📝 Lyrics Library</span>
+                <span class="badge-count" id="countLyricsBadge" data-badge="lyrics">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('discoveries')">
+                <span class="btn-label">🔍 Live Found & Sidecars</span>
+                <span class="badge-count" id="countFoundBadge" data-badge="found">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('download_cart')">
+                <span class="btn-label">🛒 Download Cart</span>
+                <span class="badge-count" id="countCartBadge" data-badge="cart">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('musicbrainz')">
+                <span class="btn-label">🧠 MusicBrainz Tool</span>
+                <span class="badge-count" id="countMbBadge" data-badge="mb" title="Share of the library the MusicBrainz crawler has analyzed">–</span>
+            </button>
+        </div>
+
+        <!-- Group 5: Google Drive vs Local HDD Deltas -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: var(--accent-orange);">
+                <span>☁️ Storage & Deltas</span>
+            </div>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('data_model')">
+                <span class="btn-label">🧬 Data Model</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('playlist_sync')">
+                <span class="btn-label">🔄 YouTube Playlist Sync</span>
+                <span class="badge-count" id="countPlaylistSyncBadge" data-badge="playlistSync">–</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('in_both')">
+                <span class="btn-label">⇄ In Both</span>
+                <span class="badge-count" id="countBoth">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('only_gdrive')">
+                <span class="btn-label">☁️ Cloud Only</span>
+                <span class="badge-count" id="countGDrive">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('only_hdd')">
+                <span class="btn-label">💾 HDD Only</span>
+                <span class="badge-count" id="countHDD">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('exact_matches')">
+                <span class="btn-label">🎯 Exact Matches</span>
+                <span class="badge-count" id="countExact">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('duplicates')">
+                <span class="btn-label">📑 Duplicates</span>
+                <span class="badge-count" id="countDups">...</span>
+            </button>
+        </div>
+
+        <!-- Group 6: Pipeline & Audiobooks -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title" style="color: #a78bfa;">
+                <span>⚙️ Pipeline & Spoken</span>
+            </div>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('queue')">
+                <span class="btn-label">⚙️ Work Queue</span>
+                <span class="badge-count" id="countQueue">0</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('audible')">
+                <span class="btn-label">🎧 Audible</span>
+                <span class="badge-count" id="countAudible">...</span>
+            </button>
+            <button class="tab-btn sidebar-btn" onclick="switchTab('audiobooks')">
+                <span class="btn-label">📖 Audiobooks</span>
+                <span class="badge-count" id="countAudiobooks">...</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar Footer: High-Density Micro Status Slideshow (Half-Size, Active-Only Ticker) -->
+    <div class="sidebar-footer">
+        <div class="sidebar-micro-status" id="sidebarMicroStatusSlideshow" style="height: 74px; min-height: 74px; max-height: 74px; padding: 0.35rem 0.5rem; justify-content: space-between; overflow: hidden; position: relative;">
+            <!-- Dynamically rendered active task slide -->
+            <div id="statsSlideshowContainer" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: 100%;">
+                <div style="display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 0.15rem;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem;">
+                        <span class="pulse-dot green" id="sidebarCrawlerDot"></span>
+                        <span style="font-size: 0.72rem; color: #e2e8f0; font-weight: 600;">System Ready</span>
+                    </div>
+                    <span id="liveCrawlerBadge" class="micro-status-badge badge-active" style="font-size: 0.58rem;">Monitoring</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Quick Actions: Excel Export & Console Logs Toggle -->
+        <div class="sidebar-footer-actions">
+            <a href="/api/download/excel" class="sidebar-action-btn export-btn" title="Download Complete Excel Library Workbook">
+                📥 Excel (.xlsx)
+            </a>
+            <button class="sidebar-action-btn logs-btn" onclick="toggleConsoleLogs()" id="btnToggleConsole" title="Toggle Crawler & Worker live log viewer">
+                📟 Logs
+            </button>
+        </div>
+
+        <!-- Hidden Telemetry Anchor Spans (Preserves JS Bindings for Legacy Calls) -->
+        <div style="display: none;" aria-hidden="true">
+            <span id="liveCrawlerBar"></span>
+            <span id="liveCrawlerCounts"></span>
+            <span id="liveCrawlerRate"></span>
+            <span id="liveCrawlerTrack"></span>
+            <span id="liveWorkerBadge"></span>
+            <span id="liveWorkerTrack"></span>
+            <span id="liveWorkerCounts"></span>
+            <span id="stepTag"></span>
+            <span id="stepUpload"></span>
+            <span id="stepVerify"></span>
+            <span id="stepDelete"></span>
+            <span id="liveCoverBadge"></span>
+            <span id="liveCoverCounts"></span>
+            <span id="liveCoverTrack"></span>
+            <span id="btnCoverRun"></span>
+            <span id="btnCoverStop"></span>
+            <span id="liveAugmenterCounts"></span>
+            <span id="liveAugmenterStatus"></span>
+            <span id="liveAugmenterBadge"></span>
+        </div>
+
+        <!-- Hidden summary anchors still written by status/crawler-and-summary.js (fetchSummary) -->
+        <div style="display: none;" aria-hidden="true">
+            <span id="kpiGDrive"></span>
+            <span id="kpiHDD"></span>
+            <span id="kpiBoth"></span>
+            <span id="kpiExact"></span>
+            <span id="kpiArtists"></span>
+        </div>
+    </div>
+</aside>

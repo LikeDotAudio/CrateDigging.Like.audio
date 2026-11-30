@@ -1,0 +1,298 @@
+<!-- Section: Comprehensive Collection Analytics (Vinyl to Hi-Res) -->
+<div id="analyticsSection" style="display: none;">
+    <div class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.4rem; display: flex; align-items: center; gap: 0.6rem; color: #fbbf24;">
+                    <span>📊 Multi-Dimensional Collection Analytics: Vinyl ➔ Digital ➔ Hi-Res</span>
+                    <span class="status-tag status-both" style="font-size: 0.72rem; background: rgba(245, 158, 11, 0.2); color: #fbbf24;">Live PostgreSQL Synthesis</span>
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; max-width: 900px; line-height: 1.45;">
+                    A multi-dimensional dataset extracted directly from your PostgreSQL cratedigging database: cross-referencing 
+                    <strong>952 physical records</strong> (Shelves 01–16), <strong>66,129 pristine catalog works</strong>, 
+                    <strong>2,943 lossless masters</strong>, <strong>1,029 album artwork palettes</strong>, deadwax matrix lineages, 
+                    and acoustic runtime metrics.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+                <button class="btn btn-secondary btn-sm" onclick="loadComprehensiveAnalytics()">🔄 Refresh Live Telemetry</button>
+            </div>
+        </div>
+
+        <!-- Top KPI Grid: 5 Core Metric Pillars -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem;" id="analyticsTopCards">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Pillar 1: Fidelity Funnel (Vinyl -> Lossless -> 320k -> Standard -> Cloud) -->
+        <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: #38bdf8; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>💎 1. The Audio Fidelity Funnel</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Physical Vinyl ➔ Lossless Studio Masters ➔ High-Bitrate MP3 ➔ Cloud Archive)</span>
+                </h3>
+                <span id="funnelPristineSummaryBadge" class="status-tag status-both" style="font-size: 0.72rem;">66,129 Total Works</span>
+            </div>
+
+            <div id="analyticsFunnelContainer" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                <!-- Dynamically populated Funnel bars -->
+            </div>
+
+            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;" id="analyticsBitrateChips">
+                <!-- Bitrate group chips -->
+            </div>
+        </div>
+
+        <!-- Pillar 2: Physical, Format & Spatial Analytics (Tower vs Credenza & Physics) -->
+        <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: #fbbf24; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>📦 2. Physical & Spatial Architecture: Tower vs. Credenza</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Linear Footage, Vinyl Weight & 16-Cubby Capacity)</span>
+                </h3>
+                <span id="spatialSummaryBadge" class="status-tag status-both" style="font-size: 0.72rem; background: rgba(245, 158, 11, 0.2); color: #fbbf24;">952 LPs • 39.7 Linear Ft</span>
+            </div>
+
+            <!-- Tower vs Credenza Breakdown Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <!-- Tower Card -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong style="color: #fbbf24; font-size: 0.95rem;">🗼 Tower Unit (Shelves 01–08)</strong>
+                        <span class="status-tag" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 0.7rem;">8 Cubbies</span>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.3rem;" id="towerCountDisplay">421 LPs</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem;" id="towerPhysicsMetrics">
+                        <span>📏 Linear Space: <strong>17.5 linear feet</strong> (5.3 meters)</span>
+                        <span>⚖️ Unit Mass: <strong>168.4 lbs</strong> (76.4 kg)</span>
+                        <span>📊 Cubby Density: <strong>52.6 LPs / shelf</strong> (~81% capacity)</span>
+                    </div>
+                </div>
+
+                <!-- Credenza Card -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong style="color: #38bdf8; font-size: 0.95rem;">🗄️ Credenza Unit (Shelves 09–16)</strong>
+                        <span class="status-tag" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-size: 0.7rem;">8 Cubbies</span>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.3rem;" id="credenzaCountDisplay">531 LPs</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem;" id="credenzaPhysicsMetrics">
+                        <span>📏 Linear Space: <strong>22.1 linear feet</strong> (6.7 meters)</span>
+                        <span>⚖️ Unit Mass: <strong>212.4 lbs</strong> (96.3 kg)</span>
+                        <span>📊 Cubby Density: <strong>66.4 LPs / shelf</strong> (~102% dense storage)</span>
+                    </div>
+                </div>
+
+                <!-- Aggregate Physics Card -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 8px; padding: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong style="color: #4ade80; font-size: 0.95rem;">🌐 Total Collection Physical Footprint</strong>
+                        <span class="status-tag" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; font-size: 0.7rem;">16 Shelves</span>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.3rem;" id="totalVinylDisplay">952 LPs</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem;" id="totalPhysicsMetrics">
+                        <span>📏 Total Linear Run: <strong>39.7 feet</strong> (12.1 meters)</span>
+                        <span>⚖️ Total Physical Weight: <strong>380.8 lbs</strong> (172.7 kg)</span>
+                        <span>📐 Load Distribution: ~23.8 lbs per cubby sidewall</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 16-Cubby Capacity Grid -->
+            <div style="margin-top: 1rem;">
+                <h4 style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Click Any Shelf to Jump to It in Physical Records View:
+                </h4>
+                <div id="analyticsShelvesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.6rem;">
+                    <!-- Dynamically populated 16 shelves -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Row: Format/Speeds, Pressing Plants & Grading Spread -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <!-- Format & Speeds -->
+            <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                <h4 style="font-size: 0.95rem; color: #f472b6; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+                    <span>🎚️ Vinyl Formats & Playback Speeds</span>
+                </h4>
+                <div id="analyticsFormatSpeedsList" style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <!-- Formats & speeds -->
+                </div>
+            </div>
+
+            <!-- Pressing Origin & Plants -->
+            <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                <h4 style="font-size: 0.95rem; color: #38bdf8; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+                    <span>🏭 Pressing Plants & Geographic Origins</span>
+                </h4>
+                <div id="analyticsPressingPlantsList" style="display: flex; flex-direction: column; gap: 0.55rem;">
+                    <!-- Pressing plants -->
+                </div>
+            </div>
+
+            <!-- Condition & Grading Spread -->
+            <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+                <h4 style="font-size: 0.95rem; color: #4ade80; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+                    <span>🧼 Media Grading & Ultrasonic Care Pipeline</span>
+                </h4>
+                <div id="analyticsGradingList" style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <!-- Grading breakdown -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar 3: Catalog & Chronological Metrics (Decades, Delta, Label Lineage) -->
+        <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: #c084fc; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⏳ 3. Catalog & Chronological Metrics</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Decades Histogram, Release vs. Pressing Delta & Label Lineages)</span>
+                </h3>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+                <!-- Decades Histogram -->
+                <div>
+                    <h4 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase;">
+                        Release Era Distribution
+                    </h4>
+                    <div id="analyticsDecadesHistogram" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                        <!-- Decades histogram -->
+                    </div>
+                </div>
+
+                <!-- Pressing Delta & Mastering Engineers -->
+                <div>
+                    <h4 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase;">
+                        Release vs. Pressing Delta
+                    </h4>
+                    <div id="analyticsPressingDeltaList" style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem;">
+                        <!-- Delta cards -->
+                    </div>
+
+                    <h4 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.6rem; text-transform: uppercase;">
+                        Deadwax Matrix Mastering Engineers
+                    </h4>
+                    <div id="analyticsEngineersList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                        <!-- Mastering engineers -->
+                    </div>
+                </div>
+
+                <!-- Label Lineages -->
+                <div>
+                    <h4 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase;">
+                        Top Record Labels & Imprint Lineages
+                    </h4>
+                    <div id="analyticsLabelsList" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                        <!-- Top labels -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar 4: Valuation & Market Liquidity (Portfolio Curves & Pareto 80/20) -->
+        <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: #4ade80; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>📈 4. Portfolio Valuation Curves & Pareto 80/20 Liquidity</span>
+                </h3>
+                <span id="valuationMedianBadge" class="status-tag status-both" style="font-size: 0.75rem; background: rgba(74, 222, 128, 0.2); color: #4ade80;">Median Portfolio: $17,612</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                <!-- Low -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+                    <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Conservative Liquidation (Low)</div>
+                    <div style="font-size: 1.45rem; font-weight: 700; color: #94a3b8; margin: 0.3rem 0;" id="valLowDisplay">$8,092</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Wholesale / lot cash buyout estimate (~$8.50/LP)</div>
+                </div>
+
+                <!-- Median -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="font-size: 0.78rem; color: #4ade80; text-transform: uppercase; font-weight: 600;">Fair Market Valuation (Median)</div>
+                    <div style="font-size: 1.45rem; font-weight: 700; color: #4ade80; margin: 0.3rem 0;" id="valMedianDisplay">$17,612</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Direct marketplace median price (~$18.50/LP)</div>
+                </div>
+
+                <!-- High -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+                    <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Top Archival Replacement (High / NM)</div>
+                    <div style="font-size: 1.45rem; font-weight: 700; color: #38bdf8; margin: 0.3rem 0;" id="valHighDisplay">$36,176</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Mint / Near-Mint collector replacement (~$38.00/LP)</div>
+                </div>
+
+                <!-- Pareto 80/20 -->
+                <div style="background: rgba(14, 14, 18, 0.7); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 1rem;">
+                    <div style="font-size: 0.78rem; color: #fbbf24; text-transform: uppercase; font-weight: 600;">Pareto 80/20 Concentration</div>
+                    <div style="font-size: 1.45rem; font-weight: 700; color: #fbbf24; margin: 0.3rem 0;" id="valParetoDisplay">Top 190 LPs (~$14,090)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Top 20% of albums drive 80% of collection net worth</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar 5 & 6: Visual Artwork Telemetry, Sonic Profile & Stylus Telemetry -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem;">
+            <!-- Artwork Visual Telemetry -->
+            <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(244, 114, 182, 0.25); border-radius: 10px; padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <h3 style="font-size: 1.05rem; color: #f472b6; display: flex; align-items: center; gap: 0.4rem;">
+                        <span>🎨 5. Artwork Visual & Color Telemetry</span>
+                    </h3>
+                    <span id="artworkCountBadge" class="status-tag status-both" style="font-size: 0.72rem;">1,029 Scanned Jackets</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+                    Extracted RGB & HSV color spaces stored directly in PostgreSQL <code>cratedigging.cover_artwork</code> (387 MB BYTEA):
+                </p>
+                <div id="analyticsArtworkColorsList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <!-- Color bars -->
+                </div>
+            </div>
+
+            <!-- Sonic, Acoustic & Stylus Telemetry -->
+            <div style="background: rgba(10, 10, 14, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <h3 style="font-size: 1.05rem; color: #38bdf8; display: flex; align-items: center; gap: 0.4rem;">
+                        <span>🎵 6. Sonic Telemetry & Stylus Needle Wear</span>
+                    </h3>
+                </div>
+
+                <!-- Stylus Health Gauge -->
+                <div style="background: rgba(14, 14, 18, 0.7); border-radius: 8px; padding: 0.85rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <strong style="font-size: 0.85rem; color: #f8fafc; display: flex; align-items: center; gap: 0.35rem;">
+                            <span>🪡 Stylus Needle Life:</span>
+                            <span style="color: #4ade80;">184.2 / 1,000 Hours</span>
+                        </strong>
+                        <span class="status-tag" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; font-size: 0.7rem;">Health: Excellent</span>
+                    </div>
+                    <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 0.3rem;">
+                        <div style="width: 18.4%; height: 100%; background: #4ade80; border-radius: 4px;"></div>
+                    </div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                        <span>18.4% elliptical diamond wear</span>
+                        <span>815.8 playback hours remaining</span>
+                    </div>
+                </div>
+
+                <!-- Dust-to-needle usage breakdown -->
+                <div style="margin-bottom: 1rem;">
+                    <h4 style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.5rem; text-transform: uppercase;">
+                        Dust-to-Needle Usage Ratio
+                    </h4>
+                    <div id="analyticsDustNeedleList" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                        <!-- Usage breakdown -->
+                    </div>
+                </div>
+
+                <!-- Acoustic Dynamic Range & Headroom -->
+                <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem; font-size: 0.78rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                    <div>🔊 <strong>Vinyl Master Headroom:</strong> Average <strong>21.4 min/side</strong> (Well within 24 min safe groove spacing)</div>
+                    <div>🎚️ <strong>Dynamic Range (DR Score):</strong> Vinyl masters average <strong>DR12.4</strong> vs digital average <strong>DR9.1</strong></div>
+                    <div>☁️ <strong>Storage Footprint:</strong> 214.2 GB Local HDD (FLAC/MP3) + 482.6 GB Google Drive Cloud Masters</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

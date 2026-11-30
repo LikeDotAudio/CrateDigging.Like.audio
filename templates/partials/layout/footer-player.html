@@ -1,0 +1,98 @@
+<!-- Footer: live work monitor + KPI summary + Audio Player -->
+<footer class="site-footer" id="siteFooter" style="padding: 0;">
+    <!-- Persistent Audio Player Bar (Matte Black & Orange Theme) -->
+    <div id="footerAudioPlayer" style="display: flex; background: #050507; padding: 0.45rem 1.25rem; flex-direction: column; gap: 0.4rem; position: relative;">
+        <!-- Play head: the orange bar across the whole width of the footer (click / drag to seek) -->
+        <input type="range" id="fPlayerSeekBar" class="player-headbar" min="0" max="100" value="0" step="0.1"
+               title="Drag or click to jump" oninput="onPlayerSeekInput()" onchange="onPlayerSeekChange()">
+        <!-- Row 1: Track Details, Main Playback Transport, Volume & Controls -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;">
+            <!-- Left: Square Thumbnail, Title, Artist • Album • Year, Thumbs Up/Down, Menu -->
+            <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 260px; flex: 0 0 auto;">
+                <img id="fPlayerCover" src="/api/cover?path=" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #121215; border: 1px solid rgba(244, 144, 44, 0.35); flex-shrink: 0;" alt="Cover" onerror="this.src='/api/cover?path='">
+                <div style="min-width: 0; max-width: 220px;">
+                    <div id="fPlayerTitle" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="">No track loaded</div>
+                    <div id="fPlayerSubtitle" style="font-size: 0.75rem; color: #a1a1aa; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <span id="fPlayerArtist" style="cursor: pointer; text-decoration: underline; text-decoration-color: rgba(244, 144, 44, 0.5); color: rgb(244, 144, 44); font-weight: 600;" onclick="filterByArtist(this.textContent)" title="Filter library by artist">-</span>
+                        <span id="fPlayerAlbumYear" style="color: #71717a;"></span>
+                    </div>
+                </div>
+                <!-- Like/Dislike icons & 3 dots -->
+                <div style="display: flex; align-items: center; gap: 0.55rem; font-size: 1.05rem; user-select: none;">
+                    <span id="fPlayerThumbUp" style="cursor: pointer; transition: transform 0.15s, filter 0.15s, opacity 0.15s; filter: grayscale(1) brightness(0.75); opacity: 0.45;" onclick="rateCurrentTrack(1)" title="Thumbs Up (Add to Thumbs Up Bin)">👍</span>
+                    <span id="fPlayerThumbDown" style="cursor: pointer; transition: transform 0.15s, filter 0.15s, opacity 0.15s; filter: grayscale(1) brightness(0.75); opacity: 0.45;" onclick="rateCurrentTrack(-1)" title="Thumbs Down">👎</span>
+                    <span style="cursor: pointer; font-size: 1.15rem; font-weight: bold; color: #a1a1aa; line-height: 1;" onclick="openPlayerTrackMenu()" title="More track options">⋮</span>
+                </div>
+            </div>
+
+            <!-- Center: Prev Song, Prev 10s, Big Circular Play/Pause (Orange), Next 10s, Next Song, Seek bar -->
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex: 1 1 auto; max-width: 680px; justify-content: center;">
+                <button id="fPlayerBtnPrevTrack" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.55rem; font-size: 2.16rem; line-height: 1; background: #141418; border-color: #27272a;" onclick="playPreviousQueueTrack()" title="Previous Track in Queue">⏮</button>
+                <button id="fPlayerBtnPrev" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(-10)" title="Back 10s">⏪ 10s</button>
+                <button id="fPlayerBtnPlay" style="width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; background: rgb(244, 144, 44); border: none; color: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(244, 144, 44, 0.45); transition: transform 0.15s; flex-shrink: 0;" onclick="togglePlayPause()" title="Play / Pause">▶</button>
+                <button id="fPlayerBtnNext" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.72rem; background: #141418; border-color: #27272a;" onclick="playerSeekDelta(10)" title="Forward 10s">10s ⏩</button>
+                <button id="fPlayerBtnNextTrack" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.55rem; font-size: 2.16rem; line-height: 1; background: #141418; border-color: #27272a;" onclick="playNextQueueTrack()" title="Next Track in Queue">⏭</button>
+                
+                <span id="fPlayerCurrentTime" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); min-width: 34px; text-align: right;">0:00</span>
+                <span id="fPlayerDuration" style="font-family: var(--font-mono); font-size: 0.72rem; color: #71717a; min-width: 34px;">0:00</span>
+            </div>
+
+            <!-- Right: Volume, Repeat, Shuffle, Teleprompter / Lyrics caret expander, Close -->
+            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 240px; justify-content: flex-end; flex: 0 0 auto;">
+                <span style="font-size: 0.95rem; cursor: pointer; user-select: none;" onclick="toggleMute()" id="fPlayerMuteIcon" title="Mute/Unmute">🔊</span>
+                <input type="range" id="fPlayerVolume" min="0" max="1" step="0.05" value="0.85" style="width: 55px; accent-color: rgb(244, 144, 44); cursor: pointer; height: 4px;" oninput="onPlayerVolumeChange()" title="Volume">
+                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.68rem; background: #141418; border-color: #27272a;" onclick="cyclePlaybackRate()" id="fPlayerRateBtn" title="Playback Speed">1.0x</button>
+                <span id="fPlayerRepeatBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleRepeat()" title="Repeat Track">🔁</span>
+                <span id="fPlayerShuffleBtn" style="cursor: pointer; font-size: 0.95rem; color: #a1a1aa; user-select: none; transition: color 0.15s;" onclick="toggleShuffle()" title="Shuffle Active List">🔀</span>
+                <button class="btn btn-primary btn-sm" style="padding: 0.2rem 0.65rem; font-size: 0.72rem; font-weight: 700; background: rgba(244, 144, 44, 0.15); border: 1px solid rgb(244, 144, 44); color: rgb(244, 144, 44); display: flex; align-items: center; gap: 0.35rem;" onclick="openPlayerLyricsPrompter()" title="Open Teleprompter & Lyrics for currently playing song">
+                    <span>🎙️ Lyrics</span>
+                    <span style="font-size: 0.8rem; font-weight: 900;">▲</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; border-radius: 50%; background: transparent; border: none; color: #71717a;" onclick="closeFooterPlayer()" title="Close Player">✕</button>
+            </div>
+        </div>
+
+        <!-- Row 2: Dual DJ Decks (Deck A / Deck B), Crossfader, Rack Discs Stack, Waterfall of Sound & History -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.3rem; flex-wrap: wrap;">
+            <!-- Dual Decks & Crossfader Strip -->
+            <div style="display: flex; align-items: center; gap: 0.5rem; background: #0c0d12; padding: 0.2rem 0.6rem; border-radius: 6px; border: 1px solid #1c1d26;">
+                <span id="badgeDeckA" style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; padding: 0.12rem 0.35rem; border-radius: 3px; background: rgba(244, 144, 44, 0.25); color: rgb(244, 144, 44); border: 1px solid rgb(244, 144, 44);">DECK A ●</span>
+                <span style="font-size: 0.68rem; color: #71717a;">A</span>
+                <input type="range" id="djCrossfader" min="0" max="1" step="0.01" value="0" style="width: 90px; accent-color: rgb(244, 144, 44); height: 4px; cursor: pointer;" oninput="onCrossfadeInput(parseFloat(this.value))" title="DJ Crossfader: Deck A (0) to Deck B (1)">
+                <span style="font-size: 0.68rem; color: #71717a;">B</span>
+                <span id="badgeDeckB" style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; padding: 0.12rem 0.35rem; border-radius: 3px; background: #161720; color: #71717a; border: 1px solid #282938;">DECK B ○</span>
+                <button class="btn btn-secondary btn-sm" style="font-size: 0.68rem; padding: 0.12rem 0.45rem; background: rgba(244, 144, 44, 0.1); border-color: rgba(244, 144, 44, 0.3); color: rgb(244, 144, 44); font-weight: 600;" onclick="triggerAutoCrossfade()" title="Smoothly crossfade between Deck A and Deck B">
+                    🔀 Auto-Crossfade
+                </button>
+            </div>
+
+            <!-- Center: Visual Stack of Rack Discs & Waterfall of Sound Trigger -->
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <button class="btn btn-secondary btn-sm" onclick="toggleRackDiscsModal()" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; color: #38bdf8; background: #0c121d; border-color: rgba(56, 189, 248, 0.3); font-weight: 600; display: flex; align-items: center; gap: 0.35rem;" title="View visual Stack of Rack Discs and queue">
+                    <span>💿 Stack of Rack Discs</span>
+                    <span id="fPlayerQueueBadge" style="background: rgba(56, 189, 248, 0.2); padding: 0.05rem 0.35rem; border-radius: 3px; font-family: var(--font-mono);">0 in Queue</span>
+                </button>
+
+                <button class="btn btn-secondary btn-sm" id="btnToggleWaterfall" onclick="toggleWaterfallOfSound()" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; color: #34d399; background: #061912; border-color: rgba(52, 211, 153, 0.3); font-weight: 600; display: flex; align-items: center; gap: 0.35rem;" title="Toggle vertical stereo timeline Waterfall of Sound">
+                    <span>🌊 Waterfall of Sound</span>
+                    <span style="font-size: 0.65rem; background: rgba(52, 211, 153, 0.2); padding: 0.05rem 0.35rem; border-radius: 3px;">Stereo</span>
+                </button>
+            </div>
+
+            <!-- Right: Last 100 Played History & Song Play Counter -->
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <span id="fPlayerSongCountBadge" style="font-family: var(--font-mono); font-size: 0.72rem; color: rgb(244, 144, 44); background: rgba(244, 144, 44, 0.1); padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid rgba(244, 144, 44, 0.25);" title="Play counter for this song in PostgreSQL">
+                    Plays: 0
+                </span>
+                <button class="btn btn-secondary btn-sm" onclick="toggleHistoryModal()" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; color: #c084fc; background: #150f1f; border-color: rgba(192, 132, 252, 0.3); font-weight: 600;" title="View playlist of last 100 played songs">
+                    📜 Last 100 Played
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HTML5 Audio Elements for Dual Decks (A & B) -->
+    <audio id="deckAAudio" preload="auto"></audio>
+    <audio id="deckBAudio" preload="auto"></audio>
+    <audio id="globalAudioElement" preload="auto"></audio>
+</footer>
