@@ -1,0 +1,72 @@
+<!-- ☁️ Google Drive Backup: sort both sides the same way, then upload every sorted local file Drive is missing -->
+<div id="gdriveBackupSection" style="display: none;">
+    <!-- Library Sync: ① sort local → ② sort Drive → ③ push what Drive is missing (the cloud migration) -->
+    <div class="mb-panel" id="librarySyncPanel">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <h2 style="font-size: 1.2rem; color: #f4902c; display: flex; align-items: center; gap: 0.5rem;">☁️ Google Drive Backup <span id="lsRunBadge" class="status-tag pill-off">idle</span> <span id="cmRunBadge" class="status-tag pill-off">push idle</span></h2>
+                <div id="lsRoots" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.2rem;"></div>
+            </div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;">
+                <button class="btn btn-primary btn-sm" style="background:#f4902c;border-color:#c2410c;color:#000;font-weight:800;" onclick="lsAll()" title="① sort local to the end, ② sort Drive to the end, ③ push everything Drive is missing (runs alongside and follows the sort)">▶ Back up everything (1 → 2 → 3)</button>
+                <button class="btn btn-secondary btn-sm" onclick="lsStop(); cmStop();">⏹ Stop</button>
+                <button class="btn btn-secondary btn-sm" onclick="lsPlan()" title="Re-read both sides and rebuild the sort plan (finished songs are kept)">↻ Re-plan</button>
+                <a class="btn btn-secondary btn-sm" href="/api/sync/report" title="Every song, its target folder and its actions (CSV)">⬇ Plan report</a>
+            </div>
+        </div>
+
+        <!-- storage: where the library lives right now -->
+        <div id="cmStorage" class="cm-storage"></div>
+
+        <!-- the three steps -->
+        <div class="cm-steps">
+            <div class="cm-step">
+                <div class="cm-step-h"><b>1 · Sort this computer</b><span id="lsStep1" class="cm-step-n"></span></div>
+                <div class="cm-step-d">The best local copy of each song moves into <code>LIBRARY/Artist/Album/NN Title</code>; worse copies go to <code>_replaced</code>.</div>
+                <div class="cm-step-b"><button class="btn btn-secondary btn-sm" onclick="lsWorker('local')">Run step 1</button></div>
+            </div>
+            <div class="cm-step">
+                <div class="cm-step-h"><b>2 · Sort Google Drive</b><span id="lsStep2" class="cm-step-n"></span></div>
+                <div class="cm-step-d">Drive's own copy moves into the same folder and name (server-side, nothing transferred); Drive duplicates are archived.</div>
+                <div class="cm-step-b"><button class="btn btn-secondary btn-sm" onclick="lsWorker('drive')">Run step 2</button></div>
+            </div>
+            <div class="cm-step">
+                <div class="cm-step-h"><b>3 · Upload what Drive is missing</b><span id="cmStep3" class="cm-step-n"></span></div>
+                <div class="cm-step-d">Every sorted local file Drive doesn't have is uploaded to the same path, then its size is checked on Drive. Each round re-checks the difference, so new sorts are picked up.</div>
+                <div class="cm-step-b"><button class="btn btn-secondary btn-sm" onclick="cmStart()">Run step 3</button><button class="btn btn-secondary btn-sm" onclick="cmScan(true)" title="Re-read the whole Drive folder and re-check what's missing (no uploads)">↻ Re-check Drive</button></div>
+            </div>
+        </div>
+        <div id="lsProgress" style="font-size: 0.78rem; font-family: var(--font-mono); color: #38bdf8; min-height: 1.1rem;"></div>
+
+        <!-- the delta -->
+        <div id="cmDelta" class="cm-delta"></div>
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.8rem; margin-top: 0.5rem;">
+            <div>
+                <div style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+                    <input id="lsSearch" class="search-input" placeholder="Search files / songs…" oninput="lsLoadRows()" style="flex: 1;">
+                    <select id="lsView" class="search-input" style="width: auto;" onchange="lsLoadRows()">
+                        <optgroup label="Step 3: what Drive has (files)">
+                            <option value="cloud:to_push" selected>Not on Drive yet</option><option value="cloud:same">On Drive</option>
+                            <option value="cloud:drive_sorting">Drive copy waiting for step 2</option><option value="cloud:drive_other">Drive has another format</option>
+                            <option value="cloud:differs">Differs (review)</option><option value="cloud:error">Push errors</option><option value="cloud:">All files</option>
+                        </optgroup>
+                        <optgroup label="Steps 1–2: sort plan (songs)">
+                            <option value="plan:planned">Planned</option><option value="plan:local_done">Local sorted</option><option value="plan:done">Sorted both sides</option>
+                            <option value="plan:needs_metadata">Needs metadata</option><option value="plan:error">Sort errors</option><option value="plan:">All songs</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="table-container" style="max-height: 420px;">
+                    <table class="data-table"><thead id="lsRowsHead"></thead>
+                        <tbody id="lsRowsBody"><tr><td colspan="5" style="color:var(--text-muted);padding:1rem;text-align:center;">Loading…</td></tr></tbody></table>
+                </div>
+            </div>
+            <pre id="lsLog" style="background:#06060a;border:1px solid var(--border-color);border-radius:4px;padding:0.5rem;font-size:0.66rem;color:#a1a1aa;max-height:470px;overflow:auto;white-space:pre-wrap;margin:0;"></pre>
+        </div>
+        <p data-info-below style="color: var(--text-secondary); font-size: 0.82rem;">
+            One folder layout on both sides: <code>LIBRARY/&lt;Artist&gt;/&lt;Album&gt;/&lt;NN Title&gt;</code>. Best quality wins (lossless &gt; bit depth &gt; sample rate &gt; bitrate &gt; length &gt; size).
+            The push never overwrites: a different file already at the same Drive path is listed as "Differs" for review. A song whose Drive copy still waits for step 2 is held back so it isn't duplicated.
+            Nothing is deleted, locally or on Drive. Local files stay where they are after the push.
+        </p>
+    </div>
+</div>

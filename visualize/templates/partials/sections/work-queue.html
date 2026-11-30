@@ -1,50 +1,5 @@
 <!-- Work Queue & Cloud Mover Panel -->
 <div id="queueSection" style="display: none;">
-    <!-- Library Sync: the Work Queue that keeps the local drive and Google Drive 1:1 -->
-    <div class="mb-panel" id="librarySyncPanel">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
-            <div>
-                <h2 style="font-size: 1.2rem; color: #f4902c; display: flex; align-items: center; gap: 0.5rem;">🔁 Library Sync <span id="lsRunBadge" class="status-tag pill-off">idle</span></h2>
-                <div id="lsRoots" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.2rem;"></div>
-            </div>
-            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;">
-                <select id="lsBatch" class="search-input" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.75rem;" title="Songs per batch">
-                    <option value="25">25 / batch</option><option value="100" selected>100 / batch</option><option value="500">500 / batch</option>
-                </select>
-                <button class="btn btn-primary btn-sm" style="background:#10b981;border-color:#059669;font-weight:700;" onclick="lsRun('local')" title="Phase 1: move the next batch into LIBRARY/Artist/Album on this machine">① Sort local · batch</button>
-                <button class="btn btn-secondary btn-sm" onclick="lsWorker('local')" title="Keep sorting locally until phase 1 is finished">① Run local to the end</button>
-                <button class="btn btn-primary btn-sm" style="background:#38bdf8;border-color:#0284c7;color:#000;font-weight:700;" onclick="lsRun('drive')" title="Phase 2: sort Google Drive the same way (server-side moves, nothing uploaded)">② Sort Drive · batch</button>
-                <button class="btn btn-secondary btn-sm" onclick="lsWorker('drive')">② Sort Drive to the end</button>
-                <button class="btn btn-secondary btn-sm" onclick="lsStop()">⏹ Stop</button>
-                <button class="btn btn-secondary btn-sm" onclick="lsPlan()" title="Re-read both sides and rebuild the plan (finished songs are kept)">↻ Re-plan</button>
-                <a class="btn btn-secondary btn-sm" href="/api/sync/report" title="Every song, its target folder and its actions (CSV)">⬇ Plan report</a>
-            </div>
-        </div>
-        <div id="lsCounts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; margin: 0.8rem 0;"></div>
-        <div id="lsProgress" style="font-size: 0.78rem; font-family: var(--font-mono); color: #38bdf8; min-height: 1.1rem;"></div>
-        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.8rem; margin-top: 0.5rem;">
-            <div>
-                <div style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
-                    <input id="lsSearch" class="search-input" placeholder="Search planned songs…" oninput="lsLoadRows()" style="flex: 1;">
-                    <select id="lsStatusFilter" class="search-input" style="width: auto;" onchange="lsLoadRows()">
-                        <option value="">All</option><option value="planned">Planned</option><option value="local_done">Local sorted</option>
-                        <option value="done">Done (both sides)</option><option value="needs_metadata">Needs metadata</option><option value="error">Errors</option>
-                    </select>
-                </div>
-                <div class="table-container" style="max-height: 420px;">
-                    <table class="data-table"><thead><tr><th>Song Title</th><th>Artist</th><th>Target folder (both sides)</th><th>Status</th><th>Actions</th></tr></thead>
-                        <tbody id="lsRowsBody"><tr><td colspan="5" style="color:var(--text-muted);padding:1rem;text-align:center;">Loading…</td></tr></tbody></table>
-                </div>
-            </div>
-            <pre id="lsLog" style="background:#06060a;border:1px solid var(--border-color);border-radius:4px;padding:0.5rem;font-size:0.66rem;color:#a1a1aa;max-height:470px;overflow:auto;white-space:pre-wrap;margin:0;"></pre>
-        </div>
-        <p data-info-below style="color: var(--text-secondary); font-size: 0.82rem;">
-            One folder layout on both sides: <code>LIBRARY/&lt;Artist&gt;/&lt;Album&gt;/&lt;NN Title&gt;</code>. Best quality wins (lossless &gt; bit depth &gt; sample rate &gt; bitrate &gt; length &gt; size).
-            ① sorts this machine: the best local copy moves into place, worse duplicates go to <code>LIBRARY/_replaced/&lt;date&gt;/</code>, emptied folders are tidied.
-            ② then sorts Google Drive the same way: Drive's best copy of each song is moved and renamed into the same folder and name (server-side — Drive only changes the file's folder, nothing is transferred); Drive duplicates are archived. Nothing is uploaded or compared with the local side.
-            Nothing is deleted. Songs that only exist on Drive stay Drive-only (no downloads). Songs without a real artist wait as "needs metadata".
-        </p>
-    </div>
     <div class="mb-panel">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <div>
@@ -57,7 +12,7 @@
                 </p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-                <span class="status-tag pill-off" title="The old uploader (upload to Drive, then delete the local file) is retired: Library Sync above sorts both sides instead.">Retired — replaced by Library Sync</span>
+                <span class="status-tag pill-off" title="The old uploader (upload to Drive, then delete the local file) is retired: ☁️ Google Drive Backup (Storage &amp; Deltas) replaces it.">Retired — see ☁️ Google Drive Backup</span>
                 <button class="btn btn-secondary btn-sm" id="btnToggleWorker" style="display:none;" disabled>Start Worker</button>
             </div>
         </div>

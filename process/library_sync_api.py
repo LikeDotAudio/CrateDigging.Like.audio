@@ -118,3 +118,74 @@ def sync_report():
     if not reports:
         return jsonify({"error": "no plan yet"}), 404
     return send_file(reports[-1], as_attachment=True)
+
+
+# ---- ③ Push to Drive: the cloud migration (export_sync/cloud_migrate.py) ----
+@bp.route("/api/cloud/status")
+def cloud_status():
+    from export_sync import cloud_migrate as cm
+    return jsonify(cm.summary())
+
+
+@bp.route("/api/cloud/scan", methods=["POST"])
+def cloud_scan():
+    from export_sync import cloud_migrate as cm
+    d = request.get_json(silent=True) or {}
+    if cm.state["scanning"] or cm.state["indexing"]:
+        return jsonify({"started": False, "reason": "already scanning"})
+
+    def go():
+        try:
+            if d.get("reindex"):
+                cm.refresh_drive_index()
+            cm.scan()
+        except Exception as e:
+            cm._log(f"scan failed: {e}")
+    threading.Thread(target=go, daemon=True).start()
+    return jsonify({"started": True})
+
+
+@bp.route("/api/cloud/worker", methods=["POST"])
+def cloud_worker():
+    from export_sync import cloud_migrate as cm
+    d = request.get_json(silent=True) or {}
+    if d.get("action") == "stop":
+        cm.state["stop"] = True
+        return jsonify({"stopping": True})
+    return jsonify({"started": cm.worker()})
+
+
+@bp.route("/api/cloud/rows")
+def cloud_rows():
+    from export_sync import cloud_migrate as cm
+    return jsonify({"rows": cm.rows(request.args.get("state", ""), request.args.get("q", "").strip())})
+
+
+@bp.route("/api/sync/all", methods=["POST"])
+def sync_everything():
+    """① sort local to the end → ② sort Drive to the end, with ③ the push worker running alongside (it follows the sort)."""
+    from export_sync import cloud_migrate as cm
+    if _worker["running"] or ls._run_state["running"]:
+        return jsonify({"started": False, "reason": "a sort is already running"})
+    _worker.update(running=True, phase="all", batch=100, stop=False)
+
+    cm.worker()                    # ③ runs alongside: songs whose Drive copy still waits for ② are skipped until it's sorted
+
+    def go():
+        try:
+            for phase in ("local", "drive"):
+                _worker["phase"] = phase
+                if phase == "drive":
+                    ls.sidecar_backfill(log=ls._log)
+                while not _worker["stop"]:
+                    r = ls.run_batch(100, phase)
+                    if not r.get("songs"):
+                        ls._log(f"all: {phase} sort finished")
+                        break
+                    time.sleep(5 if phase == "local" else 20)
+                if _worker["stop"]:
+                    return
+        finally:
+            _worker.update(running=False, stop=False)
+    threading.Thread(target=go, daemon=True).start()
+    return jsonify({"started": True})
