@@ -50,3 +50,20 @@ publish/db/
 publish/cache/
 publish/host_cron/lib/
 publish/**/__pycache__/
+
+# Library data at the root (personal: stays on this computer, out of git)
+/all_songs_master_library.csv
+/Music_Comparison_Library.xlsx
+/exact_file_matches.csv
+/internal_duplicates.csv
+/audible_seed.tsv
+/staged_files_manifest.json
+/list of things to go to google drive.md
+/csv_deltas/
+/data/deltas/
+/data/datasets/
+/data/master/
+/data/manifests/
+/data/archives/*.gz
+/data/hosted_listen_queue.jsonl*
+/data/online_playlists_hidden.json
