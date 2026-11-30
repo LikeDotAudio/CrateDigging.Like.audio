@@ -138,18 +138,30 @@ def fetch_cbc_day(show_name: str, target_date: datetime.date) -> Dict[str, Any]:
 # Commercial stations with a public playlist: SoCast (the station's own site) or OnlineRadioBox (orb).
 # key: show name in the radio playlists · station: the code stored with each play
 STATIONS = {
-    "Indie88": {"station": "INDIE88", "socast": ("https://www.indie88.com", "3446"), "orb": "cind", "icon": "🎸", "color": "#38bdf8"},
-    "Boom 97.3": {"station": "CHBM", "socast": ("https://www.boom973.com", "749"), "orb": None, "icon": "💥", "color": "#f59e0b"},
-    "Q107": {"station": "CILQ", "socast": None, "orb": "cilq", "icon": "🤘", "color": "#ef4444"},
-    "CHUM 104.5": {"station": "CHUM", "socast": None, "orb": "chum", "icon": "📻", "color": "#a855f7"},
-    "QC Indie": {"station": "QCINDIE", "socast": None, "orb": "qcindiecom", "icon": "🌾", "color": "#22c55e"},
-    "Rock 102": {"station": "CJDJ", "socast": None, "orb": "rock102", "icon": "🎸", "color": "#64748b"},
-    "Prog Frog": {"station": "PROGFROG", "socast": None, "orb": "progfrog", "icon": "🐸", "color": "#84cc16"},
-    "101.3 Giant FM": {"station": "CKOT", "socast": None, "orb": "ckot", "icon": "🗻", "color": "#0ea5e9"},
-    "X 92.9": {"station": "CFEX", "socast": None, "orb": "x", "icon": "❌", "color": "#e11d48"},
-    "Mix 97.1": {"station": "CIGL", "socast": None, "orb": "cigl", "icon": "🎶", "color": "#d946ef"},
-    "The Fox 99.9": {"station": "CFGX", "socast": None, "orb": "cfgx", "icon": "🦊", "color": "#f97316"},
+    "Indie88": {"station": "INDIE88", "call": "CIND", "socast": ("https://www.indie88.com", "3446"), "orb": "cind", "icon": "🎸", "color": "#38bdf8"},
+    "Boom 97.3": {"station": "CHBM", "call": "CHBM", "socast": ("https://www.boom973.com", "749"), "orb": None, "icon": "💥", "color": "#f59e0b"},
+    "Q107": {"station": "CILQ", "call": "CILQ", "socast": None, "orb": "cilq", "icon": "🤘", "color": "#ef4444"},
+    "CHUM 104.5": {"station": "CHUM", "call": "CHUM", "socast": None, "orb": "chum", "icon": "📻", "color": "#a855f7"},
+    "QC Indie": {"station": "QCINDIE", "call": "online", "socast": None, "orb": "qcindiecom", "icon": "🌾", "color": "#22c55e"},
+    "Rock 102": {"station": "CJDJ", "call": "CJDJ", "socast": None, "orb": "rock102", "icon": "🎸", "color": "#64748b"},
+    "Prog Frog": {"station": "PROGFROG", "call": "online", "socast": None, "orb": "progfrog", "icon": "🐸", "color": "#84cc16"},
+    "101.3 Giant FM": {"station": "CKOT", "call": "CKOT", "socast": None, "orb": "ckot", "icon": "🗻", "color": "#0ea5e9"},
+    "X 92.9": {"station": "CFEX", "call": "CFEX", "socast": None, "orb": "x", "icon": "❌", "color": "#e11d48"},
+    "Mix 97.1": {"station": "CIGL", "call": "CIGL", "socast": None, "orb": "cigl", "icon": "🎶", "color": "#d946ef"},
+    "The Fox 99.9": {"station": "CFGX", "call": "CFGX", "socast": None, "orb": "cfgx", "icon": "🦊", "color": "#f97316"},
+    # USA (OnlineRadioBox US)
+    "Magic 106.7": {"station": "WMJX", "socast": None, "orb": "us/wmjx", "icon": "✨", "color": "#c084fc", "country": "US", "city": "Boston"},
+    "Easy 93.1": {"station": "WFEZ", "socast": None, "orb": "us/wfez", "icon": "🌴", "color": "#2dd4bf", "country": "US", "city": "Miami"},
+    "KOSI 101.1": {"station": "KOSI", "socast": None, "orb": "us/kosi", "icon": "🏔", "color": "#93c5fd", "country": "US", "city": "Denver"},
+    "Q99.7": {"station": "WWWQ", "socast": None, "orb": "us/wwwq", "icon": "🍑", "color": "#fb7185", "country": "US", "city": "Atlanta"},
+    "95.5 KLOS": {"station": "KLOS", "socast": None, "orb": "us/klos", "icon": "🎸", "color": "#b91c1c", "country": "US", "city": "Los Angeles"},
+    "106.7 KROQ": {"station": "KROQ", "socast": None, "orb": "us/kroq", "icon": "🌀", "color": "#facc15", "country": "US", "city": "Los Angeles"},
+    "101 WKQX": {"station": "WKQX", "socast": None, "orb": "us/wkqx", "icon": "🌬", "color": "#60a5fa", "country": "US", "city": "Chicago"},
+    "KISW 99.9": {"station": "KISW", "socast": None, "orb": "us/kisw", "icon": "🤘", "color": "#78716c", "country": "US", "city": "Seattle"},
+    "KEXP 90.3": {"station": "KEXP", "socast": None, "orb": "us/kexpfm", "icon": "🎧", "color": "#f472b6", "country": "US", "city": "Seattle"},
 }
+# USA, asked for but OnlineRadioBox's playlist is empty (mostly iHeart / Audacy stations): WLTW, KOST, WBEB, KOIT,
+# WASH, KRWM, WLYF, WHTZ, KIIS, WBBM, WHYI, KRBE, WXKS, WIOQ, KHKS, WKQI, WAXQ, WMMR, WRIF, WDRV, WZLX
 # asked for, but no public playlist we can read (OnlineRadioBox has only their live stream): KiSS 92.5 (CKIS),
 # Jack FM (CJAX), Moose FM (moose1065), C95 (CFMC), Z99, The Eagle (CKLR)
 
@@ -252,7 +264,7 @@ def rip_onlineradiobox_day(day_offset: int = 0, slug: str = "cind", album: str =
     Rips track logs from OnlineRadioBox (https://onlineradiobox.com/ca/cind/playlist/{day}).
     day_offset=0 for today, 1 for yesterday, 2 for 2 days ago, etc.
     """
-    base = f"https://onlineradiobox.com/ca/{slug}/playlist"
+    base = f"https://onlineradiobox.com/{slug if '/' in slug else 'ca/' + slug}/playlist"   # "cind" = Canada, "us/kroq" = another country
     url = f"{base}/{day_offset}" if day_offset > 0 else f"{base}/"
     headers = {"User-Agent": USER_AGENT}
     req = urllib.request.Request(url, headers=headers)

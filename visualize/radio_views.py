@@ -53,6 +53,25 @@ def _live():
         return set()
 
 
+def _call(name):
+    """The station's call sign (station ID) — CIND, KROQ …; 'online' for internet-only stations."""
+    try:
+        from ingest.radio.radio_fetch import STATIONS
+        st = STATIONS.get(name) or {}
+        return st.get("call") or st.get("station") or ""
+    except Exception:
+        return ""
+
+
+def _country(name):
+    """CA or US — which Radio Weaver (Canada / USA) a station's lane belongs to. CBC shows are Canadian."""
+    try:
+        from ingest.radio.radio_fetch import STATIONS
+        return (STATIONS.get(name) or {}).get("country", "CA")
+    except Exception:
+        return "CA"
+
+
 def _main_artist(a):
     return re.split(r",| & | feat\.? | ft\.? | and | with | x ", a or "", flags=re.I)[0].strip()
 
@@ -82,7 +101,7 @@ def api_stations():
     rows = _q("SELECT show_name, count(*) n, min(play_date) first, max(play_date) last FROM cratedigging.cbc_playlogs "
               "WHERE show_name IS NOT NULL GROUP BY show_name ORDER BY n DESC")
     out = {"stations": [{"name": r["show_name"], "plays": r["n"], "first": str(r["first"]), "last": str(r["last"]),
-                         "kind": "station" if r["show_name"] in live else "show"} for r in rows]}
+                         "kind": "station" if r["show_name"] in live else "show", "country": _country(r["show_name"]), "call": _call(r["show_name"])} for r in rows]}
     _cache["stations"] = (time.time(), out)
     return jsonify(out)
 
@@ -193,7 +212,7 @@ def api_weave():
     for p in plays:
         lanes[p[0]] = lanes.get(p[0], 0) + 1
     live = _live()
-    return jsonify({"from": frs, "to": tos, "lanes": sorted(({"name": k, "plays": n, "kind": "station" if k in live else "show"} for k, n in lanes.items()), key=lambda x: -x["plays"]),
+    return jsonify({"from": frs, "to": tos, "lanes": sorted(({"name": k, "plays": n, "kind": "station" if k in live else "show", "country": _country(k), "call": _call(k)} for k, n in lanes.items()), key=lambda x: -x["plays"]),
                     "plays": plays, "truncated": len(rows) > 40000})
 
 

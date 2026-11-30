@@ -122,10 +122,18 @@ function radio_noise_filter(array $rows, float $days): callable {
     };
 }
 $LIVE = ['Indie88', 'Boom 97.3', 'Q107', 'CHUM 104.5', 'QC Indie', 'Rock 102', 'Prog Frog', '101.3 Giant FM', 'X 92.9', 'Mix 97.1', 'The Fox 99.9'];
+$LIVE_US = ['Magic 106.7', 'Easy 93.1', 'KOSI 101.1', 'Q99.7', '95.5 KLOS', '106.7 KROQ', '101 WKQX', 'KISW 99.9', 'KEXP 90.3'];   // Radio Weaver USA
+$LIVE = array_merge($LIVE, $LIVE_US);
+$CALL = ['Indie88' => 'CIND', 'Boom 97.3' => 'CHBM', 'Q107' => 'CILQ', 'CHUM 104.5' => 'CHUM', 'QC Indie' => 'online', 'Rock 102' => 'CJDJ',
+         'Prog Frog' => 'online', '101.3 Giant FM' => 'CKOT', 'X 92.9' => 'CFEX', 'Mix 97.1' => 'CIGL', 'The Fox 99.9' => 'CFGX',
+         'Magic 106.7' => 'WMJX', 'Easy 93.1' => 'WFEZ', 'KOSI 101.1' => 'KOSI', 'Q99.7' => 'WWWQ', '95.5 KLOS' => 'KLOS', '106.7 KROQ' => 'KROQ',
+         '101 WKQX' => 'WKQX', 'KISW 99.9' => 'KISW', 'KEXP 90.3' => 'KEXP'];
+function radio_call($k) { global $CALL; return $CALL[$k] ?? ''; }
+function radio_country($k) { global $LIVE_US; return in_array($k, $LIVE_US, true) ? 'US' : 'CA'; }
 if ($path === '/api/radio/stations') {
     $rows = db()->query('SELECT show_name, COUNT(*) n, MIN(play_date) first, MAX(play_date) last FROM radio_plays WHERE show_name IS NOT NULL GROUP BY show_name ORDER BY n DESC')->fetchAll();
     out_json(['stations' => array_map(fn($r) => ['name' => $r['show_name'], 'plays' => (int)$r['n'], 'first' => $r['first'], 'last' => $r['last'],
-              'kind' => in_array($r['show_name'], $LIVE, true) ? 'station' : 'show'], $rows)], 200, 600);
+              'kind' => in_array($r['show_name'], $LIVE, true) ? 'station' : 'show', 'country' => radio_country($r['show_name']), 'call' => radio_call($r['show_name'])], $rows)], 200, 600);
 }
 if ($path === '/api/radio/overlap') {
     [$fr, $to, $t0, $t1, $frs, $tos] = radio_window();
@@ -191,7 +199,7 @@ if ($path === '/api/radio/weave') {
     }
     usort($plays, fn($a, $b) => $a[1] <=> $b[1]);
     arsort($lanes);
-    out_json(['from' => $frs, 'to' => $tos, 'lanes' => array_map(fn($k, $n) => ['name' => $k, 'plays' => $n, 'kind' => in_array($k, $LIVE, true) ? 'station' : 'show'], array_keys($lanes), array_values($lanes)),
+    out_json(['from' => $frs, 'to' => $tos, 'lanes' => array_map(fn($k, $n) => ['name' => $k, 'plays' => $n, 'kind' => in_array($k, $LIVE, true) ? 'station' : 'show', 'country' => radio_country($k), 'call' => radio_call($k)], array_keys($lanes), array_values($lanes)),
               'plays' => $plays, 'truncated' => count($rows) > 40000], 200, 300);
 }
 

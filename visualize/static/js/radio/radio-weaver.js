@@ -83,16 +83,22 @@
     }
     const key = p => (String(p[3] || '').split(/,| & | feat\.? | ft\.? /i)[0] + '|' + String(p[2] || '').replace(/\s*[\(\[].*?[\)\]]/g, '')).toLowerCase().replace(/[^a-z0-9|]+/g, '');
 
+    let country = 'CA';
+    const TAB = () => country === 'US' ? 'radio_weaver_usa' : 'radio_weaver';
     window.rwLoad = async function () {
+        const want = (typeof currentTab !== 'undefined' && currentTab === 'radio_weaver_usa') ? 'US' : 'CA';
+        if (want !== country) { country = want; on = null; view = null; }       // 🇨🇦 Canada ⇄ 🇺🇸 USA: its own lanes
+        const h = document.querySelector('#radioWeaverSection h2');
+        if (h) h.textContent = country === 'US' ? '🧵 Radio Weaver USA' : '🧵 Radio Weaver Canada';
         if (!tl && window.LogTimeline) {
-            const u = window.ViewUrl && ViewUrl.tab() === 'radio_weaver', t = new Date();
+            const u = window.ViewUrl && ViewUrl.tab() === TAB(), t = new Date();
             const asDate = v => new Date(v.length > 10 ? v : v + 'T00:00');
             const t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
             tl = LogTimeline.mount($('rwTimeline'), {                // a month back at most; today by the hour (Now · Noon · This morning)
                 min: new Date(t - 30 * 864e5), unit: 'hour',
                 from: u && ViewUrl.get('from') ? asDate(ViewUrl.get('from')) : t0,
                 to: u && ViewUrl.get('to') ? asDate(ViewUrl.get('to')) : t,
-                onChange: () => { if (window.ViewUrl) ViewUrl.set('radio_weaver', { from: tl.get().fromISO, to: tl.get().toISO }); view = null; rwLoad(); } });
+                onChange: () => { if (window.ViewUrl) ViewUrl.set(TAB(), { from: tl.get().fromISO, to: tl.get().toISO }); view = null; rwLoad(); } });
             if (u && ViewUrl.get('sets')) on = ViewUrl.get('sets').split(',').filter(Boolean);
             wire();
         }
@@ -106,9 +112,10 @@
         lanes = d.lanes.map(l => l.name);
         const kind = {}; d.lanes.forEach(l => { kind[l.name] = l.kind || 'station'; });
         data.kind = kind;
-        lanes = lanes.filter(l => kind[l] === 'station');                       // live stations only
-        data.lanes = d.lanes.filter(l => kind[l.name] === 'station');
-        data.plays = data.plays.filter(p => kind[p[0]] === 'station');
+        const ctry = {}; d.lanes.forEach(l => { ctry[l.name] = l.country || 'CA'; });
+        lanes = lanes.filter(l => kind[l] === 'station' && ctry[l] === country);   // live stations of this country only
+        data.lanes = d.lanes.filter(l => kind[l.name] === 'station' && ctry[l.name] === country);
+        data.plays = data.plays.filter(p => kind[p[0]] === 'station' && ctry[p[0]] === country);
         if (!on) on = lanes.slice();
         on = on.filter(l => lanes.includes(l)); if (!on.length) on = lanes.slice();
         renderSets();
@@ -119,13 +126,13 @@
     function renderSets() {
         $('rwSets').innerHTML = `<span class="wcv-sets-title">Lanes (live stations)</span>` + data.lanes.map((l) => { const i = lanes.indexOf(l.name);
             const sel = on.includes(l.name), c = COL[i % COL.length];
-            return `<button class="wcv-set ${sel ? 'on' : ''}" data-k="${esc(l.name)}" style="${sel ? `border-color:${c};color:${c}` : ''}">${sel ? '●' : '○'} ${data.kind[l.name] === 'show' ? '🎙 ' : ''}${esc(l.name)} <small>${l.plays.toLocaleString()}</small></button>`;
+            return `<button class="wcv-set ${sel ? 'on' : ''}" data-k="${esc(l.name)}" style="${sel ? `border-color:${c};color:${c}` : ''}">${sel ? '●' : '○'} ${data.kind[l.name] === 'show' ? '🎙 ' : ''}${esc(l.name)}${l.call ? ` <span class="rw-call">${esc(l.call)}</span>` : ''} <small>${l.plays.toLocaleString()}</small></button>`;
         }).join('');
         $('rwSets').querySelectorAll('.wcv-set').forEach(b => b.onclick = () => {
             const k = b.dataset.k;
             on = on.includes(k) ? on.filter(x => x !== k) : [...on, k];
             if (!on.length) on = [k];
-            if (window.ViewUrl) ViewUrl.set('radio_weaver', { sets: on.length === lanes.length ? '' : on.join(',') });
+            if (window.ViewUrl) ViewUrl.set(TAB(), { sets: on.length === lanes.length ? '' : on.join(',') });
             renderSets(); if (topOn) buildTop(); rwDraw();
         });
     }

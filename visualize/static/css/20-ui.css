@@ -293,3 +293,6 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .cm-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
 .cm-legend a { cursor: pointer; color: inherit; }
 #librarySyncPanel .table-container { max-height: 420px !important; overflow: auto !important; }
+
+/* Radio Weaver lanes: the station's call sign (station ID) */
+.rw-call { font-family: var(--font-mono); font-size: 0.68em; opacity: 0.75; letter-spacing: 0.04em; }
