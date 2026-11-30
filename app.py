@@ -7,7 +7,7 @@ Serves real-time comparison tables, search, filters, deltas, and MusicBrainz enr
 import os
 import sys
 import config
-from functions.core import module_aliases as _module_aliases
+from process.core import module_aliases as _module_aliases
 _module_aliases.install()   # B-04: bare `import library_view` etc. resolve to the functions.* package module (loaded once)
 import threading
 import time
@@ -20,25 +20,26 @@ faulthandler.register(_signal.SIGUSR1, all_threads=True)   # `kill -USR1 <pid>` 
 import functools as _functools
 
 
-from functions.core.caching import single_flight, TTLCache    # B-09/B-10: bounded TTL single-flight cache
-from functions.core import proc as _proc                          # B-05: subprocess runs with timeout + kill
-from functions.core.paths import is_under as _is_under           # B-01: commonpath containment checks
-from functions.core import logging_setup as _logging_setup       # B-11: quiet polling access logs
+from process.core.caching import single_flight, TTLCache    # B-09/B-10: bounded TTL single-flight cache
+from process.core import proc as _proc                          # B-05: subprocess runs with timeout + kill
+from process.core.paths import is_under as _is_under           # B-01: commonpath containment checks
+from process.core import logging_setup as _logging_setup       # B-11: quiet polling access logs
 _logging_setup.quiet_polling_access_logs()
 import pandas as pd
-from functions.enrichment.musicbrainz_enricher import MusicBrainzEnricher
+from ingest.musicbrainz.musicbrainz_enricher import MusicBrainzEnricher
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_DIR = os.path.join(APP_DIR, "csv_deltas")
 EXCEL_PATH = os.path.join(APP_DIR, "Music_Comparison_Library.xlsx")
 
-app = Flask(__name__, template_folder=os.path.join(APP_DIR, "templates"), static_folder=os.path.join(APP_DIR, "static"))
-from functions.core import read_only as _read_only     # CRATE_READONLY=1: the public, read-only, no-audio copy
+app = Flask(__name__, template_folder=os.path.join(APP_DIR, "visualize", "templates"), static_folder=os.path.join(APP_DIR, "visualize", "static"),
+            static_url_path="/static")
+from process.core import read_only as _read_only     # CRATE_READONLY=1: the public, read-only, no-audio copy
 _read_only.install(app)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 enricher = MusicBrainzEnricher()
 
-import functions.library.library_view as library_view
+import visualize.library_view as library_view
 app.register_blueprint(library_view.bp)
 
 # In-memory datasets for instant search and pagination
@@ -137,7 +138,8 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 @app.context_processor
 def _asset_versioning():
     def asset(path):
-        full = os.path.join(app.root_path, path.lstrip('/'))
+        rel = path.lstrip('/')
+        full = os.path.join(app.static_folder, rel[len('static/'):]) if rel.startswith('static/') else os.path.join(app.root_path, rel)
         try:
             return f"/{path.lstrip('/')}?v={int(os.path.getmtime(full))}"
         except OSError:
@@ -424,16 +426,16 @@ def get_batch_status():
 
 @app.route('/api/musicbrainz/crawler_status')
 def get_crawler_status_route():
-    import functions.enrichment.mb_library_crawler as mb_library_crawler
+    import ingest.musicbrainz.mb_library_crawler as mb_library_crawler
     return jsonify(mb_library_crawler.get_crawler_status())
 
 @app.route('/api/musicbrainz/start_crawler', methods=['POST'])
 def start_crawler_route():
     import subprocess
-    from functions.core.crawler_supervisor import _pid_alive
+    from process.core.crawler_supervisor import _pid_alive
     if _pid_alive(os.path.join(APP_DIR, "mb_crawler.pid")):     # one crawler only
         return jsonify({"status": "already running"})
-    script = os.path.join(APP_DIR, "scripts", "start_mb_crawler.sh")
+    script = os.path.join(APP_DIR, "ingest", "scripts", "start_mb_crawler.sh")
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return jsonify({"status": "started"})
@@ -441,7 +443,7 @@ def start_crawler_route():
 @app.route('/api/musicbrainz/stop_crawler', methods=['POST'])
 def stop_crawler_route():
     import subprocess
-    script = os.path.join(APP_DIR, "scripts", "stop_mb_crawler.sh")
+    script = os.path.join(APP_DIR, "ingest", "scripts", "stop_mb_crawler.sh")
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return jsonify({"status": "stopped"})
@@ -512,8 +514,8 @@ def _sidecar_index():
 
 
 def _sidecar_index_build():
-    """From the shared mtime-incremental sidecar index (B-03; functions/library/sidecar_index.py)."""
-    from functions.library import sidecar_index
+    """From the shared mtime-incremental sidecar index (B-03; process/sidecars/sidecar_index.py)."""
+    from process.sidecars import sidecar_index
     return {k: {"path": e["path"], "lyrics_path": e["lyrics_path"], "lyrics_found": bool(e["lyrics_found"])}
             for k, e in sidecar_index.song_map(_norm_key).items()}
 
@@ -534,7 +536,7 @@ def _page(items):
 @app.route('/api/sidecars')
 def get_sidecars():
     """Song sidecars from the shared index (B-03): no disk walk per request. Optional ?offset=&limit=."""
-    from functions.library import sidecar_index
+    from process.sidecars import sidecar_index
     search = request.args.get('search', '').strip().lower()
     snap = sidecar_index.get_index()
     skip = ('folder and files.json', 'FROM HDD.json', 'crawler_state.json')
@@ -576,7 +578,7 @@ def get_sidecars():
 @app.route('/api/albums')
 def get_albums():
     """album.json sidecars from the shared index (B-03). Optional ?offset=&limit=."""
-    from functions.library import sidecar_index
+    from process.sidecars import sidecar_index
     search = request.args.get('search', '').strip().lower()
     albums = []
     for a in sidecar_index.get_index().albums:
@@ -627,11 +629,11 @@ def get_sidecar_content():
 
 @app.route('/api/queue')
 def get_queue():
-    import functions.pipeline.queue_manager as queue_manager
+    import process.queue_manager as queue_manager
     summary = queue_manager.get_queue_summary()
     recent = []
     try:
-        from functions.db_pg import query_all
+        from storage.db_pg import query_all
         rows = query_all("SELECT * FROM cratedigging.pipeline_queue ORDER BY id DESC LIMIT 50")
         recent = [dict(r) for r in rows]
     except Exception:
@@ -647,7 +649,7 @@ def get_queue():
 
 @app.route('/api/queue/enqueue_itunes', methods=['POST'])
 def enqueue_itunes():
-    import functions.pipeline.queue_manager as queue_manager
+    import process.queue_manager as queue_manager
     count = queue_manager.add_items_from_csv()
     return jsonify({"status": "ok", "added": count})
 
@@ -668,7 +670,7 @@ def get_worker_status():
 
 @app.route('/api/queue/start_worker', methods=['POST'])
 def start_worker():
-    script = os.path.join(APP_DIR, "scripts", "start_worker.sh")
+    script = os.path.join(APP_DIR, "process", "scripts", "start_worker.sh")
     import subprocess
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -676,7 +678,7 @@ def start_worker():
 
 @app.route('/api/queue/stop_worker', methods=['POST'])
 def stop_worker():
-    script = os.path.join(APP_DIR, "scripts", "stop_worker.sh")
+    script = os.path.join(APP_DIR, "process", "scripts", "stop_worker.sh")
     import subprocess
     subprocess.run([script], check=True, timeout=60,   # B-05: bounded, no pipes to fill
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -684,7 +686,7 @@ def stop_worker():
 
 @app.route('/api/lyrics')
 def get_lyrics_route():
-    import functions.enrichment.lyrics_service as lyrics_service
+    import ingest.lyrics_service as lyrics_service
     artist = request.args.get('artist', '').strip()
     title = request.args.get('title', '').strip()
     album = request.args.get('album', '').strip()
@@ -697,7 +699,7 @@ def get_lyrics_route():
 
 @app.route('/api/lyrics/library')
 def get_lyrics_library():
-    import functions.enrichment.lyrics_service as lyrics_service
+    import ingest.lyrics_service as lyrics_service
     search = request.args.get('search', '').strip()
     page = int(request.args.get('page', 1))
     limit = int(request.args.get('limit', 50))
@@ -707,7 +709,7 @@ def get_lyrics_library():
 @app.route('/api/lyrics/offset', methods=['POST'])
 def set_lyrics_offset():
     """Save the teleprompter timing nudge (seconds) with the song's cached lyrics."""
-    import functions.enrichment.lyrics_service as lyrics_service
+    import ingest.lyrics_service as lyrics_service
     d = request.get_json(silent=True) or {}
     try:
         offset = max(-600.0, min(600.0, float(d.get('offset', 0))))
@@ -719,14 +721,14 @@ def set_lyrics_offset():
 @app.route('/api/lyrics/timing')
 def get_lyrics_timing():
     """Length of the recording the LRC was timed against, for back-timing the teleprompter to the audio."""
-    import functions.enrichment.lyrics_service as lyrics_service
+    import ingest.lyrics_service as lyrics_service
     dur = lyrics_service.get_lrc_duration(request.args.get('artist', ''), request.args.get('title', ''), request.args.get('album', ''))
     return jsonify({"lrc_duration": dur})
 
 @app.route('/api/lyrics/audio_match')
 def lyrics_audio_match():
     """Finds matching local audio file or downloaded playlist MP3 for synced teleprompter playback."""
-    from functions.db_pg import get_db_cursor
+    from storage.db_pg import get_db_cursor
     import urllib.parse
     artist = request.args.get('artist', '').strip()
     title = request.args.get('title', '').strip()
@@ -808,7 +810,7 @@ def lyrics_audio_match():
 @app.route('/api/live_activity')
 @single_flight(ttl=3)   # B-08: polled every 5 s
 def get_live_activity():
-    import functions.enrichment.mb_library_crawler as mb_library_crawler
+    import ingest.musicbrainz.mb_library_crawler as mb_library_crawler
     crawler_status = mb_library_crawler.get_crawler_status()
 
     # B-08: this GET only reports. Restarting the crawler is the job of the startup CrawlerSupervisorThread.
@@ -827,7 +829,7 @@ def get_live_activity():
     
     active_worker_job = None
     try:
-        from functions.db_pg import query_one
+        from storage.db_pg import query_one
         row = query_one("SELECT * FROM cratedigging.pipeline_queue WHERE status = 'PROCESSING' LIMIT 1")
         if row:
             active_worker_job = dict(row)
@@ -840,7 +842,7 @@ def get_live_activity():
             if row:
                 active_worker_job = dict(row)
             
-    from functions.core.logtail import tail_lines     # B-08: read only the last ~64 KB of each log
+    from process.core.logtail import tail_lines     # B-08: read only the last ~64 KB of each log
     crawler_lines = tail_lines(os.path.join(APP_DIR, "mb_crawler.log"), 15)
     worker_lines = tail_lines(os.path.join(APP_DIR, "worker.log"), 15)
 
@@ -854,7 +856,7 @@ def get_live_activity():
         "source": None
     }
     try:
-        from functions.online import cbc_playlogs
+        from ingest.radio import cbc_playlogs
         if hasattr(cbc_playlogs, 'BATCH_DOWNLOAD_STATUS') and cbc_playlogs.BATCH_DOWNLOAD_STATUS.get("running"):
             bst = cbc_playlogs.BATCH_DOWNLOAD_STATUS
             dl_cnt = bst.get("downloaded_count", 0)
@@ -869,7 +871,7 @@ def get_live_activity():
                 "source": "CBC Radio Show"
             }
         else:
-            import functions.online.playlist_downloader as playlist_downloader
+            import ingest.youtube.playlist_downloader as playlist_downloader
             if hasattr(playlist_downloader, 'BATCH_STATUS') and playlist_downloader.BATCH_STATUS.get("running"):
                 pst = playlist_downloader.BATCH_STATUS
                 curr_idx = pst.get("current_index", 0)
@@ -915,7 +917,7 @@ def get_live_activity():
     })
 
 # Online Playlists Manager routes
-import functions.online.playlist_downloader as playlist_downloader
+import ingest.youtube.playlist_downloader as playlist_downloader
 import threading
 
 active_downloads = {}
@@ -1258,7 +1260,7 @@ def download_single_online_track():
 # -------------------------------------------------------------
 # CBC Music Playlogs Routes (Inspired by PlaylogRipper)
 # -------------------------------------------------------------
-import functions.online.cbc_playlogs as cbc_playlogs
+import ingest.radio.cbc_playlogs as cbc_playlogs
 
 @app.route('/api/cbc_playlogs/summary')
 @single_flight(ttl=120)   # B-09
@@ -1449,8 +1451,8 @@ def get_cbc_download_status():
 # -------------------------------------------------------------
 # Player State, Thumbs Up / Down Ratings, and History Routes
 # -------------------------------------------------------------
-# Player routes (/api/player/*, /api/crates/thumbs_up) live in functions/player/player_api.py
-from functions.player.player_api import bp as player_bp
+# Player routes (/api/player/*, /api/crates/thumbs_up) live in visualize/player/player_api.py
+from visualize.player.player_api import bp as player_bp
 app.register_blueprint(player_bp)
 
 @app.route('/api/cbc_playlogs/track/<int:track_id>')
@@ -1461,31 +1463,31 @@ def get_single_cbc_track(track_id):
     return jsonify({"success": True, "track": tr})
 
 STREAM_CACHE = TTLCache(max_entries=500, ttl=6 * 3600)   # B-06: bounded LRU (resolved stream URLs)
-from functions.enrichment import download_cart
+from process import download_cart
 app.register_blueprint(download_cart.bp)
 print(f"Download Cart: folded {download_cart.merge_duplicates()} duplicate song rows")   # one row per song
 download_cart._recover_after_restart()   # songs that were mid-checkout when the server stopped carry on
-from functions.online import world_charts
+from ingest.charts import world_charts
 app.register_blueprint(world_charts.bp)
-from functions.online import chart_overlap          # Venn view: songs that cross over between charts
+from visualize import chart_overlap# Venn view: songs that cross over between charts
 app.register_blueprint(chart_overlap.bp)
-from functions.online import discogs_stream         # 💿 Discogs: a Discogs link → a playlist
+from ingest import discogs_stream# 💿 Discogs: a Discogs link → a playlist
 app.register_blueprint(discogs_stream.bp)
-from functions.online import awards                 # 🏆 Awards: Juno, Grammy, VMA … winners (Wikidata)
+from ingest.awards import awards# 🏆 Awards: Juno, Grammy, VMA … winners (Wikidata)
 app.register_blueprint(awards.bp)
-from functions.online import radio_views            # 📻 Radio Venn + 🧵 Radio Weaver (play logs over a time window)
+from visualize import radio_views# 📻 Radio Venn + 🧵 Radio Weaver (play logs over a time window)
 app.register_blueprint(radio_views.bp)
-from functions.online import likes_sync             # 👍 Thumbs Up bin → ❤ YouTube Music Liked Music
+from export_sync import likes_sync# 👍 Thumbs Up bin → ❤ YouTube Music Liked Music
 app.register_blueprint(likes_sync.bp)
-from functions import publish_scheduler            # 🌐 auto updates: charts daily, awards weekly → republish library.like.audio
+from export_sync import publish_scheduler# 🌐 auto updates: charts daily, awards weekly → republish library.like.audio
 app.register_blueprint(publish_scheduler.bp)
 if not config.READ_ONLY:
     publish_scheduler.start()
-from functions.pipeline import library_sync_api
+from process import library_sync_api
 app.register_blueprint(library_sync_api.bp)
-from functions.library import data_model
+from visualize import data_model
 app.register_blueprint(data_model.bp)
-from functions.online import crate_builder
+from export_sync import crate_builder
 app.register_blueprint(crate_builder.bp)
 if not config.READ_ONLY:
     threading.Timer(20, crate_builder.resume_queue).start()   # queued playlist submits carry on after a restart
@@ -1543,7 +1545,7 @@ def stream_audio():
         target_file = path
     else:
         # Fast DB check for local file without freezing on disk walks
-        from functions.db_pg import get_connection
+        from storage.db_pg import get_connection
         try:
             with get_connection() as conn:
                 with conn.cursor() as cur:
@@ -1600,7 +1602,7 @@ def stream_audio():
         return redirect(cached_url, code=302)
 
     # B-06: one YouTube budget shared with the download cart; refuse (fast) while it is rate-limit paused
-    from functions.core import yt_budget
+    from process.core import yt_budget
     if not yt_budget.try_acquire():
         return jsonify({"error": "YouTube is rate-limiting us; try again later"}), 503
 
@@ -1631,7 +1633,7 @@ def audio_peaks():
     """Waveform peaks for the waterfall when the page can't read the song itself (same query as /api/audio/stream).
     Uses what the stream already resolved (local file, earlier download, or the cached stream link) — it never
     starts a new YouTube lookup."""
-    from functions.player import waveform
+    from visualize.player import waveform
     import urllib.parse
     a = request.args
     path = urllib.parse.unquote(a.get('path', '')) if a.get('path') else ''
@@ -1657,40 +1659,40 @@ def audio_peaks():
 
 
 # Record Collection tab: routes live in record_collection.py
-from functions.cratedigging.record_collection import records_bp
+from ingest.records.record_collection import records_bp
 app.register_blueprint(records_bp)
 
-# Record Store 3D Visualizer tab: routes live in functions/cratedigging/record_store_api.py
-from functions.cratedigging.record_store_api import record_store_bp
+# Record Store 3D Visualizer tab: routes live in visualize/record_store_api.py
+from visualize.record_store_api import record_store_bp
 app.register_blueprint(record_store_bp)
 
 # Vinyl Exclusives (Undigitized Physical Vinyl Collection)
-from functions.library.vinyl_exclusives import vinyl_exclusives_bp
+from visualize.vinyl_exclusives import vinyl_exclusives_bp
 app.register_blueprint(vinyl_exclusives_bp)
 
 # Dual-Pass Vinyl Metadata Augmenter (Pass 1: Z->A, Pass 2: A->Z)
-from functions.cratedigging.record_augmenter import record_augmenter_bp
+from ingest.records.record_augmenter import record_augmenter_bp
 app.register_blueprint(record_augmenter_bp)
 
 # Indie88 Online Stream Capture Agent
-from functions.online.indie88_capture import indie88_bp, start_daily_agent_if_needed
+from ingest.radio.indie88_capture import indie88_bp, start_daily_agent_if_needed
 app.register_blueprint(indie88_bp)
 if not config.READ_ONLY:
     start_daily_agent_if_needed()
 
 # GET /api/status: one status feed for the page (F-04/F-06), built from the endpoints above
-from functions import status_api
+from visualize import status_api
 app.register_blueprint(status_api.bp)
 
-# POST /api/sync_all: one button that runs every update job in order (functions/sync_all.py)
-from functions import sync_all
+# POST /api/sync_all: one button that runs every update job in order (export_sync/sync_all.py)
+from export_sync import sync_all
 app.register_blueprint(sync_all.bp)
 
-# Song card: library + MusicBrainz + lyrics + radio cue points for one song (functions/player/song_card.py)
-from functions.player import song_card
+# Song card: library + MusicBrainz + lyrics + radio cue points for one song (visualize/player/song_card.py)
+from visualize.player import song_card
 app.register_blueprint(song_card.bp)
 
-from functions.library import online_covers
+from process.artwork import online_covers
 if not config.READ_ONLY:
     online_covers.start_background()          # cover crawler: charts, radio, then every library album without a cover
 
@@ -1739,7 +1741,7 @@ def api_cover():
 
     # 1. Query PostgreSQL BYTEA
     try:
-        from functions.db_pg import get_db_cursor
+        from storage.db_pg import get_db_cursor
         with get_db_cursor(commit=False) as cur:
             row = None
             if raw_album_id and raw_album_id.isdigit():
@@ -1772,7 +1774,7 @@ def api_cover():
                     row = cur.fetchone()
 
             # "Singles" / radio placeholders / Unknown are not albums: match the song (artist + title) instead
-            from functions.pipeline.library_sync import is_placeholder_album
+            from process.library_sync import is_placeholder_album
             if raw_album and (raw_album.strip().lower() in ("singles", "single") or is_placeholder_album(raw_album)):
                 raw_album = ''
             if not row and raw_artist and raw_title:
@@ -1824,7 +1826,7 @@ def api_cover():
     # 2.5 Dynamic online artwork resolution (iTunes / Remote Cover)
     if raw_artist or raw_album:
         try:
-            from functions.db_pg import get_db_cursor
+            from storage.db_pg import get_db_cursor
             with get_db_cursor(commit=False) as cur:
                 # 1. Check if cbc or indie88 playlogs has a verified remote cover
                 c_row = None
@@ -1900,7 +1902,7 @@ def api_cover():
 # ==============================================================================
 # Pristine Mother Copy & Audio Provenance API Endpoints
 # ==============================================================================
-import functions.library.pristine_mother_copy as pristine_engine
+import process.pristine_mother_copy as pristine_engine
 
 @app.route('/api/pristine/summary')
 @single_flight(ttl=60)   # B-09
@@ -1956,7 +1958,7 @@ def get_pristine_analyze_status():
 # Auto-Generated Genre Cloud & Local Playlists API Endpoints
 # ==============================================================================
 import re
-from functions.online import genre_playlist_creator
+from process import genre_playlist_creator
 
 @app.route('/api/genre_playlists')
 def get_genre_playlists():
@@ -2036,7 +2038,7 @@ def download_genre_playlist_m3u_endpoint(genre_id):
 @app.route('/api/youtube/push_crate', methods=['POST'])
 def youtube_push_crate_endpoint():
     """Pushes a single crate to YouTube as CRATE.<PLAYLISTNAME>."""
-    from functions.online.youtube_crate_pusher import push_crate_to_youtube
+    from export_sync.youtube_crate_pusher import push_crate_to_youtube
     try:
         data = request.get_json(silent=True) or {}
         crate_id = data.get('crate_id') or request.args.get('crate_id')
@@ -2055,7 +2057,7 @@ def youtube_push_crate_endpoint():
 @app.route('/api/youtube/push_all_crates', methods=['POST'])
 def youtube_push_all_crates_endpoint():
     """Launches background worker to push all genre crates to YouTube."""
-    from functions.online.youtube_crate_pusher import start_push_all_crates_background, PUSH_STATUS
+    from export_sync.youtube_crate_pusher import start_push_all_crates_background, PUSH_STATUS
     try:
         data = request.get_json(silent=True) or {}
         max_tracks = int(data.get('max_tracks_per_crate', 50))
@@ -2073,14 +2075,14 @@ def youtube_push_all_crates_endpoint():
 @app.route('/api/youtube/push_status')
 def youtube_push_status_endpoint():
     """Returns current live status of background crate push to YouTube."""
-    from functions.online.youtube_crate_pusher import PUSH_STATUS
+    from export_sync.youtube_crate_pusher import PUSH_STATUS
     return jsonify(PUSH_STATUS)
 
 @app.route('/api/analytics/comprehensive')
 @single_flight(ttl=120)   # B-09
 def get_comprehensive_analytics():
     """Returns multi-dimensional dataset analytics: Vinyl -> Hi-Res -> Digital, spatial, and chronological."""
-    from functions.library.collection_analytics import get_comprehensive_stats
+    from visualize.collection_analytics import get_comprehensive_stats
     try:
         data = get_comprehensive_stats()
         return jsonify({"status": "ok", "analytics": data})
@@ -2091,7 +2093,7 @@ def get_comprehensive_analytics():
 @app.route('/api/timeline')
 def get_timeline():
     """Returns chronologically indexed release & pressing timeline dataset."""
-    from functions.library.timeline_engine import get_timeline_data
+    from visualize.timeline_engine import get_timeline_data
     try:
         era_id = request.args.get('era', 'all')
         filter_type = request.args.get('filter', '')
@@ -2117,7 +2119,7 @@ def start_artwork_supervisor():
     """Artwork Worker Supervisor: Ensures the artwork worker is ALWAYS running in the background."""
     import time
     import subprocess
-    import functions.cratedigging.cover_art_worker as cover_art_worker
+    import process.artwork.cover_art_worker as cover_art_worker
 
     def supervisor_loop():
         time.sleep(2)  # initial brief delay on server boot
@@ -2143,12 +2145,12 @@ if __name__ == '__main__':
     load_data()
     if not config.READ_ONLY:                        # the public, read-only copy runs no background jobs
         start_artwork_supervisor()
-        from functions.core import crawler_supervisor
+        from process.core import crawler_supervisor
         crawler_supervisor.start(APP_DIR, app.logger)   # B-08: crawler auto-start moved out of GET /api/live_activity
     port = int(os.environ.get('PORT', 33333))
     print(f"\n============================================================")
     print(f"CrateDigging.Like.audio — INTERACTIVE MUSIC PLATFORM")
     print(f"Open your browser at: http://localhost:{port}")
     print(f"============================================================\n")
-    # B-01: loopback only by default; CRATE_HOST=0.0.0.0 scripts/start_web_app.sh opens it to the LAN
+    # B-01: loopback only by default; CRATE_HOST=0.0.0.0 visualize/scripts/start_web_app.sh opens it to the LAN
     app.run(host=os.environ.get('CRATE_HOST', '127.0.0.1'), port=port, debug=False)

@@ -10,11 +10,11 @@ Each phase leaves the app working, so it can stop after any of them.
 
 | Shared module | What it holds |
 |---|---|
-| `functions/core/` | caching, processes, logging, safe paths |
-| `functions/db_pg.py` + `db_schema.py` | the pool, reads, writes, schema created once |
-| `functions/keys.py` | `song_key` |
-| `functions/library/sidecar_index.py`, `master_index.py` | the shared library indexes |
-| `static/js/core/` | `App.poll`, `App.status`, `App.ui` |
+| `process/core/` | caching, processes, logging, safe paths |
+| `storage/db_pg.py` + `db_schema.py` | the pool, reads, writes, schema created once |
+| `process/keys.py` | `song_key` |
+| `process/sidecars/sidecar_index.py`, `master_index.py` | the shared library indexes |
+| `visualize/static/js/core/` | `App.poll`, `App.status`, `App.ui` |
 
 Phase 3 is therefore spread across every phase, not done at the end.
 
@@ -41,7 +41,7 @@ These are bugs that lose data, hide broken features, or expose the machine.
 **Goal:** an idle tab drops from 96 MB/min to under 1 MB/min, server CPU when idle is near zero, and no request holds a thread for more than a few seconds.
 
 ### 1.1 One poller and one status feed (F-04, F-05, F-06, F-07, B-08, B-09)
-- **`static/js/core/poller.js`:** `poll.every(ms, fn, {tabs, whenHidden:false})`.
+- **`visualize/static/js/core/poller.js`:** `poll.every(ms, fn, {tabs, whenHidden:false})`.
   - Uses `setTimeout` after each response.
   - Pauses on `visibilitychange`.
   - Backs off ×2, up to 60 s, while nothing changes.
@@ -71,7 +71,7 @@ These are bugs that lose data, hide broken features, or expose the machine.
 
 ### 1.4 Rebuild only what changed (B-02, B-03)
 - **`library_view._stamp()`:** remove the `os.times().elapsed` tick. Rebuild only on a real file change. The database joins (lyrics, MBID, radio) refresh separately on their own TTL as dictionaries merged at query time.
-- **One shared index of sidecars and artwork** (`functions/library/sidecar_index.py`).
+- **One shared index of sidecars and artwork** (`process/sidecars/sidecar_index.py`).
   - Builds incrementally from file mtimes and is shared by the five current walkers: app, library_view, `/api/sidecars`, `/api/albums`, data_model.
   - `/api/sidecars` and `/api/albums` are paged; the 3 s poll goes away.
   - Every hard-coded `SORTED LIBRARY` path becomes `config.LIBRARY_DIR`. That folder no longer exists, so those columns currently miss every sorted song.
@@ -116,7 +116,7 @@ These are bugs that lose data, hide broken features, or expose the machine.
 | **Charts / MB / lyrics caches** | `charts.db`, `musicbrainz_cache.db` (trimmed) | parsed fields copied onto `song` |
 
 ### 2.2 Steps
-1. **`functions/keys.py`:** one `song_key()` replaces the ~10 normalisers (B-14). Backfill `song_key` on every table.
+1. **`process/keys.py`:** one `song_key()` replaces the ~10 normalisers (B-14). Backfill `song_key` on every table.
 2. **`file` table becomes the inventory.**
    - Normalise `status` with a CHECK constraint; store `root` and `rel_path`; fill md5 or drop it (D-12).
    - Download Cart and Library Sync write **rows**, not the 15 MB CSV.

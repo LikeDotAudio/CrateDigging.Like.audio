@@ -1,0 +1,142 @@
+<!-- Online & Streams: World Charts (top charts for every region, stored locally) -->
+<div id="worldChartsSection" style="display: none;">
+    <div data-filter-host class="mb-panel" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; color: #38bdf8; display: flex; align-items: center; gap: 0.5rem;">🌍 <span id="wcTitle">World Charts</span></h2>
+                <div id="wcSubtitle" style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.2rem;"></div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span id="wcRefreshPill" class="status-tag" style="display: none; background: rgba(56,189,248,0.15); border: 1px solid #38bdf8; color: #38bdf8; animation: pulse 1.5s infinite;"></span>
+                <button class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f4902c, #d97706); border: none; font-weight: 700;" onclick="wcAddMissingToCart()" title="Add every song on this chart you don't have yet to the Download Cart">🛒 Add missing to cart</button>
+                <button class="btn btn-secondary btn-sm" onclick="wcPlayAll()">▶ Play what I have</button>
+                <button class="btn btn-secondary btn-sm" onclick="wcRefresh()">&#8635; Refresh charts</button>
+                <button class="btn btn-secondary btn-sm" onclick="wcHostRefresh()" title="library.like.audio checks the charts at midnight and noon; this asks it to check now">🛰 Check now on the site</button>
+            </div>
+        </div>
+
+        <div data-filter-group="Charts" id="wcChartList" class="wc-chart-list">
+            <input type="text" id="wcChartSearch" class="search-input" placeholder="Find a country / chart..." oninput="renderChartList()">
+            <div id="wcChartTree"></div>
+        </div>
+        <div data-filter-group="Roundups" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <select id="wcRuSeries" class="search-input" onchange="wcFillRoundupPeriods()">
+                <option value="cbc:top20">CBC Music Top 20</option>
+                <option value="billboard:hot100">Billboard Hot 100</option>
+            </select>
+            <select id="wcRuDecade" class="search-input" onchange="wcFillRoundupPeriods('decade')"><option value="">Decade…</option></select>
+            <select id="wcRuYear" class="search-input" onchange="wcFillRoundupPeriods('year')"><option value="">Whole decade</option></select>
+            <select id="wcRuMonth" class="search-input"><option value="">Whole year</option></select>
+            <select id="wcRuTop" class="search-input">
+                <option value="10">Top 10</option>
+                <option value="20" selected>Top 20</option>
+                <option value="40">Top 40</option>
+                <option value="100">Top 100</option>
+                <option value="0">Every song</option>
+            </select>
+            <button class="btn btn-primary btn-sm" style="background:#38bdf8;border-color:#0284c7;color:#000;font-weight:700;" onclick="wcShowRoundup()">Show roundup</button>
+        </div>
+        <div data-filter-group="Search &amp; Filters" style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.8rem;">
+            <input type="text" id="wcSearch" class="search-input" placeholder="Search title, artist..." oninput="renderChartEntries()">
+            <select id="wcHaveFilter" class="search-input" onchange="renderChartEntries()">
+                <option value="all">All songs</option>
+                <option value="have">✓ In my library</option>
+                <option value="missing">✗ Not in my library</option>
+            </select>
+            <select id="wcRankFilter" class="search-input" onchange="renderChartEntries()" title="Only the top positions">
+                <option value="0">All positions</option>
+                <option value="10">Top 10</option>
+                <option value="20">Top 20</option>
+                <option value="40">Top 40</option>
+            </select>
+            <select id="wcGenreFilter" class="search-input" onchange="renderChartEntries()">
+                <option value="">All genres</option>
+            </select>
+            <select id="wcYearFilter" class="search-input" onchange="renderChartEntries()">
+                <option value="">All years</option>
+            </select>
+            <select id="wcTop20Week" class="search-input" onchange="if (this.value) openChart(this.value)" title="Every CBC Music Top 20 countdown that has been imported">
+                <option value="">CBC Top 20 week…</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="wcImportTop20History()" title="Import every CBC Music Top 20 back to the first episode (charts + radio playlogs)">🏆 Import all Top 20 history <span id="wcTop20Progress"></span></button>
+            <div style="display: flex; gap: 0.35rem; align-items: center;">
+                <input type="text" id="wcHot100Date" class="search-input" placeholder="Hot 100 week: YYYY-MM-DD" style="width: 100%;">
+                <button class="btn btn-secondary btn-sm" onclick="wcLoadHot100Week()" title="Load a past Billboard Hot 100 (chart dates are Saturdays, from 1958-08-04)">Load</button>
+            </div>
+        </div>
+
+        <!-- ⭕ Venn view (visualize/static/js/charts/chart-venn.js) -->
+        <div id="wcVennView" style="display: none;">
+            <div class="wcv-filters">
+                <label>Period
+                    <select id="wcvPeriod" onchange="wcvPeriodPicked()">
+                        <option value="week">Last 7 days</option>
+                        <option value="month" selected>This month</option>
+                        <option value="year">This year</option>
+                        <option value="all">Everything stored</option>
+                    </select></label>
+                <label>Circles are
+                    <select id="wcvGroup" onchange="wcvLoad(true)">
+                        <option value="source" selected>Sources (Apple, YouTube Music, Billboard…)</option>
+                        <option value="continent">Continents</option>
+                        <option value="country">Countries</option>
+                        <option value="chart">Single charts</option>
+                    </select></label>
+                <label>Only charts from
+                    <select id="wcvRegion" onchange="wcvLoad(true)"><option value="">The whole world</option></select></label>
+                <label>Positions
+                    <select id="wcvTop" onchange="wcvLoad()">
+                        <option value="10">Top 10</option><option value="20">Top 20</option><option value="40">Top 40</option>
+                        <option value="100" selected>Top 100</option></select></label>
+                <label>Show
+                    <select id="wcvShow" onchange="wcvDraw()">
+                        <option value="all">Every song</option>
+                        <option value="cross" selected>Crossovers only (2+ circles)</option>
+                        <option value="missing">Missing from my library</option>
+                    </select></label>
+                <label>Colour by
+                    <select id="wcvColour" onchange="wcvDraw()">
+                        <option value="library" selected>Library</option>
+                        <option value="rank">Best position</option>
+                        <option value="reach">How many charts</option>
+                    </select></label>
+                <input type="search" id="wcvSearch" class="search-input" placeholder="Find a song…" oninput="wcvDraw()">
+            </div>
+            <div class="wcv-sets" id="wcvSets"></div>
+            <div class="wcv-stage">
+                <svg id="wcvSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg>
+                <aside class="wcv-key" id="wcvKey"></aside>
+            </div>
+            <div class="wcv-legend" id="wcvLegend"></div>
+            <div id="wcvTimeline" title="Drag the handles (or the band) to pick the days the diagram compares — today is on the right"></div>
+            <div class="wcv-region-list" id="wcvList"></div>
+        </div>
+
+        <div class="table-container" id="wcTableWrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 1%; padding-left: 8px; padding-right: 4px;">#</th>
+                        <th style="width: 1%; padding-left: 4px; padding-right: 4px;">Art</th>
+                        <th>Song Title</th>
+                        <th>Artist</th>
+                        <th>Album</th>
+                        <th>Chart info</th>
+                        <th>Library</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="wcTableBody">
+                    <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading charts…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p data-info-below style="color: var(--text-secondary); font-size: 0.85rem;">
+            Top charts for every region, stored on this machine so they open instantly (and offline); <em>Refresh charts</em> updates them in the background
+            (they also refresh on their own once a day). Sources: Apple Music Top Songs per country, Deezer worldwide, and the Billboard Hot 100 weekly archive
+            (<code>mhollingshead/billboard-hot-100</code>, 1958 →). "#1 of each year" is the song with the most weeks at #1 in that year — worked out from the
+            weekly charts, not Billboard's official year-end formula. Chart peaks will later decorate MusicBrainz recordings.
+        </p>
+    </div>
+</div>

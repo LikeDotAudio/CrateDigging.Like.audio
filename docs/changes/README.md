@@ -59,12 +59,12 @@ Five agents worked in parallel, one slice each. The detailed logs are beside thi
   - non-library tabs no longer request library lists (4 × 400 errors).
 
 ## New modules (modularity)
-- **Server core:** `functions/core/`, holding `caching`, `proc`, `paths`, `logging_setup`, `logtail`, `module_aliases`, `crawler_supervisor` and `yt_budget`.
-- **Database:** `functions/db_schema.py` (setup DDL run once per process).
-- **Shared helpers:** `functions/dates.py`, `functions/keys.py`.
-- **Library:** `functions/library/sidecar_index.py`, `functions/library/master_index.py`.
-- **Blueprints:** `functions/player/player_api.py`, `functions/status_api.py`.
-- **Frontend:** `static/js/core/poller.js`, `status-store.js`, `ui.js`, and `static/css/20-ui.css`.
+- **Server core:** `process/core/`, holding `caching`, `proc`, `paths`, `logging_setup`, `logtail`, `module_aliases`, `crawler_supervisor` and `yt_budget`.
+- **Database:** `storage/db_schema.py` (setup DDL run once per process).
+- **Shared helpers:** `process/dates.py`, `process/keys.py`.
+- **Library:** `process/sidecars/sidecar_index.py`, `process/master_index.py`.
+- **Blueprints:** `visualize/player/player_api.py`, `visualize/status_api.py`.
+- **Frontend:** `visualize/static/js/core/poller.js`, `status-store.js`, `ui.js`, and `visualize/static/css/20-ui.css`.
 
 ## Still to do, in plan order
 - **The running MusicBrainz crawler** still uses its old code. The column fix already works for it; the new error logging needs a crawler restart.

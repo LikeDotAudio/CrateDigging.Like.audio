@@ -7,23 +7,23 @@ Line numbers are for app.py as of this writing.
 
 | Module | Job | Used by |
 |---|---|---|
-| `functions/core/caching.py` | `single_flight(ttl, max_keys=256)`: bounded, TTL-expiring single-flight GET cache. `TTLCache`: thread-safe LRU + TTL | app.py routes, `STREAM_CACHE` |
-| `functions/core/proc.py` | `run(cmd, timeout, capture_stderr=False)`: stderr to DEVNULL by default, `communicate(timeout)`, kills the process group on timeout | app.py, playlist_downloader |
-| `functions/core/paths.py` | `is_under(path, roots)` / `safe_path_under(roots, p)`: realpath + `os.path.commonpath` | app.py |
-| `functions/core/logging_setup.py` | `PollingPathFilter`, `quiet_polling_access_logs()`, `add_rotating_file_handler()`, `configure_server_logging()` | app.py |
-| `functions/core/module_aliases.py` | `install()`: a meta-path finder so `import <bare>` for every root `*.py` symlink into `functions/` returns the `functions.x.y` module | app.py line 10 |
-| `functions/core/logtail.py` | `tail_lines(path, n, max_bytes=64 KB)`: seeks to the end | `/api/live_activity` |
-| `functions/core/crawler_supervisor.py` | starts `start_mb_crawler.sh` when the PID file is dead and work is pending. Runs at startup, then every 60 s | app.py `__main__` |
-| `functions/core/yt_budget.py` | `try_acquire()`: non-blocking share of download_cart's YouTube budget | `/api/audio/stream` |
-| `functions/player/player_api.py` | Blueprint for `/api/player/rate`, `/api/player/ratings`, `/api/crates/thumbs_up`, `/api/player/history`, `/api/player/play_count` (same URLs; code moved unchanged except D-01) | app.py line ~1474 |
+| `process/core/caching.py` | `single_flight(ttl, max_keys=256)`: bounded, TTL-expiring single-flight GET cache. `TTLCache`: thread-safe LRU + TTL | app.py routes, `STREAM_CACHE` |
+| `process/core/proc.py` | `run(cmd, timeout, capture_stderr=False)`: stderr to DEVNULL by default, `communicate(timeout)`, kills the process group on timeout | app.py, playlist_downloader |
+| `process/core/paths.py` | `is_under(path, roots)` / `safe_path_under(roots, p)`: realpath + `os.path.commonpath` | app.py |
+| `process/core/logging_setup.py` | `PollingPathFilter`, `quiet_polling_access_logs()`, `add_rotating_file_handler()`, `configure_server_logging()` | app.py |
+| `process/core/module_aliases.py` | `install()`: a meta-path finder so `import <bare>` for every root `*.py` symlink into `functions/` returns the `functions.x.y` module | app.py line 10 |
+| `process/core/logtail.py` | `tail_lines(path, n, max_bytes=64 KB)`: seeks to the end | `/api/live_activity` |
+| `process/core/crawler_supervisor.py` | starts `start_mb_crawler.sh` when the PID file is dead and work is pending. Runs at startup, then every 60 s | app.py `__main__` |
+| `process/core/yt_budget.py` | `try_acquire()`: non-blocking share of download_cart's YouTube budget | `/api/audio/stream` |
+| `visualize/player/player_api.py` | Blueprint for `/api/player/rate`, `/api/player/ratings`, `/api/crates/thumbs_up`, `/api/player/history`, `/api/player/play_count` (same URLs; code moved unchanged except D-01) | app.py line ~1474 |
 
 ## Changes
 
 | ID | Change | Where | Verified |
 |---|---|---|---|
-| D-01 | The play-count upsert (`INSERT … ON CONFLICT … RETURNING`) now runs through `get_db_cursor(commit=True)` + `fetchone()`. No other write in app.py goes through query_one/query_all (all are SELECTs; writes use execute_query). youtube_crate_pusher/pristine query_one/all calls are all SELECTs too | `functions/player/player_api.py` `increment_play_count` | Test client posted twice to a throw-away row and got 1 then 2. The row was in the DB from a new connection; the test row was then deleted |
+| D-01 | The play-count upsert (`INSERT … ON CONFLICT … RETURNING`) now runs through `get_db_cursor(commit=True)` + `fetchone()`. No other write in app.py goes through query_one/query_all (all are SELECTs; writes use execute_query). youtube_crate_pusher/pristine query_one/all calls are all SELECTs too | `visualize/player/player_api.py` `increment_play_count` | Test client posted twice to a throw-away row and got 1 then 2. The row was in the DB from a new connection; the test row was then deleted |
 | D-03 | `config.MASTER_CSV` = realpath of the root `all_songs_master_library.csv` (→ `data/archives/merged_master_catalog.csv`, 70,643 rows). `load_data` reads `config.*` paths and the fallback bug is fixed (the fallback path is now actually used). Datasets reload in a background thread when a CSV's mtime changes (checked at most every 60 s from /api/summary, /api/songs, /api/artists, /api/deltas) | config.py:46; app.py:55-120, plus one call at the top of the 4 routes | exec'd the block: master = 70,643; a forced change reloaded in the background |
-| B-04 | Bare imports in app.py switched to `functions.x.y as name` (musicbrainz_enricher, library_view, mb_library_crawler, queue_manager, lyrics_service, playlist_downloader, cover_art_worker, record_collection). Also `module_aliases.install()` right after `import config` | app.py:10-11 and the import sites | `import lyrics_service is functions.enrichment.lyrics_service` gives True; the same holds for mb_rate_limit |
+| B-04 | Bare imports in app.py switched to `functions.x.y as name` (musicbrainz_enricher, library_view, mb_library_crawler, queue_manager, lyrics_service, playlist_downloader, cover_art_worker, record_collection). Also `module_aliases.install()` right after `import config` | app.py:10-11 and the import sites | `import lyrics_service is ingest.lyrics_service` gives True; the same holds for mb_rate_limit |
 | B-01 | `app.run(host=$CRATE_HOST or '127.0.0.1')`. To open it to the LAN: `CRATE_HOST=0.0.0.0 ./start_web_app.sh` | app.py:2089 | py_compile |
 | B-01 | `/api/sidecar/content` only serves `.json` under `SIDECAR_ROOTS` (the 3 folders /api/sidecars lists). Anything else gets 403 | app.py:649-661 | |
 | B-01 | Audio path check uses `is_under(real_path, [config.MUSIC_ROOT])` (commonpath), not `startswith` | app.py:1575 | |
@@ -41,7 +41,7 @@ Line numbers are for app.py as of this writing.
 - **Stale master copies were kept, not deleted.** `data/master/all_songs_master_library.csv` now has 68,353 rows, not the 62,521 in the audit (it is hard-linked, link count 2). `csv_deltas/`, `data/deltas/` and `data/master/all_artists.csv` / `summary_metrics.csv` are still derived from the older data, so Artists/Deltas/summary counts won't match 70,643 until they're regenerated. Other modules still compute their own master path: `mb_library_crawler.py:33` and `sync_all_to_library.py:40` use the root symlink (same file), and download_cart already uses the realpath. They should import `config.MASTER_CSV`.
 - **B-04 follow-up:** remove the ~7 extra `sys.path` entries in config.py, the 24 root symlinks, and the per-module `sys.path` preambles. Then `module_aliases` can go. Other scripts still rely on them.
 - **B-06 follow-up:** a 202 + poll design for stream resolution, so the GET never waits on yt-dlp (still up to 12 s) or the cart download (`_download_for_stream`, up to 300 s).
-- **B-05:** `cbc_playlogs.search_youtube_video_id` and download_cart's subprocess calls aren't mine. They still need the same treatment (use `functions.core.proc.run`).
+- **B-05:** `cbc_playlogs.search_youtube_video_id` and download_cart's subprocess calls aren't mine. They still need the same treatment (use `process.core.proc.run`).
 - The UI's `youtube-playlists.js` still makes a second, uncached `/api/online_playlists` call. It now returns the stored list instantly, so the UI could drop it, or call `?refresh=1` from a "refresh" button.
 - `/api/live_activity` "artwork" block is always the default (as before). Agent 4's /api/status should be the real source.
 - Pre-existing: app.py `stream_audio` re-imports `redirect` locally (ruff F811). It's harmless and I left it.

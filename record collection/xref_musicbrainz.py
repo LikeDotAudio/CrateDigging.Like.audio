@@ -19,8 +19,7 @@ import requests
 
 # machine-wide MusicBrainz limiter shared with the library crawler (lives one folder up)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import mb_rate_limit
-
+from ingest.musicbrainz import mb_rate_limit
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, ".mb_release_cache.db")
 API = "https://musicbrainz.org/ws/2/release/"

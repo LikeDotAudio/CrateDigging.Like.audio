@@ -6,6 +6,18 @@
 
 ---
 
+## How the code is organised — five groups
+
+| # | Folder | What lives there |
+|---|---|---|
+| 1 | `ingest/` | Everything that brings data in: `charts/` (chart agents, World Charts, YouTube Music), `radio/` (CBC shows, Indie88 and the live stations), `awards/`, `musicbrainz/`, `records/` (the shelves), `youtube/`, Discogs, lyrics, Audible, disk scans · `ingest/scripts/` |
+| 2 | `process/` | Cleaning, matching and organising: Library Sync, the sort engine and worker, `sidecars/`, `artwork/`, the Download Cart, genre crates, `song_keys.py` (one set of matching rules), shared helpers in `core/` · `process/scripts/` |
+| 3 | `storage/` | The databases: PostgreSQL (`db_pg.py`, `db_schema.py`) and the hosted MariaDB of library.like.audio (`hosted_db.py`). The data files themselves stay in `data/` (not in git). |
+| 4 | `visualize/` | What shows it: library views, the player and song card, the Venns, Radio Venn / Weaver, the data model, the record store · `templates/`, `static/`, `tests/` · `visualize/scripts/start_web_app.sh` |
+| 5 | `export_sync/` | What goes out: `publish/` (library.like.audio, its database and the host's cron), YouTube crate pushing, Liked Music, ⟳ Sync all, the publish scheduler |
+
+`app.py` (the web app) and `config.py` (paths) stay at the top. Start the app with `visualize/scripts/start_web_app.sh`.
+
 ## 🌟 Core Features
 
 * **Unified 67,000+ Track Library**: Instant search, A-Z letter jumping, and deep drill-downs across **Google Drive Cloud Backups**, **Local Hard Drives**, **Online YouTube Music Playlists**, and **Physical Vinyl Crates**.
@@ -69,7 +81,7 @@ CrateDigging.Like.audio/
 ├── app.py                      # Primary Web Application & unified API server
 ├── config.py                   # Centralized path registry & package loader
 ├── pyproject.toml              # Project specification and metadata
-├── templates/
+├── visualize/templates/
 │   └── index.html              # Modern single-page interactive UI dashboard
 ├── scans/                      # Crate-digging scans & physical shelf photos vault
 │

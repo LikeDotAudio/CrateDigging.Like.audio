@@ -44,12 +44,12 @@ data/archives/
 all_songs_master_library.csv*
 data/cache/
 data/reports/
-publish/out/
-publish/work/
-publish/db/
-publish/cache/
-publish/host_cron/lib/
-publish/**/__pycache__/
+export_sync/publish/out/
+export_sync/publish/work/
+export_sync/publish/db/
+export_sync/publish/cache/
+export_sync/publish/host_cron/lib/
+export_sync/publish/**/__pycache__/
 
 # Library data at the root (personal: stays on this computer, out of git)
 /all_songs_master_library.csv

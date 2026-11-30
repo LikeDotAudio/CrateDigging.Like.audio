@@ -14,10 +14,10 @@
 | Locking folders | `.htaccess` is honoured (tested: a locked folder answers 403) |
 | PHP | 8.4; **`pgsql` / `pdo_pgsql` are not switched on yet**; upload limit 32 MB, run limit 30 s |
 | PostgreSQL | available in cPanel, **reachable only from the host** (port 5432 is closed to the outside); no SSH |
-| Deploy | ✅ `publish/deploy.py` builds (`publish/build_snapshot.py`) and uploads `publish/out/` over FTPS, changed files only, and refuses secrets and **any audio**. Login in `~/.config/cratedigging/publish.env` (mode 600), template in `publish/publish.env.example`. |
-| **Database (published)** | ✅ **https://library.like.audio/data/library.db** (⬇ Database in the menu): SQLite, 37 MB. Tables: `songs` (93,566, with `local_path`, `drive_id` and `drive_url` for 45,160), `albums`, `artists`, `shelves`, `records` (952), `charts` (141), `chart_entries` (13,242), `awards` (3,321), and `songs_fts` (full-text search). Built by `publish/build_db.py` on every deploy. |
-| **Database (hosted)** | ✅ **MariaDB 10.11** on the host (cPanel's MySQL): database `tandapho_MusicLibrary`, user `tandapho_LibraryMusic` with ALL PRIVILEGES; the login is in `publish.env`. Loaded 29 Nov 2026 with the same tables as `library.db`: songs 93,818 (45,160 with `drive_url`), albums 29,042, artists 17,412, shelves 16, records 952, charts 141, chart_entries 13,242, awards 3,321, plus a FULLTEXT index on songs. Built by `publish/build_db.py` (`publish/db/library-my-*.sql.gz`, 8 chunks of about 0.5 MB, each loads within the host's 30 s limit). Loaded by the one-time importer (`publish/importer/run.php`, in a locked `/_import/`, which deletes itself). The host's PHP has `pdo_mysql`. |
-| **Database (PostgreSQL, ready)** | ✅ the same tables as PostgreSQL SQL, `publish/db/library-pg-001…002.sql.gz` (4.8 MB). Tested by loading it into a temporary local schema: every row count matched, then the schema was removed. The importer `publish/importer/run.php` plus `.htaccess` is ready for the hosted database. **Waiting on your cPanel steps 1–3 (§8).** After that, one run of the importer loads it. |
+| Deploy | ✅ `export_sync/publish/deploy.py` builds (`export_sync/publish/build_snapshot.py`) and uploads `export_sync/publish/out/` over FTPS, changed files only, and refuses secrets and **any audio**. Login in `~/.config/cratedigging/publish.env` (mode 600), template in `export_sync/publish/publish.env.example`. |
+| **Database (published)** | ✅ **https://library.like.audio/data/library.db** (⬇ Database in the menu): SQLite, 37 MB. Tables: `songs` (93,566, with `local_path`, `drive_id` and `drive_url` for 45,160), `albums`, `artists`, `shelves`, `records` (952), `charts` (141), `chart_entries` (13,242), `awards` (3,321), and `songs_fts` (full-text search). Built by `export_sync/publish/build_db.py` on every deploy. |
+| **Database (hosted)** | ✅ **MariaDB 10.11** on the host (cPanel's MySQL): database `tandapho_MusicLibrary`, user `tandapho_LibraryMusic` with ALL PRIVILEGES; the login is in `publish.env`. Loaded 29 Nov 2026 with the same tables as `library.db`: songs 93,818 (45,160 with `drive_url`), albums 29,042, artists 17,412, shelves 16, records 952, charts 141, chart_entries 13,242, awards 3,321, plus a FULLTEXT index on songs. Built by `export_sync/publish/build_db.py` (`export_sync/publish/db/library-my-*.sql.gz`, 8 chunks of about 0.5 MB, each loads within the host's 30 s limit). Loaded by the one-time importer (`export_sync/publish/importer/run.php`, in a locked `/_import/`, which deletes itself). The host's PHP has `pdo_mysql`. |
+| **Database (PostgreSQL, ready)** | ✅ the same tables as PostgreSQL SQL, `export_sync/publish/db/library-pg-001…002.sql.gz` (4.8 MB). Tested by loading it into a temporary local schema: every row count matched, then the schema was removed. The importer `export_sync/publish/importer/run.php` plus `.htaccess` is ready for the hosted database. **Waiting on your cPanel steps 1–3 (§8).** After that, one run of the importer loads it. |
 | **Live now** | ✅ **https://library.like.audio**: Library (93,551 songs, songs or albums), Record Shelves (952 records on 16 shelves, with a shelf photo each), World Charts (141 current charts), Charts Venn, Awards (3,321 wins, years and decades), Awards Venn. Every song has a **☁ Google Drive link** (45,160 by Drive file id), a **🏠 Open in my app** link (`localhost:33333/#/play?path=…`) and **📋 copy local path**. 📀 1,801 songs are tagged as being on vinyl. Song, artist and album cards are filled live in the visitor's browser: covers (iTunes), lyrics (LRCLIB), facts (MusicBrainz), artist photo and summary (Wikipedia). Nothing audio and no lyrics are stored on the site. Data about 15.6 MB, sent compressed as about 3.3 MB, cached by the browser. Search engines are asked not to index it. |
 | Security | The FTP password was typed into this chat. **Change it in cPanel → FTP Accounts once everything works**, then update `publish.env`. |
 
@@ -119,7 +119,7 @@ Expected size: **`crate.db` about 120–180 MB plus covers about 80 MB.**
 
 ## 4. The published site
 
-The read-only version reuses the current front end. The same `static/js` modules, Jinja templates rendered once to plain HTML, and the same CSS mean it looks the same.
+The read-only version reuses the current front end. The same `visualize/static/js` modules, Jinja templates rendered once to plain HTML, and the same CSS mean it looks the same.
 
 | Tab | Published? | Notes |
 |---|---|---|
@@ -131,7 +131,7 @@ The read-only version reuses the current front end. The same `static/js` modules
 | Radio Playlogs | ✅ summarised | |
 | Download Cart, Library Sync, crawlers, Sync all, Thumbs Up writing, cue editing | ❌ | these change things, so they stay home |
 
-The data layer is the only part that changes. One module, `static/js/core/data-source.js`, answers today's `/api/...` calls. At home it fetches from Flask; on the published site it reads from `crate.db` through `sql.js-httpvfs`. All the other modules stay as they are.
+The data layer is the only part that changes. One module, `visualize/static/js/core/data-source.js`, answers today's `/api/...` calls. At home it fetches from Flask; on the published site it reads from `crate.db` through `sql.js-httpvfs`. All the other modules stay as they are.
 
 ---
 
@@ -156,7 +156,7 @@ Each phase can be undone and is checked before the next one starts.
 
 **Check:** 50,724 Drive songs, at least 99% with an ID; 20 random links open the right file.
 
-### Phase 2: The exporter `publish/build_snapshot.py` (about 2–3 days)
+### Phase 2: The exporter `export_sync/publish/build_snapshot.py` (about 2–3 days)
 1. Builds `out/crate.db` (section 3) from PostgreSQL and the SQLite databases, adds the FTS5 index, `VACUUM`, page size 4096 (best for range reads).
 2. Writes covers to `out/covers/<sha1>.webp` (300 px) and skips hashes already exported.
 3. Writes small JSON files for the start screens (`out/data/recent.json`, `charts-top.json`, `awards-top.json`).
@@ -166,15 +166,15 @@ Each phase can be undone and is checked before the next one starts.
 **Check:** row counts match the live app. Searching "Neil Young" in `crate.db` gives the same results as the app.
 
 ### Phase 3: The static front end (about 3–4 days)
-1. `static/js/core/data-source.js`: one place that answers the `/api/…` calls, either live (Flask) or published (`sql.js-httpvfs` on `crate.db`).
+1. `visualize/static/js/core/data-source.js`: one place that answers the `/api/…` calls, either live (Flask) or published (`sql.js-httpvfs` on `crate.db`).
 2. Make every module go through it. They already call `/api/...` in a few places, so this is a mechanical change.
-3. `publish/render_pages.py` renders `index.html` once from the Jinja templates, with write buttons hidden (`data-live-only`).
+3. `export_sync/publish/render_pages.py` renders `index.html` once from the Jinja templates, with write buttons hidden (`data-live-only`).
 4. Links: a Drive button on every song; "Open in my app" and "Copy path" when `localhost:33333` answers.
 
 **Check:** open `out/index.html` from a local static server (`python3 -m http.server`). Every published tab works with Flask switched off.
 
 ### Phase 4: Upload (about 1 day)
-1. `publish/upload.sh` uses `lftp mirror --reverse --only-newer --parallel=4` over **SFTP/FTPS**. Changed files only, so a normal update sends `crate.db` plus a few new covers.
+1. `export_sync/publish/upload.sh` uses `lftp mirror --reverse --only-newer --parallel=4` over **SFTP/FTPS**. Changed files only, so a normal update sends `crate.db` plus a few new covers.
 2. The database is uploaded under a temporary name, then renamed, so visitors never see a half-uploaded file:
    - upload `crate-<build>.db`;
    - upload `manifest.json` pointing at it;
@@ -190,7 +190,7 @@ Each phase can be undone and is checked before the next one starts.
 **Check:** add a song at home, publish, and see it on the site within a minute.
 
 ### Phase 6 (optional): Waveforms for the published song card
-The song-card waveforms come from `functions/player/waveform.py`. Pre-compute peaks for songs you choose (thumbs-up songs, crates) and upload them as `peaks/<song>.json`, about 15 KB each. For all 80k songs that's about 1.2 GB, which isn't worth it; on demand is better.
+The song-card waveforms come from `visualize/player/waveform.py`. Pre-compute peaks for songs you choose (thumbs-up songs, crates) and upload them as `peaks/<song>.json`, about 15 KB each. For all 80k songs that's about 1.2 GB, which isn't worth it; on demand is better.
 
 **Total: about 1.5–2 weeks of work.** Home keeps running unchanged the whole time.
 
@@ -217,8 +217,8 @@ Option B costs about $10–20 a month, takes 1–2 weeks, and has to be looked a
 
 **Done (29 Nov 2026):**
 1. **Database and user (you):** in the cPanel Database Wizard you created `tandapho_MusicLibrary` and `tandapho_LibraryMusic` with ALL PRIVILEGES. It's MariaDB 10.11 (cPanel's MySQL), and the host's PHP has `pdo_mysql`, so the PostgreSQL steps aren't needed.
-2. **Building the data (me):** `publish/build_db.py` turns the published data into MySQL SQL, `publish/db/library-my-*.sql.gz`: 8 chunks of about 0.5 MB, so each one loads within the host's 30 s limit.
-3. **Loading it:** `publish/db_sync.py` uploads the chunks plus the one-time importer (`publish/importer/run.php`) into a locked `/_import/` folder, calls it over HTTPS until it's done, and the importer deletes the chunks, the token, the login copy and itself. **It runs on every publish** (`deploy.py`, and the daily or weekly auto-update in `functions/publish_scheduler.py`), so the hosted database always matches the site.
+2. **Building the data (me):** `export_sync/publish/build_db.py` turns the published data into MySQL SQL, `export_sync/publish/db/library-my-*.sql.gz`: 8 chunks of about 0.5 MB, so each one loads within the host's 30 s limit.
+3. **Loading it:** `export_sync/publish/db_sync.py` uploads the chunks plus the one-time importer (`export_sync/publish/importer/run.php`) into a locked `/_import/` folder, calls it over HTTPS until it's done, and the importer deletes the chunks, the token, the login copy and itself. **It runs on every publish** (`deploy.py`, and the daily or weekly auto-update in `export_sync/publish_scheduler.py`), so the hosted database always matches the site.
 4. **Checked:** every table matches this computer: songs 93,818 (45,160 with `drive_url`), albums 29,042, artists 17,412, shelves 16, records 952, charts 141, chart_entries 13,242, awards 3,321; FULLTEXT search works.
 
 **Open:**

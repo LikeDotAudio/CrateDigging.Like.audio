@@ -18,5 +18,5 @@ To re-merge and update all archives at any time:
 ```bash
 python3 cratedigging_toolkit.py archive
 # or:
-python3 scripts/archive_and_merge_csvs.py
+python3 process/scripts/archive_and_merge_csvs.py
 ```

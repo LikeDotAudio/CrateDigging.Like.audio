@@ -7,19 +7,15 @@ import sys
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# Functional Code Packages
-FUNCTIONS_DIR = os.path.join(PROJECT_ROOT, "functions")
-LIBRARY_DIR = os.path.join(FUNCTIONS_DIR, "library")
-CRATEDIGGING_DIR = os.path.join(FUNCTIONS_DIR, "cratedigging")
-ENRICHMENT_DIR = os.path.join(FUNCTIONS_DIR, "enrichment")
-PIPELINE_DIR = os.path.join(FUNCTIONS_DIR, "pipeline")
-ONLINE_DIR = os.path.join(FUNCTIONS_DIR, "online")
-SPOKEN_DIR = os.path.join(FUNCTIONS_DIR, "spoken")
-
-# Add all functional module directories to sys.path so imports work seamlessly
-for p in [PROJECT_ROOT, FUNCTIONS_DIR, LIBRARY_DIR, CRATEDIGGING_DIR, ENRICHMENT_DIR, PIPELINE_DIR, ONLINE_DIR, SPOKEN_DIR]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
+# The five groups (README.md): 1 ingest · 2 process · 3 storage · 4 visualize · 5 export_sync
+INGEST_DIR = os.path.join(PROJECT_ROOT, "ingest")
+PROCESS_DIR = os.path.join(PROJECT_ROOT, "process")
+STORAGE_DIR = os.path.join(PROJECT_ROOT, "storage")
+VISUALIZE_DIR = os.path.join(PROJECT_ROOT, "visualize")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "export_sync")
+# imports are always full package paths (ingest.charts.world_charts …): only the project root is on sys.path
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 # Data Directories
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
@@ -36,11 +32,11 @@ BASELINE_MANIFEST_MD = os.path.join(BASELINE_DATASET_DIR, "list_of_things_to_go_
 # Scans & Media
 SCANS_DIR = os.path.join(PROJECT_ROOT, "scans")
 RECORDS_DIR = os.path.join(PROJECT_ROOT, "record collection")
-TEMPLATES_DIR = os.path.join(PROJECT_ROOT, "templates")
+TEMPLATES_DIR = os.path.join(VISUALIZE_DIR, "templates")
 
 # Logs & Scripts
 LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
-SCRIPTS_DIR = os.path.join(PROJECT_ROOT, "scripts")
+SCRIPTS_DIR = PROJECT_ROOT                                # scripts live in each group: ingest/scripts, process/scripts, visualize/scripts
 
 # Primary Database & Table Files
 # D-03: the one live master catalogue. The root symlink all_songs_master_library.csv points at it
