@@ -40,19 +40,27 @@ SCHEMA = [
 LOC = {0: "", 1: "this computer", 2: "Google Drive", 3: "both"}
 # hosted database only (too big for the downloadable library.db): every radio play, kept current by the host cron
 RADIO = ("radio_plays", ["play_key VARCHAR(40) PRIMARY KEY", "station TEXT", "show_name TEXT", "play_date TEXT", "hour_played TEXT", "title TEXT",
-                         "artist TEXT", "album TEXT", "is_cancon INTEGER", "broadcast_epoch DOUBLE", "in_library INTEGER", "local_path TEXT", "drive_id TEXT"])
+                         "artist TEXT", "album TEXT", "is_cancon INTEGER", "broadcast_epoch DOUBLE", "in_library INTEGER", "local_path TEXT", "drive_id TEXT",
+                         "added DOUBLE"])   # added: when the host cron saved it (NULL = from home) — home pulls the new ones by it
 
 # every song heard on the radio and how many times (storage/radio_counts.py); outlives the 4-week prune of radio_plays
 # the genre of every radio song (process/song_genre.py) — the Radio Weaver's genre filters on the site
-RADIO_GENRES = ("radio_genres", ["song_key VARCHAR(255) PRIMARY KEY", "genre VARCHAR(32)"])
+RADIO_GENRES = ("radio_genres", ["song_key VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin PRIMARY KEY", "genre VARCHAR(32)"])
 
-RADIO_COUNTS = ("radio_song_counts", ["song_key VARCHAR(255) PRIMARY KEY", "artist TEXT", "title TEXT", "plays BIGINT"])
+RADIO_COUNTS = ("radio_song_counts", ["song_key VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin PRIMARY KEY", "artist TEXT", "title TEXT", "plays BIGINT"])
 
 
 def radio_count_rows():
     from storage.db_pg import query_all
-    return [(r["song_key"][:255], r["artist"], r["title"], int(r["plays"]))
-            for r in query_all("SELECT song_key, artist, title, plays FROM cratedigging.radio_song_counts", as_dict=True)]
+    # keys compare byte for byte on the site (utf8mb4_bin: "Mélissa" ≠ "Melissa"); keys cut at 255 characters merge
+    out = {}
+    for r in query_all("SELECT song_key, artist, title, plays FROM cratedigging.radio_song_counts", as_dict=True):
+        k = r["song_key"][:255]
+        if k in out:
+            out[k][3] += int(r["plays"])
+        else:
+            out[k] = [k, r["artist"], r["title"], int(r["plays"])]
+    return [tuple(v) for v in out.values()]
 
 
 def playlist_rows(songs):
@@ -297,7 +305,7 @@ def radio_rows(songs):
             hit = lib.get(((title or "").lower(), (artist or "").lower()))
             out.append((k, st or "CBC", show, str(day) if day else None, hour, title, artist, album or None,
                         None if cancon is None else int(bool(cancon)), float(epoch) if epoch else None,
-                        1 if hit else 0, (hit or (None, None))[0] or None, (hit or (None, None))[1] or None))
+                        1 if hit else 0, (hit or (None, None))[0] or None, (hit or (None, None))[1] or None, None))
     return out
 
 
@@ -482,7 +490,7 @@ def build_mysql(data, chunk_bytes=4_000_000, schema=None):
     emit("ALTER TABLE songs__new ADD INDEX songs_artist (artist(100)), ADD INDEX songs_album (album(100)), ADD FULLTEXT songs_ft (title, artist, album);\n"
          "ALTER TABLE chart_entries__new ADD INDEX entries_chart (chart_id(64), `rank`);\nALTER TABLE awards__new ADD INDEX awards_award (award(64), year);\n"
          "ALTER TABLE records__new ADD INDEX records_shelf (shelf(32));\n"
-         + ("ALTER TABLE radio_plays__new ADD INDEX radio_show_day (show_name(64), play_date(10)), ADD INDEX radio_day (play_date(10));\n"
+         + ("ALTER TABLE radio_plays__new ADD INDEX radio_show_day (show_name(64), play_date(10)), ADD INDEX radio_day (play_date(10)), ADD INDEX radio_added (added);\n"
             if "radio_plays" in data else ""))
     # the swap: one atomic RENAME (a table that does not exist yet gets an empty stand-in first)
     emit("".join(f"CREATE TABLE IF NOT EXISTS `{n}` LIKE `{n}__new`;\nDROP TABLE IF EXISTS `{n}__old`;\n" for n, _ in schema)

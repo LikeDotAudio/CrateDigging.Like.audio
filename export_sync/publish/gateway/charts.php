@@ -46,10 +46,12 @@ try {
         echo json_encode(['tracks' => $st->fetchAll(PDO::FETCH_NUM)]);
     } elseif ($a === 'radio_since') {                     // token only: the plays the host cron added after a point (home pulls them)
         $t = (float)($_GET['t'] ?? 0); $k = (string)($_GET['k'] ?? '');
-        $st = $pdo->prepare('SELECT play_key, station, show_name, play_date, hour_played, title, artist, album, is_cancon, broadcast_epoch, added
-                             FROM radio_plays WHERE added > ? OR (added = ? AND play_key > ?) ORDER BY added, play_key LIMIT 4000');
-        $st->execute([$t, $t, $k]);
-        echo json_encode(['plays' => $st->fetchAll(PDO::FETCH_NUM)]);
+        try {                                             // no `added` column yet (fresh reload): nothing new to hand over
+            $st = $pdo->prepare('SELECT play_key, station, show_name, play_date, hour_played, title, artist, album, is_cancon, broadcast_epoch, added
+                                 FROM radio_plays WHERE added > ? OR (added = ? AND play_key > ?) ORDER BY added, play_key LIMIT 4000');
+            $st->execute([$t, $t, $k]);
+            echo json_encode(['plays' => $st->fetchAll(PDO::FETCH_NUM)]);
+        } catch (PDOException $e) { echo json_encode(['plays' => []]); }
     } elseif ($a === 'mb_put') {                          // token only: MusicBrainz song + artist entries from home's crawler
         $pdo->exec("CREATE TABLE IF NOT EXISTS mb_songs (song_key VARCHAR(191) PRIMARY KEY, raw_artist TEXT, raw_title TEXT, raw_album TEXT,
                     artist TEXT, title TEXT, album TEXT, first_release VARCHAR(16), release_date VARCHAR(16), recording_mbid CHAR(36),
