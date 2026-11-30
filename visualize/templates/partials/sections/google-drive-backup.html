@@ -8,7 +8,7 @@
                 <div id="lsRoots" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 0.2rem;"></div>
             </div>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;">
-                <button class="btn btn-primary btn-sm" style="background:#f4902c;border-color:#c2410c;color:#000;font-weight:800;" onclick="lsAll()" title="① sort local to the end, ② sort Drive to the end, ③ push everything Drive is missing (runs alongside and follows the sort)">▶ Back up everything (1 → 2 → 3)</button>
+                <button id="lsAllBtn" class="btn btn-primary btn-sm" style="background:#f4902c;border-color:#c2410c;color:#000;font-weight:800;" onclick="lsAll()" title="① sort local to the end, ② sort Drive to the end, ③ push everything Drive is missing (runs alongside and follows the sort)">▶ Back up everything (1 → 2 → 3)</button>
                 <button class="btn btn-secondary btn-sm" onclick="lsStop(); cmStop();">⏹ Stop</button>
                 <button class="btn btn-secondary btn-sm" onclick="lsPlan()" title="Re-read both sides and rebuild the sort plan (finished songs are kept)">↻ Re-plan</button>
                 <a class="btn btn-secondary btn-sm" href="/api/sync/report" title="Every song, its target folder and its actions (CSV)">⬇ Plan report</a>

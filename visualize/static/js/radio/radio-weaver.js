@@ -129,7 +129,8 @@
         if (!tl && window.LogTimeline) {
             const u = window.ViewUrl && ViewUrl.tab() === TAB(), t = new Date();
             const asDate = v => new Date(v.length > 10 ? v : v + 'T00:00');
-            const t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+            let t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+            if (t - t0 < 3 * 3600e3) t0 = new Date(t - 12 * 3600e3);    // just after midnight "today" is minutes long: show the last 12 hours
             tl = LogTimeline.mount($('rwTimeline'), {                // a month back at most; today by the hour (Now · Noon · This morning)
                 min: new Date(t - 30 * 864e5), unit: 'hour',
                 from: u && ViewUrl.get('from') ? asDate(ViewUrl.get('from')) : t0,

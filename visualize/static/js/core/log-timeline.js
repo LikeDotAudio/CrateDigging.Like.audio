@@ -103,8 +103,12 @@
             function drag(which, ev) {
                 ev.preventDefault();
                 const r = track.getBoundingClientRect(), x0 = ev.clientX, f0 = xOf(from), t0 = xOf(to);
+                // handles on top of each other (a window of a few minutes): the first move decides — left pulls the start,
+                // right pulls the end — so they can always be pulled apart
+                let stuck = which !== 'band' && Math.abs(t0 - f0) * r.width < 14;
                 const move = e => {
                     const x = (e.clientX - r.left) / r.width;
+                    if (stuck) { if (Math.abs(e.clientX - x0) < 2) return; which = e.clientX < x0 ? 'from' : 'to'; stuck = false; }
                     if (which === 'from') from = snap(dOf(Math.min(x, xOf(to))));
                     else if (which === 'to') to = snap(dOf(Math.max(x, xOf(from))));
                     else {                                          // the band: keep its width on the screen

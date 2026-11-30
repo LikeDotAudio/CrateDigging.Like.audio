@@ -57,6 +57,8 @@ async function loadLibrarySync() {
     log.textContent = (d.log || []).join('\n') || 'No activity yet.';
     if (atBottom) log.scrollTop = log.scrollHeight;
     const active = r.running || w.running || w.scanning || w.indexing;
+    const working = active || (d.worker && d.worker.running) || (d.plan && d.plan.running);   // something is sorting / uploading / planning:
+    const allBtn = document.getElementById('lsAllBtn'); if (allBtn) allBtn.style.display = working ? 'none' : '';   // no "Back up everything" then
     if (!lsTimer || active !== loadLibrarySync.wasActive) lsLoadRows();
     loadLibrarySync.wasActive = active;
     clearTimeout(lsTimer);

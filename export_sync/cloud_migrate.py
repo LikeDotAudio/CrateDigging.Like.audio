@@ -31,7 +31,7 @@ INDEX_MAX_AGE = 24 * 3600
 DRIVE_LIB = f"{ls.DRIVE_REMOTE.rstrip('/')}/{ls.DRIVE_TARGET}"     # Drive's LIBRARY folder = the local LIBRARY folder
 drel = lambda rel: f"{ls.DRIVE_TARGET}/{rel}"                       # the library_sync Drive helpers take paths under DRIVE_REMOTE
 
-state = {"scanning": False, "indexing": False, "running": False, "stop": False, "round": 0, "current": "",
+state = {"scanning": False, "indexing": False, "running": False, "stop": False, "round": 0, "current": "", "speed": "", "proc": None,
          "pushed": 0, "pushed_bytes": 0, "errors": 0, "last_scan": None, "last_index": None, "log": []}
 _lock = threading.Lock()
 
@@ -196,17 +196,61 @@ def _push_one(rel, size):
 
 
 def push_round(limit=None):
+    """Upload the to_push files with ONE rclone copy (its own connection to Drive, 6 files at a time, so it doesn't queue
+    behind the Drive sort). --ignore-existing: a file already at that path on Drive is never overwritten. rclone checks
+    each upload (size + checksum); every file it reports copied is marked 'same' and added to the Drive index."""
+    import re
+    import tempfile
     with db() as c:
         todo = [(r["rel"], r["size"]) for r in c.execute(
             "SELECT rel, size FROM files WHERE state IN ('to_push', 'error') ORDER BY state DESC, rel LIMIT ?", (limit or -1,))]
     if not todo:
         return 0
-    _log(f"pushing {len(todo):,} files ({_gb(sum(s for _, s in todo))}) to Drive, 4 at a time…")
-    # tracks before their sidecars, so a song's folder exists with its audio first
-    todo.sort(key=lambda x: (not _is_audio(x[0]), x[0]))
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(lambda t: _push_one(*t), todo))
-    return len(todo)
+    todo.sort(key=lambda x: (not _is_audio(x[0]), x[0]))        # tracks before their sidecars
+    size = dict(todo)
+    _log(f"pushing {len(todo):,} files ({_gb(sum(size.values()))}) to Drive — one rclone copy, 6 at a time…")
+    lst = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+    lst.write("\n".join(r for r, _ in todo) + "\n"); lst.close()
+    cmd = ["rclone", "copy", ls.LOCAL_ROOT, DRIVE_LIB, "--files-from-raw", lst.name, "--ignore-existing", "--no-traverse",
+           "--transfers", "6", "--checkers", "8", "--drive-chunk-size", "64M", "-v", "--stats", "30s", "--stats-one-line"] + ls.RCLONE_FLAGS
+    done_re = re.compile(r"INFO\s*:\s*(.+?): (?:Copied \(new\)|Copied \(replaced|Multi-thread Copied)")
+    skip_re = re.compile(r"(?:DEBUG|INFO)\s*:\s*(.+?): (?:Destination exists, skipping|Unchanged skipping)")
+    err_re = re.compile(r"ERROR\s*:\s*(.+?): (.+)")
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    state["proc"] = p
+    n = 0
+    try:
+        for line in p.stdout:
+            if state["stop"]:
+                p.terminate(); break
+            m = done_re.search(line) or skip_re.search(line)
+            if m and m.group(1) in size:
+                rel = m.group(1); n += 1
+                with db() as c:
+                    c.execute("INSERT OR REPLACE INTO drive_index VALUES (?,?,?)", (rel, size[rel], _base(rel)))
+                    c.execute("UPDATE files SET state = 'same', drive_size = ?, error = NULL, pushed_at = ?, updated_at = ? WHERE rel = ?",
+                              (size[rel], time.time(), time.time(), rel))
+                with _lock:
+                    state["pushed"] += 1; state["pushed_bytes"] += size[rel]
+                state["current"] = rel
+                continue
+            m = err_re.search(line)
+            if m and m.group(1) in size:
+                with _lock:
+                    state["errors"] += 1
+                with db() as c:
+                    c.execute("UPDATE files SET state = 'error', error = ?, updated_at = ? WHERE rel = ?", (m.group(2)[:300], time.time(), m.group(1)))
+                _log(f"✗ {m.group(1)}: {m.group(2)[:160]}")
+            elif "Transferred:" in line:
+                state["speed"] = line.strip()[-160:]
+        p.wait(timeout=60)
+    finally:
+        state["proc"] = None
+        try:
+            os.remove(lst.name)
+        except OSError:
+            pass
+    return n
 
 
 def worker(wait=300):
@@ -249,7 +293,7 @@ def summary():
                 "bytes": sum(by.get(k, {}).get("bytes", 0) for k in ("same", "drive_other"))}
     return {"states": by, "local": total, "on_drive": on_drive, "drive_index": {"files": drive_n[0], "bytes": drive_n[1]},
             "index_age": _index_age(), "history": hist,
-            "worker": {k: v for k, v in state.items() if k != "log"}, "log": state["log"][-40:]}
+            "worker": {k: v for k, v in state.items() if k not in ("log", "proc")}, "log": state["log"][-40:]}
 
 
 def rows(st="", q="", limit=300):
