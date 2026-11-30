@@ -262,8 +262,8 @@ def _daily_scheduler_loop():
                 logger.warning(f"radio prune check: {e}")
         except Exception as e:
             logger.error(f"Error in daily scheduler: {e}")
-        # Sleep 4 hours between checks
-        time.sleep(14400)
+        # every hour, so a station's missing songs are picked up within the hour
+        time.sleep(3600)
 
 
 def start_daily_agent_if_needed():

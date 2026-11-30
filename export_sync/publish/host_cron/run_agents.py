@@ -7,7 +7,8 @@ Twice a day it fetches every chart (Apple Music per country, Deezer, Billboard H
 then the site agents and the 🌐 World Composite); once a week it also refreshes the awards from Wikidata.
 cPanel → Cron Jobs (two lines):
   0 0,12 * * *  /opt/alt/python311/bin/python3 <site folder>/_cron/run_agents.py              ← midnight and noon
-  */5 * * * *   /opt/alt/python311/bin/python3 <site folder>/_cron/run_agents.py --on-request ← "run now" requests
+  */5 * * * *   /opt/alt/python311/bin/python3 <site folder>/_cron/run_agents.py --on-request ← "run now" requests,
+                                                                                    the hourly radio pass, weekly awards
 "Run now": the gateway (/_api/charts.php?action=refresh, token) drops _cron/request.flag; the 5-minute check runs the
 agents only when that flag is there (and removes it), otherwise it exits at once.
 It writes _cron/last_run.txt (what every agent did). db.ini (DB_NAME / DB_USER / DB_PASS) sits beside it; the folder is
@@ -110,12 +111,39 @@ def awards_lane():
             fh.write("\n".join(lines) + "\n")
 
 
+def radio_lane():
+    """Every hour: the radio playlists only (the charts stay at midnight / noon), so gaps in the play log fill in within
+    the hour. Its own lock; it stays out of the way of a full run (which reads the radio too)."""
+    lock, stamp = os.path.join(HERE, "radio.lock"), os.path.join(HERE, "radio_ok.txt")
+    if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 55 * 60:
+        return
+    if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 1800:
+        return
+    run = os.path.join(HERE, "running.lock")
+    if os.path.exists(run) and time.time() - os.path.getmtime(run) < 1800:
+        return
+    open(lock, "w").write(str(os.getpid()))
+    lines = [time.strftime("%Y-%m-%d %H:%M:%S") + " host radio (hourly)"]
+    try:
+        conn = connect()
+        run_radio(lines, conn, days=2 if time.localtime().tm_hour < 2 else 1)   # just after midnight: yesterday's last hours too
+        conn.close()
+        open(stamp, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+    except Exception:
+        lines.append(traceback.format_exc()[-600:])
+    finally:
+        os.remove(lock)
+        with open(os.path.join(HERE, "last_radio.txt"), "w") as fh:
+            fh.write("\n".join(lines) + "\n")
+
+
 def main():
     flag = os.path.join(HERE, "request.flag")
     if "--on-request" in sys.argv:
         if not os.path.exists(flag):
             if os.path.exists(os.path.join(HERE, "pause.flag")) and time.time() - os.path.getmtime(os.path.join(HERE, "pause.flag")) < 1800:
                 return
+            radio_lane()                             # hourly: the radio playlists (its own lock)
             awards_lane()                            # weekly, when due (its own lock)
             return                                   # nothing asked for: exit
     if os.path.exists(flag):
@@ -130,6 +158,11 @@ def main():
     if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 1800:
         return                                       # a run is already going
     open(lock, "w").write(str(os.getpid()))
+    rl = os.path.join(HERE, "radio.lock")                     # an hourly radio pass still going: let it finish first
+    for _ in range(60):
+        if not (os.path.exists(rl) and time.time() - os.path.getmtime(rl) < 1800):
+            break
+        time.sleep(10)
     with open(LOG, "w") as fh:
         fh.write(time.strftime("%Y-%m-%d %H:%M:%S") + " started …\n")
     try:
