@@ -153,7 +153,7 @@ if ($path === '/api/radio/overlap') {
     $counts = [];
     foreach ($rows as $r) $counts[$r['show_name']] = ($counts[$r['show_name']] ?? 0) + (int)$r['n'];
     arsort($counts);
-    $groups = []; foreach ($counts as $k => $n) $groups[] = ['key' => $k, 'label' => $k, 'plays' => $n];
+    $groups = []; foreach ($counts as $k => $n) $groups[] = ['key' => $k, 'label' => $k, 'plays' => $n, 'kind' => in_array($k, $LIVE, true) ? 'station' : 'show', 'country' => radio_country($k), 'call' => radio_call($k)];
     $want = array_values(array_filter(explode(',', (string)($_GET['sets'] ?? '')), fn($x) => isset($counts[$x])));
     $chosen = $want ?: array_slice(array_keys($counts), 0, 6);
     $songs = [];

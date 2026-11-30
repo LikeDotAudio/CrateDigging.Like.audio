@@ -35,10 +35,15 @@
     function renderSets() {
         const groups = data.groups;
         const chip = g => { const i = chosen.indexOf(g.key);
-            return `<button class="wcv-set ${i >= 0 ? 'on' : ''}" data-k="${esc(g.key)}" style="${i >= 0 ? `border-color:${COL[i % COL.length]};color:${COL[i % COL.length]}` : ''}">${i >= 0 ? '●' : '○'} ${esc(g.label)} <small>${g.plays.toLocaleString()}</small></button>`; };
+            return `<button class="wcv-set ${i >= 0 ? 'on' : ''}" data-k="${esc(g.key)}" style="${i >= 0 ? `border-color:${COL[i % COL.length]};color:${COL[i % COL.length]}` : ''}">${i >= 0 ? '●' : '○'} ${esc(g.label)}${g.call ? ` <span class="rw-call">${esc(g.call)}</span>` : ''} <small>${g.plays.toLocaleString()}</small></button>`; };
         const top = groups.filter((g, i) => i < 8 || chosen.includes(g.key)), rest = groups.filter(g => !top.includes(g));
-        $('rvSets').innerHTML = `<span class="wcv-sets-title">Stations on the ring (pick 2–14)</span>${top.map(chip).join('')}`
+        const pick = c => groups.filter(g => g.kind === 'station' && (g.country || 'CA') === c).map(g => g.key).slice(0, 14);
+        $('rvSets').innerHTML = `<span class="wcv-sets-title">Stations on the ring (pick 2–14)</span>
+            <div class="rv-pickall"><button class="btn btn-secondary btn-sm" data-c="CA">🇨🇦 All Canadian</button><button class="btn btn-secondary btn-sm" data-c="US">🇺🇸 All USA</button></div>${top.map(chip).join('')}`
             + (rest.length ? `<details class="awv-more"><summary>+${rest.length} more</summary>${rest.map(chip).join('')}</details>` : '');
+        $('rvSets').querySelectorAll('.rv-pickall button').forEach(b => b.onclick = () => {   // every live station of one country
+            const ks = pick(b.dataset.c); if (ks.length >= 2) { chosen = ks; rvLoad(); }
+        });
         $('rvSets').querySelectorAll('.wcv-set').forEach(b => b.onclick = () => {
             const k = b.dataset.k, i = chosen.indexOf(k);
             if (i >= 0) { if (chosen.length > 2) chosen.splice(i, 1); } else { if (chosen.length >= 14) chosen.shift(); chosen.push(k); }

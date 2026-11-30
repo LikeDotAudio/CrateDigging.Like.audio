@@ -125,7 +125,8 @@ def api_overlap():
     counts = {}
     for r in rows:
         counts[r["show_name"]] = counts.get(r["show_name"], 0) + r["n"]
-    groups = sorted(({"key": k, "label": k, "plays": n} for k, n in counts.items()), key=lambda g: -g["plays"])
+    groups = sorted(({"key": k, "label": k, "plays": n, "kind": "station" if k in _live() else "show", "country": _country(k), "call": _call(k)}
+                     for k, n in counts.items()), key=lambda g: -g["plays"])
     want = [x for x in (request.args.get("sets") or "").split(",") if x in counts]
     chosen = want or [g["key"] for g in groups[:6]]
     songs = {}
