@@ -50,6 +50,44 @@ try {
                              FROM radio_plays WHERE added > ? OR (added = ? AND play_key > ?) ORDER BY added, play_key LIMIT 4000');
         $st->execute([$t, $t, $k]);
         echo json_encode(['plays' => $st->fetchAll(PDO::FETCH_NUM)]);
+    } elseif ($a === 'mb_put') {                          // token only: MusicBrainz song + artist entries from home's crawler
+        $pdo->exec("CREATE TABLE IF NOT EXISTS mb_songs (song_key VARCHAR(191) PRIMARY KEY, raw_artist TEXT, raw_title TEXT, raw_album TEXT,
+                    artist TEXT, title TEXT, album TEXT, first_release VARCHAR(16), release_date VARCHAR(16), recording_mbid CHAR(36),
+                    release_mbid CHAR(36), artist_mbid CHAR(36), genres TEXT, found TINYINT NOT NULL DEFAULT 0, analyzed_at VARCHAR(32),
+                    KEY mbs_artist (artist_mbid), KEY mbs_rec (recording_mbid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS mb_artists (artist_key VARCHAR(191) PRIMARY KEY, raw_name TEXT, name TEXT, sort_name TEXT,
+                    mbid CHAR(36), country VARCHAR(8), area TEXT, type VARCHAR(32), gender VARCHAR(16), begin_date VARCHAR(16),
+                    end_date VARCHAR(16), ended TINYINT, disambiguation TEXT, genres TEXT, found TINYINT NOT NULL DEFAULT 0,
+                    looked_at VARCHAR(32), KEY mba_mbid (mbid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+        $sc = ['song_key', 'raw_artist', 'raw_title', 'raw_album', 'artist', 'title', 'album', 'first_release', 'release_date', 'recording_mbid',
+               'release_mbid', 'artist_mbid', 'genres', 'found', 'analyzed_at'];
+        $ac = ['artist_key', 'raw_name', 'name', 'sort_name', 'mbid', 'country', 'area', 'type', 'gender', 'begin_date', 'end_date', 'ended',
+               'disambiguation', 'genres', 'found', 'looked_at'];
+        $put = function (string $table, array $cols, array $rows) use ($pdo): int {
+            if (!$rows) return 0;
+            $upd = implode(', ', array_map(fn($c) => "`$c` = VALUES(`$c`)", array_slice($cols, 1)));
+            $st = $pdo->prepare("INSERT INTO `$table` (`" . implode('`, `', $cols) . "`) VALUES (" . implode(',', array_fill(0, count($cols), '?')) . ") ON DUPLICATE KEY UPDATE $upd");
+            $n = 0;
+            foreach ($rows as $r) {
+                $v = []; foreach ($cols as $c) { $x = $r[$c] ?? null; $v[] = is_array($x) ? json_encode($x, JSON_UNESCAPED_UNICODE) : $x; }
+                if ((string)$v[0] === '') continue;
+                $st->execute($v); $n++;
+            }
+            return $n;
+        };
+        $pdo->beginTransaction();
+        $ns = $put('mb_songs', $sc, $in['songs'] ?? []);
+        $na = $put('mb_artists', $ac, $in['artists'] ?? []);
+        $pdo->commit();
+        echo json_encode(['songs' => $ns, 'artists' => $na]);
+    } elseif ($a === 'mb_keys') {                         // token only: which songs / artists the site already has (paged by key)
+        $t = ($_GET['kind'] ?? '') === 'artists' ? ['mb_artists', 'artist_key'] : ['mb_songs', 'song_key'];
+        try {
+            $st = $pdo->prepare("SELECT `{$t[1]}` FROM `{$t[0]}` WHERE `{$t[1]}` > ? ORDER BY `{$t[1]}` LIMIT 20000");
+            $st->execute([(string)($_GET['after'] ?? '')]);
+            echo json_encode(['keys' => $st->fetchAll(PDO::FETCH_COLUMN)]);
+        } catch (PDOException $e) { echo json_encode(['keys' => []]); }
     } elseif ($a === 'listen') {                          // ▶ plays / ⏭ skips from home, as they happen (token only)
         $pdo->exec("CREATE TABLE IF NOT EXISTS listen_events (home_id VARCHAR(40) PRIMARY KEY, kind VARCHAR(8) NOT NULL, artist TEXT, title TEXT,
                     at VARCHAR(40), position DOUBLE NULL, duration DOUBLE NULL, KEY le_kind (kind)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");

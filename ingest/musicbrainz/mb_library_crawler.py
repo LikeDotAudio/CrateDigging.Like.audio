@@ -292,7 +292,16 @@ def run_crawler():
     def worker_lookup(artist, title, album):
         if not hasattr(local, "enricher"):      # one enricher (own session + own pace) per worker
             local.enricher = MusicBrainzEnricher(db_path=DB_PATH, min_interval=WORKER_INTERVAL)
+        if title is None:                       # an artist entry (interleaved with the songs)
+            return remote_mb.lookup_artist(local.enricher, artist)
         return local.enricher.lookup_recording(artist, title, album)
+
+    from storage import remote_mb               # every song + artist entry goes to the site's database as it is found
+    try:
+        artists_done = remote_mb.remote_keys("artists")
+    except Exception as e:
+        print(f"[remote] artist keys unavailable ({e}); artists start from scratch", flush=True)
+        artists_done = set()
 
     print("=" * 60)
     print("MUSICBRAINZ FULL LIBRARY CRAWLER")
@@ -367,11 +376,31 @@ def run_crawler():
             except Exception as e:
                 print(f"[catalog] reload failed: {e}", flush=True)
 
+    def artist_items():
+        """Every library artist without an entry on the site, music artists first (one per song, interleaved)."""
+        seen = set(artists_done)
+        while True:
+            for name in list(dict.fromkeys(df["Artist"].astype(str).str.strip())):
+                k = remote_mb.norm(name)[:190]
+                if not k or k in seen or k in ("unknown", "unknown artist", "various artists"):
+                    continue
+                seen.add(k)
+                yield name
+            yield None                                  # all done for now (the catalog reload brings new ones)
+
     def pending_items():
-        """Songs asked for from a song card first (mb_priority), then the catalog in order."""
+        """Songs asked for from a song card first (mb_priority), then the catalog in order, with one artist between songs."""
         init_priority_table()
         cat = catalog_items()
+        arts = artist_items()
+        turn = 0
         while True:
+            turn += 1
+            if turn % 2 == 0:
+                a = next(arts)
+                if a is not None:
+                    yield a, None, ""
+                    continue
             for a, t, al in take_priority():
                 already_analyzed.add(f"{a}::{t}")
                 already_analyzed.add(normalize_song_key(a, t))
@@ -454,7 +483,7 @@ def run_crawler():
                     except StopIteration:
                         exhausted = True
                         break
-                    current_desc = f"{artist} - {title}"
+                    current_desc = f"{artist} - {title}" if title is not None else f"artist: {artist}"
                     print(f"[{analyzed_count + len(in_flight) + 1:,}/{total_songs:,}] Querying: {current_desc[:50]}...", flush=True)
                     in_flight[pool.submit(worker_lookup, artist, title, album)] = (artist, title, album)
                 if not in_flight:
@@ -466,7 +495,15 @@ def run_crawler():
                         res, err = fut.result(), None
                     except Exception as e:
                         res, err = None, e
+                    if title is None:                      # artist entry → the site
+                        if res:
+                            remote_mb.add("artists", res)
+                        continue
                     record_result(artist, title, album, res, err)
+                    try:
+                        remote_mb.add("songs", remote_mb.song_from_cache(artist, title, album))
+                    except Exception as e:
+                        print(f"    [remote] {e}", flush=True)
                     analyzed_count += 1
 
                 now = time.time()
@@ -483,6 +520,10 @@ def run_crawler():
                     last_save_time = now
 
     finally:
+        try:
+            remote_mb.flush()                              # what is still waiting goes to the site
+        except Exception:
+            pass
         mine = False
         try:
             with open(PID_FILE) as fh:
