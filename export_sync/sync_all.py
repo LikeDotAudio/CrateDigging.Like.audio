@@ -5,7 +5,7 @@ Sync all — one button that runs every update job, in order, through the app's 
   2. Charts: Apple, Deezer, Billboard, CBC Top 20 (this week only)
   3. YouTube: refresh the account playlist list
   4. Genre playlists, then Show / Chart / Records crates (local)
-  5. Submit every crate to YouTube (100 songs each, gentle pace; full ones are skipped by the online count)
+  5. Submit every crate to YouTube (the whole crate each, gentle pace; full ones are skipped by the online count)
   6. Chart playlists → public
   7. Background workers on: MusicBrainz crawler, cover art, record augmenter
   8. Artwork browser: index local covers, save every online cover once (charts, radio, iTunes)

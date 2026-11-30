@@ -569,7 +569,7 @@ def _local_vid(artist, title):
         return None
 
 
-def push_crate(json_file, max_tracks=100, privacy="PRIVATE"):
+def push_crate(json_file, max_tracks=5000, privacy="PRIVATE"):
     from export_sync import youtube_crate_pusher as yp
     from process import download_cart as cart
     from concurrent.futures import ThreadPoolExecutor
@@ -634,13 +634,13 @@ def push_crate(json_file, max_tracks=100, privacy="PRIVATE"):
         else:
             pending.append(t)
     with ThreadPoolExecutor(max_workers=SEARCH_THREADS) as pool:
-        while pending and len(vids) + len(already) < target:
+        while pending and len(vids) + len(already) < target and len(vids) < PUSH_BATCH:
             n = SEARCH_THREADS * 2                           # small batches: progress shows as it goes
             batch, pending = pending[:n], pending[n:]
             for t, vid in zip(batch, pool.map(resolve, batch)):
                 if vid and vid in already:
                     found[skey(t)] = (t, vid)
-                if vid and vid not in already and vid not in vids and len(vids) + len(already) < target:
+                if vid and vid not in already and vid not in vids and len(vids) + len(already) < target and len(vids) < PUSH_BATCH:
                     vids.append(vid)
                     found[skey(t)] = (t, vid)
             _status["found"] = len(vids) + len(already)
@@ -728,7 +728,7 @@ def resume_queue():
         return
     if q.get("queue"):
         _log(f"resuming {len(q['queue'])} queued playlists after restart")
-        start_push(q["queue"], q.get("max_tracks", 100), q.get("privacy", "PRIVATE"))
+        start_push(q["queue"], q.get("max_tracks", PLAYLIST_SIZE), q.get("privacy", "PRIVATE"))
 
 
 def create_playlist_only(json_file, privacy="PRIVATE"):
@@ -772,7 +772,8 @@ def create_playlist_only(json_file, privacy="PRIVATE"):
     return {"crate": title, "created": created, "url": url, "songs": len(known) if created else 0}
 
 
-PLAYLIST_SIZE = 100            # every playlist is a batch of 100 songs
+PLAYLIST_SIZE = 5000           # a playlist holds the whole crate (YouTube allows 5,000 videos per playlist)
+PUSH_BATCH = 100               # … sent 100 songs at a time; a playlist with more to go goes back in the queue
 
 
 def start_push(files, max_tracks=PLAYLIST_SIZE, privacy="PRIVATE"):
@@ -825,6 +826,8 @@ def start_push(files, max_tracks=PLAYLIST_SIZE, privacy="PRIVATE"):
                     _status["done"].append(r)
                     if not r.get("skipped"):
                         _log(f"✓ {r['crate']}: +{r['added']} songs · {r.get('online', '?')} online  {r.get('url') or ''}")
+                    if r.get("added", 0) >= PUSH_BATCH and f not in _status["queue"]:
+                        _status["queue"].append(f)            # a full batch went in: the next 100 after the other playlists
                 except Exception as e:
                     _status["errors"].append(f"{os.path.basename(f)}: {e}")
                     _log(f"✗ {os.path.basename(f)}: {e}")
@@ -870,7 +873,7 @@ def api_crates_build():
     return jsonify({"started": True})
 
 
-def sync_plan(max_tracks=100):
+def sync_plan(max_tracks=5000):
     """What ⟳ Sync all would do with every crate: queue it, or leave it (finished chart year / already up to date)."""
     this_year = time.localtime().tm_year
     plan = {"queue": [], "locked": [], "up_to_date": []}
@@ -902,7 +905,7 @@ def api_crates_sync_all():
     if _sync["running"]:
         return jsonify({"started": False, "note": "already syncing"})
     d = request.get_json(silent=True) or {}
-    max_tracks = int(d.get("max_tracks", 100))
+    max_tracks = int(d.get("max_tracks", PLAYLIST_SIZE))
 
     def run():
         _sync.update(running=True, log=[])
@@ -958,5 +961,5 @@ def api_crates_push():
     chosen = [c for c in crates if (pick and pick(c)) or c["crate"] in (d.get("crates") or [])]
     if not chosen:
         return jsonify({"started": False, "error": "nothing selected"}), 400
-    started = start_push([c["file"] for c in chosen], int(d.get("max_tracks", 100)), d.get("privacy", "PRIVATE"))
+    started = start_push([c["file"] for c in chosen], int(d.get("max_tracks", PLAYLIST_SIZE)), d.get("privacy", "PRIVATE"))
     return jsonify({"started": started, "queued": [c["crate"] for c in chosen]})

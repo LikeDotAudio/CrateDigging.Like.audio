@@ -238,7 +238,7 @@ def get_crate_tracks(crate_id_or_name: str) -> Tuple[str, List[Dict[str, Any]]]:
 def push_crate_to_youtube(
     crate_id_or_name: str,
     custom_name: Optional[str] = None,
-    max_tracks: int = 100,
+    max_tracks: int = 5000,
     privacy: str = "PRIVATE"
 ) -> Dict[str, Any]:
     """

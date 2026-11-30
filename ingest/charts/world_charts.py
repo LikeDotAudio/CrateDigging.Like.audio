@@ -339,6 +339,74 @@ def api_song_history():
     return jsonify({"series": out, "weeks": sum(x["weeks"] for x in out)})
 
 
+_CAREER = {}
+
+
+@bp.route("/api/charts/artist_career")
+def api_artist_career():
+    """🎞 An artist's career for the artist card's timeline: every chart run (one per song per chart: first week, last
+    week, peak, weeks) and each song's first release (the earliest first-release date MusicBrainz has for the recording,
+    or the first week it charted)."""
+    from visualize import library_view as lv
+    name = request.args.get("artist", "").strip()
+    split = lambda a: re.split(r",| & | feat\.? | ft\.? | and | with | x ", a or "", flags=re.I)[0].strip()
+    ak = lv.artist_key(split(name))
+    if not ak:
+        return jsonify({"runs": [], "releases": []})
+    hit = _CAREER.get(ak)
+    if hit and hit[0] > time.time() - 600:
+        return jsonify(hit[1])
+    with _db() as c:
+        rows = c.execute("""SELECT e.chart_id, e.rank, e.title, e.artist, h.chart_date, h.source, h.name, h.region
+                            FROM chart_entries e JOIN charts h ON h.chart_id = e.chart_id
+                            WHERE e.artist LIKE ?""", ("%" + split(name) + "%",)).fetchall()
+    runs, shown = {}, {}
+    for r in rows:
+        a2 = lv.artist_key(split(r["artist"]))
+        if not a2 or not (ak in a2 or a2 in ak):
+            continue
+        d = (r["chart_date"] or "")[:10]
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+            continue
+        key = re.sub(r":(\d{4}-\d{2}-\d{2}|\d{8})$", "", r["chart_id"])
+        if key.startswith("composite:") or key == "billboard:year-number-ones":
+            continue
+        base = re.sub(r"\s*[\(\[].*?[\)\]]", "", r["title"] or "").strip()
+        tk = _tnorm(base)
+        if not tk:
+            continue
+        shown.setdefault(tk, base)
+        label = f"{r['region']} · {r['source']} " + re.sub(r"\s*\((week of|Week of)[^)]*\)", "", r["name"] or "").strip()
+        x = runs.setdefault((key, tk), {"chart": label, "title": shown[tk], "first": d, "last": d, "peak": r["rank"], "dates": set()})
+        x["first"], x["last"], x["peak"] = min(x["first"], d), max(x["last"], d), min(x["peak"], r["rank"])
+        x["dates"].add(d)
+    out_runs = [{k: v for k, v in x.items() if k != "dates"} | {"weeks": len(x["dates"])} for x in runs.values()]
+    out_runs.sort(key=lambda x: (x["first"], x["peak"]))
+    first = {}                                      # song → earliest date it charted
+    for x in out_runs:
+        t = _tnorm(x["title"])
+        first[t] = min(first.get(t, x["first"]), x["first"])
+    titles = dict(shown)
+    try:                                            # MusicBrainz: the recording's first release
+        db = os.path.join(config.DATABASES_DIR, "musicbrainz_cache.db")
+        with sqlite3.connect(db) as c:
+            for t, raw in c.execute("SELECT title, raw_json FROM recording_cache WHERE found = 1 AND lower(artist) = lower(?)", (split(name),)):
+                tk = _tnorm(re.sub(r"\s*[\(\[].*?[\)\]]", "", t or ""))
+                for rec in (json.loads(raw or "{}").get("recordings") or []):
+                    rt = _tnorm(re.sub(r"\s*[\(\[].*?[\)\]]", "", str(rec.get("title") or "")))
+                    credit = lv.artist_key(" ".join(x.get("name", "") for x in rec.get("artist-credit") or []))
+                    fr = rec.get("first-release-date") or ""
+                    if rt == tk and ak in credit and re.match(r"^\d{4}", fr):
+                        first[tk] = min(first.get(tk, fr), fr)
+                        titles.setdefault(tk, re.sub(r"\s*[\(\[].*?[\)\]]", "", t).strip())
+    except Exception:
+        pass
+    releases = sorted(({"title": titles.get(k, k), "date": v} for k, v in first.items()), key=lambda r: r["date"])
+    res = {"runs": out_runs[:800], "releases": releases[:600]}
+    _CAREER[ak] = (time.time(), res)
+    return jsonify(res)
+
+
 _RUNS = {}
 
 

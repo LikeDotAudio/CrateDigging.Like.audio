@@ -327,3 +327,24 @@ body.read-only #footerAudioPlayer, body.read-only .ro-hide, body.read-only #sync
 .radio-prune .rp-d { font-size: .82rem; color: var(--text-secondary); }
 .radio-prune .rp-b { display: flex; gap: .4rem; }
 .radio-prune .rp-ok { background: #f4902c; border-color: #c2410c; color: #000; font-weight: 800; }
+
+/* song card: lyrics in the top-right corner of the header */
+.sc-card .modal-header { align-items: flex-start; gap: 1rem; }
+.sc-card .sc-head { flex: 1; min-width: 0; }
+.sc-toplyr { flex: 0 0 340px; max-width: 40%; }
+.sc-toplyr h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 0.3rem; }
+.sc-toplyr .sc-lyrics { max-height: 190px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color, rgba(255,255,255,0.08)); border-radius: 6px; padding: 0.4rem 0.55rem; }
+@media (max-width: 860px) { .sc-card .modal-header { flex-wrap: wrap; } .sc-toplyr { flex: 1 1 100%; max-width: none; order: 3; } }
+
+/* artist card: career timeline */
+.ac-career { margin: 0.3rem 0 0.6rem; }
+.ac-career small { color: var(--text-muted); font-weight: 400; }
+.ac-ckey { float: right; font-size: 0.7rem; color: var(--text-muted); font-weight: 400; }
+.ac-ckey i { display: inline-block; width: 10px; height: 7px; border-radius: 2px; margin: 0 2px 0 8px; }
+.ac-csvg { max-width: 100%; display: block; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.07); border-radius: 6px; }
+.ac-cg { stroke: rgba(255,255,255,0.07); stroke-width: 1; }
+.ac-cy { fill: var(--text-muted); font-size: 10px; text-anchor: middle; }
+.ac-cl { fill: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.ac-crel { fill: #10b981; }
+.ac-caw { font-size: 13px; text-anchor: middle; cursor: default; }
+.ac-cn { fill: var(--text-muted); font-size: 9px; }

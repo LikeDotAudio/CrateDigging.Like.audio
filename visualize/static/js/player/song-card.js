@@ -159,6 +159,7 @@
                             ${(mb.genres || []).slice(0, 5).map(g => `<span class="status-tag pill-off">${window.App && App.genreIcon ? App.genreIcon(g) : ''} ${esc(g)}</span>`).join('')}</div>
                     </div>
                 </div>
+                <div class="sc-toplyr"><h4>🎤 Lyrics</h4><div class="sc-lyrics" id="scLyrics">${lyricsHtml(d.lyrics)}</div></div>
                 <button class="close-btn" onclick="closeSongCard()">&times;</button>
             </div>
             <div class="sc-wave-wrap">
@@ -168,9 +169,8 @@
             <div class="sc-cues" id="scCues"></div>
             <div class="sc-run" id="scRun"></div>
             <div class="sc-cols">
-                <div class="sc-col"><h4>🎤 Lyrics</h4><div class="sc-lyrics" id="scLyrics">${lyricsHtml(d.lyrics)}</div></div>
-                <div class="sc-col"><h4>🧠 MusicBrainz</h4><div id="scMb">${mbHtml(mb)}</div>
-                    <h4 style="margin-top:.8rem;">📁 Library</h4><div class="sc-kv">${libHtml(lib)}</div></div>
+                <div class="sc-col"><h4>🧠 MusicBrainz</h4><div id="scMb">${mbHtml(mb)}</div></div>
+                <div class="sc-col"><h4>📁 Library</h4><div class="sc-kv">${libHtml(lib)}</div></div>
             </div>`;
         renderCues(); drawWave(); wireWave();
         loadChartRun(t);

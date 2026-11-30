@@ -52,6 +52,7 @@
                         <button class="btn btn-secondary btn-sm ac-close" title="Close">✕</button>
                     </div>
                 </div>
+                <div class="ac-career"></div>
                 <div class="ac-albums"></div>
                 <div class="ac-vinyl"></div>
                 <div class="ac-awards"></div>
@@ -68,6 +69,56 @@
     }
 
     function close() { if (modal) modal.style.display = 'none'; }
+
+    // 🎞 career timeline: songs released (per year), chart runs (a bar from first to last week, coloured by peak), awards
+    let career = null, careerAwards = null, careerFor = '';
+    function renderCareer() {
+        const box = modal.querySelector('.ac-career');
+        const rel = (career && career.releases) || [], runs = (career && career.runs) || [];
+        const aw = [...((careerAwards && careerAwards.won) || []).map(w => ({ ...w, won: true })),
+                    ...((careerAwards && careerAwards.nominated) || []).map(w => ({ ...w, won: false }))].filter(w => +w.year);
+        if (!career) { box.innerHTML = '<div class="ac-aw-h">🎞 Career</div><div class="ft-muted">Loading…</div>'; return; }
+        if (!rel.length && !runs.length && !aw.length) { box.innerHTML = ''; return; }
+        const yr = d => +String(d).slice(0, 4), frac = d => { const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? +m[1] + ((+m[2] - 1) * 30.4 + +m[3]) / 365 : +String(d).slice(0, 4) + 0.5; };
+        const ys = [...rel.map(r => yr(r.date)), ...runs.map(r => yr(r.first)), ...runs.map(r => yr(r.last)), ...aw.map(w => +w.year)].filter(y => y > 1900);
+        let y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
+        if (y1 - y0 < 5) { y0 -= 2; y1 += 2; }
+        const W = Math.max(480, box.clientWidth || 1000), L = 78, R = 10, X = t => L + (t - y0) / (y1 - y0) * (W - L - R);
+        // chart runs packed into rows (a new row when bars would touch)
+        const rows = [];
+        runs.forEach(r => {
+            const a = X(frac(r.first)), b = Math.max(X(frac(r.last) + 7 / 365), a + 3);
+            let i = rows.findIndex(end => end + 2 < a);
+            if (i < 0) { if (rows.length >= 10) i = rows.length - 1; else { rows.push(0); i = rows.length - 1; } }
+            rows[i] = Math.max(rows[i], b); r._a = a; r._b = b; r._row = i;
+        });
+        const RH = 7, relTop = 22, relH = 34, chTop = relTop + relH + 12, chH = Math.max(rows.length, 1) * (RH + 2), awTop = chTop + chH + 12, H = awTop + 26;
+        const per = {}; rel.forEach(r => (per[yr(r.date)] = per[yr(r.date)] || []).push(r.title));
+        const most = Math.max(1, ...Object.values(per).map(v => v.length));
+        const peakCol = p => p <= 1 ? '#fbbf24' : p <= 10 ? '#f4902c' : p <= 40 ? '#38bdf8' : '#64748b';
+        const step = (y1 - y0) > 40 ? 10 : (y1 - y0) > 16 ? 5 : (y1 - y0) > 8 ? 2 : 1;
+        let g = '';
+        for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step)
+            g += `<line x1="${X(y)}" x2="${X(y)}" y1="14" y2="${H - 4}" class="ac-cg"/><text x="${X(y)}" y="11" class="ac-cy">${y}</text>`;
+        g += `<text x="0" y="${relTop + relH / 2 + 4}" class="ac-cl">Released</text><text x="0" y="${chTop + Math.min(chH, 20) / 2 + 4}" class="ac-cl">Charts</text><text x="0" y="${awTop + 15}" class="ac-cl">Awards</text>`;
+        const bw = Math.max(3, (W - L - R) / (y1 - y0) - 2);
+        Object.entries(per).forEach(([y, list]) => {
+            const h = Math.max(3, list.length / most * relH);
+            g += `<rect x="${X(+y) + 1}" y="${relTop + relH - h}" width="${bw}" height="${h}" rx="1.5" class="ac-crel"><title>${y} · ${list.length} song${list.length === 1 ? '' : 's'} first released:\n${escapeHtml(list.slice(0, 25).join('\n'))}${list.length > 25 ? '\n…' : ''}</title></rect>`;
+        });
+        runs.forEach(r => {
+            g += `<rect x="${r._a}" y="${chTop + r._row * (RH + 2)}" width="${r._b - r._a}" height="${RH}" rx="2" fill="${peakCol(r.peak)}"><title>${escapeHtml(r.title)} — ${escapeHtml(r.chart)}\npeak #${r.peak} · ${r.weeks} week${r.weeks === 1 ? '' : 's'} · ${r.first} → ${r.last}</title></rect>`;
+        });
+        const ay = {}; aw.forEach(w => (ay[w.year] = ay[w.year] || []).push(w));
+        Object.entries(ay).forEach(([y, list]) => {
+            const won = list.filter(w => w.won).length;
+            g += `<text x="${X(+y) + bw / 2}" y="${awTop + 15}" class="ac-caw">${won ? '🏆' : '🎗'}${list.length > 1 ? `<tspan class="ac-cn">${list.length}</tspan>` : ''}<title>${y}: ${won} won · ${list.length - won} nominated\n${escapeHtml(list.slice(0, 20).map(w => `${w.won ? '🏆' : '🎗'} ${w.award} · ${w.category}${w.title ? ' — ' + w.title : ''}`).join('\n'))}</title></text>`;
+        });
+        const best = runs.length ? Math.min(...runs.map(r => r.peak)) : 0;
+        box.innerHTML = `<div class="ac-aw-h">🎞 Career <small>${y0}–${y1 - 1} · ${rel.length} songs released · ${runs.length} chart runs${best ? ' · best #' + best : ''} · ${aw.length} awards &amp; nominations</small>
+            <span class="ac-ckey"><i style="background:#fbbf24"></i>#1 <i style="background:#f4902c"></i>top 10 <i style="background:#38bdf8"></i>top 40 <i style="background:#64748b"></i>lower</span></div>
+            <svg class="ac-csvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+    }
 
     const cover = (artist, album) => `/api/cover?artist=${encodeURIComponent(artist || '')}&album=${encodeURIComponent(album || '')}`;
     // a song plays if there is a local file or a known online copy (YouTube link from your playlists)
@@ -122,6 +173,10 @@
         m.querySelector('.ac-vinyl').innerHTML = '';
         m.querySelector('.ac-awards').innerHTML = '';
         m.querySelector('.ac-liked').innerHTML = '';
+        career = null; careerAwards = null; careerFor = name; renderCareer();
+        fetch(`/api/charts/artist_career?artist=${encodeURIComponent(name)}`).then(r => r.json()).then(c => {
+            if (careerFor !== name) return; career = c; renderCareer();
+        }).catch(() => { if (careerFor === name) { career = { runs: [], releases: [] }; renderCareer(); } });
         fetch('/api/crates/thumbs_up').then(r => r.json()).then(d => {            // 👍 songs by this artist you liked
             const k = x => String(x || '').toLowerCase().split(/,| & | feat\.? | ft\.? | and | x /i)[0].replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
             const ak = k(name), list = (d.tracks || d.items || d || []).filter(t => { const tk = k(t.artist); return ak && tk && (tk.includes(ak) || ak.includes(tk)); });
@@ -135,6 +190,7 @@
             const chip = (w, e) => `<span class="status-tag pill-off ac-aw" title="${escapeHtml(w.award)}${w.region ? ' · ' + escapeHtml(w.region) : ''}">${e || w.emoji} ${w.year || ''} ${escapeHtml(w.award)} · ${escapeHtml(w.category)}${w.title ? ' — ' + escapeHtml(w.title) : ''}</span>`;
             const sec = (list, label, e) => list.length ? `<div class="ac-aw-h">${label} <small>${list.length}</small></div><div class="ac-aw-list">${list.slice(0, 60).map(w => chip(w, e)).join(' ')}${list.length > 60 ? ` <span class="ft-muted">+${list.length - 60} more</span>` : ''}</div>` : '';
             m.querySelector('.ac-awards').innerHTML = sec(a.won || [], '🏆 Awards') + sec(a.nominated || [], '🎗 Nominations', '🎗');
+            if (careerFor === name) { careerAwards = a; if (career) renderCareer(); }
         }).catch(() => {});
         m.querySelector('.ac-songs tbody').innerHTML = '';
         m.style.display = 'flex';
