@@ -282,7 +282,9 @@ def download_mp3(artist, title, video_id=None, duration=None, target=None):
             video_id = cbc_playlogs.search_youtube_video_id(artist, title, duration)
         except Exception:
             video_id = None
-    source = f"https://www.youtube.com/watch?v={video_id}" if video_id else f"ytsearch1:{artist} - {title} audio"
+    if not video_id:                                       # no YouTube result is really this song: don't guess
+        return None, "No YouTube video matches this song (title / artist / length) — not downloaded"
+    source = f"https://www.youtube.com/watch?v={video_id}"
     cmd = get_ytdlp_cmd() + YT_SLOW + ["--extract-audio", "--audio-format", "mp3", "--audio-quality", "0",
                              "--add-metadata", "--embed-thumbnail", "--no-playlist",
                              "-o", target[:-4] + ".%(ext)s", source]
@@ -291,6 +293,19 @@ def download_mp3(artist, title, video_id=None, duration=None, target=None):
     except Exception as e:
         return None, str(e)
     if os.path.exists(target):
+        try:                                               # a clip, an intro or a compilation isn't the song
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:format_tags=title,artist", "-of", "json", target],
+                                 capture_output=True, text=True, timeout=30).stdout
+            fmt = json.loads(out or "{}").get("format", {})
+            dur = float(fmt.get("duration") or 0)
+            from ingest.radio.cbc_playlogs import video_match_score
+            tags = fmt.get("tags") or {}
+            ok = video_match_score({"title": tags.get("title", ""), "uploader": tags.get("artist", ""), "duration": dur}, artist, title) >= 0.5
+            if dur and (dur < 45 or not ok):
+                os.remove(target)
+                return None, f"The download wasn't this song ({tags.get('title', '?')!r}, {int(dur)} s) — removed"
+        except Exception:
+            pass
         return target, None
     err = next((l for l in (p.stderr or "").splitlines() if "ERROR" in l), (p.stderr or "download failed")[-300:])
     return None, err
@@ -735,6 +750,15 @@ def api_cart_add():
     if d.get("checkout"):
         checkout([o["id"] for o in out])
     return jsonify({"success": True, "items": out})
+
+
+@bp.route("/api/download_cart/video_ids")
+def api_cart_video_ids():
+    """Every YouTube video already in the cart (any status) — so lists can show "✓ In cart"."""
+    with _db() as c:
+        rows = c.execute("SELECT video_id, ref, kind FROM cart").fetchall()
+    vids = {r[0] for r in rows if r[0]} | {r[1] for r in rows if r[2] == "yt_track" and r[1]}   # playlist songs keep theirs in ref
+    return jsonify({"video_ids": sorted(vids)})
 
 
 @bp.route("/api/download_cart/checkout", methods=["POST"])

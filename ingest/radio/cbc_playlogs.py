@@ -774,6 +774,38 @@ def get_playlog_track(track_id: int) -> Optional[Dict[str, Any]]:
     }
 
 
+_WORDS = lambda x: [w for w in re.sub(r"[^a-z0-9 ]+", " ", (x or "").lower()).split() if len(w) > 1]
+_NOT_ONE_SONG = re.compile(r"\b(best (christmas )?songs?|greatest hits|full album|playlist|compilation|non ?stop|mix 20\d\d|top \d+|hours?|medley|"
+                           r"songs of all time|collection|nonstop|mega ?mix)\b", re.I)
+
+
+def video_match_score(d, artist, title):
+    """0…1: is this YouTube result really this song? The song's words in the video title, the artist in the title or
+    channel, a song's length (1–15 min), and not a compilation / mix / 'best songs' video."""
+    vt = " ".join(str(d.get(k) or "") for k in ("title", "track"))
+    ch = " ".join(str(d.get(k) or "") for k in ("uploader", "channel", "artist"))
+    tw = set(_WORDS(re.sub(r"\s*[\(\[].*?[\)\]]", "", title)))
+    vw = set(_WORDS(vt))
+    compact = lambda x: re.sub(r"[^a-z0-9]+", "", (x or "").lower())
+    ct = compact(re.sub(r"\s*[\(\[].*?[\)\]]", "", title))
+    if ct and ct in compact(vt):                           # "P.I.M.P.", "E.T.", "S&M": the whole title, spelled together
+        title_hit = 1.0
+    elif not tw:
+        return 0.0
+    else:
+        title_hit = len(tw & vw) / len(tw)
+    aw = set(_WORDS(re.split(r",| & | feat\.? | ft\.? | and ", artist or "", flags=re.I)[0])) - {"the"}
+    artist_hit = (len(aw & (vw | set(_WORDS(ch)))) / len(aw)) if aw else 0.5
+    dur = d.get("duration")
+    length_ok = 1.0 if (dur is None or 60 <= float(dur) <= 900) else 0.0
+    score = 0.55 * title_hit + 0.35 * artist_hit + 0.10 * length_ok
+    if _NOT_ONE_SONG.search(vt) and not _NOT_ONE_SONG.search(title):
+        score -= 0.5                                       # "Best Christmas Songs of All Time" is not "Among My Souvenirs"
+    if dur is not None and float(dur) < 45:
+        score -= 0.4                                       # a 29-second clip is not the song
+    return score
+
+
 def search_youtube_video_id(artist: str, title: str, duration: Optional[float] = None) -> Optional[str]:
     """
     Finds YouTube video ID for a CBC track via cache, database, or InnerTube.
@@ -803,20 +835,17 @@ def search_youtube_video_id(artist: str, title: str, duration: Optional[float] =
     except Exception:
         pass
 
-    # 2. Search YouTube via yt-dlp search
+    # 2. Search YouTube: the top 5 results, the one that really is this song (title, artist, a song's length) — or none
     try:
         from ingest.youtube.playlist_downloader import get_ytdlp_cmd
-        cmd = get_ytdlp_cmd() + [
-            "--default-search", "ytsearch1:",
-            "--dump-json",
-            "--no-playlist",
-            f"{clean_artist} - {clean_title}"
-        ]
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15)
+        cmd = get_ytdlp_cmd() + ["--flat-playlist", "--dump-json", "--no-playlist", f"ytsearch5:{clean_artist} - {clean_title}"]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
         if res.returncode == 0 and res.stdout.strip():
-            first_line = res.stdout.strip().splitlines()[0]
-            d = json.loads(first_line)
-            vid = d.get("id")
+            cands = [json.loads(l) for l in res.stdout.strip().splitlines() if l.strip()]
+            best = max(cands, key=lambda d: video_match_score(d, clean_artist, clean_title), default=None)
+            vid = best.get("id") if best and video_match_score(best, clean_artist, clean_title) >= 0.5 else None
+            if not vid:
+                logger.info(f"No YouTube result is really '{clean_artist} - {clean_title}' (best: {best and best.get('title')!r})")
             if vid:
                 # Cache result
                 try:
@@ -1041,6 +1070,8 @@ def _search_youtube_by_duration(clean_artist: str, clean_title: str, duration: f
         dur = d.get("duration")
         if not d.get("id") or not dur:
             continue
+        if video_match_score(d, clean_artist, clean_title) < 0.5:
+            continue                                       # the right length but not this song
         gap = abs(float(dur) - duration)
         if best_gap is None or gap < best_gap:
             best, best_gap = d["id"], gap

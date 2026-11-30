@@ -137,7 +137,7 @@ function renderPlaylistsTable() {
             </td>
         </tr>
         <tr id="tracksRow_${escapeHtml(p.id)}" style="display: none; background: #0b1120;">
-            <td colspan="6" style="padding: 0.75rem 1rem; border-top: 1px dashed #1e293b; border-bottom: 2px solid #0284c7;">
+            <td colspan="6" class="pl-tracks-cell" style="padding: 0.75rem 1rem; border-top: 1px dashed #1e293b; border-bottom: 2px solid #0284c7;">
                 <div id="tracksContainer_${escapeHtml(p.id)}">
                     <div style="color: var(--text-muted); font-size: 0.85rem;">Loading tracks...</div>
                 </div>
@@ -255,6 +255,9 @@ function renderPlaylistTracksTableBody(pid, title, tracks) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No tracks match the search.</td></tr>`;
         return;
     }
+    const inCart = window._cartVids || new Set();               // ✓ In cart: songs already in the Download Cart
+    if (!window._cartVids) fetch('/api/download_cart/video_ids').then(r => r.json()).then(d => {
+        window._cartVids = new Set(d.video_ids || []); renderPlaylistTracksTableBody(pid, title, tracks); }).catch(() => {});
     tbody.innerHTML = tracks.map((t, idx) => {
         const streamUrl = t.stream_url || `/api/audio/stream?video_id=${encodeURIComponent(t.id || '')}&title=${encodeURIComponent(t.title || '')}&playlist=${encodeURIComponent(title)}`;
         const coverUrl = t.cover_url || '';
@@ -284,12 +287,12 @@ function renderPlaylistTracksTableBody(pid, title, tracks) {
                             ▶ Play
                         </button>
                     ` : ''}
-                    <button class="btn btn-sm ${t.downloaded ? 'btn-secondary' : 'btn-primary'}"
+                    ${!t.downloaded && inCart.has(t.id) ? `<button class="btn btn-sm btn-secondary" disabled style="font-size: 0.72rem; padding: 0.2rem 0.55rem; white-space: nowrap;">✓ In cart</button>` : `<button class="btn btn-sm ${t.downloaded ? 'btn-secondary' : 'btn-primary'}"
                             id="btnDlTrack_${escapeHtml(pid)}_${escapeHtml(t.id || idx)}"
                             style="font-size: 0.72rem; padding: 0.2rem 0.55rem; white-space: nowrap;"
                             ${callAttrs('downloadSingleTrackOneByOne', [pid || '', title || '', (t.id || '') || '', (t.title || '') || '', '$this', `trackStatus_${pid}_${t.id || idx}`])}>
                         ${t.downloaded ? '🛒 Re-add' : '🛒 Add to cart'}
-                    </button>
+                    </button>`}
                 </div>
             </td>
         </tr>
@@ -342,6 +345,10 @@ async function downloadPlaylist(pid, title, onlyMissing = true) {
             body: JSON.stringify({ playlist_id: pid, title, only_missing: onlyMissing }) })).json();
         if (!d.success) throw new Error(d.error || 'failed');
         showToast(`🛒 ${d.added} tracks from '${title}' added to the Download Cart — press "Download all" there to start`);
+        window._cartVids = null;                                  // the tracks panel and its row button show "✓ In cart" now
+        const c = document.getElementById(`tracklistTbody_${pid}`);
+        if (c) c.querySelectorAll('button[id^="btnDlTrack_"]').forEach(b => { if (!/Re-add/.test(b.textContent)) { b.textContent = '✓ In cart'; b.disabled = true; b.className = 'btn btn-sm btn-secondary'; } });
+        document.querySelectorAll('button').forEach(b => { if ((b.getAttribute('onclick') || b.dataset.args || '').includes(pid) && /Add (all )?to cart/.test(b.textContent)) { b.textContent = '✓ In cart'; b.disabled = true; } });
         if (typeof loadDownloadCart === 'function') loadDownloadCart();
     } catch (e) {
         showToast('Could not add the playlist to the cart: ' + e.message);
