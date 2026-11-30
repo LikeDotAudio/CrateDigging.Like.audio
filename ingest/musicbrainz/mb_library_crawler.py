@@ -11,7 +11,7 @@ for _d in [
 import config
 """
 MusicBrainz Full Library Background Crawler
-Analyzes all 62,521 tracks across Google Drive and Local HDD.
+Analyzes every song in the library (read live, re-read every 10 minutes so new songs are picked up as they arrive).
 WORKERS lookups overlap (round robin): each worker waits WORKER_INTERVAL s between its own calls,
 and mb_rate_limit keeps the whole machine at ~1 request/s to MusicBrainz.
 Saves all canonical metadata, release dates, albums, MBIDs, and genre tags into SQLite.
@@ -212,6 +212,29 @@ def sync_result_to_postgres(artist, title, album, res, err):
         # Was `pass`: a failing UPDATE (e.g. the missing canonical_title column, D-02) went unnoticed.
         logger.exception("sync_result_to_postgres failed for %r - %r", artist, title)
 
+RELOAD_EVERY = 600      # the live library is read again every 10 minutes: songs added since are queued as they come
+
+
+def load_catalog():
+    """Every song in the library as the app sees it now (all sources, 110k+), music first; the master CSV if that fails."""
+    try:
+        from visualize.library_view import get_tracks
+        df = get_tracks()[0][["Artist", "Song Title", "Album", "Status", "Category"]].copy()
+    except Exception as e:
+        print(f"[catalog] live library unavailable ({e}); using the master CSV", flush=True)
+        df = pd.read_csv(MASTER_CSV).fillna("")
+    df = df.fillna("").astype(str)
+
+    def sort_priority(row):
+        score = 0
+        if row['Status'] == 'In Both Collections': score += 10
+        if row['Category'] == 'Music': score += 5
+        if row['Artist'] and row['Artist'].lower() not in ('unknown', 'various artists', 'unknown artist'): score += 5
+        return -score
+    df['priority'] = df.apply(sort_priority, axis=1)
+    return df.sort_values('priority', kind='stable').reset_index(drop=True)
+
+
 def get_crawler_status():
     init_analysis_table()
     with sqlite3.connect(DB_PATH) as conn:
@@ -246,15 +269,16 @@ def get_crawler_status():
         except Exception:
             pass
 
+    total = int(state.get("total_songs") or 0) or max(total_analyzed, 1)
     return {
         "running": is_running,
         "pid": pid,
-        "total_songs": 62521,
+        "total_songs": total,
         "analyzed": total_analyzed,
         "found": total_found,
         "not_found": total_not_found,
         "cached_recordings": cached_recordings,
-        "percent": round((total_analyzed / 62521) * 100, 2) if 62521 else 0,
+        "percent": min(100.0, round((total_analyzed / total) * 100, 2)),
         "current_track": state.get("current_track", "Idle"),
         "last_updated": state.get("last_updated", "")
     }
@@ -281,23 +305,9 @@ def run_crawler():
     with open(PID_FILE, "w") as f:
         f.write(str(os.getpid()))
 
-    print("Loading master song catalog...")
-    df = pd.read_csv(MASTER_CSV).fillna("")
+    print("Loading the library (live)...")
+    df = load_catalog()
     total_songs = len(df)
-
-    # Sort prioritisation:
-    # 1. 'In Both Collections' first
-    # 2. Known artists (excluding 'Unknown', 'Various Artists')
-    # 3. Category 'Music'
-    def sort_priority(row):
-        score = 0
-        if row['Status'] == 'In Both Collections': score += 10
-        if row['Category'] == 'Music': score += 5
-        if row['Artist'] and row['Artist'].lower() not in ('unknown', 'various artists', 'unknown artist'): score += 5
-        return -score
-
-    df['priority'] = df.apply(sort_priority, axis=1)
-    df = df.sort_values('priority').reset_index(drop=True)
 
     # Check already analyzed songs in database (mb_song_analysis + recording_cache)
     already_analyzed = set()
@@ -331,18 +341,31 @@ def run_crawler():
     last_save_time = time.time()
 
     def catalog_items():
-        for idx, row in df.iterrows():
-            artist = str(row['Artist']).strip()
-            title = str(row['Song Title']).strip()
-            album = str(row['Album']).strip()
-            pair_key = f"{artist}::{title}"
-            norm_key = normalize_song_key(artist, title)
-            if pair_key in already_analyzed or norm_key in already_analyzed:
-                continue
-            # mark now so a duplicate later in the list is not queued while this one is in flight
-            already_analyzed.add(pair_key)
-            already_analyzed.add(norm_key)
-            yield artist, title, album
+        """The catalog, then forever: every 10 minutes the live library again, and any song not looked up yet.
+        Yields None while there is nothing new (the loop keeps serving song-card requests meanwhile)."""
+        nonlocal df, total_songs
+        while True:
+            for _, row in df.iterrows():
+                artist = str(row['Artist']).strip()
+                title = str(row['Song Title']).strip()
+                if not artist or not title:
+                    continue
+                album = str(row['Album']).strip()
+                pair_key = f"{artist}::{title}"
+                norm_key = normalize_song_key(artist, title)
+                if pair_key in already_analyzed or norm_key in already_analyzed:
+                    continue
+                already_analyzed.add(pair_key)
+                already_analyzed.add(norm_key)
+                yield artist, title, album
+            t_end = time.time()
+            while time.time() - t_end < RELOAD_EVERY:
+                yield None
+            try:
+                df = load_catalog()
+                total_songs = len(df)
+            except Exception as e:
+                print(f"[catalog] reload failed: {e}", flush=True)
 
     def pending_items():
         """Songs asked for from a song card first (mb_priority), then the catalog in order."""
@@ -354,9 +377,15 @@ def run_crawler():
                 already_analyzed.add(normalize_song_key(a, t))
                 yield a, t, al
             try:
-                yield next(cat)
+                nxt = next(cat)
             except StopIteration:
                 return
+            if nxt is None:                                # nothing new in the library right now
+                time.sleep(5)
+                if stop_requested:
+                    return
+                continue
+            yield nxt
 
     def record_result(artist, title, album, res, err):
         nonlocal found_count
