@@ -150,11 +150,19 @@ def increment_play_count():
     title = (data.get('title') or '').strip()
     if not title:
         return jsonify({"error": "Missing title"}), 400
+    if data.get('peek'):                                   # just the numbers (the "Plays:" badge) — no play is added
+        from functions.db_pg import query_one
+        r = query_one("SELECT play_count FROM cratedigging.play_counts WHERE artist = %s AND title = %s", (artist, title))
+        return jsonify({"success": True, "artist": artist, "title": title, "play_count": int((r or {}).get('play_count') or 0),
+                        "skip_count": skips_for(artist, title)})
 
     try:
         from functions.db_pg import get_db_cursor
         # D-01: a write must go through a committing cursor (query_one never commits)
+        ensure_listen_tables()
         with get_db_cursor(commit=True, dict_cursor=True) as cur:
+            cur.execute("INSERT INTO cratedigging.play_history (artist, title) VALUES (%s, %s) RETURNING id, played_at", (artist, title))
+            ev = cur.fetchone()
             cur.execute("""
                 INSERT INTO cratedigging.play_counts (artist, title, play_count, last_played_at)
                 VALUES (%s, %s, 1, NOW())
@@ -164,10 +172,44 @@ def increment_play_count():
             """, (artist, title))
             row = cur.fetchone()
         count = row['play_count'] if row else 1
+        try:                                               # the live site's database too (as it happens)
+            from functions.online import hosted_db
+            hosted_db.push_listen("play", artist, title, at=ev["played_at"].isoformat(), home_id=f"p{ev['id']}")
+        except Exception:
+            pass
         return jsonify({"success": True, "artist": artist, "title": title, "play_count": count, "skip_count": skips_for(artist, title)})
     except Exception as e:
         current_app.logger.warning(f"Error updating play count: {e}")
         return jsonify({"error": str(e)}), 500
+
+
+def ensure_listen_tables():
+    """Plays and skips in PostgreSQL: totals per song (play_counts / skip_counts) and every event
+    (playback_history for plays, skip_history for skips). Created at start, not on the first skip."""
+    from functions.db_pg import get_db_cursor
+    with get_db_cursor(commit=True) as cur:
+        cur.execute("""CREATE TABLE IF NOT EXISTS cratedigging.skip_counts (artist TEXT NOT NULL, title TEXT NOT NULL,
+                        skip_count INTEGER NOT NULL DEFAULT 0, last_skipped_at TIMESTAMP, last_position REAL, last_duration REAL,
+                        PRIMARY KEY (artist, title))""")
+        cur.execute("""CREATE TABLE IF NOT EXISTS cratedigging.skip_history (id BIGSERIAL PRIMARY KEY, artist TEXT NOT NULL, title TEXT NOT NULL,
+                        album TEXT, position REAL, duration REAL, skipped_at TIMESTAMPTZ NOT NULL DEFAULT NOW())""")
+        cur.execute("CREATE INDEX IF NOT EXISTS skip_history_song ON cratedigging.skip_history (lower(artist), lower(title))")
+        cur.execute("""CREATE TABLE IF NOT EXISTS cratedigging.play_history (id BIGSERIAL PRIMARY KEY, artist TEXT NOT NULL, title TEXT NOT NULL,
+                        played_at TIMESTAMPTZ NOT NULL DEFAULT NOW())""")       # every play (playback_history keeps only the last 100)
+        cur.execute("CREATE INDEX IF NOT EXISTS play_history_song ON cratedigging.play_history (lower(artist), lower(title))")
+
+
+try:
+    ensure_listen_tables()
+except Exception as _e:                                    # PostgreSQL not up yet: the first skip creates them
+    print(f"[player] skip tables not ready yet: {_e}")
+try:                                                       # anything queued for the live site goes out now
+    import config as _cfg
+    if not _cfg.READ_ONLY:
+        from functions.online import hosted_db as _hdb
+        _hdb._start_sender()
+except Exception:
+    pass
 
 
 @bp.route('/api/player/skip', methods=['POST'])
@@ -180,16 +222,23 @@ def record_skip():
     if not title:
         return jsonify({"error": "Missing title"}), 400
     from functions.db_pg import get_db_cursor
+    ensure_listen_tables()
     with get_db_cursor(commit=True, dict_cursor=True) as cur:
-        cur.execute("""CREATE TABLE IF NOT EXISTS cratedigging.skip_counts (artist TEXT NOT NULL, title TEXT NOT NULL,
-                        skip_count INTEGER NOT NULL DEFAULT 0, last_skipped_at TIMESTAMP, last_position REAL, last_duration REAL,
-                        PRIMARY KEY (artist, title))""")
+        cur.execute("""INSERT INTO cratedigging.skip_history (artist, title, album, position, duration) VALUES (%s, %s, %s, %s, %s)
+                       RETURNING id, skipped_at""", (artist, title, data.get('album') or None, data.get('position'), data.get('duration')))
+        ev = cur.fetchone()
         cur.execute("""INSERT INTO cratedigging.skip_counts (artist, title, skip_count, last_skipped_at, last_position, last_duration)
                        VALUES (%s, %s, 1, NOW(), %s, %s)
                        ON CONFLICT (artist, title) DO UPDATE SET skip_count = cratedigging.skip_counts.skip_count + 1,
                            last_skipped_at = NOW(), last_position = EXCLUDED.last_position, last_duration = EXCLUDED.last_duration
                        RETURNING skip_count""", (artist, title, data.get('position'), data.get('duration')))
         row = cur.fetchone()
+    try:                                                   # the live site's database too (as it happens)
+        from functions.online import hosted_db
+        hosted_db.push_listen("skip", artist, title, at=ev["skipped_at"].isoformat(), home_id=f"s{ev['id']}",
+                              position=data.get('position'), duration=data.get('duration'))
+    except Exception:
+        pass
     return jsonify({"success": True, "artist": artist, "title": title, "skip_count": row['skip_count'] if row else 1})
 
 

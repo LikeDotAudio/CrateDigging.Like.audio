@@ -63,3 +63,72 @@ def forget():
     """After a publish reloads the hosted database: read it fresh."""
     with _lock:
         _cache.clear()
+
+
+# ---------------------------------------------------------------- ▶ plays / ⏭ skips → the live site's database, as they happen
+# Every event is written to a queue file first (data/hosted_listen_queue.jsonl) and sent from there, so nothing is lost
+# while the host is unreachable; the host stores it once (home_id is unique) and keeps the per-song totals.
+_QUEUE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "hosted_listen_queue.jsonl")
+_qlock = threading.Lock()
+_sender = {"on": False}
+
+
+def push_listen(kind, artist, title, at=None, home_id=None, position=None, duration=None):
+    ev = {"kind": kind, "artist": artist, "title": title, "at": at, "home_id": home_id, "position": position, "duration": duration}
+    with _qlock:
+        with open(_QUEUE, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(ev, ensure_ascii=False) + "\n")
+    _start_sender()
+
+
+def _send(events):
+    s = _settings()
+    if not s.get("GATEWAY_TOKEN"):
+        return False
+    url = f"{(s.get('SITE_URL') or 'https://library.like.audio').rstrip('/')}/_api/charts.php?action=listen"
+    req = urllib.request.Request(url, data=json.dumps({"events": events}).encode(), method="POST",
+                                 headers={"X-Crate-Token": s["GATEWAY_TOKEN"], "Content-Type": "application/json", "User-Agent": "CrateDigging-app"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode()).get("stored") is not None
+
+
+def flush_listens():
+    """Send whatever is queued; keep it queued if the host does not answer. Returns events sent."""
+    with _qlock:
+        if not os.path.exists(_QUEUE):
+            return 0
+        lines = [l for l in open(_QUEUE, encoding="utf-8").read().splitlines() if l.strip()]
+    if not lines:
+        return 0
+    sent = 0
+    for i in range(0, len(lines), 200):
+        batch = [json.loads(l) for l in lines[i:i + 200]]
+        try:
+            if not _send(batch):
+                break
+        except Exception:
+            break
+        sent += len(batch)
+    with _qlock:                                           # drop what was sent (new events may have arrived meanwhile)
+        now = [l for l in open(_QUEUE, encoding="utf-8").read().splitlines() if l.strip()]
+        rest = now[sent:]
+        tmp = _QUEUE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write("".join(l + "\n" for l in rest))
+        os.replace(tmp, _QUEUE)
+    return sent
+
+
+def _start_sender():
+    if _sender["on"]:
+        return
+    _sender["on"] = True
+
+    def loop():
+        while True:
+            try:
+                flush_listens()
+            except Exception:
+                pass
+            time.sleep(20)
+    threading.Thread(target=loop, daemon=True, name="HostedListenSender").start()

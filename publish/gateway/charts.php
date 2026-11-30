@@ -44,6 +44,42 @@ try {
         $st = $pdo->prepare('SELECT position, video_id, title, artist, in_library, local_path, drive_id FROM playlist_tracks WHERE playlist_id = ? ORDER BY position');
         $st->execute([(string)($_GET['id'] ?? '')]);
         echo json_encode(['tracks' => $st->fetchAll(PDO::FETCH_NUM)]);
+    } elseif ($a === 'listen') {                          // ▶ plays / ⏭ skips from home, as they happen (token only)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS listen_events (home_id VARCHAR(40) PRIMARY KEY, kind VARCHAR(8) NOT NULL, artist TEXT, title TEXT,
+                    at VARCHAR(40), position DOUBLE NULL, duration DOUBLE NULL, KEY le_kind (kind)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS listen_counts (song_key VARCHAR(191) PRIMARY KEY, artist TEXT, title TEXT, plays INT NOT NULL DEFAULT 0,
+                    skips INT NOT NULL DEFAULT 0, last_played VARCHAR(40) NULL, last_skipped VARCHAR(40) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+        $ins = $pdo->prepare('INSERT IGNORE INTO listen_events (home_id, kind, artist, title, at, position, duration) VALUES (?,?,?,?,?,?,?)');
+        $cnt = $pdo->prepare('INSERT INTO listen_counts (song_key, artist, title, plays, skips, last_played, last_skipped) VALUES (?,?,?,?,?,?,?)
+                              ON DUPLICATE KEY UPDATE plays = plays + VALUES(plays), skips = skips + VALUES(skips),
+                              last_played = COALESCE(VALUES(last_played), last_played), last_skipped = COALESCE(VALUES(last_skipped), last_skipped)');
+        $stored = 0;
+        foreach (($in['events'] ?? []) as $e) {
+            $kind = ($e['kind'] ?? '') === 'skip' ? 'skip' : 'play';
+            $id = (string)($e['home_id'] ?? ''); if ($id === '') continue;
+            $ins->execute([$id, $kind, $e['artist'] ?? '', $e['title'] ?? '', $e['at'] ?? null, $e['position'] ?? null, $e['duration'] ?? null]);
+            if ($ins->rowCount() === 0) continue;               // already stored: counted once
+            $k = mb_substr(mb_strtolower(trim((string)($e['artist'] ?? ''))) . '|' . mb_strtolower(trim((string)($e['title'] ?? ''))), 0, 191);
+            $cnt->execute([$k, $e['artist'] ?? '', $e['title'] ?? '', $kind === 'play' ? 1 : 0, $kind === 'skip' ? 1 : 0,
+                           $kind === 'play' ? ($e['at'] ?? null) : null, $kind === 'skip' ? ($e['at'] ?? null) : null]);
+            $stored++;
+        }
+        echo json_encode(['stored' => $stored]);
+    } elseif ($a === 'listen_forget') {                   // remove one song's plays / skips (token only — e.g. test plays)
+        $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+        $artist = (string)($in['artist'] ?? ''); $title = (string)($in['title'] ?? '');
+        $d1 = $pdo->prepare('DELETE FROM listen_events WHERE artist = ? AND title = ?'); $d1->execute([$artist, $title]);
+        $d2 = $pdo->prepare('DELETE FROM listen_counts WHERE song_key = ?'); $d2->execute([mb_strtolower(trim($artist)) . '|' . mb_strtolower(trim($title))]);
+        echo json_encode(['events' => $d1->rowCount(), 'songs' => $d2->rowCount()]);
+    } elseif ($a === 'listen_check') {                    // what the live site holds (token only)
+        try {
+            $t = $pdo->query("SELECT kind, COUNT(*) n, MAX(at) last FROM listen_events GROUP BY kind")->fetchAll();
+            $c = $pdo->query("SELECT COUNT(*) songs, COALESCE(SUM(plays), 0) plays, COALESCE(SUM(skips), 0) skips FROM listen_counts")->fetch();
+            $st = $pdo->prepare('SELECT artist, title, plays, skips, last_played, last_skipped FROM listen_counts WHERE song_key = ?');
+            $st->execute([mb_strtolower(trim((string)($_GET['artist'] ?? ''))) . '|' . mb_strtolower(trim((string)($_GET['title'] ?? '')))]);
+            echo json_encode(['events' => $t, 'totals' => $c, 'song' => $st->fetch() ?: null]);
+        } catch (Throwable $e) { echo json_encode(['events' => [], 'totals' => null, 'error' => 'no listening tables yet']); }
     } elseif ($a === 'counts') {
         $out = [];
         foreach (['songs', 'albums', 'artists', 'shelves', 'records', 'charts', 'chart_entries', 'awards', 'radio_plays', 'playlists', 'playlist_tracks', 'about'] as $t) {

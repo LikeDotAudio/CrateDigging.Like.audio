@@ -34,7 +34,10 @@ TABLE_NOTES = {
     "crawler_queue": "Songs waiting for the MusicBrainz crawler.",
     "pipeline_queue": "The old move-and-upload pipeline queue (superseded by Library Sync).",
     "playback_history": "Last songs played in the player.",
-    "play_counts": "How many times each song was played.",
+    "play_counts": "How many times each song was played (one per play: the 'Plays:' badge only reads it).",
+    "skip_counts": "How many times each song was skipped — replaced before halfway (or within 30 s when its length is unknown) — with where it was.",
+    "play_history": "Every play (artist, title, when). playback_history keeps only the last 100 for the player's list.",
+    "skip_history": "Every skip (artist, title, position, length, when).",
     "user_ratings": "Thumbs up / down.",
     "youtube_search_cache": "Search text → YouTube video id, so a song is only searched once.",
     "worker_telemetry": "Background worker heartbeats.",
@@ -299,7 +302,9 @@ def api_data_model():
         "hosted": {
             "site": "https://library.like.audio (read-only, zero audio) — deployed over FTPS by publish/deploy.py",
             "database": "MariaDB 10.11 on the host (tandapho_MusicLibrary) — the one shared copy; reloaded each publish by publish/db_sync.py",
-            "tables": "songs, albums, artists, shelves, records, charts, chart_entries, awards (+ FULLTEXT search)",
+            "tables": "songs, albums, artists, shelves, records, charts, chart_entries, awards (+ FULLTEXT search), radio_plays, playlists, "
+                      "app_rows / app_view (the app's library views), chart_archive (history, loaded once), "
+                      "listen_events + listen_counts (▶ plays and ⏭ skips, sent from home as they happen, never reloaded)",
             "gateway": "/_api/charts.php — token-only reads (list, entries); localhost World Charts reads current charts through it",
             "schedule": "functions/publish_scheduler.py — charts + agents daily, awards weekly, then publish when something changed",
             "downloads": "out/data/library.db (SQLite + FTS5) offered as ⬇ Database on the site",

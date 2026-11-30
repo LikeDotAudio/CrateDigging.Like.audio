@@ -201,6 +201,60 @@ def build_history(songs, chunk_bytes=4_000_000):
     return len(new), len(hist)
 
 
+def build_listens(chunk_bytes=4_000_000):
+    """▶ plays and ⏭ skips → the live site (listen_events, listen_counts). Never dropped: events are added once
+    (home_id), the per-song totals are set to home's (home is the truth; events also arrive live between publishes)."""
+    sys.path.insert(0, os.path.dirname(HERE))
+    from functions.db_pg import query_all
+    for f in os.listdir(PGDIR):
+        if f.startswith("library-my-l"):
+            os.remove(os.path.join(PGDIR, f))
+    try:
+        from functions.player.player_api import ensure_listen_tables
+        ensure_listen_tables()
+        plays = query_all("SELECT id, artist, title, played_at FROM cratedigging.play_history ORDER BY id")
+        skips = query_all("SELECT id, artist, title, skipped_at, position, duration FROM cratedigging.skip_history ORDER BY id")
+        pc = query_all("SELECT artist, title, play_count, last_played_at FROM cratedigging.play_counts")
+        sc = query_all("SELECT artist, title, skip_count, last_skipped_at FROM cratedigging.skip_counts")
+    except Exception as e:
+        print(f"⚠ plays / skips not exported: {e}")
+        return 0, 0
+    counts = {}
+    k = lambda a, t: (str(a or "").strip().lower() + "|" + str(t or "").strip().lower())[:191]
+    for r in pc:
+        x = counts.setdefault(k(r["artist"], r["title"]), [r["artist"], r["title"], 0, 0, None, None])
+        x[2] += int(r["play_count"] or 0); x[4] = str(r["last_played_at"] or "") or None
+    for r in sc:
+        x = counts.setdefault(k(r["artist"], r["title"]), [r["artist"], r["title"], 0, 0, None, None])
+        x[3] += int(r["skip_count"] or 0); x[5] = str(r["last_skipped_at"] or "") or None
+    parts, cur, size = [], [], 0
+    def emit(sql):
+        nonlocal cur, size
+        cur.append(sql + ";" + SEP); size += len(sql)
+        if size >= chunk_bytes:
+            parts.append(cur); cur, size = [], 0
+    emit("SET NAMES utf8mb4")
+    emit("CREATE TABLE IF NOT EXISTS listen_events (home_id VARCHAR(40) PRIMARY KEY, kind VARCHAR(8) NOT NULL, artist TEXT, title TEXT, "
+         "at VARCHAR(40), position DOUBLE NULL, duration DOUBLE NULL, KEY le_kind (kind)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+    emit("CREATE TABLE IF NOT EXISTS listen_counts (song_key VARCHAR(191) PRIMARY KEY, artist TEXT, title TEXT, plays INT NOT NULL DEFAULT 0, "
+         "skips INT NOT NULL DEFAULT 0, last_played VARCHAR(40) NULL, last_skipped VARCHAR(40) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+    ev = [(f"p{r['id']}", "play", r["artist"], r["title"], r["played_at"].isoformat() if r["played_at"] else None, None, None) for r in plays] + \
+         [(f"s{r['id']}", "skip", r["artist"], r["title"], r["skipped_at"].isoformat() if r["skipped_at"] else None, r["position"], r["duration"]) for r in skips]
+    for i in range(0, len(ev), 400):
+        emit("INSERT IGNORE INTO listen_events (home_id, kind, artist, title, at, position, duration) VALUES\n"
+             + ",\n".join("(" + ",".join(my_literal(v) for v in e) + ")" for e in ev[i:i + 400]))
+    rows = [(key, *v) for key, v in counts.items()]
+    for i in range(0, len(rows), 400):
+        emit("REPLACE INTO listen_counts (song_key, artist, title, plays, skips, last_played, last_skipped) VALUES\n"
+             + ",\n".join("(" + ",".join(my_literal(v) for v in r) + ")" for r in rows[i:i + 400]))
+    if cur:
+        parts.append(cur)
+    for n, part in enumerate(parts, 1):
+        with gzip.open(os.path.join(PGDIR, f"library-my-l{n:03d}.sql.gz"), "wt", encoding="utf-8") as fh:
+            fh.write("".join(part))
+    return len(ev), len(rows)
+
+
 def radio_rows(songs):
     """Every radio play from PostgreSQL cratedigging.cbc_playlogs, matched to the library by artist + title."""
     sys.path.insert(0, os.path.dirname(HERE))
@@ -428,6 +482,8 @@ def main():
     if radio:
         print(f"  radio plays: {len(radio):,} (hosted database only)")
     print(f"  MySQL / MariaDB (hosted): {len(my)} chunk(s) in publish/db")
+    le, lc = build_listens()
+    print(f"  plays & skips: {le:,} events, {lc:,} songs with totals (the live site's listen tables)")
     hn, ht = build_history(data["songs"])
     print(f"  chart history: {hn:,} new of {ht:,} past charts to append (already on the host: {ht - hn:,})")
     counts = ", ".join(f"{k} {len(v):,}" for k, v in data.items())

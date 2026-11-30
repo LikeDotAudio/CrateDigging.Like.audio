@@ -65,13 +65,13 @@ async function fetchSongPlayCount(artist, title) {
     if (!badge) return;
     badge.textContent = 'Plays: ...';
     try {
-        const res = await fetch('/api/player/play_count', {
+        const res = await fetch('/api/player/play_count', {          // peek: read the counts, don't add a play
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ artist: artist || '', title: title })
+            body: JSON.stringify({ artist: artist || '', title: title, peek: true })
         });
         const d = await res.json();
-        if (d.play_count) badge.textContent = `Plays: ${d.play_count}`;
+        badge.textContent = `Plays: ${d.play_count || 0}${d.skip_count ? ` · ⏭ ${d.skip_count}` : ''}`;
     } catch (e) {
         badge.textContent = 'Plays: 1';
     }
