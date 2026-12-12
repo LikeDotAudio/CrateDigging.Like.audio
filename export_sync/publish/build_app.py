@@ -31,7 +31,7 @@ WORK = os.path.join(HERE, "work")                 # the builder's own files (nev
 RO = "http://127.0.0.1:33444"
 TABS = ("recent,record_store,records,pristine,vinyl_exclusives,timeline,analytics,thumbs_up_bin,cbc_playlogs,all,albums,artists,"
         "playlists,genre_playlists,awards,awardsvenn,online_stream,world_charts,chartsvenn,artwork,lyrics,discoveries,download_cart,"
-        "musicbrainz,data_model,playlist_sync,in_both,only_gdrive,only_hdd,exact_matches,duplicates,queue,audible,audiobooks,radio_venn,radio_weaver")
+        "musicbrainz,data_model,playlist_sync,in_both,only_gdrive,only_hdd,exact_matches,duplicates,queue,audible,audiobooks,radio_venn,radio_weaver,chartscross,radiocross,awardscross")
 VIEWS = ["all", "recent", "albums", "artists", "in_both", "only_gdrive", "only_hdd", "exact_matches", "duplicates", "audiobooks", "audible"]
 AUDIO = re.compile(r"\.(mp3|m4a|flac|wav|ogg|opus|aac|aiff?|wma|mp4|m4b)$", re.I)
 

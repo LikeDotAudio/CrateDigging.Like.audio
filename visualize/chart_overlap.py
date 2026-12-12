@@ -8,6 +8,8 @@ GET /api/charts/overlap
     region   continent name or ISO country code — only charts from there (optional)
     top      only positions 1..top on each chart (default 100)
     sources  comma list of sources to include (optional)
+    all      1 → every group counts (no 1–4 cap) and every song comes back: the ✳️ Charts Crossover scatter
+    limit    at most this many songs (the biggest crossovers first)
 
 A song is the same song on two charts when its main artist and cleaned title match (YouTube video titles lose
 "(Official Music Video)", "| label" tails, etc.). Each song comes back with the mask of sets it is in, its best
@@ -56,7 +58,7 @@ def _group_of(group, ch):
     return ch["source"], ch["source"]
 
 
-def overlap(period="month", group="source", sets=None, region="", top=100, sources=None, date_from="", date_to=""):
+def overlap(period="month", group="source", sets=None, region="", top=100, sources=None, date_from="", date_to="", all_sets=False, limit=0):
     start = _period_start(period)
     if date_from:                                                       # the timeline: an exact window
         start = date.fromisoformat(date_from[:10])
@@ -111,6 +113,8 @@ def overlap(period="month", group="source", sets=None, region="", top=100, sourc
 
     groups = sorted(({"key": k, "label": labels[k], "songs": len(v)} for k, v in gsongs.items()), key=lambda g: -g["songs"])
     chosen = [s for s in (sets or []) if s in gsongs][:4]
+    if all_sets:                                     # the crossover scatter: every group, every song
+        chosen = [g["key"] for g in groups]
     if not chosen:                                   # default: the 3 biggest groups, plus CBC Music Top 20 when it is there
         chosen = [g["key"] for g in groups[:3]]
         if group == "source" and "CBC Music" in gsongs and "CBC Music" not in chosen:
@@ -118,7 +122,7 @@ def overlap(period="month", group="source", sets=None, region="", top=100, sourc
 
     out = []
     for s in songs.values():
-        mask = sum(1 << i for i, g in enumerate(chosen) if g in s["groups"])
+        mask = 1 if all_sets else sum(1 << i for i, g in enumerate(chosen) if g in s["groups"])
         if not mask:
             continue
         s = dict(s, mask=mask, groups=sorted(s["groups"]), n_charts=len(s["charts"]))
@@ -126,7 +130,9 @@ def overlap(period="month", group="source", sets=None, region="", top=100, sourc
         s["charts"] = s["charts"][:40]
         out.append(s)
     wc._match(out)                                              # in_library / hdd_path
-    out.sort(key=lambda s: (-bin(s["mask"]).count("1"), -s["n_charts"], s["best_rank"]))
+    out.sort(key=lambda s: (-bin(s["mask"]).count("1"), -len(s["groups"]) if all_sets else 0, -s["n_charts"], s["best_rank"]))
+    if limit:
+        out = out[:limit]
     regions = {}
     for s in out:
         regions[s["mask"]] = regions.get(s["mask"], 0) + 1
@@ -147,11 +153,16 @@ def api_overlap():
     df, dt = (a.get("from") or "")[:10], (a.get("to") or "")[:10]
     if not re.match(r"^(\d{4}-\d{2}-\d{2})?$", df) or not re.match(r"^(\d{4}-\d{2}-\d{2})?$", dt):
         df = dt = ""
-    params = (a.get("period", "month"), a.get("group", "source"), tuple(sets), a.get("region", ""), top, tuple(sources or ()), df, dt)
+    all_sets = a.get("all") == "1"
+    try:
+        limit = max(0, int(a.get("limit") or 0))
+    except ValueError:
+        limit = 0
+    params = (a.get("period", "month"), a.get("group", "source"), tuple(sets), a.get("region", ""), top, tuple(sources or ()), df, dt, all_sets, limit)
     hit = _cache.get(params)
     if hit and time.time() - hit[0] < CACHE_SECS:
         return jsonify(hit[1])
-    data = overlap(params[0], params[1], sets, params[3], top, sources, df, dt)
+    data = overlap(params[0], params[1], sets, params[3], top, sources, df, dt, all_sets, limit)
     _cache[params] = (time.time(), data)
     if len(_cache) > 50:
         _cache.pop(next(iter(_cache)))

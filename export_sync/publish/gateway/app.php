@@ -283,14 +283,15 @@ if ($path === '/api/charts/overlap') {
     $groups = [];
     foreach ($gsongs as $k => $v) $groups[] = ['key' => $k, 'label' => $labels[$k], 'songs' => count($v)];
     usort($groups, fn($a, $b) => $b['songs'] <=> $a['songs']);
-    $chosen = array_slice(array_values(array_filter($sets, fn($x) => isset($gsongs[$x]))), 0, 4);
+    $all = ($_GET['all'] ?? '') === '1';                  // the ✳️ Charts Crossover scatter: every group, every song
+    $chosen = $all ? array_column($groups, 'key') : array_slice(array_values(array_filter($sets, fn($x) => isset($gsongs[$x]))), 0, 4);
     if (!$chosen) {
         $chosen = array_column(array_slice($groups, 0, 3), 'key');
         if ($group === 'source' && isset($gsongs['CBC Music']) && !in_array('CBC Music', $chosen, true)) $chosen[] = 'CBC Music';
     }
     $out = []; $regions = [];
     foreach ($songs as $s) {
-        $mask = 0; foreach ($chosen as $i => $g) if (isset($s['groups'][$g])) $mask |= 1 << $i;
+        $mask = 0; if ($all) $mask = 1; else foreach ($chosen as $i => $g) if (isset($s['groups'][$g])) $mask |= 1 << $i;
         if (!$mask) continue;
         $g = array_keys($s['groups']); sort($g, SORT_STRING); $s['groups'] = $g;
         $s['mask'] = $mask; $s['n_charts'] = count($s['charts']);
@@ -298,7 +299,8 @@ if ($path === '/api/charts/overlap') {
         $out[] = $s; $regions[$mask] = ($regions[$mask] ?? 0) + 1;
     }
     $bits = fn($m) => substr_count(decbin($m), '1');
-    usort($out, fn($a, $b) => [$bits($b['mask']), $b['n_charts'], $a['best_rank']] <=> [$bits($a['mask']), $a['n_charts'], $b['best_rank']]);
+    usort($out, fn($a, $b) => [$bits($b['mask']), $all ? count($b['groups']) : 0, $b['n_charts'], $a['best_rank']] <=> [$bits($a['mask']), $all ? count($a['groups']) : 0, $a['n_charts'], $b['best_rank']]);
+    if ((int)($_GET['limit'] ?? 0) > 0) $out = array_slice($out, 0, (int)$_GET['limit']);
     out_json(['period' => $period, 'since' => $start, 'until' => $end ?: null, 'group' => $group, 'groups' => $groups,
               'sets' => array_map(fn($k) => ['key' => $k, 'label' => $labels[$k] ?? $k], $chosen), 'songs' => $out,
               'regions' => (object)$regions, 'charts_used' => count($keep), 'entries_used' => count($rows)], 200, 300);
@@ -331,7 +333,8 @@ if ($path === '/api/awards/overlap') {
     foreach ($counts as $k => $n) $groups[] = ['key' => $k, 'label' => $glabel($k), 'wins' => $n,
         'region' => $by === 'family' ? ($F[$k][2] ?? 'International') : '', 'country' => $by === 'family' ? ($F[$k][3] ?? '') : ''];
     usort($groups, fn($a, $b) => $b['wins'] <=> $a['wins']);
-    $chosen = array_slice(array_values(array_filter($sets, fn($x) => isset($counts[$x]))), 0, 4) ?: array_column(array_slice($groups, 0, 3), 'key');
+    $all = ($_GET['all'] ?? '') === '1';                  // the ✳️ Awards Crossover scatter: every award, every artist
+    $chosen = $all ? array_column($groups, 'key') : (array_slice(array_values(array_filter($sets, fn($x) => isset($counts[$x]))), 0, 4) ?: array_column(array_slice($groups, 0, 3), 'key'));
     $artists = [];
     foreach ($rows as $r) {
         $name = aw_main((string)$r['artist']); $k = aw_k($name); if ($k === '') continue;
@@ -344,7 +347,7 @@ if ($path === '/api/awards/overlap') {
     foreach (db()->query('SELECT DISTINCT artist FROM songs')->fetchAll(PDO::FETCH_COLUMN) as $a) $have[aw_k(aw_main((string)$a))] = 1;
     $out = [];
     foreach ($artists as $x) {
-        $mask = 0; foreach ($chosen as $i => $g) if (isset($x['groups'][$g])) $mask |= 1 << $i;
+        $mask = 0; if ($all) $mask = 1; else foreach ($chosen as $i => $g) if (isset($x['groups'][$g])) $mask |= 1 << $i;
         if (!$mask) continue;
         usort($x['wins'], fn($a, $b) => ($b['year'] ?? 0) <=> ($a['year'] ?? 0));
         $g = array_keys($x['groups']); sort($g, SORT_STRING);

@@ -22,7 +22,8 @@ function updateAppUrl(tab, params = {}) {
 // the published site's short links keep working (library.like.audio/#chartsvenn, #awardsvenn, …)
 const LEGACY_HASH = { library: 'all', albums: 'albums', records: 'records', charts: 'world_charts', chartsvenn: 'chartsvenn',
                       awards: 'awards', awardsvenn: 'awardsvenn', radiovenn: 'radio_venn', radioweaver: 'radio_weaver', radioweavercanada: 'radio_weaver', radioweaverusa: 'radio_weaver_usa',
-                      radio: 'cbc_playlogs', playlists: 'playlist_sync' };   // the old viewer's addresses
+                      radio: 'cbc_playlogs', playlists: 'playlist_sync',
+                      chartscross: 'chartscross', radiocross: 'radiocross', awardscross: 'awardscross' };   // the old viewer's addresses
 
 async function handleUrlHashRouting() {
     const legacy = (window.location.hash || '').match(/^#([A-Za-z]+)(\?|$)/);           // #RadioVenn, #chartsvenn …
@@ -164,6 +165,9 @@ function switchTab(tab, btnEl, updateUrl = true) {
         'online_stream': { group: '🌐 Online & Streams', title: '💿 Discogs' },
         'awards': { group: '🌐 Online & Streams', title: '🏆 Awards' },
         'radio_venn': { group: '🌐 Online & Streams', title: '⭕ Radio Venn' },
+        'chartscross': { group: '🌐 Online & Streams', title: '✳️ Charts Crossover' },
+        'radiocross': { group: '🌐 Online & Streams', title: '✳️ Radio Crossover' },
+        'awardscross': { group: '🌐 Online & Streams', title: '✳️ Awards Crossover' },
         'radio_weaver': { group: '🌐 Online & Streams', title: '🧵 Radio Weaver Canada' },
         'radio_weaver_usa': { group: '🌐 Online & Streams', title: '🧵 Radio Weaver USA' },
         'gdrive_backup': { group: '☁️ Storage & Deltas', title: '☁️ Google Drive Backup' },
@@ -198,7 +202,7 @@ function switchTab(tab, btnEl, updateUrl = true) {
         if (window.location.pathname !== wantPath && !window.CRATE_SNAPSHOT) history.replaceState(null, '', wantPath + (window.location.search || '') + (window.location.hash || ''));
     }
 
-    document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'cbc_playlogs' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline' && tab !== 'thumbs_up_bin' && tab !== 'download_cart' && tab !== 'world_charts' && tab !== 'online_stream' && tab !== 'awards' && tab !== 'radio_venn' && tab !== 'radio_weaver' && tab !== 'radio_weaver_usa' && tab !== 'data_model' && tab !== 'playlist_sync' && tab !== 'gdrive_backup') ? 'block' : 'none';
+    document.getElementById('tableSection').style.display = (tab !== 'musicbrainz' && tab !== 'queue' && tab !== 'discoveries' && tab !== 'lyrics' && tab !== 'records' && tab !== 'playlists' && tab !== 'genre_playlists' && tab !== 'cbc_playlogs' && tab !== 'artwork' && tab !== 'record_store' && tab !== 'pristine' && tab !== 'vinyl_exclusives' && tab !== 'analytics' && tab !== 'timeline' && tab !== 'thumbs_up_bin' && tab !== 'download_cart' && tab !== 'world_charts' && tab !== 'online_stream' && tab !== 'awards' && tab !== 'radio_venn' && tab !== 'chartscross' && tab !== 'radiocross' && tab !== 'awardscross' && tab !== 'radio_weaver' && tab !== 'radio_weaver_usa' && tab !== 'data_model' && tab !== 'playlist_sync' && tab !== 'gdrive_backup') ? 'block' : 'none';
     document.getElementById('recordStoreSection').style.display = (tab === 'record_store') ? 'block' : 'none';
     document.getElementById('recordsSection').style.display = (tab === 'records') ? 'block' : 'none';
     document.getElementById('pristineSection').style.display = (tab === 'pristine') ? 'block' : 'none';
@@ -218,6 +222,8 @@ function switchTab(tab, btnEl, updateUrl = true) {
     const dmEl = document.getElementById('dataModelSection');
     if (dmEl) dmEl.style.display = (tab === 'data_model') ? 'block' : 'none';
     ['radio_venn', 'radio_weaver'].forEach(t => { const el = document.getElementById(t === 'radio_venn' ? 'radioVennSection' : 'radioWeaverSection'); if (el) el.style.display = (tab === t || (t === 'radio_weaver' && tab === 'radio_weaver_usa')) ? 'block' : 'none'; });
+    const xoEl = document.getElementById('crossoverSection');
+    if (xoEl) xoEl.style.display = ['chartscross', 'radiocross', 'awardscross'].includes(tab) ? 'block' : 'none';
     const awEl = document.getElementById('awardsSection');
     if (awEl) awEl.style.display = (tab === 'awards') ? 'block' : 'none';
     const osEl = document.getElementById('onlineStreamSection');
@@ -255,6 +261,8 @@ function switchTab(tab, btnEl, updateUrl = true) {
         loadAwards();
     } else if (tab === 'radio_venn') {
         if (window.rvLoad) rvLoad();
+    } else if (tab === 'chartscross' || tab === 'radiocross' || tab === 'awardscross') {
+        if (window.xoLoad) xoLoad(tab);
     } else if (tab === 'radio_weaver' || tab === 'radio_weaver_usa') {
         if (window.rwLoad) rwLoad();
     } else if (tab === 'download_cart') {

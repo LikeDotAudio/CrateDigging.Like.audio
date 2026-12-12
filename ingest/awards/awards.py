@@ -410,7 +410,8 @@ def _main_artist(a):
 @bp.route("/api/awards/overlap")
 def api_overlap():
     """Venn by artist: which artists won which awards (or categories).
-    sets = comma list of families (or "family:category" items when by=category); year_from/year_to; kind; q (category)."""
+    sets = comma list of families (or "family:category" items when by=category); year_from/year_to; kind; q (category).
+    all=1: every award counts (no 1–4 cap), every artist comes back — the ✳️ Awards Crossover scatter."""
     a = request.args
     by = a.get("by", "family")
     sets = [x for x in (a.get("sets") or "").split(",") if x]
@@ -435,7 +436,8 @@ def api_overlap():
         counts[gkey(r)] = counts.get(gkey(r), 0) + 1
     groups = sorted(({"key": k, "label": glabel(k), "wins": n, "region": REGION.get(k, "International") if by == "family" else "",
                       "country": COUNTRY.get(k, "") if by == "family" else ""} for k, n in counts.items()), key=lambda g: -g["wins"])
-    chosen = [s for s in sets if s in counts][:4] or [g["key"] for g in groups[:3]]
+    all_sets = a.get("all") == "1"
+    chosen = [g["key"] for g in groups] if all_sets else [s for s in sets if s in counts][:4] or [g["key"] for g in groups[:3]]
     artists = {}
     for r in rows:
         name = _main_artist(r["artist"])
@@ -453,7 +455,7 @@ def api_overlap():
         have = set()
     out = []
     for x in artists.values():
-        mask = sum(1 << i for i, g in enumerate(chosen) if g in x["groups"])
+        mask = 1 if all_sets else sum(1 << i for i, g in enumerate(chosen) if g in x["groups"])
         if not mask:
             continue
         x["wins"].sort(key=lambda w: -(w["year"] or 0))
