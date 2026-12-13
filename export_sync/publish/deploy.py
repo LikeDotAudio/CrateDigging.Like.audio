@@ -7,6 +7,12 @@ Deploy the published site (export_sync/publish/out/) to library.like.audio over 
     python3 export_sync/publish/deploy.py --no-build   upload export_sync/publish/out/ as it is
     python3 export_sync/publish/deploy.py --delete     also remove files this script uploaded before that are gone locally
     python3 export_sync/publish/deploy.py --no-db      skip reloading the hosted database (export_sync/publish/db_sync.py)
+    python3 export_sync/publish/deploy.py --parity     afterwards check the site against the app at home, item by item (slow)
+    python3 export_sync/publish/deploy.py --wait       if a publish is already running, wait for it instead of taking over
+
+One publish at a time: a new one sees a publish already running (who, since when, at which step) and takes over —
+the running one is stopped cleanly (its read-only app and parity check with it; uploads done so far are kept) and the
+new one publishes the newer data. --wait queues behind it instead.
 
 Login: ~/.config/cratedigging/publish.env (mode 600, never in the code folder):
     SITE_URL, FTPS_HOST, FTPS_PORT, FTPS_USER, FTPS_PASS, FTPS_DIR
@@ -36,6 +42,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 ENV_FILE = os.path.expanduser("~/.config/cratedigging/publish.env")
 STATE_FILE = os.path.expanduser("~/.config/cratedigging/publish-state.json")
+LOCK_FILE = os.path.expanduser("~/.config/cratedigging/publish.lock")
+RUNNING_FILE = os.path.expanduser("~/.config/cratedigging/publish-running.json")   # who holds the lock, since when, at which step
 NEVER_TOUCH = (".well-known", "cgi-bin", ".ftpquota", "_api", "_cron")   # host files + the gateway and cron runner db_sync installs
 FORBIDDEN = re.compile(r"(^|/)(config\.py|\.env|.*cookies.*|rclone\.conf|.*\.log|.*\.bak.*|publish\.env|.*\.pyc|__pycache__)$", re.I)
 ATOMIC = re.compile(r"\.(db|sqlite)$|(^|/)manifest\.json$")
@@ -129,6 +137,60 @@ def upload(ftp, rel, path, made):
         ftp.rename(target, rel)
 
 
+def stage(step):
+    """Note the step this publish is at, for a publish started meanwhile."""
+    try:
+        info = json.load(open(RUNNING_FILE)) if os.path.exists(RUNNING_FILE) else {}
+        if info.get("pid") != os.getpid():
+            info = {"pid": os.getpid(), "started": time.time()}
+        info["step"] = step
+        json.dump(info, open(RUNNING_FILE, "w"))
+    except Exception:
+        pass
+
+
+def take_lock(wait=False):
+    """One publish at a time. Another running → say who and where, then take over (stop it cleanly) or, with
+    --wait, queue behind it."""
+    import fcntl
+    import signal
+    lock = open(LOCK_FILE, "a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        try:
+            info = json.load(open(RUNNING_FILE))
+        except Exception:
+            info = {}
+        pid = info.get("pid")
+        since = time.strftime("%H:%M", time.localtime(info["started"])) if info.get("started") else "?"
+        print(f"· another publish is running (pid {pid or '?'}, since {since}, at: {info.get('step') or '?'})", flush=True)
+        if wait or not pid:
+            print("  waiting for it to finish…", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        else:
+            print("  taking over: stopping it (uploads it finished are kept), this one publishes the newer data", flush=True)
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            t0 = time.time()
+            while True:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.time() - t0 > 60:
+                        try:
+                            os.kill(pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    time.sleep(1)
+            print("  ✓ took over", flush=True)
+    stage("starting")
+    return lock
+
+
 def main():
     ap = argparse.ArgumentParser(description="Deploy export_sync/publish/out/ to library.like.audio over FTPS")
     ap.add_argument("--dry-run", action="store_true")
@@ -136,15 +198,28 @@ def main():
     ap.add_argument("--delete", action="store_true", help="remove remote files this script uploaded before that are gone locally")
     ap.add_argument("--force", action="store_true", help="upload everything, not only changes")
     ap.add_argument("--no-db", action="store_true", help="don't reload the hosted database")
+    ap.add_argument("--parity", action="store_true", help="afterwards, check the site against the app at home item by item (slow: ~2,000 requests)")
+    ap.add_argument("--wait", action="store_true", help="queue behind a publish that is already running instead of taking over")
     a = ap.parse_args()
-    import fcntl                                             # one publish at a time (the scheduler and a manual run must not mix)
-    lock = open(os.path.expanduser("~/.config/cratedigging/publish.lock"), "w")
+    lock = take_lock(a.wait)                                 # one publish at a time (the scheduler and a manual run must not mix)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("✗ stopped: a newer publish took over"))   # → the cleanup below runs
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        print("· another publish is running — waiting for it to finish…", flush=True)
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        publish(a)
+    finally:
+        if _ro[0]:
+            _ro[0].terminate()
+        try:
+            if json.load(open(RUNNING_FILE)).get("pid") == os.getpid():
+                os.remove(RUNNING_FILE)
+        except Exception:
+            pass
 
+
+_ro = [None]
+
+
+def publish(a):
     env = load_env()
     app_build = os.path.join(HERE, "build_app.py")            # the app itself (/app/): every menu, read-only
     ro = None
@@ -162,15 +237,17 @@ def main():
             os.remove(os.path.join(HERE, "work", "library-frozen.pkl"))   # this publish takes a new snapshot of the library
         except FileNotFoundError:
             pass
-        ro = build_app.ensure_readonly_app()
+        ro = _ro[0] = build_app.ensure_readonly_app()
         os.environ["CRATE_KEEP_READONLY"] = "1"
     if not a.no_build and os.path.exists(app_build):
+        stage("recording the app")
         print("🔨 recording the app (every menu, read-only)…", flush=True)
         r = subprocess.run([sys.executable, app_build], cwd=os.path.dirname(os.path.dirname(HERE)))
         if r.returncode:
             sys.exit("✗ app build failed — nothing uploaded")
     build = os.path.join(HERE, "build_snapshot.py")
     if not a.no_build and os.path.exists(build):
+        stage("building the snapshot")
         print("🔨 building the snapshot…", flush=True)
         r = subprocess.run([sys.executable, build], cwd=os.path.dirname(os.path.dirname(HERE)))
         if r.returncode:
@@ -192,6 +269,7 @@ def main():
             print("  ✕", r)
         return
     t0 = time.time()
+    stage(f"uploading {len(changed)} files")
     ftp = connect(env)
     made = set()
     try:
@@ -218,6 +296,7 @@ def main():
     os.chmod(STATE_FILE, 0o600)
     print(f"✓ uploaded {len(changed)} files in {time.time() - t0:.1f} s")
     if not a.no_db and (changed or a.force):               # the hosted database gets the same data
+        stage("reloading the hosted database")
         subprocess.run([sys.executable, os.path.join(HERE, "db_sync.py")])
     url = (env.get("SITE_URL") or "").rstrip("/")
     if url:
@@ -226,11 +305,10 @@ def main():
                 print(f"🌐 {url}/ answers HTTP {r.status}")
         except Exception as e:
             print(f"⚠ {url}/ did not answer cleanly: {e}")
-    if not a.no_build:                                       # prove it: the site against the app at home, item by item
+    if a.parity and not a.no_build:                          # on request: prove it, the site against the app at home, item by item
+        stage("parity check")
         print("🔍 parity check (the site vs the app at home)…", flush=True)
         subprocess.run([sys.executable, os.path.join(HERE, "parity.py"), "--quick"], cwd=os.path.dirname(os.path.dirname(HERE)))
-    if ro:
-        ro.terminate()
 
 
 if __name__ == "__main__":
