@@ -15,15 +15,16 @@ async function loadShowChartCrates() {
     const rows = all.filter(c => (!k || c.kind === k) && (!q || c.crate.toLowerCase().includes(q)) && (!pu || (pu === 'yes') === !!c.youtube_url));
     const badge = document.getElementById('countPlaylistSyncBadge');
     if (badge) badge.textContent = `${all.filter(c => c.youtube_url).length}/${all.length}`;
-    const ICON = { Genre: '🎧', Records: '📀', Show: '📻', Station: '📡', Chart: '📈', Discogs: '💿' };
+    const ICON = { Genre: '🎧', Records: '📀', Show: '📻', Station: '📡', Chart: '📈', Discogs: '💿', Part: '🔤' };
     tb.innerHTML = rows.length ? rows.map(c => `<tr>
         <td>${ICON[c.kind] || ''} <strong>${escapeHtml(c.crate)}</strong></td>
         <td style="font-family:var(--font-mono);">${c.songs.toLocaleString()}</td>
         <td style="font-family:var(--font-mono);color:var(--text-muted);" title="Songs whose YouTube link is already known (no search needed)">${c.known_links.toLocaleString()}</td>
         <td style="font-family:var(--font-mono);color:var(--text-muted);">${c.local_files.toLocaleString()}</td>
         <td>${(() => {
-            const target = Math.min(st.max_tracks || 100, c.songs);
+            const target = Math.min(5000, c.songs);                 // every song (YouTube holds 5,000; bigger crates continue in (2) …)
             const yt = c.youtube_url ? `<a href="${escapeHtml(c.youtube_url)}" target="_blank" rel="noopener" class="pill-link" style="color:#38bdf8;">open ↗</a>` : '';
+            if (c.songs > 5000) return `<span class="status-tag pill-off" title="YouTube holds 5,000 videos per playlist: this crate goes up as playlists by artist (${escapeHtml(c.crate)} #, A–…, …–Z), listed as 🔤 rows">🔤 split by artist</span>`;
             if (st.pushing && st.current_crate === c.crate) return `<span class="status-tag status-gdrive">⬆ adding ${st.found}/${st.target}</span> ${yt}`;
             const q = queuePos[c.file] ? ` · next in line #${queuePos[c.file]}` : '';
             if (c.youtube_url && c.online_count != null) {          // YouTube's own count: how many are online
@@ -31,7 +32,7 @@ async function loadShowChartCrates() {
                 const uniq = c.online_unique != null ? c.online_unique : c.online_count;   // different songs (repeats left out)
                 const rep = c.online_count - uniq;
                 const cls = uniq >= target ? 'status-both' : 'pill-off';
-                return `<span class="status-tag ${cls}" title="${tip}${c.privacy ? ' · ' + c.privacy.toLowerCase() : ''}">${c.privacy === 'PUBLIC' ? '🌐 ' : ''}${uniq >= target ? '✓ ' : ''}${uniq.toLocaleString()} online${rep > 0 ? ` <span title="${rep} videos are repeats of songs already in the playlist">(+${rep} repeats)</span>` : ''}${q}</span> ${yt}`;
+                return `<span class="status-tag ${cls}" title="${tip}${c.privacy ? ' · ' + c.privacy.toLowerCase() : ''}">${c.privacy === 'PUBLIC' ? '🌐 ' : ''}${uniq >= target ? '✓ ' : ''}${uniq.toLocaleString()}${uniq < target ? ' of ' + target.toLocaleString() : ''} online${rep > 0 ? ` <span title="${rep} videos are repeats of songs already in the playlist">(+${rep} repeats)</span>` : ''}${q}</span> ${yt}`;
             }
             if (c.youtube_url) return `<span class="status-tag pill-off" title="Not checked on YouTube yet">${c.pushed_count || 0} sent · checking…${q}</span> ${yt}`;
             return `<span class="status-tag pill-off">${q ? 'queued' + q : 'not submitted'}</span>`;
@@ -82,6 +83,6 @@ async function scPush(group, crates) {
     const max = parseInt(document.getElementById('scMax').value, 10) || 100;
     const body = group ? { group, max_tracks: max } : { crates, max_tracks: max };
     const d = await (await fetch('/api/crates/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
-    showToast(d.queued ? `⬆ ${d.queued.length} playlist${d.queued.length > 1 ? 's' : ''} queued for YouTube (gentle pace, ${max} songs each)` : (d.error || 'Nothing to submit'));
+    showToast(d.queued ? `⬆ ${d.queued.length} playlist${d.queued.length > 1 ? 's' : ''} queued for YouTube (every song, 100 per round, gentle pace)` : (d.error || 'Nothing to submit'));
     setTimeout(loadShowChartCrates, 1500);
 }

@@ -498,7 +498,7 @@ def list_crates():
                     "known_links": sum(1 for t in tr if t.get("video_id") or "video_id=" in (t.get("stream_url") or "")),
                     "local_files": sum(1 for t in tr if t.get("local_path")), "file": f, "generated_at": d.get("updated_at"),
                     "youtube_url": url, "pushed_count": p.get("pushed_count") or 0})
-    for kind in ("Records", "Show", "Station", "Chart", "Discogs"):
+    for kind in ("Records", "Show", "Station", "Chart", "Discogs", "Part"):
         folder = os.path.join(CRATES_DIR, kind)
         if not os.path.isdir(folder):
             continue
@@ -776,10 +776,117 @@ PLAYLIST_SIZE = 5000           # a playlist holds the whole crate (YouTube allow
 PUSH_BATCH = 100               # … sent 100 songs at a time; a playlist with more to go goes back in the queue
 
 
+def _artist_letter(artist):
+    """The letter a song files under: its artist's sort name ("The Who" → W); "#" for numbers and symbols."""
+    import unicodedata
+    a = re.sub(r"^(the|a|an)\s+", "", (artist or "").strip(), flags=re.I)
+    a = unicodedata.normalize("NFKD", a).encode("ascii", "ignore").decode().upper()
+    return a[0] if a[:1].isalpha() else "#"
+
+
+def part_plan(tracks):
+    """A crate bigger than one YouTube playlist (5,000) → parts by artist: "#" (numbers / symbols), then letter ranges
+    each ≤ 5,000 songs, as even as whole letters allow. Returns [(label, set of letters)], e.g. [("#", {"#"}), ("A–K", …)]."""
+    count = {}
+    for t in tracks:
+        L = _artist_letter(t.get("artist"))
+        count[L] = count.get(L, 0) + 1
+    letters = [chr(c) for c in range(ord("A"), ord("Z") + 1)]
+    total = sum(count.get(L, 0) for L in letters)
+    parts = [("#", {"#"})] if count.get("#") else []
+    k = max(1, -(-total // PLAYLIST_SIZE))
+    while True:                                          # k even ranges; one more if a range still overflows
+        ranges, cur, acc, done = [], [], 0, 0
+        for L in letters:
+            n = count.get(L, 0)
+            if cur and len(ranges) < k - 1 and (acc + n > PLAYLIST_SIZE or done + acc + n / 2 > total * (len(ranges) + 1) / k):
+                ranges.append(cur); done += acc; cur, acc = [], 0
+            cur.append(L); acc += n
+        ranges.append(cur)
+        if all(sum(count.get(L, 0) for L in r) <= PLAYLIST_SIZE for r in ranges) or k >= 26:
+            break
+        k += 1
+    parts += [(r[0] if len(r) == 1 else f"{r[0]}–{r[-1]}", set(r)) for r in ranges]
+    return parts
+
+
+def split_parts(files, adopt=True):
+    """Crates bigger than one YouTube playlist go up as parts by artist — "CRATE.Rock #", "CRATE.Rock A–K",
+    "CRATE.Rock L–Z" — each its own crate file under crates/Part/, rewritten from the crate every time. The big
+    crate's old playlist becomes its first letter part (adopt_old_playlist). Returns the files to push."""
+    out = []
+    folder = os.path.join(CRATES_DIR, "Part")
+    for f in files:
+        if os.path.dirname(f) == folder:
+            out.append(f); continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except Exception:
+            out.append(f); continue
+        tracks = d.get("tracks") or []
+        if len(tracks) <= PLAYLIST_SIZE:
+            out.append(f); continue
+        title = d.get("crate_name") or f"CRATE.{d.get('genre_name', '')}"
+        base = os.path.splitext(os.path.basename(f))[0]
+        os.makedirs(folder, exist_ok=True)
+        plan = part_plan(tracks)
+        for label, letters in plan:
+            part = [t for t in tracks if _artist_letter(t.get("artist")) in letters]
+            pf = os.path.join(folder, f"{base}__{label.replace('–', '-').replace('#', 'num')}.json")
+            with open(pf + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump({"crate_name": f"{title} {label}", "name": f"{d.get('name') or d.get('genre_name') or title} {label}",
+                           "parent": title, "letters": sorted(letters),
+                           "description": f"{title}: artists {label} (YouTube holds 5,000 videos per playlist)",
+                           "track_count": len(part), "generated_at": d.get("generated_at") or d.get("updated_at"), "tracks": part}, fh, ensure_ascii=False)
+            os.replace(pf + ".tmp", pf)
+            out.append(pf)
+        first = next((lab for lab, _ in plan if lab != "#"), plan[0][0])
+        if not adopt:
+            continue
+        try:
+            adopt_old_playlist(title, f"{title} {first}", dict(plan)[first])
+        except Exception as e:
+            _log(f"✗ {title}: could not turn its playlist into {title} {first}: {e}")
+    return out
+
+
+def adopt_old_playlist(title, new_title, letters):
+    """The big crate's existing YouTube playlist becomes its first letter part: renamed on YouTube, and the songs of
+    the other letters taken out of it (they go to their own part). Once only: afterwards the part owns the playlist."""
+    from export_sync import youtube_crate_pusher as yp
+    with _db() as c:
+        row = c.execute("SELECT * FROM pushed WHERE crate = ?", (title,)).fetchone()
+        if not row or not row["playlist_id"] or c.execute("SELECT 1 FROM pushed WHERE crate = ?", (new_title,)).fetchone():
+            return
+        noted = {r[0]: r[1] for r in c.execute("SELECT video_id, artist FROM playlist_songs WHERE crate = ?", (title,))}
+    pid = row["playlist_id"]
+    session, ytcfg, headers = yp.get_authenticated_innertube()
+    url = f"https://www.youtube.com/youtubei/v1/browse/edit_playlist?key={ytcfg.get('INNERTUBE_API_KEY')}&prettyPrint=false"
+    _gate()
+    r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": pid,
+                     "actions": [{"action": "ACTION_SET_PLAYLIST_NAME", "playlistName": new_title}]})
+    if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
+        raise RuntimeError(f"rename failed: HTTP {r.status_code} {r.text[:120]}")
+    out = [(v, sv) for v, sv in _items_with_set_ids(pid, session, ytcfg, headers) if v in noted and _artist_letter(noted[v]) not in letters]
+    for i in range(0, len(out), 50):
+        _gate()
+        r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": pid,
+                         "actions": [{"action": "ACTION_REMOVE_VIDEO", "setVideoId": sv, "removedVideoId": v} for v, sv in out[i:i + 50]]})
+        if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
+            raise RuntimeError(f"moving songs out failed: HTTP {r.status_code} {r.text[:120]}")
+    with _db() as c:
+        c.execute("UPDATE pushed SET crate = ? WHERE crate = ?", (new_title, title))
+        c.execute("UPDATE playlist_songs SET crate = ? WHERE crate = ?", (new_title, title))
+        c.execute("DELETE FROM playlist_songs WHERE crate = ? AND video_id IN (%s)" % ",".join("?" * len(out)), [new_title] + [v for v, _ in out]) if out else None
+    site_playlist(pid, session, ytcfg, headers)
+    _log(f"✂ {title} → {new_title}: renamed on YouTube, {len(out)} songs of other letters moved to their own part")
+
+
 def start_push(files, max_tracks=PLAYLIST_SIZE, privacy="PRIVATE"):
     max_tracks = PLAYLIST_SIZE
     _status["max_tracks"] = max_tracks
-    files = list(dict.fromkeys(files))                      # no duplicates
+    files = list(dict.fromkeys(split_parts(files)))         # no duplicates; big crates bring their (2), (3) … parts
     _status["queue"] += [f for f in files if f not in _status["queue"] and f != _status.get("current_file")]
     _save_queue(max_tracks, privacy)
     if _status["pushing"]:
@@ -864,6 +971,7 @@ def api_crates_build():
             _step("record shelves"); build_records_crate()
             build_show_crates()
             build_chart_crates()
+            split_parts([c["file"] for c in list_crates() if (c.get("songs") or 0) > PLAYLIST_SIZE and c["kind"] != "Part"], adopt=False)
             _log("build finished")
         except Exception as e:
             _log(f"build failed: {e}")
@@ -878,6 +986,9 @@ def sync_plan(max_tracks=5000):
     this_year = time.localtime().tm_year
     plan = {"queue": [], "locked": [], "up_to_date": []}
     for c in list_crates():
+        if (c.get("songs") or 0) > PLAYLIST_SIZE:            # goes up as its letter parts ("… A–K", "… L–Z")
+            plan["queue"].append(c)
+            continue
         target = min(c.get("songs") or 0, max_tracks)
         online = c.get("online_unique")
         complete = bool(c.get("youtube_url")) and online is not None and target and online >= target
@@ -905,7 +1016,7 @@ def api_crates_sync_all():
     if _sync["running"]:
         return jsonify({"started": False, "note": "already syncing"})
     d = request.get_json(silent=True) or {}
-    max_tracks = int(d.get("max_tracks", PLAYLIST_SIZE))
+    max_tracks = PLAYLIST_SIZE      # every song of every crate; they go up PUSH_BATCH (100) at a time, round robin
 
     def run():
         _sync.update(running=True, log=[])
@@ -917,6 +1028,7 @@ def api_crates_sync_all():
                 _status["building"] = True
                 try:
                     build_records_crate(); build_show_crates(); build_chart_crates()
+                    split_parts([c["file"] for c in list_crates() if (c.get("songs") or 0) > PLAYLIST_SIZE and c["kind"] != "Part"], adopt=False)
                 finally:
                     _status.update(building=False, build_step="")
             p = sync_plan(max_tracks)
