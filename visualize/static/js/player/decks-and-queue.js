@@ -409,8 +409,31 @@ function applyCueIn(audioEl, tr) {
     });
 }
 
+// The browser tab shows what is playing: "Artist — Song · Record (Year)". Year and record fill in from the song card's
+// answer (MusicBrainz) when the track doesn't carry them.
+function setPageTitle(tr, extra) {
+    const x = extra || {};
+    const album = x.album || tr.album || '', year = String(x.year || tr.year || '').slice(0, 4);
+    const rec = album ? ` · ${album}${year ? ` (${year})` : ''}` : (year ? ` (${year})` : '');
+    document.title = `${tr.artist ? tr.artist + ' — ' : ''}${tr.title}${rec}`;
+}
+function titleFromCard(tr) {
+    setPageTitle(tr);
+    let path = '';
+    try { path = new URL(tr.stream_url, location.href).searchParams.get('path') || ''; } catch (e) {}
+    const q = new URLSearchParams({ artist: tr.artist || '', title: tr.title || '', album: tr.album || '', path });
+    fetch('/api/song_card?' + q).then(r => r.json()).then(d => {
+        if (window.currentPlayerTrack !== tr) return;
+        const mb = d.musicbrainz || {}, lib = d.library || {};
+        const real = v => (v && !/^(unknown( album)?|singles?|various)$/i.test(String(v).trim())) ? v : '';   // placeholders aren't records
+        setPageTitle(tr, { album: real(tr.album) || real(lib.Album) || real(mb.album),                 // your record first, else MusicBrainz's
+                          year: tr.year || ((mb.recording || {}).first_release_date || mb.release_date || '') });   // the song's original year
+    }).catch(() => {});
+}
+
 function updateTrackMetadataDisplay(tr) {
     window.currentPlayerTrack = tr;                       // the song card opens this one
+    if (tr && tr.title && tr.title !== 'No track loaded') titleFromCard(tr);
     window.currentTrackCues = null;
     if (typeof cuesForTrack === 'function') cuesForTrack(tr).then(c => { if (window.currentPlayerTrack === tr) window.currentTrackCues = c; });
     currentActiveTrack = tr;
