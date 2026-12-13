@@ -84,6 +84,7 @@ def chart_prefix():
 # Station playlists are "APK <frequency> <city>" — "APK 107.1 Toronto". The dial position and city of each station
 # (names like "Q107" or "Z100" round the frequency or leave it out); online-only stations keep their name.
 STATION_DIAL = {
+    "Indie88": ("88.1", "Toronto"),                     # CIND-FM: kept as a Show crate (its playlist predates stations)
     "Boom 97.3": ("97.3", "Toronto"), "Q107": ("107.1", "Toronto"), "CHUM 104.5": ("104.5", "Toronto"),
     "Rock 102": ("102.1", "Saskatoon"), "101.3 Giant FM": ("101.3", "Tillsonburg"), "X 92.9": ("92.9", "Calgary"),
     "Mix 97.1": ("97.1", "Belleville"), "The Fox 99.9": ("99.9", "Sarnia"), "CHOM 97.7": ("97.7", "Montreal"),
@@ -103,12 +104,15 @@ STATION_DIAL = {
 }
 
 
-def crate_title(kind, name):
+def crate_title(kind, name, station=None):
+    """The playlist's name: APK 1985 · APK 107.1 Toronto · APK CBC Mornings · CRATE.<kind>.<name> for the rest."""
     if kind == "Chart":
         return f"{chart_prefix()}{name}"
-    if kind == "Station":
+    if kind == "Station" or (kind == "Show" and name in STATION_DIAL):
         freq, city = STATION_DIAL.get(name, (None, None))
         return f"{chart_prefix()}{freq} {city}" if freq else f"{chart_prefix()}{name}"
+    if kind == "Show" and (station or "CBC").startswith("CBC"):      # CBC Music's shows: APK CBC <show>
+        return f"{chart_prefix()}{name}" if name.startswith("CBC") else f"{chart_prefix()}CBC {name}"
     return f"CRATE.{kind}.{name}"
 
 
@@ -129,11 +133,11 @@ def _is_chart(title):
     return t.startswith("CRATE.Chart.") or (t.startswith(chart_prefix()) and t[len(chart_prefix()):].isdigit()) or t in _chart_titles()
 
 
-def _write_crate(kind, name, tracks, source):
+def _write_crate(kind, name, tracks, source, station=None):
     folder = os.path.join(CRATES_DIR, kind)
     os.makedirs(folder, exist_ok=True)
-    title = crate_title(kind, name)
-    data = {"crate_name": title, "kind": kind.lower(), "name": name, "source": source, "track_count": len(tracks),
+    title = crate_title(kind, name, station)
+    data = {"crate_name": title, "kind": kind.lower(), "name": name, "station": station, "source": source, "track_count": len(tracks),
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "tracks": tracks}
     base = os.path.join(folder, _safe(name))
     with open(base + ".json", "w", encoding="utf-8") as fh:
@@ -187,13 +191,13 @@ def build_show_crates():
         kind = "Station" if name in _LIVE and name != "Indie88" else "Show"   # Indie88 keeps its existing playlist
         _step(f"radio {kind.lower()}: {name}")
         t = tracks_for("show_name = %s AND station IS NOT DISTINCT FROM %s", (name, s["station"]))
-        built.append((_write_crate(kind, name, t, f"radio playlogs — {kind.lower()} {name}"), len(t)))
-        _log(f"built {crate_title(kind, name)}: {len(t):,} songs")
+        built.append((_write_crate(kind, name, t, f"radio playlogs — {kind.lower()} {name}", s["station"]), len(t)))
+        _log(f"built {crate_title(kind, name, s['station'])}: {len(t):,} songs")
     for st, label in STATIONS.items():
         t = tracks_for("station = %s", (st,))
         if t:
-            built.append((_write_crate("Show", label, t, f"radio playlogs — all of {label}"), len(t)))
-            _log(f"built CRATE.Show.{label}: {len(t):,} songs")
+            built.append((_write_crate("Show", label, t, f"radio playlogs — all of {label}", st), len(t)))
+            _log(f"built {crate_title('Show', label, st)}: {len(t):,} songs")
     return built
 
 
@@ -943,6 +947,12 @@ def adopt_old_playlist(title, new_title, letters):
     _log(f"✂ {title} → {new_title}: renamed on YouTube, {len(out)} songs of other letters moved to their own part")
 
 
+def _playlist_gone(pid, session, ytcfg, headers):
+    r = session.post(f"https://www.youtube.com/youtubei/v1/browse?key={ytcfg.get('INNERTUBE_API_KEY')}", headers=headers, timeout=30,
+                     json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "browseId": "VL" + pid})
+    return r.status_code == 200 and "The playlist does not exist" in r.text
+
+
 _rename_job = {"running": False, "done": 0, "total": 0, "errors": [], "prefix": ""}
 
 
@@ -959,11 +969,11 @@ def rename_chart_playlists(prefix=None):
     with open(NAMES_FILE, "w") as fh:                       # new builds use it from now on
         json.dump({"chart_prefix": prefix}, fh)
     todo = []
-    files = [(k, f) for k in ("Chart", "Station") for f in sorted(glob.glob(os.path.join(CRATES_DIR, k, "*.json")))]
+    files = [(k, f) for k in ("Chart", "Station", "Show") for f in sorted(glob.glob(os.path.join(CRATES_DIR, k, "*.json")))]
     for kind, f in files:
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
-        new = crate_title(kind, d.get("name"))
+        new = crate_title(kind, d.get("name"), d.get("station"))
         if d.get("crate_name") != new:
             todo.append((f, d, new))
     renamed = {d.get("crate_name"): new for _, d, new in todo}
@@ -971,10 +981,12 @@ def rename_chart_playlists(prefix=None):
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
         parent, name = d.get("parent"), d.get("crate_name") or ""
-        if parent in renamed and name.startswith(parent + " "):
-            d["parent"] = renamed[parent]
-            d["description"] = (d.get("description") or "").replace(parent, renamed[parent], 1)
-            todo.append((f, d, renamed[parent] + name[len(parent):]))
+        m = re.match(r"CRATE\.(Chart|Station|Show)\.(.+)$", parent or "")
+        new_parent = renamed.get(parent) or (crate_title(m.group(1), m.group(2)) if m else None)
+        if new_parent and new_parent != parent and name.startswith(parent + " "):
+            d["parent"] = new_parent
+            d["description"] = (d.get("description") or "").replace(parent, new_parent, 1)
+            todo.append((f, d, new_parent + name[len(parent):]))
     _rename_job.update(running=True, done=0, total=len(todo), errors=[], prefix=prefix)
 
     def run():
@@ -994,7 +1006,15 @@ def rename_chart_playlists(prefix=None):
                     _gate()
                     r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": pid,
                                      "actions": [{"action": "ACTION_SET_PLAYLIST_NAME", "playlistName": new}]})
-                    if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
+                    if r.status_code == 403 and _playlist_gone(pid, session, ytcfg, headers):
+                        with _db() as c:                     # deleted on YouTube: forget it; the next sync makes it anew
+                            c.execute("DELETE FROM pushed WHERE crate = ?", (old,))
+                            c.execute("DELETE FROM playlist_songs WHERE crate = ?", (old,))
+                            c.execute("DELETE FROM site_counts WHERE playlist_id = ?", (pid,))
+                            c.execute("DELETE FROM site_items WHERE playlist_id = ?", (pid,))
+                        _log(f"⌫ {old}: no longer on YouTube — forgotten; the next sync creates {new}")
+                        pid = None
+                    elif r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
                         _rename_job["errors"].append(f"{old}: HTTP {r.status_code}")
                         _log(f"✗ rename {old}: HTTP {r.status_code} {r.text[:120]}")
                         if r.status_code == 429:
