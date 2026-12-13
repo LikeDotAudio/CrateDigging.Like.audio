@@ -87,11 +87,11 @@ async function scChartNamePoll() {
         if (document.activeElement !== inp && !inp.dataset.edited) inp.value = (d.prefix || '').trim();
         const st = d.status || {};
         if (st.running) {
-            document.getElementById('scPlan').textContent = `✎ renaming chart playlists on YouTube · ${st.done} of ${st.total}`;
+            document.getElementById('scPlan').textContent = `✎ renaming chart + station playlists on YouTube · ${st.done} of ${st.total}`;
             setTimeout(scChartNamePoll, 3000);
         } else if (inp.dataset.waiting) {
             delete inp.dataset.waiting; delete inp.dataset.edited;
-            showToast(`✎ ${st.done} of ${st.total} chart playlists renamed to “${st.prefix}<year>”` + (st.errors.length ? ` · ${st.errors.length} failed (see log)` : ''));
+            showToast(`✎ ${st.done} of ${st.total} chart + station playlists renamed` + (st.errors.length ? ` · ${st.errors.length} failed (see log)` : ''));
             loadShowChartCrates();
         }
     } catch (e) {}
@@ -100,11 +100,11 @@ async function scRenameCharts() {
     const inp = document.getElementById('scChartName');
     const name = (inp.value || '').trim();
     if (!name) { showToast('Give the chart playlists a name first'); return; }
-    if (!confirm(`Rename every chart-year playlist on YouTube to “${name} <year>” (e.g. ${name} 1985)?`)) return;
+    if (!confirm(`Rename the chart-year and station playlists on YouTube to “${name} <year>” and “${name} <frequency> <city>” (e.g. ${name} 1985, ${name} 107.1 Toronto)?`)) return;
     const r = await fetch('/api/crates/rename_charts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: name + ' ' }) });
     const d = await r.json();
     if (!r.ok) { showToast(d.error || 'Rename failed'); return; }
-    showToast(d.started ? `✎ Renaming ${d.status.total} chart playlists to “${name} <year>” on YouTube…` : 'A rename is already running');
+    showToast(d.started ? `✎ Renaming ${d.status.total} chart + station playlists on YouTube…` : 'A rename is already running');
     inp.dataset.waiting = '1';
     scChartNamePoll();
 }

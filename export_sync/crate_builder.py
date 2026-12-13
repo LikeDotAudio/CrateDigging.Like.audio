@@ -81,8 +81,35 @@ def chart_prefix():
         return CHART_PREFIX
 
 
+# Station playlists are "APK <frequency> <city>" — "APK 107.1 Toronto". The dial position and city of each station
+# (names like "Q107" or "Z100" round the frequency or leave it out); online-only stations keep their name.
+STATION_DIAL = {
+    "Boom 97.3": ("97.3", "Toronto"), "Q107": ("107.1", "Toronto"), "CHUM 104.5": ("104.5", "Toronto"),
+    "Rock 102": ("102.1", "Saskatoon"), "101.3 Giant FM": ("101.3", "Tillsonburg"), "X 92.9": ("92.9", "Calgary"),
+    "Mix 97.1": ("97.1", "Belleville"), "The Fox 99.9": ("99.9", "Sarnia"), "CHOM 97.7": ("97.7", "Montreal"),
+    "CFOX 99.3": ("99.3", "Vancouver"), "CJAY 92": ("92.1", "Calgary"), "97.7 HTZ-FM": ("97.7", "St. Catharines"),
+    "Virgin Radio 99.9": ("99.9", "Toronto"), "Virgin Radio 94.5": ("94.5", "Vancouver"), "Move 103.5": ("103.5", "Vancouver"),
+    "CKUA": ("94.9", "Edmonton"), "Magic 106.7": ("106.7", "Boston"), "Easy 93.1": ("93.1", "Miami"),
+    "KOSI 101.1": ("101.1", "Denver"), "Q99.7": ("99.7", "Atlanta"), "95.5 KLOS": ("95.5", "Los Angeles"),
+    "106.7 KROQ": ("106.7", "Los Angeles"), "101 WKQX": ("101.1", "Chicago"), "KISW 99.9": ("99.9", "Seattle"),
+    "KEXP 90.3": ("90.3", "Seattle"), "Q104.3": ("104.3", "New York"), "93.3 WMMR": ("93.3", "Philadelphia"),
+    "101 WRIF": ("101.1", "Detroit"), "106.7 Lite FM": ("106.7", "New York"), "KOST 103.5": ("103.5", "Los Angeles"),
+    "B101 Philly": ("101.1", "Philadelphia"), "96.5 KOIT": ("96.5", "San Francisco"), "Z100": ("100.3", "New York"),
+    "102.7 KIIS FM": ("102.7", "Los Angeles"), "106.1 Kiss FM": ("106.1", "Dallas"), "Channel 95.5": ("95.5", "Detroit"),
+    "Q102": ("102.1", "Philadelphia"), "104.1 KRBE": ("104.1", "Houston"), "100.7 WZLX": ("100.7", "Boston"),
+    "102.9 MGK": ("102.9", "Philadelphia"), "102.3 WBAB": ("102.3", "Long Island"), "102.5 KZOK": ("102.5", "Seattle"),
+    "92 KQRS": ("92.5", "Minneapolis"), "98 Rock": ("97.9", "Baltimore"), "93XRT": ("93.1", "Chicago"),
+    "89.3 The Current": ("89.3", "Minneapolis"), "KSHE 95": ("94.7", "St. Louis"),
+}
+
+
 def crate_title(kind, name):
-    return f"{chart_prefix()}{name}" if kind == "Chart" else f"CRATE.{kind}.{name}"
+    if kind == "Chart":
+        return f"{chart_prefix()}{name}"
+    if kind == "Station":
+        freq, city = STATION_DIAL.get(name, (None, None))
+        return f"{chart_prefix()}{freq} {city}" if freq else f"{chart_prefix()}{name}"
+    return f"CRATE.{kind}.{name}"
 
 
 def _chart_titles():
@@ -161,7 +188,7 @@ def build_show_crates():
         _step(f"radio {kind.lower()}: {name}")
         t = tracks_for("show_name = %s AND station IS NOT DISTINCT FROM %s", (name, s["station"]))
         built.append((_write_crate(kind, name, t, f"radio playlogs — {kind.lower()} {name}"), len(t)))
-        _log(f"built CRATE.{kind}.{name}: {len(t):,} songs")
+        _log(f"built {crate_title(kind, name)}: {len(t):,} songs")
     for st, label in STATIONS.items():
         t = tracks_for("station = %s", (st,))
         if t:
@@ -920,7 +947,7 @@ _rename_job = {"running": False, "done": 0, "total": 0, "errors": [], "prefix": 
 
 
 def rename_chart_playlists(prefix=None):
-    """Chart playlists get a new name — "APK 1985" — pushed to YouTube in place (same playlist, same link, same
+    """Chart and station playlists get a new name — "APK 1985", "APK 107.1 Toronto" — pushed to YouTube in place (same playlist, same link, same
     songs); then the crate file, its .m3u and the local notes take the new name, one year at a time, so a push
     running meanwhile only ever sees one name. Rerun-safe: years already under the new name are skipped."""
     from export_sync import youtube_crate_pusher as yp
@@ -932,12 +959,22 @@ def rename_chart_playlists(prefix=None):
     with open(NAMES_FILE, "w") as fh:                       # new builds use it from now on
         json.dump({"chart_prefix": prefix}, fh)
     todo = []
-    for f in sorted(glob.glob(os.path.join(CRATES_DIR, "Chart", "*.json"))):
+    files = [(k, f) for k in ("Chart", "Station") for f in sorted(glob.glob(os.path.join(CRATES_DIR, k, "*.json")))]
+    for kind, f in files:
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
-        new = f"{prefix}{d.get('name')}"
+        new = crate_title(kind, d.get("name"))
         if d.get("crate_name") != new:
             todo.append((f, d, new))
+    renamed = {d.get("crate_name"): new for _, d, new in todo}
+    for f in sorted(glob.glob(os.path.join(CRATES_DIR, "Part", "*.json"))):   # big crates' letter parts follow their crate
+        with open(f, encoding="utf-8") as fh:
+            d = json.load(fh)
+        parent, name = d.get("parent"), d.get("crate_name") or ""
+        if parent in renamed and name.startswith(parent + " "):
+            d["parent"] = renamed[parent]
+            d["description"] = (d.get("description") or "").replace(parent, renamed[parent], 1)
+            todo.append((f, d, renamed[parent] + name[len(parent):]))
     _rename_job.update(running=True, done=0, total=len(todo), errors=[], prefix=prefix)
 
     def run():
@@ -979,7 +1016,7 @@ def rename_chart_playlists(prefix=None):
                 _log(f"✎ {old} → {new}" + (" (renamed on YouTube)" if pid else " (not on YouTube yet)"))
         finally:
             _rename_job["running"] = False
-            _log(f"✎ chart names: {_rename_job['done']} of {_rename_job['total']} renamed to “{prefix}<year>”")
+            _log(f"✎ chart + station names: {_rename_job['done']} of {_rename_job['total']} renamed (“{prefix}<year>”, “{prefix}<frequency> <city>”)")
 
     threading.Thread(target=run, daemon=True).start()
     return True
