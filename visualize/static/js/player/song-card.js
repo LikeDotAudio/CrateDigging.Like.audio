@@ -23,7 +23,7 @@
         if (m) return m;
         m = document.createElement('div');
         m.id = 'songCardModal'; m.className = 'modal-overlay';
-        m.innerHTML = '<div class="modal-card sc-card"></div>';
+        m.innerHTML = '<div class="modal-card sc-card"></div><div id="scDriveBar" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(720px,92vw);z-index:10001"></div>';
         m.addEventListener('click', e => { if (e.target === m) closeSongCard(); });
         document.body.appendChild(m);
         return m;
@@ -31,6 +31,7 @@
     window.closeSongCard = function () {
         const m = document.getElementById('songCardModal');
         if (m) m.style.display = 'none';
+        const bar = document.getElementById('scDriveBar'); if (bar) bar.innerHTML = '';   // stops the Drive player
         clearTimeout(poll); cancelAnimationFrame(raf); S = null;
     };
 
@@ -40,8 +41,21 @@
         const m = modal();
         m.style.display = 'flex';
         S = { track, data: null, peaks: null, cues: {}, lyrics: [], dur: 0, tries: 0 };
+        const bar = document.getElementById('scDriveBar'); if (bar) bar.innerHTML = '';   // another song: its own Drive player
         render();
+        if (window.CRATE_SNAPSHOT) scDrive();                 // the published site serves no audio: Drive plays it
         await load();
+    };
+
+    window.scDrive = async function () {                  // ☁ Google Drive's own player (your Google login; nothing is shared)
+        const mine = S; if (!mine) return;
+        const t = S.track, q = new URLSearchParams({ path: srcPath(t), artist: t.artist || '', title: t.title || '' });
+        let d = { id: '' };
+        try { d = await (await fetch('/api/drive/id?' + q)).json(); } catch (e) {}
+        if (S !== mine) return;
+        S.drive = d; render();
+        const bar = document.getElementById('scDriveBar');          // outside the card: redraws don't restart it
+        if (bar) bar.innerHTML = d.id ? `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(d.id)}/preview" allow="autoplay" style="width:100%;height:64px;border:0;border-radius:8px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.6)" title="Google Drive player — plays for your Google login only"></iframe>` : '';
     };
 
     function srcPath(t) {
@@ -157,6 +171,8 @@
                         ${(d.appears_on || []).length ? `<div class="sc-sub2">📀 Appears on ${(d.appears_on || []).map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.compilation)}${c.year ? ' (' + esc(c.year) + ')' : ''}</a> <small>#${esc(c.position)}${c.editions > 1 ? ' · ' + c.editions + ' editions' : ''}</small>`).join(', ')}</div>` : ''}
                         <div class="sc-chips">${!(lib['HDD Path'] || lib['GDrive Path'] || t.hdd_path) ? `<button class="btn btn-sm sc-cart" style="background:#f4902c;border-color:#d97706;color:#000;font-weight:800;" onclick="scAddToCart()" title="Not in your library yet — find and download it">🛒 ADD TO CART</button>` : ''}${d.listens && (d.listens.plays || d.listens.skips) ? `<span class="status-tag pill-off" title="Your listening: times played and times skipped (replaced before halfway)">▶ ${d.listens.plays} play${d.listens.plays === 1 ? '' : 's'} · ⏭ ${d.listens.skips} skip${d.listens.skips === 1 ? '' : 's'}</span>` : ''}${t.colour ? `<span class="sc-colour" title="${esc(t.colour.family || '')} cover">${t.colour.emoji || ''}${(t.colour.palette || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : ''}${lib.Status ? `<span class="status-tag status-both">${esc(lib.Status)}</span>` : ''}${lib.Format ? `<span class="status-tag">${esc(lib.Format)}</span>` : ''}
                             ${(mb.genres || []).slice(0, 5).map(g => `<span class="status-tag pill-off">${window.App && App.genreIcon ? App.genreIcon(g) : ''} ${esc(g)}</span>`).join('')}</div>
+                        <div class="sc-drive">${S.drive && !S.drive.id ? '<small style="opacity:.6">Not found on Google Drive</small>' : S.drive ? '<small style="opacity:.7">☁ Playing from Google Drive (player below)</small>'
+                            : `<button class="btn btn-sm btn-secondary" onclick="scDrive()" title="Play it with Google Drive's own player — only your Google login can open your files">☁ Play from Google Drive</button>`}</div>
                     </div>
                 </div>
                 <div class="sc-toplyr"><h4>🎤 Lyrics</h4><div class="sc-lyrics" id="scLyrics">${lyricsHtml(d.lyrics)}</div></div>

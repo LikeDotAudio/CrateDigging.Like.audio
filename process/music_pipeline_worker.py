@@ -47,7 +47,7 @@ except Exception:
 BASE_DIR = config.PROJECT_ROOT
 DB_PATH = os.path.join(BASE_DIR, "music_sort_queue.db")
 SORTED_LOCAL_ROOT = "/home/anthony/Music/SORTED LIBRARY"
-GDRIVE_REMOTE = "APK Google Drive:Collections/#Music/APK Music"
+GDRIVE_REMOTE = "APK Google Drive:Collections/780 Music/Library/APK Music"
 RESOURCE_KEY = "0-YTqRZaSEDDH7CQc8rJlkkQ"
 
 enricher = MusicBrainzEnricher()

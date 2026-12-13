@@ -252,7 +252,7 @@ def api_data_model():
                        "rows": n_rows, "columns": header, "sample": dict(zip(header, sample))},
         "storage": {
             "layout": "LIBRARY/<Artist>/<Album>/<NN Title>.<ext>   (disc 2+: '2-01 Title'; no album: 'Singles')",
-            "local_root": LIBRARY, "drive_root": "Google Drive: Collections/#Music/LIBRARY (same relative paths)",
+            "local_root": LIBRARY, "drive_root": "Google Drive: Collections/780 Music/Library/LIBRARY (same relative paths)",
             "archive": "LIBRARY/_replaced/<date>/… on each side (worse or identical copies — never deleted)",
             "per_song_files": "<song>.<ext>  +  <song>.<ext>.json (metadata sidecar)  +  <song>.<ext>.lyrics.json  +  <song>.<ext>.COVER.jpg",
             "per_album_files": "album.json  +  <Artist>.<Album>.Album.Cover.jpg",

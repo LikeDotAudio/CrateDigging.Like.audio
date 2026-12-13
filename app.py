@@ -1454,6 +1454,8 @@ def get_cbc_download_status():
 # Player routes (/api/player/*, /api/crates/thumbs_up) live in visualize/player/player_api.py
 from visualize.player.player_api import bp as player_bp
 app.register_blueprint(player_bp)
+from visualize.player import drive_cache   # ☁ songs from Google Drive on demand; the last 100 played stay here
+app.register_blueprint(drive_cache.bp)
 
 @app.route('/api/cbc_playlogs/track/<int:track_id>')
 def get_single_cbc_track(track_id):
@@ -1582,6 +1584,14 @@ def stream_audio():
                     'application/octet-stream')
 
         return send_file(real_path, mimetype=mime, conditional=True)
+
+    # ☁ No local file: the song's Google Drive copy, fetched on demand (the last 100 played stay here)
+    if (path or artist or title) and not config.READ_ONLY:
+        from visualize.player import drive_cache
+        got = drive_cache.fetch(drive_cache.find(path, artist, title))
+        if got:
+            mime, _ = mimetypes.guess_type(got)
+            return send_file(got, mimetype=mime or 'audio/mpeg', conditional=True)
 
     # Already downloaded once because the remote copy was missing / junk: play that
     want_download = request.args.get('download', '') in ('1', 'true', 'yes')
@@ -2129,7 +2139,7 @@ def start_artwork_supervisor():
                 if not st.get("running"):
                     log_file = open(os.path.join(APP_DIR, "cover_worker.log"), "a")
                     proc = subprocess.Popen(
-                        [sys.executable, "-u", os.path.join(APP_DIR, "cover_art_worker.py"), "--run"],
+                        [sys.executable, "-u", os.path.join(APP_DIR, "process", "artwork", "cover_art_worker.py"), "--run"],
                         stdout=log_file, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True
                     )
                     app.logger.info(f"Artwork Supervisor: Started cover_art_worker (PID {proc.pid})")

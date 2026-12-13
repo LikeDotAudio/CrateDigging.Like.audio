@@ -31,8 +31,8 @@ import unicodedata
 import config
 
 LOCAL_ROOT = config.MUSIC_LIBRARY_DIR
-DRIVE_MOUNT = "/home/anthony/GoogleDrive/Collections/#Music"          # library GDrive paths are relative to this
-DRIVE_REMOTE = "APK Google Drive:Collections/#Music"                  # same folder through rclone
+DRIVE_MOUNT = "/home/anthony/GoogleDrive/Collections/780 Music/Library"   # library GDrive paths are relative to this (was #Music)
+DRIVE_REMOTE = "APK Google Drive:Collections/780 Music/Library"       # same folder through rclone (Drive moved #Music here, Dec 2026)
 DRIVE_TARGET = "LIBRARY"                                              # new tree inside #Music
 RCLONE_FLAGS = ["--drive-resource-key", "0-YTqRZaSEDDH7CQc8rJlkkQ", "--timeout", "60s"]
 DB_PATH = os.path.join(config.PROJECT_ROOT, "data", "databases", "library_sync.db")

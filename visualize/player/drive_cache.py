@@ -125,3 +125,23 @@ def fetch(gp):
 def status():
     files = [f for f in os.listdir(CACHE_DIR) if not f.endswith(".part")] if os.path.isdir(CACHE_DIR) else []
     return {"keep": KEEP, "cached": len(files), "mb": round(sum(os.path.getsize(os.path.join(CACHE_DIR, f)) for f in files) / 1e6, 1)}
+
+
+# ---------------------------------------------------------------- /api/drive/id: the song's Drive file, for Google's own player
+from flask import Blueprint, jsonify, request  # noqa: E402
+
+bp = Blueprint("drive_cache", __name__)
+
+
+@bp.route("/api/drive/id")
+def api_drive_id():
+    """{id, path}: the song's Google Drive file id (Drive's player plays it only for a Google account that can open it)."""
+    a = request.args
+    gp = find(a.get("path", ""), a.get("artist", ""), a.get("title", ""))
+    rel = _rel(gp) if gp else ""
+    return jsonify({"id": _ids_map().get(rel, "") if rel else "", "path": rel})
+
+
+@bp.route("/api/drive/cache")
+def api_drive_cache():
+    return jsonify(status())

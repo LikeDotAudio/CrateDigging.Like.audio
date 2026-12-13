@@ -218,6 +218,16 @@ if ($path === '/api/radio/weave') {
               'plays' => $plays, 'truncated' => count($rows) > 40000], 200, 300);
 }
 
+// ---------------------------------------------------------------- ☁ a song's Google Drive file id (Drive's own player: only your Google login can play it)
+if ($path === '/api/drive/id') {
+    $id = ''; $p = (string)($_GET['path'] ?? '');
+    if ($p !== '') { $st = db()->prepare("SELECT drive_id FROM songs WHERE local_path = ? AND drive_id <> '' LIMIT 1"); $st->execute([$p]); $id = (string)($st->fetchColumn() ?: ''); }
+    if ($id === '') {
+        $st = db()->prepare("SELECT drive_id FROM songs WHERE LOWER(artist) = LOWER(?) AND LOWER(title) = LOWER(?) AND drive_id <> '' LIMIT 1");
+        $st->execute([(string)($_GET['artist'] ?? ''), (string)($_GET['title'] ?? '')]); $id = (string)($st->fetchColumn() ?: '');
+    }
+    out_json(['id' => $id], 200, 3600);
+}
 // ---------------------------------------------------------------- ⭕ charts Venn, live (= functions/online/chart_overlap.overlap)
 // songs are matched by chart_entries.skey, written by the app's own rules (process/song_keys.py) — no rules of its own here
 function chart_clean_title(string $t): string {          // = song_keys.clean_title (display only)

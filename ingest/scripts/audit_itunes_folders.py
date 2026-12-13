@@ -27,7 +27,7 @@ sys.path.insert(0, ROOT)
 
 BASE = "/home/anthony/Music/itunes and wav files"
 FOLDERS = ["iTunes_Library_Anthony", "iTunes_Library_APK_WBS", "iTunes_Library_MacPro_Archive"]
-GDRIVE = "/home/anthony/GoogleDrive/Collections/#Music"      # library GDrive paths ("APK Music/...") are relative to this
+GDRIVE = "/home/anthony/GoogleDrive/Collections/780 Music/Library"      # library GDrive paths ("APK Music/...") are relative to this
 MIRROR = os.path.join(GDRIVE, "itunes and wav files")           # backup copies go here, same relative path
 AUDIO = {".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff", ".flac", ".alac", ".ogg", ".wma", ".m4p", ".opus"}
 REPORTS = os.path.join(ROOT, "data", "reports")
