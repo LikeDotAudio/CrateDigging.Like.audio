@@ -38,6 +38,7 @@ RCLONE_FLAGS = ["--drive-resource-key", "0-YTqRZaSEDDH7CQc8rJlkkQ", "--timeout",
 DB_PATH = os.path.join(config.PROJECT_ROOT, "data", "databases", "library_sync.db")
 REPORTS = os.path.join(config.PROJECT_ROOT, "data", "reports")
 LISTING_CACHE = os.path.join(config.PROJECT_ROOT, "data", "databases", "drive_listing.json")
+DRIVE_IDS = os.path.join(config.PROJECT_ROOT, "data", "databases", "drive_ids.json")      # {relative path: Drive file id}
 LOCAL_ROOTS = [config.ITUNES_DIR, config.MUSIC_LIBRARY_DIR, config.ONLINE_DOWNLOADS_DIR, config.MUSIC_ROOT]
 SCOPE_CATEGORIES = {"Music", "CBC Playlogs", "CBC Playlog", "Online Playlist", "Online Playlists"}
 LOSSLESS = {".flac", ".wav", ".aif", ".aiff", ".alac", ".ape", ".wv"}
@@ -316,6 +317,11 @@ def drive_listing(max_age_h=24):
     out = p.stdout
     data = json.loads(out[out.find("["): out.rfind("]") + 1] or "[]")
     listing = {d["Path"]: d.get("Size", 0) for d in data if os.path.splitext(d["Path"])[1].lower() in AUDIO}
+    ids = {d["Path"]: d["ID"] for d in data if d.get("ID") and os.path.splitext(d["Path"])[1].lower() in AUDIO}
+    if ids:                                           # Drive file ids (they survive moves): the player loads songs by id
+        with open(DRIVE_IDS + ".tmp", "w") as fh:
+            json.dump(ids, fh)
+        os.replace(DRIVE_IDS + ".tmp", DRIVE_IDS)
     tmp = LISTING_CACHE + ".tmp"                      # atomic: a crash mid-write must not leave a corrupt cache
     with open(tmp, "w") as fh:
         json.dump(listing, fh)

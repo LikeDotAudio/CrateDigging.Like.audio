@@ -279,7 +279,7 @@ def radio_rows(songs):
     """Every radio play from PostgreSQL cratedigging.cbc_playlogs, matched to the library by artist + title."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
     from storage.db_pg import get_db_cursor
-    from ingest.radio.radio_fetch import play_key, norm_hour, clean_text, is_noise
+    from ingest.radio.radio_fetch import play_key, norm_hour, clean_text, is_noise, RepeatFilter
     try:                                                   # first the plays the site collected since the last pull: the
         from storage import radio_pull                     # reload replaces the site's table with this copy
         r = radio_pull.pull()
@@ -289,7 +289,7 @@ def radio_rows(songs):
     lib = {}
     for r in songs:
         lib.setdefault(((r[1] or "").lower(), (r[2] or "").lower()), (r[7], r[9]))
-    out, seen = [], set()
+    out, seen, rep = [], set(), RepeatFilter()
     with get_db_cursor() as cur:
         cur.execute("SELECT station, show_name, play_date, hour_played, song_title, artist, album, is_cancon, broadcast_epoch "
                     "FROM cratedigging.cbc_playlogs ORDER BY play_date, broadcast_epoch NULLS LAST")
@@ -299,7 +299,7 @@ def radio_rows(songs):
                 continue                                   # ads and station IDs are not songs
             k = play_key(show, day, hour, title, artist, epoch)
             hour = norm_hour(hour, epoch) or hour
-            if k in seen:
+            if k in seen or not rep.keep(show, day, artist, title, hour, epoch):   # one play read twice a minute off
                 continue
             seen.add(k)
             hit = lib.get(((title or "").lower(), (artist or "").lower()))

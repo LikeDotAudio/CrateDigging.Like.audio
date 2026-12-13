@@ -280,6 +280,18 @@ def run_radio(lines, conn, days=2, only=None):
             ks = [k[0] for k in keyed[i:i + 500]]
             cur.execute("SELECT play_key FROM radio_plays WHERE play_key IN (" + ",".join(["%s"] * len(ks)) + ")", ks)
             have |= {(x[0] if not isinstance(x, dict) else x["play_key"]) for x in cur.fetchall()}
+        # the same play read again a minute off ("Live", "00:19" vs "12:19 AM", 12:32 → 12:33) is not a new play
+        rep = rf.RepeatFilter()
+        shows = sorted({k[2] for k in keyed}); first_day = min(k[3] for k in keyed)
+        cur.execute("SELECT show_name, play_date, hour_played, broadcast_epoch, artist, title FROM radio_plays WHERE play_date >= %s AND show_name IN ("
+                    + ",".join(["%s"] * len(shows)) + ")", [first_day] + shows)
+        for x in cur.fetchall():
+            x = list(x.values()) if isinstance(x, dict) else x
+            rep.add(x[0], x[1], x[4], x[5], x[2], x[3])
+        before = len(keyed)
+        keyed = [k for k in keyed if k[0] in have or rep.keep(k[2], k[3], k[6], k[5], k[4], k[9])]
+        if before - len(keyed):
+            lines.append(f"· radio: {before - len(keyed)} repeat reads of plays already saved, skipped")
         n = cur.executemany("INSERT IGNORE INTO radio_plays (play_key, station, show_name, play_date, hour_played, title, artist, album, "
                             "is_cancon, broadcast_epoch, added, in_library) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0)", keyed)
         new = {}                                             # song → its new plays (artist + title, like the home counters)

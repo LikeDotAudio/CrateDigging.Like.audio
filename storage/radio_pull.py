@@ -19,6 +19,11 @@ CURSOR = os.path.join(config.DATABASES_DIR, "radio_pull.json")
 
 def pull(max_pages=200):
     """New host plays → cbc_playlogs. Returns {read, new} or None when the host can't be reached."""
+    try:                                                   # repeat reads of a play already saved are skipped (storage/radio_repeats.py)
+        from storage import radio_repeats
+        radio_repeats.ensure()
+    except Exception as e:
+        print(f"radio repeats trigger: {e}")
     try:
         cur_ = json.load(open(CURSOR))
     except Exception:

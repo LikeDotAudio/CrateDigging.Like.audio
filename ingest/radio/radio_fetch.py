@@ -94,6 +94,41 @@ def play_key(show, day, hour, title, artist, epoch=None):
     return hashlib.sha1("|".join(str(x or "").strip().lower() for x in parts).encode()).hexdigest()
 
 
+REPEAT_MINUTES = 5      # the same song on the same station within 5 minutes is one play read twice, not two plays
+
+
+def play_minute(hour, epoch=None):
+    """Minutes since midnight (station time) of a play, or None when unknown ("Live")."""
+    m = re.match(r"^(\d{2}):(\d{2}) ([AP]M)$", norm_hour(hour, epoch) or "")
+    return None if not m else (int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)) * 60 + int(m.group(2))
+
+
+class RepeatFilter:
+    """Drops a play that was already saved a few minutes off. The 30-minute round robin re-reads every station, and a
+    station's log (or its two sources) can give the same play as "Live", "00:19" / "12:19 AM" or a minute later each
+    time: one play must stay one play. A play with no time counts as a repeat when the song is already there that day."""
+
+    def __init__(self, window=REPEAT_MINUTES):
+        self.window, self.seen = window, {}
+
+    @staticmethod
+    def _k(show, day, artist, title):
+        return (str(show or "").strip().lower(), str(day or "")[:10], clean_text(artist).lower(), clean_text(title).lower())
+
+    def add(self, show, day, artist, title, hour=None, epoch=None):
+        """Remember a play that is already saved."""
+        self.seen.setdefault(self._k(show, day, artist, title), []).append(play_minute(hour, epoch))
+
+    def keep(self, show, day, artist, title, hour=None, epoch=None):
+        """True when this play is new (and remember it); False when it repeats one already seen."""
+        k, m = self._k(show, day, artist, title), play_minute(hour, epoch)
+        had = self.seen.get(k, [])
+        if had and (m is None or any(x is None or abs(x - m) <= self.window for x in had)):
+            return False
+        self.seen.setdefault(k, []).append(m)
+        return True
+
+
 def _season(m):
     return "Winter" if m in (12, 1, 2) else ("Spring" if m in (3, 4, 5) else ("Summer" if m in (6, 7, 8) else "Fall"))
 

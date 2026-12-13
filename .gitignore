@@ -68,3 +68,4 @@ export_sync/publish/**/__pycache__/
 /data/hosted_listen_queue.jsonl*
 /data/online_playlists_hidden.json
 /node_modules
+data/drive_cache/
