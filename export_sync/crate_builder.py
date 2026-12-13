@@ -170,7 +170,7 @@ def build_show_crates():
     def tracks_for(where, args):
         rows = query_all(f"""
             SELECT min(artist) artist, min(song_title) title, max(album) album, count(*) plays,
-                   max(video_id) video_id, max(CASE WHEN download_status = 'Downloaded' THEN local_path END) path
+                   max(video_id) video_id, max(play_date)::text last_played, max(CASE WHEN download_status = 'Downloaded' THEN local_path END) path
             FROM cratedigging.cbc_playlogs WHERE {where}
             GROUP BY lower(artist), lower(song_title) ORDER BY plays DESC, min(play_date) ASC""", args, as_dict=True)
         for r in rows:
@@ -448,8 +448,8 @@ def snapshot_playlists(pids, label="reading playlists"):
 
 
 def privacy_for(title, asked="PRIVATE"):
-    """Chart playlists are always public; everything else as asked."""
-    return "PUBLIC" if _is_chart(title) else asked
+    """Chart years, stations and shows (every "APK …" playlist and its parts) are always public; the rest as asked."""
+    return "PUBLIC" if (title or "").startswith(chart_prefix()) or (title or "").startswith("CRATE.Chart.") else asked
 
 
 def set_privacy(playlist_id, privacy, session=None, ytcfg=None, headers=None):
@@ -479,11 +479,13 @@ PUBLISH_WAIT = 6 * 3600        # YouTube limits how many playlists may be made p
 
 
 def make_charts_public():
-    """Every chart (APK <year>) playlist already on YouTube → Public (skips the ones already public)."""
+    """Every APK playlist already on YouTube — chart years, stations, shows and their parts — → Public (skips the
+    ones already public)."""
     if _public_job["running"] or time.time() < _public_job["blocked_until"]:
         return False
     with _db() as c:
-        rows = [(r["crate"], r["playlist_id"]) for r in c.execute("SELECT crate, playlist_id FROM pushed WHERE playlist_id IS NOT NULL") if _is_chart(r["crate"])]
+        rows = [(r["crate"], r["playlist_id"]) for r in c.execute("SELECT crate, playlist_id FROM pushed WHERE playlist_id IS NOT NULL")
+                if privacy_for(r["crate"]) == "PUBLIC"]
         known = {r["playlist_id"]: r["privacy"] for r in c.execute("SELECT playlist_id, privacy FROM site_counts")}
     todo = [(t, p) for t, p in rows if known.get(p) != "PUBLIC"]
     _public_job.update(running=True, done=0, total=len(todo), errors=[])
@@ -567,12 +569,14 @@ def list_crates():
         if not os.path.isdir(folder):
             continue
         for f in sorted(os.listdir(folder)):
-            if not f.endswith(".json"):
+            if not f.endswith(".json") or f.startswith("_"):     # _plans.json is bookkeeping, not a crate
                 continue
             try:
                 with open(os.path.join(folder, f), encoding="utf-8") as fh:
                     d = json.load(fh)
             except Exception:
+                continue
+            if "crate_name" not in d:
                 continue
             p = pushed.get(d["crate_name"], {})
             ids = sum(1 for t in d["tracks"] if t.get("video_id"))
@@ -633,6 +637,32 @@ def _local_vid(artist, title):
         return None
 
 
+def _trim_rolling(title, playlist_id, tracks, session, ytcfg, headers):
+    """A rotating playlist (NEWEST) keeps only the songs its crate holds now: the videos of songs no longer in it are
+    removed from YouTube. Returns the removed video ids."""
+    skey = lambda a, t: f"{(a or '').strip().lower()}|{(t or '').strip().lower()}"
+    with _db() as c:
+        noted = {r[0]: r[1] for r in c.execute("SELECT song_key, video_id FROM playlist_songs WHERE crate = ?", (title,))}
+    now = {skey(t.get("artist"), t.get("title")) for t in tracks}
+    keep = {t.get("video_id") for t in tracks if t.get("video_id")} | {v for k, v in noted.items() if k in now}
+    old_keys = {v: k for k, v in noted.items() if k not in now}
+    out = [(v, sv) for v, sv in _items_with_set_ids(playlist_id, session, ytcfg, headers) if v in old_keys and v not in keep]
+    url = f"https://www.youtube.com/youtubei/v1/browse/edit_playlist?key={ytcfg.get('INNERTUBE_API_KEY')}&prettyPrint=false"
+    for i in range(0, len(out), 50):
+        _gate()
+        r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": playlist_id,
+                         "actions": [{"action": "ACTION_REMOVE_VIDEO", "setVideoId": sv, "removedVideoId": v} for v, sv in out[i:i + 50]]})
+        if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
+            raise RuntimeError(f"taking aged-out songs off {title} failed: HTTP {r.status_code}")
+    gone = {v for v, _ in out}
+    if gone:
+        with _db() as c:
+            c.executemany("DELETE FROM playlist_songs WHERE crate = ? AND song_key = ?", [(title, old_keys[v]) for v in gone])
+            c.executemany("DELETE FROM site_items WHERE playlist_id = ? AND video_id = ?", [(playlist_id, v) for v in gone])
+        _log(f"↻ {title}: {len(gone)} songs aged out, taken off")
+    return gone
+
+
 def push_crate(json_file, max_tracks=5000, privacy="PRIVATE"):
     from export_sync import youtube_crate_pusher as yp
     from process import download_cart as cart
@@ -661,6 +691,11 @@ def push_crate(json_file, max_tracks=5000, privacy="PRIVATE"):
         else:
             online, already = site_playlist(row["playlist_id"], session, ytcfg, headers)
         online0 = online
+        if d.get("rolling") and already:                         # NEWEST: songs that aged out of the crate come off first
+            gone = _trim_rolling(title, row["playlist_id"], d["tracks"], session, ytcfg, headers)
+            if gone:
+                already = already - gone
+                online = online0 = max(0, online - len(gone))
         if (len(already) if already else online) >= target:     # enough different songs online: nothing to add
             with _db() as c:
                 c.execute("UPDATE pushed SET pushed_count = ?, updated_at = ? WHERE crate = ?", (online, time.time(), title))
@@ -848,14 +883,14 @@ def _artist_letter(artist):
     return a[0] if a[:1].isalpha() else "#"
 
 
-def part_plan(tracks):
+def part_plan(tracks, letters=None):
     """A crate bigger than one YouTube playlist (5,000) → parts by artist: "#" (numbers / symbols), then letter ranges
     each ≤ 5,000 songs, as even as whole letters allow. Returns [(label, set of letters)], e.g. [("#", {"#"}), ("A–K", …)]."""
     count = {}
     for t in tracks:
         L = _artist_letter(t.get("artist"))
         count[L] = count.get(L, 0) + 1
-    letters = [chr(c) for c in range(ord("A"), ord("Z") + 1)]
+    letters = letters or [chr(c) for c in range(ord("A"), ord("Z") + 1)]
     total = sum(count.get(L, 0) for L in letters)
     parts = [("#", {"#"})] if count.get("#") else []
     k = max(1, -(-total // PLAYLIST_SIZE))
@@ -874,10 +909,80 @@ def part_plan(tracks):
     return parts
 
 
+GENRE_SPLIT = 20000      # a crate this big: NEWEST (the show's latest 5,000, all genres, rotating) + a playlist per genre
+MIN_GENRE = 300          # genres smaller than this share "Other"
+PLANS_FILE = os.path.join(CRATES_DIR, "Part", "_plans.json")
+
+
+def _sticky_ranges(key, tracks):
+    """Letter ranges for one playlist group that don't shift as it grows: the ranges used before are kept, and only
+    a range that passes 5,000 is split in two — so the playlists already online keep their songs and names."""
+    try:
+        with open(PLANS_FILE) as fh:
+            plans = json.load(fh)
+    except Exception:
+        plans = {}
+    count = {}
+    for t in tracks:
+        L = _artist_letter(t.get("artist"))
+        count[L] = count.get(L, 0) + 1
+    saved = plans.get(key)
+    if saved:
+        out = []
+        for r in saved:
+            if r == ["#"] or sum(count.get(L, 0) for L in r) <= PLAYLIST_SIZE:
+                out.append(r)
+            else:
+                sub = [t for t in tracks if _artist_letter(t.get("artist")) in r]
+                out += [sorted(ls) for lab, ls in part_plan(sub, sorted(r)) if lab != "#"]
+        if count.get("#") and ["#"] not in out:
+            out.insert(0, ["#"])
+    else:
+        out = [sorted(ls) for _, ls in part_plan(tracks)]
+    if out != saved:
+        plans[key] = out
+        os.makedirs(os.path.dirname(PLANS_FILE), exist_ok=True)
+        with open(PLANS_FILE, "w") as fh:
+            json.dump(plans, fh, indent=1)
+    return [(r[0] if len(r) == 1 else f"{r[0]}–{r[-1]}", set(r)) for r in out]
+
+
+def _crate_groups(title, tracks):
+    """[(label, tracks, rolling, keep)] for one big crate. keep(artist, title) says which songs of the crate's old
+    playlist belong in that part (for adopting it); None = any."""
+    groups = []
+    if len(tracks) > GENRE_SPLIT:
+        from process import song_genre as sg
+        newest = sorted(tracks, key=lambda t: t.get("last_played") or "", reverse=True)[:PLAYLIST_SIZE]
+        groups.append(("NEWEST", newest, True, None))
+        by = {}
+        for t in tracks:
+            by.setdefault(sg.genre(t.get("artist"), t.get("title")), []).append(t)
+        small = [g for g, ts in by.items() if len(ts) < MIN_GENRE and g != "Other"]
+        for g in small:
+            by.setdefault("Other", []).extend(by.pop(g))
+        for g in sorted(by, key=lambda g: (g == "Other", -len(by[g]))):
+            ts = by[g]
+            if len(ts) <= PLAYLIST_SIZE:              # genre parts follow the genres too (a song re-filed Other → Rock moves)
+                groups.append((g, ts, True, None))
+            else:
+                for lab, ls in _sticky_ranges(f"{title}|{g}", ts):
+                    groups.append((f"{g} {lab}", [t for t in ts if _artist_letter(t.get("artist")) in ls], True, None))
+    else:
+        for lab, ls in _sticky_ranges(title, tracks):
+            groups.append((lab, [t for t in tracks if _artist_letter(t.get("artist")) in ls], False,
+                           lambda artist, _t, ls=ls: _artist_letter(artist) in ls))
+    return groups
+
+
 def split_parts(files, adopt=True):
-    """Crates bigger than one YouTube playlist go up as parts by artist — "CRATE.Rock #", "CRATE.Rock A–K",
-    "CRATE.Rock L–Z" — each its own crate file under crates/Part/, rewritten from the crate every time. The big
-    crate's old playlist becomes its first letter part (adopt_old_playlist). Returns the files to push."""
+    """Crates bigger than one YouTube playlist go up as parts, each its own crate file under crates/Part/, rewritten
+    from the crate every time:
+      · over 20,000 songs (CBC Music): "… NEWEST" — the show's latest 5,000 songs, every genre, rotating (songs that
+        age out are taken off) — then one playlist per genre, keeping everything ("… Rock A–K" when a genre passes 5,000);
+      · over 5,000: by artist — "… #", "… A–K", "… L–Z".
+    Letter ranges stay put as crates grow (_sticky_ranges). The big crate's old playlist becomes its first part
+    (adopt_old_playlist). Returns the files to push."""
     out = []
     folder = os.path.join(CRATES_DIR, "Part")
     for f in files:
@@ -894,28 +999,34 @@ def split_parts(files, adopt=True):
         title = d.get("crate_name") or f"CRATE.{d.get('genre_name', '')}"
         base = os.path.splitext(os.path.basename(f))[0]
         os.makedirs(folder, exist_ok=True)
-        plan = part_plan(tracks)
-        for label, letters in plan:
-            part = [t for t in tracks if _artist_letter(t.get("artist")) in letters]
-            pf = os.path.join(folder, f"{base}__{label.replace('–', '-').replace('#', 'num')}.json")
+        groups = _crate_groups(title, tracks)
+        written = set()
+        for label, part, rolling, _keep in groups:
+            pf = os.path.join(folder, f"{base}__{_safe(label).replace('–', '-').replace('#', 'num')}.json")
+            what = ("its latest songs, every genre (songs that age out leave)" if label == "NEWEST" else f"artists {label}" if " " not in label and len(label) <= 3
+                    else label)
             with open(pf + ".tmp", "w", encoding="utf-8") as fh:
                 json.dump({"crate_name": f"{title} {label}", "name": f"{d.get('name') or d.get('genre_name') or title} {label}",
-                           "parent": title, "letters": sorted(letters),
-                           "description": f"{title}: artists {label} (YouTube holds 5,000 videos per playlist)",
+                           "parent": title, "rolling": rolling,
+                           "description": f"{title}: {what} (YouTube holds 5,000 videos per playlist)", "source": d.get("source", ""),
                            "track_count": len(part), "generated_at": d.get("generated_at") or d.get("updated_at"), "tracks": part}, fh, ensure_ascii=False)
             os.replace(pf + ".tmp", pf)
+            written.add(pf)
             out.append(pf)
-        first = next((lab for lab, _ in plan if lab != "#"), plan[0][0])
+        for old in glob.glob(os.path.join(folder, glob.escape(base) + "__*.json")):   # parts of an earlier plan
+            if old not in written:
+                os.remove(old)
         if not adopt:
             continue
+        first = next(((lab, keep) for lab, _, _, keep in groups if lab != "#"), (groups[0][0], groups[0][3]))
         try:
-            adopt_old_playlist(title, f"{title} {first}", dict(plan)[first])
+            adopt_old_playlist(title, f"{title} {first[0]}", first[1])
         except Exception as e:
-            _log(f"✗ {title}: could not turn its playlist into {title} {first}: {e}")
+            _log(f"✗ {title}: could not turn its playlist into {title} {first[0]}: {e}")
     return out
 
 
-def adopt_old_playlist(title, new_title, letters):
+def adopt_old_playlist(title, new_title, keep=None):
     """The big crate's existing YouTube playlist becomes its first letter part: renamed on YouTube, and the songs of
     the other letters taken out of it (they go to their own part). Once only: afterwards the part owns the playlist."""
     from export_sync import youtube_crate_pusher as yp
@@ -923,7 +1034,7 @@ def adopt_old_playlist(title, new_title, letters):
         row = c.execute("SELECT * FROM pushed WHERE crate = ?", (title,)).fetchone()
         if not row or not row["playlist_id"] or c.execute("SELECT 1 FROM pushed WHERE crate = ?", (new_title,)).fetchone():
             return
-        noted = {r[0]: r[1] for r in c.execute("SELECT video_id, artist FROM playlist_songs WHERE crate = ?", (title,))}
+        noted = {r[0]: (r[1], r[2]) for r in c.execute("SELECT video_id, artist, title FROM playlist_songs WHERE crate = ?", (title,))}
     pid = row["playlist_id"]
     session, ytcfg, headers = yp.get_authenticated_innertube()
     url = f"https://www.youtube.com/youtubei/v1/browse/edit_playlist?key={ytcfg.get('INNERTUBE_API_KEY')}&prettyPrint=false"
@@ -932,7 +1043,7 @@ def adopt_old_playlist(title, new_title, letters):
                      "actions": [{"action": "ACTION_SET_PLAYLIST_NAME", "playlistName": new_title}]})
     if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
         raise RuntimeError(f"rename failed: HTTP {r.status_code} {r.text[:120]}")
-    out = [(v, sv) for v, sv in _items_with_set_ids(pid, session, ytcfg, headers) if v in noted and _artist_letter(noted[v]) not in letters]
+    out = [] if keep is None else [(v, sv) for v, sv in _items_with_set_ids(pid, session, ytcfg, headers) if v in noted and not keep(*noted[v])]
     for i in range(0, len(out), 50):
         _gate()
         r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": pid,
@@ -944,7 +1055,7 @@ def adopt_old_playlist(title, new_title, letters):
         c.execute("UPDATE playlist_songs SET crate = ? WHERE crate = ?", (new_title, title))
         c.execute("DELETE FROM playlist_songs WHERE crate = ? AND video_id IN (%s)" % ",".join("?" * len(out)), [new_title] + [v for v, _ in out]) if out else None
     site_playlist(pid, session, ytcfg, headers)
-    _log(f"✂ {title} → {new_title}: renamed on YouTube, {len(out)} songs of other letters moved to their own part")
+    _log(f"✂ {title} → {new_title}: renamed on YouTube, {len(out)} songs moved to their own parts")
 
 
 def _playlist_gone(pid, session, ytcfg, headers):
@@ -977,7 +1088,7 @@ def rename_chart_playlists(prefix=None):
         if d.get("crate_name") != new:
             todo.append((f, d, new))
     renamed = {d.get("crate_name"): new for _, d, new in todo}
-    for f in sorted(glob.glob(os.path.join(CRATES_DIR, "Part", "*.json"))):   # big crates' letter parts follow their crate
+    for f in sorted(glob.glob(os.path.join(CRATES_DIR, "Part", "[!_]*.json"))):   # big crates' parts follow their crate
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
         parent, name = d.get("parent"), d.get("crate_name") or ""
