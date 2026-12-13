@@ -12,7 +12,7 @@
                 <option value="">Submitted or not</option><option value="yes">✓ On YouTube</option><option value="no">Not submitted yet</option>
             </select>
         </div>
-        <!-- Show & Chart crates: CRATE.Show.<show> and CRATE.Chart.<year> -->
+        <!-- Show & Chart crates: CRATE.Show.<show> and APK <year> -->
         <div id="scCratesPanel">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
                 <div></div>
@@ -23,6 +23,10 @@
                     <button class="btn btn-secondary btn-sm" onclick="scBuild()" title="Rebuild the Records, Show and Chart crates from the library (no YouTube)">↻ Build / rebuild</button>
                     <button class="btn btn-primary btn-sm" style="background:#f4902c;border-color:#d97706;color:#000;font-weight:800;" onclick="scSyncAll()"
                             title="Every crate — genres, CBC shows, Radio 3, the stations, chart years, records: rebuilt when old, then only what is missing is pushed. Finished chart years stay locked until the new year.">⟳ Sync all</button>
+                    <span style="display:inline-flex;gap:0.25rem;align-items:center;font-size:0.72rem;color:var(--text-muted);" title="Name of the chart-year playlists: “APK” makes APK 1958 … APK 2026. Rename pushes the new name to the existing YouTube playlists in place (same link, same songs).">
+                        📈 <input id="scChartName" class="search-input" style="width:5.5rem;padding:0.2rem 0.4rem;font-size:0.72rem;" placeholder="APK"> &lt;year&gt;
+                        <button class="btn btn-secondary btn-sm" onclick="scRenameCharts()">✎ Rename on YouTube</button>
+                    </span>
                     <span id="scPlan" style="font-size:0.7rem;color:var(--text-muted);"></span>
                 </div>
             </div>
@@ -37,7 +41,7 @@
 
         <p data-info-below style="color: var(--text-secondary); font-size: 0.82rem;">
             Every playlist is submitted from here: genre crates (CRATE.&lt;Genre&gt;), CRATE.RECORDS (the albums on your shelves), CRATE.Show.&lt;show&gt;
-            (every song a radio show played, most-played first — and whole stations: CBC Music, CBC Radio 3, Indie88) and CRATE.Chart.&lt;year&gt;
+            (every song a radio show played, most-played first — and whole stations: CBC Music, CBC Radio 3, Indie88) and APK &lt;year&gt;
             (every Billboard Hot 100 song of that year, best position first). Crates are built locally from the library; submitting goes to YouTube
             one request at a time at the Download Cart's gentle pace, uses known links before searching, and adds to the same playlist on later submits
             (never a duplicate playlist).

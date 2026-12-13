@@ -4,7 +4,7 @@ Show & Chart crates — playlists built from the library's own data, then (optio
   CRATE.Show.<show>     every song a radio show played, most-played first
                         (Mornings, Drive, Nightstream, After Dark, CBC Music Top 20 … plus whole stations:
                          CRATE.Show.CBC Music, CRATE.Show.CBC Radio 3, CRATE.Show.Indie88)
-  CRATE.Chart.<year>    every song on the Billboard Hot 100 that year, best position first, then weeks on the chart
+  APK <year>            every song on the Billboard Hot 100 that year, best position first, then weeks on the chart
 
 Building is local only (no YouTube): /home/anthony/Music/CRATES/{Show,Chart}/<name>.json + .m3u (same shape as genre crates).
 Submitting goes through the Download Cart's gentle YouTube gate (one request at a time, spaced, hourly cap; pauses on a
@@ -69,10 +69,43 @@ def _step(msg):
     _status["build_step"] = msg
 
 
+NAMES_FILE = os.path.join(config.PROJECT_ROOT, "data", "databases", "crate_names.json")
+CHART_PREFIX = "APK "              # Billboard year crates are "APK 1985" on YouTube (were CRATE.Chart.1985); set in Playlist Sync
+
+
+def chart_prefix():
+    try:
+        with open(NAMES_FILE) as fh:
+            return json.load(fh).get("chart_prefix", CHART_PREFIX)
+    except Exception:
+        return CHART_PREFIX
+
+
+def crate_title(kind, name):
+    return f"{chart_prefix()}{name}" if kind == "Chart" else f"CRATE.{kind}.{name}"
+
+
+def _chart_titles():
+    """Every chart crate's current name (from its crate file), whatever prefix it was given."""
+    out = set()
+    for f in glob.glob(os.path.join(CRATES_DIR, "Chart", "*.json")):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                out.add(json.load(fh).get("crate_name"))
+        except Exception:
+            pass
+    return out
+
+
+def _is_chart(title):
+    t = title or ""
+    return t.startswith("CRATE.Chart.") or (t.startswith(chart_prefix()) and t[len(chart_prefix()):].isdigit()) or t in _chart_titles()
+
+
 def _write_crate(kind, name, tracks, source):
     folder = os.path.join(CRATES_DIR, kind)
     os.makedirs(folder, exist_ok=True)
-    title = f"CRATE.{kind}.{name}"
+    title = crate_title(kind, name)
     data = {"crate_name": title, "kind": kind.lower(), "name": name, "source": source, "track_count": len(tracks),
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "tracks": tracks}
     base = os.path.join(folder, _safe(name))
@@ -153,7 +186,7 @@ def build_chart_crates():
             tracks = [{"artist": r[1], "title": r[0], "album": "", "peak": r[2], "weeks": r[3], "first_week": r[4],
                        "video_id": known.get(f"{r[1]} - {r[0]}".lower())} for r in rows]
             built.append((_write_crate("Chart", y, tracks, f"Billboard Hot 100 — every song that charted in {y}"), len(tracks)))
-    _log(f"built {len(built)} CRATE.Chart.<year> crates")
+    _log(f"built {len(built)} {CHART_PREFIX}<year> chart crates")
     return built
 
 
@@ -385,7 +418,7 @@ def snapshot_playlists(pids, label="reading playlists"):
 
 def privacy_for(title, asked="PRIVATE"):
     """Chart playlists are always public; everything else as asked."""
-    return "PUBLIC" if (title or "").startswith("CRATE.Chart.") else asked
+    return "PUBLIC" if _is_chart(title) else asked
 
 
 def set_privacy(playlist_id, privacy, session=None, ytcfg=None, headers=None):
@@ -415,11 +448,11 @@ PUBLISH_WAIT = 6 * 3600        # YouTube limits how many playlists may be made p
 
 
 def make_charts_public():
-    """Every CRATE.Chart.* playlist already on YouTube → Public (skips the ones already public)."""
+    """Every chart (APK <year>) playlist already on YouTube → Public (skips the ones already public)."""
     if _public_job["running"] or time.time() < _public_job["blocked_until"]:
         return False
     with _db() as c:
-        rows = [(r["crate"], r["playlist_id"]) for r in c.execute("SELECT crate, playlist_id FROM pushed WHERE crate LIKE 'CRATE.Chart.%' AND playlist_id IS NOT NULL")]
+        rows = [(r["crate"], r["playlist_id"]) for r in c.execute("SELECT crate, playlist_id FROM pushed WHERE playlist_id IS NOT NULL") if _is_chart(r["crate"])]
         known = {r["playlist_id"]: r["privacy"] for r in c.execute("SELECT playlist_id, privacy FROM site_counts")}
     todo = [(t, p) for t, p in rows if known.get(p) != "PUBLIC"]
     _public_job.update(running=True, done=0, total=len(todo), errors=[])
@@ -883,6 +916,75 @@ def adopt_old_playlist(title, new_title, letters):
     _log(f"✂ {title} → {new_title}: renamed on YouTube, {len(out)} songs of other letters moved to their own part")
 
 
+_rename_job = {"running": False, "done": 0, "total": 0, "errors": [], "prefix": ""}
+
+
+def rename_chart_playlists(prefix=None):
+    """Chart playlists get a new name — "APK 1985" — pushed to YouTube in place (same playlist, same link, same
+    songs); then the crate file, its .m3u and the local notes take the new name, one year at a time, so a push
+    running meanwhile only ever sees one name. Rerun-safe: years already under the new name are skipped."""
+    from export_sync import youtube_crate_pusher as yp
+    prefix = CHART_PREFIX if prefix is None else prefix
+    if not prefix.strip():
+        raise ValueError("empty name")
+    if _rename_job["running"]:
+        return False
+    with open(NAMES_FILE, "w") as fh:                       # new builds use it from now on
+        json.dump({"chart_prefix": prefix}, fh)
+    todo = []
+    for f in sorted(glob.glob(os.path.join(CRATES_DIR, "Chart", "*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            d = json.load(fh)
+        new = f"{prefix}{d.get('name')}"
+        if d.get("crate_name") != new:
+            todo.append((f, d, new))
+    _rename_job.update(running=True, done=0, total=len(todo), errors=[], prefix=prefix)
+
+    def run():
+        try:
+            session = None
+            for f, d, new in todo:
+                while _status.get("current_file") == f:        # the push is on this year right now: rename it after
+                    time.sleep(5)
+                old = d.get("crate_name")
+                with _db() as c:
+                    row = c.execute("SELECT playlist_id FROM pushed WHERE crate = ?", (old,)).fetchone()
+                pid = row["playlist_id"] if row else None
+                if pid:
+                    if session is None:
+                        session, ytcfg, headers = yp.get_authenticated_innertube()
+                        url = f"https://www.youtube.com/youtubei/v1/browse/edit_playlist?key={ytcfg.get('INNERTUBE_API_KEY')}&prettyPrint=false"
+                    _gate()
+                    r = session.post(url, headers=headers, timeout=30, json={"context": ytcfg.get("INNERTUBE_CONTEXT"), "playlistId": pid,
+                                     "actions": [{"action": "ACTION_SET_PLAYLIST_NAME", "playlistName": new}]})
+                    if r.status_code != 200 or r.json().get("status") != "STATUS_SUCCEEDED":
+                        _rename_job["errors"].append(f"{old}: HTTP {r.status_code}")
+                        _log(f"✗ rename {old}: HTTP {r.status_code} {r.text[:120]}")
+                        if r.status_code == 429:
+                            break
+                        continue
+                d["crate_name"] = new
+                with open(f, "w", encoding="utf-8") as fh:
+                    json.dump(d, fh, indent=1, ensure_ascii=False)
+                m = f[:-5] + ".m3u"
+                if os.path.exists(m):
+                    with open(m, encoding="utf-8") as fh:
+                        txt = fh.read()
+                    with open(m, "w", encoding="utf-8") as fh:
+                        fh.write(txt.replace(f"#PLAYLIST:{old}", f"#PLAYLIST:{new}", 1))
+                with _db() as c:
+                    c.execute("UPDATE pushed SET crate = ? WHERE crate = ?", (new, old))
+                    c.execute("UPDATE playlist_songs SET crate = ? WHERE crate = ?", (new, old))
+                _rename_job["done"] += 1
+                _log(f"✎ {old} → {new}" + (" (renamed on YouTube)" if pid else " (not on YouTube yet)"))
+        finally:
+            _rename_job["running"] = False
+            _log(f"✎ chart names: {_rename_job['done']} of {_rename_job['total']} renamed to “{prefix}<year>”")
+
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
 def start_push(files, max_tracks=PLAYLIST_SIZE, privacy="PRIVATE"):
     max_tracks = PLAYLIST_SIZE
     _status["max_tracks"] = max_tracks
@@ -1047,6 +1149,18 @@ def api_crates_sync_all():
 @bp.route("/api/crates/remove_repeats", methods=["POST"])
 def api_remove_repeats():
     return jsonify({"started": remove_all_repeats(), "status": _dedupe})
+
+
+@bp.route("/api/crates/rename_charts", methods=["GET", "POST"])
+def api_rename_charts():
+    """GET: the chart name and how a rename is going. POST {prefix}: push the new name to every chart playlist."""
+    if request.method == "POST":
+        prefix = (request.get_json(silent=True) or {}).get("prefix", "")
+        if not prefix.strip():
+            return jsonify({"error": "give a name"}), 400
+        started = rename_chart_playlists(prefix if prefix.endswith(" ") else prefix + " ")
+        return jsonify({"started": started, "status": _rename_job})
+    return jsonify({"prefix": chart_prefix(), "status": _rename_job})
 
 
 @bp.route("/api/crates/charts_public", methods=["POST"])
