@@ -65,7 +65,15 @@ def main():
     records, shelves, vinyl = [], [], {}
     try:
         import requests as _rq
-        rs = _rq.get("http://127.0.0.1:33333/api/records", timeout=60).json()
+        rs = None
+        for port in (33333, 33444):                    # the app at home, else the publish's own read-only copy
+            try:
+                rs = _rq.get(f"http://127.0.0.1:{port}/api/records", timeout=60).json()
+                break
+            except Exception:
+                continue
+        if rs is None:
+            raise RuntimeError("neither the app (33333) nor the read-only copy (33444) answered /api/records")
         for sh in rs.get("shelves") or []:
             lay = sh.get("room_layout") or {}
             shelves.append({"shelf": sh.get("shelf"), "where": lay.get("cubby_label") or "", "unit": lay.get("unit_name") or "",
