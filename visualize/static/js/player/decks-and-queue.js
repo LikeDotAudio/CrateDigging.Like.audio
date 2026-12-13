@@ -411,19 +411,54 @@ function applyCueIn(audioEl, tr) {
 
 // The browser tab shows what is playing: "Artist — Song · Record (Year)". Year and record fill in from the song card's
 // answer (MusicBrainz) when the track doesn't carry them.
+// Synced lyrics, when the song has them, are sent out line by line: the tab title and the system media controls
+// (Media Session: the OS, a phone's lock screen, Bluetooth / car displays) show the line being sung.
+const NowPlaying = { tr: null, base: '', record: '', lines: [], offset: 0, line: -1, timer: null };
 function setPageTitle(tr, extra) {
     const x = extra || {};
     const album = x.album || tr.album || '', year = String(x.year || tr.year || '').slice(0, 4);
-    const rec = album ? ` · ${album}${year ? ` (${year})` : ''}` : (year ? ` (${year})` : '');
-    document.title = `${tr.artist ? tr.artist + ' — ' : ''}${tr.title}${rec}`;
+    const rec = album ? `${album}${year ? ` (${year})` : ''}` : (year ? `(${year})` : '');
+    NowPlaying.tr = tr; NowPlaying.record = rec;
+    NowPlaying.base = `${tr.artist ? tr.artist + ' — ' : ''}${tr.title}${rec ? ' · ' + rec : ''}`;
+    NowPlaying.line = -2;                                  // redraw now
+    showNowPlaying();
+}
+function showNowPlaying() {
+    const tr = NowPlaying.tr; if (!tr) return;
+    let i = -1;
+    if (NowPlaying.lines.length) {
+        const aud = typeof getActiveDeckAudio === 'function' ? getActiveDeckAudio() : null;
+        const t = aud ? aud.currentTime + (NowPlaying.offset || 0) : 0;
+        for (let k = 0; k < NowPlaying.lines.length && NowPlaying.lines[k].time <= t; k++) i = k;
+    }
+    if (i === NowPlaying.line) return;
+    NowPlaying.line = i;
+    const lyric = i >= 0 ? NowPlaying.lines[i].text : '';
+    document.title = lyric ? `♪ ${lyric} · ${tr.artist ? tr.artist + ' — ' : ''}${tr.title}` : NowPlaying.base;
+    if ('mediaSession' in navigator && window.MediaMetadata) {
+        try {
+            const art = tr.cover_url || `/api/cover?artist=${encodeURIComponent(tr.artist || '')}&album=${encodeURIComponent(tr.album || '')}&title=${encodeURIComponent(tr.title || '')}`;
+            navigator.mediaSession.metadata = new MediaMetadata(lyric
+                ? { title: '♪ ' + lyric, artist: `${tr.artist || ''} — ${tr.title}`, album: NowPlaying.record, artwork: [{ src: new URL(art, location.href).href }] }
+                : { title: tr.title, artist: tr.artist || '', album: NowPlaying.record, artwork: [{ src: new URL(art, location.href).href }] });
+        } catch (e) {}
+    }
+}
+function startLyricFeed(lyr) {
+    NowPlaying.lines = lyr && lyr.synced && typeof parseLrc === 'function' ? parseLrc(lyr.synced) : [];
+    NowPlaying.offset = +(lyr && lyr.offset) || 0;
+    clearInterval(NowPlaying.timer);
+    if (NowPlaying.lines.length) NowPlaying.timer = setInterval(showNowPlaying, 250);
 }
 function titleFromCard(tr) {
+    startLyricFeed(null);
     setPageTitle(tr);
     let path = '';
     try { path = new URL(tr.stream_url, location.href).searchParams.get('path') || ''; } catch (e) {}
     const q = new URLSearchParams({ artist: tr.artist || '', title: tr.title || '', album: tr.album || '', path });
     fetch('/api/song_card?' + q).then(r => r.json()).then(d => {
         if (window.currentPlayerTrack !== tr) return;
+        startLyricFeed(d.lyrics);
         const mb = d.musicbrainz || {}, lib = d.library || {};
         const real = v => (v && !/^(unknown( album)?|singles?|various)$/i.test(String(v).trim())) ? v : '';   // placeholders aren't records
         setPageTitle(tr, { album: real(tr.album) || real(lib.Album) || real(mb.album),                 // your record first, else MusicBrainz's
